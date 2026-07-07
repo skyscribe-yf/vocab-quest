@@ -94,7 +94,7 @@ dependencies {
     ksp("androidx.room:room-compiler:2.6.1")
 
     // DataStore (session + settings)
-    implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("androidx.datastore:datastore-preferences:1.2.1")
 
     // Serialization (backup JSON + CSV structures)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
