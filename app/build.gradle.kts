@@ -108,7 +108,7 @@ dependencies {
     ksp("androidx.hilt:hilt-compiler:1.2.0")
 
     // CameraX (scan-to-identify vocab)
-    val camerax = "1.3.4"
+    val camerax = "1.6.1"
     implementation("androidx.camera:camera-core:$camerax")
     implementation("androidx.camera:camera-camera2:$camerax")
     implementation("androidx.camera:camera-lifecycle:$camerax")
