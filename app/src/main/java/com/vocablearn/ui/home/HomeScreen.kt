@@ -31,6 +31,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,9 +42,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.collectLatest
+import com.vocablearn.domain.Badge
 import com.vocablearn.domain.NextStep
+import com.vocablearn.ui.components.BadgeUnlockScreen
+import com.vocablearn.ui.components.ConfettiOverlay
 import com.vocablearn.ui.components.StreakFlame
 import com.vocablearn.ui.components.StatCard
 import com.vocablearn.ui.components.XpBar
@@ -63,6 +71,23 @@ fun HomeScreen(
     val next = state.nextStep
     val user = state.user
 
+    var showConfetti by remember { mutableStateOf(false) }
+    var levelUpLevel by remember { mutableStateOf(0) }
+    var unlockedBadge by remember { mutableStateOf<Badge?>(null) }
+
+    LaunchedEffect(Unit) {
+        viewModel.levelUp.collectLatest { level ->
+            levelUpLevel = level
+            showConfetti = true
+        }
+    }
+    LaunchedEffect(Unit) {
+        viewModel.badgeUnlocked.collectLatest { badge ->
+            unlockedBadge = badge
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -119,6 +144,19 @@ fun HomeScreen(
             }
         }
     }
+
+    // Overlays
+    if (showConfetti) {
+        ConfettiOverlay(onFinished = { showConfetti = false })
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text("Level $levelUpLevel! 🎉", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        }
+    }
+
+    unlockedBadge?.let { badge ->
+        BadgeUnlockScreen(badge = badge, onDismiss = { unlockedBadge = null })
+    }
+    } // Box close
 }
 
 @Composable

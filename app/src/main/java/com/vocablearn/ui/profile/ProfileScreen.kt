@@ -1,6 +1,8 @@
 package com.vocablearn.ui.profile
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,30 +27,23 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vocablearn.data.local.AchievementEntity
 import com.vocablearn.data.repository.UserRepository
+import com.vocablearn.domain.Badge
+import com.vocablearn.ui.components.BadgeCard
 import com.vocablearn.ui.components.EmptyState
 import com.vocablearn.ui.components.StreakFlame
 import com.vocablearn.ui.components.StatCard
 import com.vocablearn.ui.components.XpBar
 import com.vocablearn.ui.theme.RewardPalette
 
-/** Friendly names for known achievement keys; unknown keys fall back to 🏅. */
-private val AchievementLabels: Map<String, Pair<String, String>> = mapOf(
-    "perfect_session" to ("🎯" to "Perfect Session"),
-    "streak_2" to ("🔥" to "2-Day Streak"),
-    "streak_3" to ("🔥" to "3-Day Streak"),
-    "streak_5" to ("🔥" to "5-Day Streak"),
-    "streak_7" to ("🔥" to "7-Day Streak"),
-    "streak_10" to ("🔥" to "10-Day Streak"),
-    "streak_14" to ("🔥" to "14-Day Streak"),
-    "streak_30" to ("🔥" to "30-Day Streak"),
-)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -87,6 +83,22 @@ fun ProfileScreen(
                 XpBar(user?.totalXp ?: 0L, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 if (user != null) StreakFlame(user.streakDays)
+            }
+        }
+
+        // Streak timeline
+        item {
+            Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    StreakTimelineStep(day = 1, achieved = (user?.streakDays ?: 0) >= 1, label = "Start")
+                    StreakTimelineStep(day = 3, achieved = (user?.streakDays ?: 0) >= 3, label = "3")
+                    StreakTimelineStep(day = 7, achieved = (user?.streakDays ?: 0) >= 7, label = "7")
+                    StreakTimelineStep(day = 30, achieved = (user?.streakDays ?: 0) >= 30, label = "30")
+                }
             }
         }
 
@@ -143,10 +155,10 @@ fun ProfileScreen(
             }
         }
 
-        // Achievements
+        // Badges
         item {
             Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
-                Text("Achievements", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Badges", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
                 if (state.achievements.isEmpty()) {
                     EmptyState(
@@ -154,12 +166,20 @@ fun ProfileScreen(
                         subtitle = "Review some words to earn your first!",
                     )
                 } else {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        state.achievements.forEach { badge ->
-                            AchievementBadge(badge)
+                    val unlockedKeys = state.achievements.map { it.key }.toSet()
+                    val allBadges = Badge.entries
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        allBadges.chunked(2).forEach { row ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                row.forEach { badge ->
+                                    val unlocked = badge.key in unlockedKeys
+                                    val date = state.achievements.find { it.key == badge.key }?.unlockedAt?.let { ts ->
+                                        java.text.SimpleDateFormat("MMM d", java.util.Locale.US).format(java.util.Date(ts))
+                                    }
+                                    BadgeCard(badge = badge, unlocked = unlocked, unlockedDate = date, modifier = Modifier.weight(1f))
+                                }
+                                if (row.size == 1) Spacer(Modifier.weight(1f))
+                            }
                         }
                     }
                 }
@@ -181,19 +201,18 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun AchievementBadge(achievement: AchievementEntity) {
-    val (emoji, name) = AchievementLabels[achievement.key] ?: ("🏅" to achievement.key.replace('_', ' '))
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        shape = RoundedCornerShape(16.dp),
-    ) {
-        Column(
-            Modifier.padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+private fun StreakTimelineStep(day: Int, achieved: Boolean, label: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier
+                .size(24.dp)
+                .clip(RoundedCornerShape(50))
+                .background(if (achieved) RewardPalette.gold else MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center,
         ) {
-            Text(emoji, style = MaterialTheme.typography.headlineMedium)
-            Spacer(Modifier.height(4.dp))
-            Text(name, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+            Text(if (achieved) "🔥" else "", fontSize = 12.sp)
         }
+        Spacer(Modifier.height(4.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = if (achieved) FontWeight.Bold else FontWeight.Normal)
     }
 }
