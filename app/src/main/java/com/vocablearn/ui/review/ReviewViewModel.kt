@@ -65,7 +65,7 @@ class ReviewViewModel @Inject constructor(
         val card = queue[_state.value.index]
         if (grade == ReviewGrade.AGAIN) allCorrect = false
         viewModelScope.launch {
-            val xp = reviewRepo.submitReview(userId, card, grade)
+            val result = reviewRepo.submitReview(userId, card, grade)
             val hint = when (grade) {
                 ReviewGrade.AGAIN -> "See it again in a moment"
                 ReviewGrade.HARD -> "Back in ~1 day"
@@ -75,9 +75,9 @@ class ReviewViewModel @Inject constructor(
             _state.value = _state.value.copy(
                 phase = ReviewPhase.GRADED,
                 lastGrade = grade,
-                lastXp = xp,
+                lastXp = result.xpEarned,
                 lastHint = hint,
-                xpThisSession = _state.value.xpThisSession + xp,
+                xpThisSession = _state.value.xpThisSession + result.xpEarned,
             )
         }
     }
@@ -89,11 +89,15 @@ class ReviewViewModel @Inject constructor(
 
     private fun finishAll() {
         viewModelScope.launch {
-            val bonus = reviewRepo.finishSession(userId, allCorrect)
+            val result = reviewRepo.finishSession(userId, allCorrect)
+            val msg = buildString {
+                append("Review done! ⭐ ${_state.value.xpThisSession + result.bonusXp} XP earned.")
+                result.unlockedBadge?.let { append("\n🏆 Badge unlocked: ${it.label}!") }
+            }
             _state.value = _state.value.copy(
                 phase = ReviewPhase.DONE,
-                sessionBonus = bonus,
-                finishedMessage = "Review done! ⭐ ${_state.value.xpThisSession + bonus} XP earned.",
+                sessionBonus = result.bonusXp,
+                finishedMessage = msg,
             )
         }
     }

@@ -2,6 +2,7 @@ package com.vocablearn.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,7 +50,7 @@ fun BadgeUnlockScreen(
     AnimatedVisibility(
         visible = visible,
         enter = scaleIn() + fadeIn(),
-        exit = fadeIn(), // ponytail: no exit animation, just dismiss
+        exit = fadeOut(),
     ) {
         Box(
             modifier = modifier

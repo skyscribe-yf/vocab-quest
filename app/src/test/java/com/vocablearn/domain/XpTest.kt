@@ -14,7 +14,11 @@ class XpTest {
     @Test
     fun `new word wrong earns 1 XP`() {
         assertEquals(1L, Xp.forGrade(ReviewGrade.AGAIN, isNew = true))
-        assertEquals(1L, Xp.forGrade(ReviewGrade.HARD, isNew = true))
+    }
+
+    @Test
+    fun `new word HARD earns 10 XP (considered correct)`() {
+        assertEquals(10L, Xp.forGrade(ReviewGrade.HARD, isNew = true))
     }
 
     @Test

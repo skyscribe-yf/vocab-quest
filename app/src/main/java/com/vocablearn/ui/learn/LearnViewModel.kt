@@ -75,12 +75,12 @@ class LearnViewModel @Inject constructor(
         val correct = option == card.definition
         if (!correct) allCorrect = false
         viewModelScope.launch {
-            val xp = reviewRepo.submitReview(userId, card, if (correct) ReviewGrade.GOOD else ReviewGrade.AGAIN)
+            val result = reviewRepo.submitReview(userId, card, if (correct) ReviewGrade.GOOD else ReviewGrade.AGAIN)
             _state.value = _state.value.copy(
                 phase = LearnPhase.RESULT,
                 selectedOption = option,
                 correct = correct,
-                xpThisSession = _state.value.xpThisSession + xp,
+                xpThisSession = _state.value.xpThisSession + result.xpEarned,
                 correctCount = _state.value.correctCount + (if (correct) 1 else 0),
             )
         }
@@ -93,11 +93,15 @@ class LearnViewModel @Inject constructor(
 
     private fun finishAll() {
         viewModelScope.launch {
-            val bonus = reviewRepo.finishSession(userId, allCorrect)
+            val result = reviewRepo.finishSession(userId, allCorrect)
+            val msg = buildString {
+                append("Session complete! ⭐ ${_state.value.xpThisSession + result.bonusXp} XP earned.")
+                result.unlockedBadge?.let { append("\n🏆 Badge: ${it.label}!") }
+            }
             _state.value = _state.value.copy(
                 phase = LearnPhase.DONE,
-                sessionBonus = bonus,
-                finishedMessage = "Session complete! ⭐ ${_state.value.xpThisSession + bonus} XP earned.",
+                sessionBonus = result.bonusXp,
+                finishedMessage = msg,
             )
         }
     }

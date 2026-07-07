@@ -72,7 +72,7 @@ class Sm2Test {
             state = UserWordProgressEntity.STATE_REVIEW
         )
         val result = Sm2.schedule(current, userId = 1, wordId = 10, grade = ReviewGrade.HARD, now = 1_000_000_000L)
-        assertEquals(8, result.intervalDays) // 10 * 0.8 = 8
+        assertEquals(20, result.intervalDays) // standard: 10*2.5=25, HARD: 25*0.8=20
     }
 
     @Test
@@ -83,7 +83,7 @@ class Sm2Test {
             state = UserWordProgressEntity.STATE_REVIEW
         )
         val result = Sm2.schedule(current, userId = 1, wordId = 10, grade = ReviewGrade.EASY, now = 1_000_000_000L)
-        assertEquals(13, result.intervalDays) // 10 * 1.3 = 13
+        assertEquals(33, result.intervalDays) // standard: 10*2.5=25, EASY bonus: 25*1.3=33
     }
 
     @Test

@@ -128,6 +128,7 @@ private fun NextStepCard(next: NextStep, onLearn: () -> Unit, onReview: () -> Un
         NextStep.Action.LEARN_NEW -> onLearn to listOf(RewardPalette.sky, RewardPalette.grape)
         NextStep.Action.ALL_CAUGHT_UP -> onExplore to listOf(RewardPalette.grass, RewardPalette.sky)
         NextStep.Action.EXPLORE -> onExplore to listOf(RewardPalette.grape, RewardPalette.coral)
+        NextStep.Action.STREAK_AT_RISK -> onExplore to listOf(RewardPalette.coral, Color(0xFFFF8C00))
     }
     Box(
         Modifier
