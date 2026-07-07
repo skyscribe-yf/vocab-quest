@@ -1,0 +1,93 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  validate-version:
+    name: Validate Version
+    runs-on: [self-hosted, linux, local]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@8df104d14af647d57c6b3c0e1d46e689a5cbe46e
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@db19848a5fa40e39c2a472ab3c9c3b95507f6aa9
+
+      - name: Verify tag matches versionCode
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          echo "Tag version: $TAG_VERSION"
+          # Extract versionName from app/build.gradle.kts
+          APP_VERSION=$(grep 'versionName' app/build.gradle.kts | head -1 | sed 's/.*"\(.*\)".*/\1/')
+          echo "App versionName: $APP_VERSION"
+          if [ "$TAG_VERSION" != "$APP_VERSION" ]; then
+            echo "❌ Tag v$TAG_VERSION does not match versionName $APP_VERSION"
+            exit 1
+          fi
+          echo "✅ Tag matches versionName"
+
+      - name: Run lint
+        run: ./gradlew lint --no-daemon --stacktrace
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Build release AAB
+        run: ./gradlew bundleRelease --no-daemon --stacktrace
+
+      - name: Upload release AAB
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd6aab2f46ad3893633
+        with:
+          name: release-aab
+          path: app/build/outputs/bundle/release/*.aab
+          retention-days: 90
+
+      - name: Upload mapping file
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd6aab2f46ad3893633
+        with:
+          name: proguard-mapping
+          path: app/build/outputs/mapping/release/mapping.txt
+          retention-days: 90
+
+  create-release:
+    name: Create GitHub Release
+    needs: validate-version
+    runs-on: [self-hosted, linux, local]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          fetch-depth: 0
+
+      - name: Extract changelog for this version
+        id: changelog
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ -f CHANGELOG.md ]; then
+            RELEASE_NOTES=$(sed -n "/^## ${VERSION}/,/^## /{ /^## ${VERSION}/p; /^## /!p; }" CHANGELOG.md | head -200)
+          else
+            RELEASE_NOTES="See README.md for details."
+          fi
+          echo "$RELEASE_NOTES" > /tmp/release_notes.txt
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@718ea10b132b3b2eba29c1007bb80653f286566b
+        with:
+          name: "Vocab Quest v${{ steps.changelog.outputs.version }}"
+          body_path: /tmp/release_notes.txt
+          draft: false
+          prerelease: ${{ contains(steps.changelog.outputs.version, '-') }}
+          generate_release_notes: false

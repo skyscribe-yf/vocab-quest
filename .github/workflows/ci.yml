@@ -1,0 +1,181 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+# Cancel in-progress runs for the same branch/PR when a newer commit is pushed.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4096m -Dorg.gradle.daemon=false
+
+jobs:
+  fast-checks:
+    name: Fast Checks
+    runs-on: [self-hosted, linux, local]
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      android: ${{ steps.filter.outputs.android }}
+      infra: ${{ steps.filter.outputs.infra }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          clean: true
+
+      - id: duplicate
+        name: Check if tree was already tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "push" ]; then
+            echo "should_skip=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          TREE=$(git rev-parse HEAD^{tree})
+          echo "Current tree: $TREE"
+
+          SINCE=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          MATCHES=$(gh api \
+            -H "Accept: application/vnd.github+json" \
+            "/repos/${{ github.repository }}/actions/workflows/ci.yml/runs?status=success&per_page=100&created=>${SINCE}" \
+            --jq "[.workflow_runs[] | select(.head_commit.tree_id == \"$TREE\")] | length")
+
+          if [ "$MATCHES" -gt 0 ]; then
+            echo "should_skip=true" >> "$GITHUB_OUTPUT"
+            echo "Tree $TREE already tested successfully — skipping remaining steps."
+          else
+            echo "should_skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d
+        if: steps.duplicate.outputs.should_skip != 'true'
+        id: filter
+        with:
+          base: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}
+          ref: ${{ github.sha }}
+          filters: |
+            android:
+              - 'app/**'
+              - 'build.gradle.kts'
+              - 'settings.gradle.kts'
+              - 'gradle.properties'
+              - 'gradle/**'
+              - 'gradlew'
+              - 'gradlew.bat'
+              - 'local.properties'
+            infra:
+              - '.github/workflows/**'
+              - '.github/dependabot.yml'
+
+      - name: Validate Gradle wrapper
+        if: steps.duplicate.outputs.should_skip != 'true'
+        uses: gradle/actions/wrapper-validation@db19848a5fa40e39c2a472ab3c9c3b95507f6aa9
+
+      - name: Check Gradle wrapper SHA checksum
+        if: steps.duplicate.outputs.should_skip != 'true'
+        run: |
+          EXPECTED=$(grep 'distributionSha256Sum' gradle/wrapper/gradle-wrapper.properties | cut -d= -f2)
+          if [ -z "$EXPECTED" ]; then
+            echo "⚠️ No distributionSha256Sum in gradle-wrapper.properties"
+            exit 1
+          fi
+          echo "✅ Gradle wrapper checksum configured"
+
+  lint:
+    name: Android Lint
+    runs-on: [self-hosted, linux, local]
+    timeout-minutes: 20
+    needs: fast-checks
+    if: needs.fast-checks.outputs.android == 'true' || needs.fast-checks.outputs.infra == 'true'
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          clean: true
+
+      - uses: actions/setup-java@8df104d14af647d57c6b3c0e1d46e689a5cbe46e
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@db19848a5fa40e39c2a472ab3c9c3b95507f6aa9
+
+      - name: Run Android Lint
+        run: ./gradlew lint --no-daemon --stacktrace
+
+      - name: Upload lint results
+        if: failure()
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd6aab2f46ad3893633
+        with:
+          name: lint-reports
+          path: app/build/reports/lint-results-*.html
+
+  unit-tests:
+    name: Unit Tests
+    runs-on: [self-hosted, linux, local]
+    timeout-minutes: 20
+    needs: fast-checks
+    if: needs.fast-checks.outputs.android == 'true' || needs.fast-checks.outputs.infra == 'true'
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          clean: true
+
+      - uses: actions/setup-java@8df104d14af647d57c6b3c0e1d46e689a5cbe46e
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@db19848a5fa40e39c2a472ab3c9c3b95507f6aa9
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd6aab2f46ad3893633
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/
+
+  build:
+    name: Build Debug APK
+    runs-on: [self-hosted, linux, local]
+    timeout-minutes: 20
+    needs: fast-checks
+    if: needs.fast-checks.outputs.android == 'true' || needs.fast-checks.outputs.infra == 'true'
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          clean: true
+
+      - uses: actions/setup-java@8df104d14af647d57c6b3c0e1d46e689a5cbe46e
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@db19848a5fa40e39c2a472ab3c9c3b95507f6aa9
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd6aab2f46ad3893633
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 7

@@ -1,0 +1,43 @@
+name: Nightly Coverage
+
+on:
+  schedule:
+    # 18:00 UTC = 2:00 AM CST next day — runs overnight when no PR activity
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4096m -Dorg.gradle.daemon=false
+
+jobs:
+  coverage:
+    name: Test Coverage
+    runs-on: [self-hosted, linux, local]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          clean: true
+
+      - uses: actions/setup-java@8df104d14af647d57c6b3c0e1d46e689a5cbe46e
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@db19848a5fa40e39c2a472ab3c9c3b95507f6aa9
+
+      - name: Run unit tests with coverage
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd6aab2f46ad3893633
+        with:
+          name: nightly-test-reports
+          path: |
+            app/build/reports/tests/
+            app/build/reports/lint-results-*.html
+          retention-days: 30
