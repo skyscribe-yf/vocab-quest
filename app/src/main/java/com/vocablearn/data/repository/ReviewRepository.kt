@@ -8,6 +8,7 @@ import com.vocablearn.data.local.ReviewLogDao
 import com.vocablearn.data.local.ReviewLogEntity
 import com.vocablearn.data.local.UserWordProgressEntity
 import com.vocablearn.data.local.WordWithProgress
+import com.vocablearn.domain.Badge
 import com.vocablearn.domain.NextStep
 import com.vocablearn.domain.NextStepRecommender
 import com.vocablearn.domain.ReviewGrade
@@ -16,6 +17,9 @@ import com.vocablearn.domain.Xp
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
+
+data class ReviewResult(val xpEarned: Long, val unlockedBadge: Badge?)
+data class SessionResult(val bonusXp: Long, val unlockedBadge: Badge?)
 
 @Singleton
 class ReviewRepository @Inject constructor(
@@ -49,7 +53,7 @@ class ReviewRepository @Inject constructor(
         (totalWords - learnedCount(userId)).coerceAtLeast(0)
 
     /** Submit one review grade; persists SM-2 state, logs the review, awards XP, and unlocks achievements. */
-    suspend fun submitReview(userId: Long, word: WordWithProgress, grade: ReviewGrade): Long {
+    suspend fun submitReview(userId: Long, word: WordWithProgress, grade: ReviewGrade): ReviewResult {
         val now = System.currentTimeMillis()
         val current = if (word.state == UserWordProgressEntity.STATE_NEW && word.repetitions == 0) null
                       else progressDao.get(userId, word.wordId)
@@ -60,23 +64,30 @@ class ReviewRepository @Inject constructor(
         val isNew = current == null
         val xp = Xp.forGrade(grade, isNew)
         userRepo.addXp(userId, xp)
-        return xp
+
+        // Check badge unlocks
+        val badge: Badge? = checkBadgeUnlocks(userId)
+        return ReviewResult(xp, badge)
     }
 
-    /** End-of-session bonus + streak touch. Returns total bonus XP (0 if no bonus). */
-    suspend fun finishSession(userId: Long, allCorrect: Boolean): Long {
+    /** End-of-session bonus + streak touch. Returns total bonus XP and any newly unlocked badge. */
+    suspend fun finishSession(userId: Long, allCorrect: Boolean): SessionResult {
         var bonus = 0L
+        var badge: Badge? = null
         if (allCorrect) {
             bonus += Xp.PERFECT_SESSION
-            unlockAchievement(userId, "perfect_session")
+            if (unlockAchievement(userId, Badge.PERFECT_DAY.key)) badge = Badge.PERFECT_DAY
         }
         val streak = userRepo.touchStreak(userId)
         if (streak > 1) {
             bonus += Xp.STREAK_DAY_BONUS
-            unlockAchievement(userId, "streak_${streak}")
         }
+        // Check streak badges (highest tier first)
+        if (streak >= 30 && unlockAchievement(userId, Badge.UNSTOPPABLE.key) && badge == null) badge = Badge.UNSTOPPABLE
+        if (streak >= 7 && unlockAchievement(userId, Badge.ON_FIRE.key) && badge == null) badge = Badge.ON_FIRE
+        if (streak >= 3 && unlockAchievement(userId, Badge.HOT_STREAK.key) && badge == null) badge = Badge.HOT_STREAK
         if (bonus > 0) userRepo.addXp(userId, bonus)
-        return bonus
+        return SessionResult(bonus, badge)
     }
 
     suspend fun unlockAchievement(userId: Long, key: String): Boolean {
@@ -96,7 +107,28 @@ class ReviewRepository @Inject constructor(
         val due = dueCount(userId)
         val learned = learnedCount(userId)
         val newAvailable = (totalWords - learned).coerceAtLeast(0)
-        return NextStepRecommender.recommend(due, newAvailable, nextDueAt(userId), System.currentTimeMillis())
+        val atRisk = isStreakAtRisk(userId)
+        return NextStepRecommender.recommend(due, newAvailable, nextDueAt(userId), System.currentTimeMillis(), atRisk)
+    }
+
+    private suspend fun checkBadgeUnlocks(userId: Long): Badge? {
+        val user = userRepo.get(userId) ?: return null
+        val totalReviews = reviewLogDao.countSince(userId, 0) // all-time
+        if (totalReviews == 1 && unlockAchievement(userId, Badge.FIRST_STEPS.key)) return Badge.FIRST_STEPS
+
+        val learned = progressDao.learnedCount(userId)
+        if (learned >= 50 && unlockAchievement(userId, Badge.COLLECTOR.key)) return Badge.COLLECTOR
+
+        if (user.totalXp >= 1000 && unlockAchievement(userId, Badge.CENTURION.key)) return Badge.CENTURION
+
+        return null
+    }
+
+    private suspend fun isStreakAtRisk(userId: Long): Boolean {
+        val user = userRepo.get(userId) ?: return false
+        if (user.streakDays == 0) return false
+        val today = UserRepository.todayEpochDay()
+        return user.lastStreakDay < today
     }
 
     private fun startOfTodayMs(): Long {

@@ -9,7 +9,7 @@ data class NextStep(
     /** Lower = higher priority. Drives dashboard ordering. */
     val priority: Int,
 ) {
-    enum class Action { REVIEW_DUE, LEARN_NEW, ALL_CAUGHT_UP, EXPLORE }
+    enum class Action { REVIEW_DUE, LEARN_NEW, ALL_CAUGHT_UP, EXPLORE, STREAK_AT_RISK }
 }
 
 object NextStepRecommender {
@@ -17,14 +17,16 @@ object NextStepRecommender {
     /**
      * Decide what the learner should do next. Priority order:
      *  1. Due reviews protect the streak and the forgetting curve — always first.
-     *  2. New words grow the known pool once reviews are clear.
-     *  3. Otherwise the learner is ahead of schedule — suggest exploration.
+     *  2. Streak at risk takes priority over learning new words.
+     *  3. New words grow the known pool once reviews are clear.
+     *  4. Otherwise the learner is ahead of schedule — suggest exploration.
      */
     fun recommend(
         dueReviews: Int,
         newAvailable: Int,
         nextDueAt: Long?,
         now: Long,
+        isStreakAtRisk: Boolean = false,
     ): NextStep {
         if (dueReviews > 0) {
             return NextStep(
@@ -32,6 +34,16 @@ object NextStepRecommender {
                 title = "Review $dueReviews ${plural(dueReviews, "word", "words")}",
                 detail = "Keep your streak alive — these are due now.",
                 count = dueReviews,
+                priority = 0,
+            )
+        }
+        if (isStreakAtRisk) {
+            val newCount = minOf(newAvailable, 10)
+            return NextStep(
+                action = NextStep.Action.STREAK_AT_RISK,
+                title = "Streak at risk! 🔥",
+                detail = "Review any word before midnight to keep your ${newCount}-day streak.",
+                count = newCount,
                 priority = 0,
             )
         }

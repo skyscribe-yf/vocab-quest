@@ -51,4 +51,4 @@ backups/*.json
 
 # Build logs
 build.log
-test.log
+test.log.pi-implementer.lock
