@@ -1,0 +1,155 @@
+package com.vocablearn.ui.learn
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocablearn.ui.components.WordSpeaker
+import com.vocablearn.ui.theme.RewardPalette
+
+@Composable
+fun LearnScreen(
+    userId: Long,
+    contentPadding: PaddingValues,
+    onDone: () -> Unit,
+    viewModel: LearnViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(userId) { viewModel.start(userId) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val speaker = androidx.compose.runtime.remember { WordSpeaker(context) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { speaker.shutdown() } }
+
+    Box(Modifier.fillMaxSize().padding(contentPadding).padding(20.dp)) {
+        if (state.loading) {
+            Text("Loading your quest…", Modifier.align(Alignment.Center))
+            return@Box
+        }
+        Column(
+            Modifier.fillMaxSize().align(Alignment.Center).widthIn(max = 640.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            if (state.phase != LearnPhase.DONE) {
+                LinearProgressIndicator(
+                    progress = { (state.index + 1f) / state.total.coerceAtLeast(1) },
+                    modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50)),
+                    color = RewardPalette.gold,
+                )
+                Text("Word ${state.index + 1} of ${state.total}", style = MaterialTheme.typography.labelMedium)
+            }
+
+            when (state.phase) {
+                LearnPhase.DONE -> DoneView(state, onDone)
+                LearnPhase.INTRO -> state.word?.let { word -> IntroCard(word.text, word.phonetic, word.partOfSpeech, word.definition, word.example, word.exampleTranslation, speaker, onStartQuiz = viewModel::beginQuiz) }
+                LearnPhase.QUIZ -> state.word?.let { word -> QuizCard(word.text, state.options, viewModel::answer) }
+                LearnPhase.RESULT -> ResultView(state, viewModel::next)
+            }
+        }
+    }
+}
+
+@Composable
+private fun IntroCard(text: String, phonetic: String, pos: String, definition: String, example: String, exampleTr: String, speaker: WordSpeaker, onStartQuiz: () -> Unit) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(4.dp)) {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+                Text("  🔊", fontSize = 28.sp, modifier = Modifier.clickable { speaker.speak(text) })
+            }
+            Text("$pos  $phonetic", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            Text(definition, style = MaterialTheme.typography.titleMedium)
+            if (example.isNotBlank()) {
+                Text("\"$example\"", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (exampleTr.isNotBlank()) Text(exampleTr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Spacer(Modifier.height(4.dp))
+            Button(onClick = onStartQuiz, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = RewardPalette.grape)) {
+                Text("Got it — quiz me! 🎯", color = Color.White, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuizCard(word: String, options: List<String>, onAnswer: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+            Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("What does this word mean?", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Spacer(Modifier.height(8.dp))
+                Text(word, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+        }
+        options.forEach { option ->
+            Button(
+                onClick = { onAnswer(option) },
+                modifier = Modifier.fillMaxWidth().height(64.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface),
+            ) { Text(option, textAlign = TextAlign.Center) }
+        }
+    }
+}
+
+@Composable
+private fun ResultView(state: LearnUiState, onNext: () -> Unit) {
+    val (emoji, msg, color) = if (state.correct) Triple("🎉", "Correct! +${state.xpThisSession} XP this session", RewardPalette.grass) else Triple("💪", "Not yet — we'll see it again soon.", RewardPalette.coral)
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        AnimatedVisibility(state.phase == LearnPhase.RESULT, enter = scaleIn() + fadeIn()) {
+            Box(Modifier.clip(RoundedCornerShape(28.dp)).background(Brush.verticalGradient(listOf(color, MaterialTheme.colorScheme.background))).padding(28.dp), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(emoji, fontSize = 64.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text(msg, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(16.dp))
+                    Button(onClick = onNext, colors = ButtonDefaults.buttonColors(containerColor = color)) { Text("Next →", color = Color.White, fontWeight = FontWeight.Bold) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DoneView(state: LearnUiState, onDone: () -> Unit) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("🏆", fontSize = 80.sp)
+        Text(state.finishedMessage, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        if (state.sessionBonus > 0) Text("Bonus: +${state.sessionBonus} XP 🌟", style = MaterialTheme.typography.titleMedium, color = RewardPalette.gold)
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = onDone, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("Back home", color = Color.White, fontWeight = FontWeight.Bold) }
+    }
+}

@@ -1,0 +1,63 @@
+package com.vocablearn.ui.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.vocablearn.data.local.DayCount
+import com.vocablearn.data.local.UserEntity
+import com.vocablearn.data.repository.ReviewRepository
+import com.vocablearn.data.repository.UserRepository
+import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.domain.NextStep
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+data class HomeUiState(
+    val loading: Boolean = true,
+    val user: UserEntity? = null,
+    val nextStep: NextStep? = null,
+    val dueToday: Int = 0,
+    val learned: Int = 0,
+    val mastered: Int = 0,
+    val totalWords: Int = 0,
+    val todayReviews: Int = 0,
+    val todayCorrect: Int = 0,
+    val forecast: List<DayCount> = emptyList(),
+)
+
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    private val userRepo: UserRepository,
+    private val reviewRepo: ReviewRepository,
+    private val wordRepo: WordRepository,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(HomeUiState(loading = true))
+    val state: StateFlow<HomeUiState> = _state.asStateFlow()
+
+    fun load(userId: Long) {
+        viewModelScope.launch {
+            userRepo.observeUser(userId).collect { user ->
+                val total = wordRepo.totalWords()
+                val next = reviewRepo.recommendNext(userId, total)
+                _state.value = HomeUiState(
+                    loading = false,
+                    user = user,
+                    nextStep = next,
+                    dueToday = reviewRepo.dueCount(userId),
+                    learned = reviewRepo.learnedCount(userId),
+                    mastered = reviewRepo.masteredCount(userId),
+                    totalWords = total,
+                    todayReviews = reviewRepo.todayReviews(userId),
+                    todayCorrect = reviewRepo.todayCorrect(userId),
+                    forecast = reviewRepo.dueForecast(userId, 14),
+                )
+            }
+        }
+    }
+}

@@ -1,0 +1,128 @@
+package com.vocablearn.ui.login
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocablearn.data.local.UserEntity
+import com.vocablearn.data.repository.UserRepository
+import com.vocablearn.ui.RootViewModel
+import com.vocablearn.ui.theme.RewardPalette
+
+/**
+ * Full-screen welcome / user picker. Every learner on the device is listed as a tappable avatar;
+ * a new learner can type a name to join. No passwords — this is a shared family tablet, not auth.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun LoginScreen(
+    loginViewModel: LoginViewModel = hiltViewModel(),
+    rootViewModel: RootViewModel = hiltViewModel(),
+) {
+    val users by loginViewModel.users.collectAsStateWithLifecycle()
+    var newName by remember { mutableStateOf("") }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.background))),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp)
+                .widthIn(max = 600.dp)
+                .align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text("🦊", fontSize = 72.sp)
+            Spacer(Modifier.height(8.dp))
+            Text("Vocab Quest", style = MaterialTheme.typography.displaySmall, color = Color.White, fontWeight = FontWeight.Bold)
+            Text("Learn words. Earn stars. Build your streak.", color = Color.White.copy(alpha = 0.9f), textAlign = TextAlign.Center)
+            Spacer(Modifier.height(28.dp))
+
+            if (users.isNotEmpty()) {
+                Text("Who's learning today?", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Spacer(Modifier.height(12.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    users.forEach { user -> UserAvatar(user) { loginViewModel.signIn(user, rootViewModel) } }
+                }
+                Spacer(Modifier.height(24.dp))
+                Text("— or add a new learner —", color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelMedium)
+            } else {
+                Text("Add your first learner to begin!", color = Color.White, style = MaterialTheme.typography.titleMedium)
+            }
+            Spacer(Modifier.height(16.dp))
+
+            OutlinedTextField(
+                value = newName,
+                onValueChange = { newName = it },
+                label = { Text("Learner name", color = Color.White) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(12.dp))
+            Button(
+                onClick = { loginViewModel.createUser(newName, rootViewModel) },
+                enabled = newName.isNotBlank(),
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Start the Quest ✨", fontWeight = FontWeight.Bold) }
+        }
+    }
+}
+
+@Composable
+private fun UserAvatar(user: UserEntity, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(2.dp, RewardPalette.gold, RoundedCornerShape(24.dp))
+            .clickable(onClick = onClick)
+            .padding(16.dp)
+            .size(width = 110.dp, height = 120.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(UserRepository.avatarFor(user.avatarSeed), fontSize = 48.sp)
+        Spacer(Modifier.height(6.dp))
+        Text(user.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text("⭐ ${user.totalXp}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

@@ -1,0 +1,194 @@
+package com.vocablearn.ui.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocablearn.domain.NextStep
+import com.vocablearn.ui.components.StreakFlame
+import com.vocablearn.ui.components.StatCard
+import com.vocablearn.ui.components.XpBar
+import com.vocablearn.ui.theme.RewardPalette
+
+@Composable
+fun HomeScreen(
+    userId: Long,
+    contentPadding: PaddingValues,
+    onLearn: () -> Unit,
+    onReview: () -> Unit,
+    onExplore: () -> Unit,
+    onOpenWord: (Long) -> Unit,
+    viewModel: HomeViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(userId) { viewModel.load(userId) }
+
+    val next = state.nextStep
+    val user = state.user
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            horizontal = 20.dp,
+            vertical = 16.dp + contentPadding.calculateTopPadding(),
+        ),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            Column(modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("Hi ${user?.name ?: ""}!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    if (user != null) StreakFlame(user.streakDays)
+                }
+                Spacer(Modifier.height(12.dp))
+                XpBar(user?.totalXp ?: 0L, Modifier.fillMaxWidth())
+            }
+        }
+
+        // The forgetting-curve recommendation — the heart of "what should I learn next".
+        if (next != null) {
+            item {
+                NextStepCard(next = next, onLearn = onLearn, onReview = onReview, onExplore = onExplore)
+            }
+        }
+
+        item {
+            Row(Modifier.fillMaxWidth().widthIn(max = 720.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatCard("Due now", state.dueToday.toString(), RewardPalette.coral, Modifier.weight(1f))
+                StatCard("Learned", state.learned.toString(), RewardPalette.sky, Modifier.weight(1f))
+                StatCard("Mastered", state.mastered.toString(), RewardPalette.grass, Modifier.weight(1f))
+            }
+        }
+
+        item {
+            Card(Modifier.fillMaxWidth().widthIn(max = 720.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                Column(Modifier.padding(20.dp)) {
+                    Text("Today", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
+                    Text("${state.todayCorrect} / ${state.todayReviews} reviews correct today")
+                    Spacer(Modifier.height(8.dp))
+                    Text("Upcoming reviews (forgetting curve forecast)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(8.dp))
+                    ForecastBars(forecast = state.forecast)
+                }
+            }
+        }
+
+        item {
+            Row(Modifier.fillMaxWidth().widthIn(max = 720.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                QuickAction("Learn", Icons.Filled.MenuBook, RewardPalette.sky, onLearn, Modifier.weight(1f))
+                QuickAction("Review", Icons.Filled.Repeat, RewardPalette.coral, onReview, Modifier.weight(1f))
+                QuickAction("Explore", Icons.Filled.Explore, RewardPalette.grape, onExplore, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun NextStepCard(next: NextStep, onLearn: () -> Unit, onReview: () -> Unit, onExplore: () -> Unit) {
+    val (action, colors) = when (next.action) {
+        NextStep.Action.REVIEW_DUE -> onReview to listOf(RewardPalette.coral, RewardPalette.gold)
+        NextStep.Action.LEARN_NEW -> onLearn to listOf(RewardPalette.sky, RewardPalette.grape)
+        NextStep.Action.ALL_CAUGHT_UP -> onExplore to listOf(RewardPalette.grass, RewardPalette.sky)
+        NextStep.Action.EXPLORE -> onExplore to listOf(RewardPalette.grape, RewardPalette.coral)
+    }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .widthIn(max = 720.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(Brush.horizontalGradient(colors))
+            .clickable(onClick = action)
+            .padding(24.dp),
+    ) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Color.White)
+                Spacer(Modifier.height(0.dp))
+                Text("  Recommended next", color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.labelLarge)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(next.title, color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(next.detail, color = Color.White.copy(alpha = 0.95f), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun QuickAction(label: String, icon: ImageVector, color: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.height(96.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = color),
+        shape = RoundedCornerShape(20.dp),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, contentDescription = label, tint = Color.White)
+            Spacer(Modifier.height(6.dp))
+            Text(label, color = Color.White, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+/** A tiny bar chart of upcoming review counts per day — the forgetting curve made visible. */
+@Composable
+private fun ForecastBars(forecast: List<com.vocablearn.data.local.DayCount>) {
+    if (forecast.isEmpty()) {
+        Text("Nothing due soon — you're ahead of the curve! 🎉", style = MaterialTheme.typography.bodyMedium)
+        return
+    }
+    val maxCount = forecast.maxOf { it.cnt }.coerceAtLeast(1)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        forecast.take(7).forEach { dc ->
+            val daysAway = dc.dayBucket - (System.currentTimeMillis() / 86_400_000L).toInt()
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text("+" + daysAway + "d", modifier = Modifier.widthIn(max = 44.dp), style = MaterialTheme.typography.labelSmall)
+                Box(
+                    Modifier
+                        .height(14.dp)
+                        .fillMaxWidth(dc.cnt.toFloat() / maxCount)
+                        .clip(RoundedCornerShape(50))
+                        .background(RewardPalette.sky),
+                )
+                Text("  ${dc.cnt}", style = MaterialTheme.typography.labelSmall)
+            }
+        }
+    }
+}

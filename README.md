@@ -1,0 +1,73 @@
+# Vocab Quest
+
+A gamified English vocabulary-learning app for kids, built for Android phones **and** tablets
+with Jetpack Compose. Children learn words through a quiz game, earn XP and badges, keep a daily
+streak, and follow a spaced-repetition (forgetting-curve) schedule that always tells them what to
+do next. Multiple learners share one device, each with their own progress. Add words by scanning
+real-world text with the camera, importing a CSV, or browsing the built-in library. Back up and
+restore everything to a single file.
+
+## Features
+
+1. **Full-screen, adaptive UI** — edge-to-edge; phones get a bottom nav bar, tablets get a side
+   navigation rail, driven by `WindowSizeClass`.
+2. **Gamified learning + rewards** — XP, levels, streaks, badges, celebration animations, a
+   4-choice quiz, and "perfect session" / streak bonuses.
+3. **Forgetting curve + "what next"** — an SM-2 spaced-repetition scheduler
+   (`domain/Sm2.kt`) drives per-word due dates; the home dashboard recommends the next action
+   (review due → learn new → explore) and shows a 14-day due-forecast chart.
+4. **Multi-user** — every learner on the device is a profile; the active user is stored in
+   DataStore and each has independent progress, XP, streak, and badges.
+5. **Scan & import** — CameraX + ML Kit on-device text recognition turns real-world text into
+   word candidates; CSV import accepts a `word,definition,...` file via the system file picker.
+6. **Backup & restore** — one JSON snapshot of the whole DB, exportable to a file and shareable
+   via FileProvider; restore replaces the DB.
+7. **Rich exploration** — search, browse by deck, word-of-the-day, and a full word detail screen
+   with pronunciation (platform TextToSpeech), examples, and tags.
+
+## Architecture
+
+Clean-ish layering in a single `:app` module (package `com.vocablearn`):
+
+```
+ui/         Compose screens + ViewModels + theme + navigation (presentation)
+domain/     SM-2 scheduler, XP rules, "what next" recommender (pure Kotlin)
+data/       Room entities/DAOs/db, repositories, CSV importer, backup, seed, session (data)
+di/         Hilt module
+```
+
+- **DI**: Hilt (`@HiltAndroidApp`, `@HiltViewModel`, `@InstallIn(SingletonComponent)`).
+- **State**: `StateFlow` in ViewModels, collected with `collectAsStateWithLifecycle()`.
+- **Persistence**: Room (`VocabDatabase`) + DataStore (active user session).
+- **Offline-first**: no backend; backup/restore is local JSON.
+
+## Build
+
+Requirements: Android SDK (compileSdk 35, minSdk 26), JDK 17.
+
+```bash
+./gradlew :app:assembleDebug
+```
+
+Install on a device/emulator:
+
+```bash
+./gradlew :app:installDebug
+```
+
+## CSV import format
+
+Required columns: `word`, `definition`. Optional: `phonetic`, `pos`, `example`,
+`exampleTranslation`, `tags`, `difficulty` (1–5). See `app/src/main/assets/sample_words.csv`.
+
+## Skills
+
+Android agent skills are vendored under `.agents/skills/` (copied from the Mind Shield project)
+and cover Compose, Material 3, adaptive layouts, Room, Hilt, CameraX/ML Kit, accessibility, and
+more. Load the relevant `SKILL.md` before touching each area.
+
+## Status
+
+Initial scaffold — all seven features have a working implementation. Future work: real Room
+migrations (flip `exportSchema` on + add `room.schemaLocation`), multi-module split, a dedicated
+review-reminder `WorkManager` job, screenshot/UI tests.

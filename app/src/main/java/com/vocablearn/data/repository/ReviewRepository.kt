@@ -1,0 +1,108 @@
+package com.vocablearn.data.repository
+
+import com.vocablearn.data.local.AchievementDao
+import com.vocablearn.data.local.AchievementEntity
+import com.vocablearn.data.local.DayCount
+import com.vocablearn.data.local.ProgressDao
+import com.vocablearn.data.local.ReviewLogDao
+import com.vocablearn.data.local.ReviewLogEntity
+import com.vocablearn.data.local.UserWordProgressEntity
+import com.vocablearn.data.local.WordWithProgress
+import com.vocablearn.domain.NextStep
+import com.vocablearn.domain.NextStepRecommender
+import com.vocablearn.domain.ReviewGrade
+import com.vocablearn.domain.Sm2
+import com.vocablearn.domain.Xp
+import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class ReviewRepository @Inject constructor(
+    private val progressDao: ProgressDao,
+    private val reviewLogDao: ReviewLogDao,
+    private val achievementDao: AchievementDao,
+    private val userRepo: UserRepository,
+) {
+    private val dayMs = 86_400_000L
+
+    fun observeProgress(userId: Long): Flow<List<UserWordProgressEntity>> = progressDao.observeAllForUser(userId)
+    fun observeAchievements(userId: Long): Flow<List<AchievementEntity>> = achievementDao.observeFor(userId)
+
+    suspend fun dueQueue(userId: Long, limit: Int = 20): List<WordWithProgress> =
+        progressDao.dueQueue(userId, System.currentTimeMillis(), limit)
+
+    suspend fun reviewQueue(userId: Long, limit: Int = 30): List<WordWithProgress> =
+        progressDao.reviewQueue(userId, System.currentTimeMillis(), limit)
+
+    suspend fun newQueue(userId: Long, limit: Int = 10): List<WordWithProgress> =
+        progressDao.newQueue(userId, limit)
+
+    suspend fun dueCount(userId: Long): Int = progressDao.dueCount(userId, System.currentTimeMillis())
+    suspend fun nextDueAt(userId: Long): Long? = progressDao.nextDueAt(userId, System.currentTimeMillis())
+    suspend fun dueForecast(userId: Long, days: Int = 14): List<DayCount> =
+        progressDao.dueForecast(userId, System.currentTimeMillis(), days)
+
+    suspend fun masteredCount(userId: Long): Int = progressDao.countByState(userId, UserWordProgressEntity.STATE_REVIEW)
+    suspend fun learnedCount(userId: Long): Int = progressDao.learnedCount(userId)
+    suspend fun newRemaining(totalWords: Int, userId: Long): Int =
+        (totalWords - learnedCount(userId)).coerceAtLeast(0)
+
+    /** Submit one review grade; persists SM-2 state, logs the review, awards XP, and unlocks achievements. */
+    suspend fun submitReview(userId: Long, word: WordWithProgress, grade: ReviewGrade): Long {
+        val now = System.currentTimeMillis()
+        val current = if (word.state == UserWordProgressEntity.STATE_NEW && word.repetitions == 0) null
+                      else progressDao.get(userId, word.wordId)
+        val updated = Sm2.schedule(current, userId, word.wordId, grade, now)
+        progressDao.upsert(updated)
+        reviewLogDao.insert(ReviewLogEntity(userId = userId, wordId = word.wordId, reviewedAt = now, grade = grade.quality, correct = grade.correct))
+
+        val isNew = current == null
+        val xp = Xp.forGrade(grade, isNew)
+        userRepo.addXp(userId, xp)
+        return xp
+    }
+
+    /** End-of-session bonus + streak touch. Returns total bonus XP (0 if no bonus). */
+    suspend fun finishSession(userId: Long, allCorrect: Boolean): Long {
+        var bonus = 0L
+        if (allCorrect) {
+            bonus += Xp.PERFECT_SESSION
+            unlockAchievement(userId, "perfect_session")
+        }
+        val streak = userRepo.touchStreak(userId)
+        if (streak > 1) {
+            bonus += Xp.STREAK_DAY_BONUS
+            unlockAchievement(userId, "streak_${streak}")
+        }
+        if (bonus > 0) userRepo.addXp(userId, bonus)
+        return bonus
+    }
+
+    suspend fun unlockAchievement(userId: Long, key: String): Boolean {
+        if (achievementDao.has(userId, key)) return false
+        achievementDao.unlock(AchievementEntity(userId = userId, key = key))
+        userRepo.addXp(userId, Xp.ACHIEVEMENT_UNLOCK)
+        return true
+    }
+
+    suspend fun achievementCount(userId: Long): Int = achievementDao.count(userId)
+    suspend fun todayReviews(userId: Long): Int = reviewLogDao.countSince(userId, startOfTodayMs())
+    suspend fun todayCorrect(userId: Long): Int = reviewLogDao.correctSince(userId, startOfTodayMs())
+    suspend fun resetProgress(userId: Long) = progressDao.resetForUser(userId)
+
+    /** The forgetting-curve-driven "what should I learn next" recommendation. */
+    suspend fun recommendNext(userId: Long, totalWords: Int): NextStep {
+        val due = dueCount(userId)
+        val learned = learnedCount(userId)
+        val newAvailable = (totalWords - learned).coerceAtLeast(0)
+        return NextStepRecommender.recommend(due, newAvailable, nextDueAt(userId), System.currentTimeMillis())
+    }
+
+    private fun startOfTodayMs(): Long {
+        val cal = java.util.Calendar.getInstance()
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 0); cal.set(java.util.Calendar.MINUTE, 0)
+        cal.set(java.util.Calendar.SECOND, 0); cal.set(java.util.Calendar.MILLISECOND, 0)
+        return cal.timeInMillis
+    }
+}
