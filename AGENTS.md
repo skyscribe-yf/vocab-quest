@@ -26,7 +26,8 @@ Single `:app` module, package `com.vocablearn`. Dependencies flow inward: `ui` �
 
 - `domain/` — pure Kotlin, **no Android imports**: `Sm2.kt` (SM-2 scheduler + the `Xp` reward
   object), `NextStepRecommender.kt` (forgetting-curve-driven "what should I learn next"),
-  `Badge.kt` (badge enum + `fromKey` lookup).
+  `Badge.kt` (badge enum + `fromKey` lookup), and `practice/` (mode selection, question
+  factory, typed-answer checking, grade mapping).
 - `data/` — Room (`local/`: `Entities.kt`, `Daos.kt`, `VocabDatabase.kt`), repositories
   (`repository/`: `Word`, `Review`, `User`), CSV import (`csv/CsvImporter.kt`), backup
   (`backup/BackupRepository.kt`), seed data (`seed/SeedData.kt`), `SessionManager.kt`
@@ -94,5 +95,7 @@ live in `app/src/main/assets/`.
 - Review-reminder `WorkManager` job is wired (worker factory) but not yet scheduled.
 - `WordRepository.wordOfTheDay` uses a prime multiplier to keep `ORDER BY` stable-ish
   (`// ponytail:`) — replace with a deterministic daily pick if reproducibility matters.
-- Unit tests cover pure domain logic only (Sm2, Xp, NextStepRecommender); no
-  screenshot / instrumented UI tests yet.
+- Mode-weighted XP for production modes is intentionally deferred; all practice modes map to
+  existing `ReviewGrade` and current `Xp.forGrade` values (`// ponytail:` upgrade path).
+- Unit tests cover pure domain logic only (Sm2, Xp, NextStepRecommender, DailyGoal, practice);
+  no screenshot / instrumented UI tests yet.
