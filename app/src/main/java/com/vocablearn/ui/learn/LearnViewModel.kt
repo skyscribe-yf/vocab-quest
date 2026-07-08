@@ -2,9 +2,16 @@ package com.vocablearn.ui.learn
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.WordWithProgress
 import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.data.repository.toCard
+import com.vocablearn.domain.practice.AnswerCheck
+import com.vocablearn.domain.practice.PracticeGrading
+import com.vocablearn.domain.practice.PracticeModeSelector
+import com.vocablearn.domain.practice.PracticeQuestion
+import com.vocablearn.domain.practice.PracticeQuestionFactory
 import com.vocablearn.domain.ReviewGrade
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,7 +19,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.random.Random
 
 enum class LearnPhase { INTRO, QUIZ, RESULT, DONE }
 
@@ -22,9 +28,9 @@ data class LearnUiState(
     val index: Int = 0,
     val total: Int = 0,
     val word: WordWithProgress? = null,
-    val options: List<String> = emptyList(),
-    val selectedOption: String? = null,
+    val question: PracticeQuestion? = null,
     val correct: Boolean = false,
+    val correctAnswer: String = "",
     val xpThisSession: Long = 0,
     val correctCount: Int = 0,
     val sessionBonus: Long = 0,
@@ -39,6 +45,7 @@ data class LearnUiState(
 class LearnViewModel @Inject constructor(
     private val reviewRepo: ReviewRepository,
     private val wordRepo: WordRepository,
+    private val settings: SettingsManager,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LearnUiState())
@@ -61,27 +68,50 @@ class LearnViewModel @Inject constructor(
 
     private suspend fun showCard(i: Int) {
         val card = queue[i]
-        val distractors = wordRepo.search("", 40)
-            .map { it.definition }.filter { it.isNotBlank() && it != card.definition }
-            .distinct().shuffled(Random).take(3)
-        val options = (distractors + card.definition).shuffled(Random)
-        _state.value = LearnUiState(loading = false, phase = LearnPhase.INTRO, index = i, total = queue.size, word = card, options = options)
+        val style = settings.practiceStyleNow(userId)
+        val hasCloze = card.example.contains(card.text, ignoreCase = true)
+        val mode = PracticeModeSelector.select(style, card.repetitions, hasCloze)
+        val pool = wordRepo.distractorPool(card.wordId, 40)
+        val question = PracticeQuestionFactory.build(card.toCard(), pool, mode)
+        _state.value = LearnUiState(
+            loading = false,
+            phase = LearnPhase.INTRO,
+            index = i,
+            total = queue.size,
+            word = card,
+            question = question,
+            xpThisSession = _state.value.xpThisSession,
+            correctCount = _state.value.correctCount,
+        )
     }
 
     fun beginQuiz() { _state.value = _state.value.copy(phase = LearnPhase.QUIZ) }
 
-    fun answer(option: String) {
+    fun answerChoice(option: String) {
+        val question = _state.value.question ?: return
+        val correct = option == question.answer
+        val grade = PracticeGrading.gradeForChoice(correct)
+        gradeAnswer(correct, grade, question.answer)
+    }
+
+    fun answerText(text: String) {
+        val question = _state.value.question ?: return
+        val match = AnswerCheck.match(text, question.answer)
+        val grade = PracticeGrading.gradeFor(match)
+        gradeAnswer(match != AnswerCheck.Match.WRONG, grade, question.answer)
+    }
+
+    private fun gradeAnswer(correct: Boolean, grade: ReviewGrade, answer: String) {
         val card = queue[_state.value.index]
-        val correct = option == card.definition
-        if (!correct) allCorrect = false
+        if (!grade.correct) allCorrect = false
         viewModelScope.launch {
-            val result = reviewRepo.submitReview(userId, card, if (correct) ReviewGrade.GOOD else ReviewGrade.AGAIN)
+            val result = reviewRepo.submitReview(userId, card, grade)
             _state.value = _state.value.copy(
                 phase = LearnPhase.RESULT,
-                selectedOption = option,
                 correct = correct,
+                correctAnswer = answer,
                 xpThisSession = _state.value.xpThisSession + result.xpEarned,
-                correctCount = _state.value.correctCount + (if (correct) 1 else 0),
+                correctCount = _state.value.correctCount + if (correct) 1 else 0,
             )
         }
     }

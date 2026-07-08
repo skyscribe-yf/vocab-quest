@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocablearn.ui.components.practice.PracticeQuestionView
 import com.vocablearn.ui.components.WordSpeaker
 import com.vocablearn.ui.theme.RewardPalette
 
@@ -75,7 +76,14 @@ fun LearnScreen(
             when (state.phase) {
                 LearnPhase.DONE -> DoneView(state, onDone)
                 LearnPhase.INTRO -> state.word?.let { word -> IntroCard(word.text, word.phonetic, word.partOfSpeech, word.definition, word.example, word.exampleTranslation, speaker, onStartQuiz = viewModel::beginQuiz) }
-                LearnPhase.QUIZ -> state.word?.let { word -> QuizCard(word.text, state.options, viewModel::answer) }
+                LearnPhase.QUIZ -> state.question?.let { question ->
+                    PracticeQuestionView(
+                        question = question,
+                        speaker = speaker,
+                        onChoice = viewModel::answerChoice,
+                        onSubmitText = viewModel::answerText,
+                    )
+                }
                 LearnPhase.RESULT -> ResultView(state, viewModel::next)
             }
         }
@@ -105,27 +113,6 @@ private fun IntroCard(text: String, phonetic: String, pos: String, definition: S
 }
 
 @Composable
-private fun QuizCard(word: String, options: List<String>, onAnswer: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-            Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("What does this word mean?", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Spacer(Modifier.height(8.dp))
-                Text(word, style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-            }
-        }
-        options.forEach { option ->
-            Button(
-                onClick = { onAnswer(option) },
-                modifier = Modifier.fillMaxWidth().height(64.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface),
-            ) { Text(option, textAlign = TextAlign.Center) }
-        }
-    }
-}
-
-@Composable
 private fun ResultView(state: LearnUiState, onNext: () -> Unit) {
     val (emoji, msg, color) = if (state.correct) Triple("🎉", "Correct! +${state.xpThisSession} XP this session", RewardPalette.grass) else Triple("💪", "Not yet — we'll see it again soon.", RewardPalette.coral)
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -135,6 +122,14 @@ private fun ResultView(state: LearnUiState, onNext: () -> Unit) {
                     Text(emoji, fontSize = 64.sp)
                     Spacer(Modifier.height(8.dp))
                     Text(msg, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    if (!state.correct && state.correctAnswer.isNotBlank()) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "Answer: ${state.correctAnswer}",
+                            style = MaterialTheme.typography.bodyLarge,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                     Spacer(Modifier.height(16.dp))
                     Button(onClick = onNext, colors = ButtonDefaults.buttonColors(containerColor = color)) { Text("Next →", color = Color.White, fontWeight = FontWeight.Bold) }
                 }

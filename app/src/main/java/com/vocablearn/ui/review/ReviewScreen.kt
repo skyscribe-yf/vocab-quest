@@ -1,11 +1,9 @@
 package com.vocablearn.ui.review
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,8 +13,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,8 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.ui.components.WordSpeaker
+import com.vocablearn.ui.components.practice.PracticeQuestionView
 import com.vocablearn.ui.theme.RewardPalette
 
 @Composable
@@ -71,48 +67,26 @@ fun ReviewScreen(
             }
 
             when (state.phase) {
-                ReviewPhase.SHOW -> state.word?.let { word ->
-                    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(4.dp)) {
-                        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(word.text, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-                                Text("  🔊", fontSize = 28.sp, modifier = Modifier.clickable { speaker.speak(word.text) })
-                            }
-                            if (word.phonetic.isNotBlank()) Text(word.phonetic, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-                            Spacer(Modifier.height(4.dp))
-                            Button(onClick = viewModel::reveal, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = RewardPalette.grape)) {
-                                Text("Show answer", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-                }
-                ReviewPhase.REVEAL -> state.word?.let { word ->
-                    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(4.dp)) {
-                        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(word.text, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-                                Text("  🔊", fontSize = 28.sp, modifier = Modifier.clickable { speaker.speak(word.text) })
-                            }
-                            if (word.phonetic.isNotBlank()) Text(word.phonetic, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-                            Text(word.definition, style = MaterialTheme.typography.titleMedium)
-                            if (word.example.isNotBlank()) {
-                                Text("\"${word.example}\"", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                if (word.exampleTranslation.isNotBlank()) Text(word.exampleTranslation, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GradeButton("Again", ReviewGrade.AGAIN, RewardPalette.coral, viewModel)
-                        GradeButton("Hard", ReviewGrade.HARD, RewardPalette.gold, viewModel)
-                        GradeButton("Good", ReviewGrade.GOOD, RewardPalette.grass, viewModel)
-                        GradeButton("Easy", ReviewGrade.EASY, RewardPalette.sky, viewModel)
-                    }
+                ReviewPhase.QUESTION -> state.question?.let { question ->
+                    PracticeQuestionView(
+                        question = question,
+                        speaker = speaker,
+                        onChoice = viewModel::answerChoice,
+                        onSubmitText = viewModel::answerText,
+                    )
                 }
                 ReviewPhase.GRADED -> {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(state.lastGrade?.label ?: "", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                         Text("+${state.lastXp} XP", style = MaterialTheme.typography.titleMedium, color = RewardPalette.gold)
                         Text(state.lastHint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (!state.lastCorrect && state.correctAnswer.isNotBlank()) {
+                            Text(
+                                "Answer: ${state.correctAnswer}",
+                                style = MaterialTheme.typography.bodyLarge,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                         Spacer(Modifier.height(8.dp))
                         Button(onClick = viewModel::next, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
                             Text("Next →", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold)
@@ -133,14 +107,4 @@ fun ReviewScreen(
             }
         }
     }
-}
-
-@Composable
-private fun androidx.compose.foundation.layout.RowScope.GradeButton(label: String, grade: ReviewGrade, color: androidx.compose.ui.graphics.Color, viewModel: ReviewViewModel) {
-    Button(
-        onClick = { viewModel.grade(grade) },
-        modifier = Modifier.weight(1f).height(56.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = color),
-    ) { Text(label, color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
 }
