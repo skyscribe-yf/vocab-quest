@@ -107,7 +107,7 @@ jobs:
         with:
           clean: true
 
-      - uses: actions/setup-java@8df104d14af647d57c6b3c0e1d46e689a5cbe46e
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00
         with:
           distribution: temurin
           java-version: 17
@@ -119,7 +119,7 @@ jobs:
 
       - name: Upload lint results
         if: failure()
-        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd6aab2f46ad3893633
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: lint-reports
           path: app/build/reports/lint-results-*.html
@@ -135,7 +135,7 @@ jobs:
         with:
           clean: true
 
-      - uses: actions/setup-java@8df104d14af647d57c6b3c0e1d46e689a5cbe46e
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00
         with:
           distribution: temurin
           java-version: 17
@@ -147,7 +147,7 @@ jobs:
 
       - name: Upload test reports
         if: failure()
-        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd6aab2f46ad3893633
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: unit-test-reports
           path: app/build/reports/tests/
@@ -163,7 +163,7 @@ jobs:
         with:
           clean: true
 
-      - uses: actions/setup-java@8df104d14af647d57c6b3c0e1d46e689a5cbe46e
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00
         with:
           distribution: temurin
           java-version: 17
@@ -174,7 +174,7 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload debug APK
-        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd6aab2f46ad3893633
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: debug-apk
           path: app/build/outputs/apk/debug/*.apk
