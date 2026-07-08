@@ -2,6 +2,7 @@ package com.vocablearn.di
 
 import android.content.Context
 import androidx.room.Room
+import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.SessionManager
 import com.vocablearn.data.local.AchievementDao
 import com.vocablearn.data.local.DeckDao
@@ -36,4 +37,7 @@ object AppModule {
 
     @Provides @Singleton
     fun provideSessionManager(@ApplicationContext context: Context): SessionManager = SessionManager(context)
+
+    @Provides @Singleton
+    fun provideSettingsManager(@ApplicationContext context: Context): SettingsManager = SettingsManager(context)
 }

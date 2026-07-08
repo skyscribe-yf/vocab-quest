@@ -97,6 +97,7 @@ class LearnViewModel @Inject constructor(
             val msg = buildString {
                 append("Session complete! ⭐ ${_state.value.xpThisSession + result.bonusXp} XP earned.")
                 result.unlockedBadge?.let { append("\n🏆 Badge: ${it.label}!") }
+                if (result.dailyGoalMet) append("\n🎯 Daily goal complete! +${com.vocablearn.domain.Xp.DAILY_GOAL_BONUS} XP")
             }
             _state.value = _state.value.copy(
                 phase = LearnPhase.DONE,

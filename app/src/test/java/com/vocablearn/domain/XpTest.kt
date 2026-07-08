@@ -36,4 +36,9 @@ class XpTest {
     fun `review AGAIN earns 1 XP`() {
         assertEquals(1L, Xp.forGrade(ReviewGrade.AGAIN, isNew = false))
     }
+
+    @Test
+    fun `daily goal bonus is 20 XP`() {
+        assertEquals(20L, Xp.DAILY_GOAL_BONUS)
+    }
 }

@@ -93,6 +93,7 @@ class ReviewViewModel @Inject constructor(
             val msg = buildString {
                 append("Review done! ⭐ ${_state.value.xpThisSession + result.bonusXp} XP earned.")
                 result.unlockedBadge?.let { append("\n🏆 Badge unlocked: ${it.label}!") }
+                if (result.dailyGoalMet) append("\n🎯 Daily goal complete! +${com.vocablearn.domain.Xp.DAILY_GOAL_BONUS} XP")
             }
             _state.value = _state.value.copy(
                 phase = ReviewPhase.DONE,

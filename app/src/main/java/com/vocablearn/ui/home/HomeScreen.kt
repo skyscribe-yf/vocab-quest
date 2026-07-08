@@ -50,6 +50,7 @@ import com.vocablearn.domain.Badge
 import com.vocablearn.domain.NextStep
 import com.vocablearn.ui.components.BadgeUnlockScreen
 import com.vocablearn.ui.components.ConfettiOverlay
+import com.vocablearn.ui.components.DailyGoalRing
 import com.vocablearn.ui.components.StreakFlame
 import com.vocablearn.ui.components.StatCard
 import com.vocablearn.ui.components.XpBar
@@ -125,7 +126,14 @@ fun HomeScreen(
         item {
             Card(Modifier.fillMaxWidth().widthIn(max = 720.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                 Column(Modifier.padding(20.dp)) {
-                    Text("Today", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Today", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        DailyGoalRing(done = state.dailyDone, target = state.dailyGoal)
+                    }
                     Spacer(Modifier.height(8.dp))
                     Text("${state.todayCorrect} / ${state.todayReviews} reviews correct today")
                     Spacer(Modifier.height(8.dp))

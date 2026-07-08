@@ -8,6 +8,7 @@ import com.vocablearn.data.local.ReviewLogDao
 import com.vocablearn.data.local.ReviewLogEntity
 import com.vocablearn.data.local.UserWordProgressEntity
 import com.vocablearn.data.local.WordWithProgress
+import com.vocablearn.data.SettingsManager
 import com.vocablearn.domain.Badge
 import com.vocablearn.domain.NextStep
 import com.vocablearn.domain.NextStepRecommender
@@ -19,7 +20,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 data class ReviewResult(val xpEarned: Long, val unlockedBadge: Badge?)
-data class SessionResult(val bonusXp: Long, val unlockedBadge: Badge?)
+data class SessionResult(val bonusXp: Long, val unlockedBadge: Badge?, val dailyGoalMet: Boolean = false)
 
 @Singleton
 class ReviewRepository @Inject constructor(
@@ -27,6 +28,7 @@ class ReviewRepository @Inject constructor(
     private val reviewLogDao: ReviewLogDao,
     private val achievementDao: AchievementDao,
     private val userRepo: UserRepository,
+    private val settings: SettingsManager,
 ) {
     private val dayMs = 86_400_000L
 
@@ -74,6 +76,7 @@ class ReviewRepository @Inject constructor(
     suspend fun finishSession(userId: Long, allCorrect: Boolean): SessionResult {
         var bonus = 0L
         var badge: Badge? = null
+        var goalMet = false
         if (allCorrect) {
             bonus += Xp.PERFECT_SESSION
             if (unlockAchievement(userId, Badge.PERFECT_DAY.key)) badge = Badge.PERFECT_DAY
@@ -86,8 +89,15 @@ class ReviewRepository @Inject constructor(
         if (streak >= 30 && unlockAchievement(userId, Badge.UNSTOPPABLE.key) && badge == null) badge = Badge.UNSTOPPABLE
         if (streak >= 7 && unlockAchievement(userId, Badge.ON_FIRE.key) && badge == null) badge = Badge.ON_FIRE
         if (streak >= 3 && unlockAchievement(userId, Badge.HOT_STREAK.key) && badge == null) badge = Badge.HOT_STREAK
+
+        val target = settings.dailyGoalNow(userId)
+        if (todayReviews(userId) >= target && settings.tryClaimGoalBonus(userId)) {
+            bonus += Xp.DAILY_GOAL_BONUS
+            goalMet = true
+        }
+
         if (bonus > 0) userRepo.addXp(userId, bonus)
-        return SessionResult(bonus, badge)
+        return SessionResult(bonus, badge, goalMet)
     }
 
     suspend fun unlockAchievement(userId: Long, key: String): Boolean {

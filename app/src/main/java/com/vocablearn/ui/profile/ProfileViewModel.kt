@@ -2,10 +2,12 @@ package com.vocablearn.ui.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.AchievementEntity
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.UserRepository
+import com.vocablearn.data.work.ReminderScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,12 +25,17 @@ data class ProfileUiState(
     val dueToday: Int = 0,
     val todayReviews: Int = 0,
     val todayCorrect: Int = 0,
+    val dailyGoal: Int = SettingsManager.DEFAULT_GOAL,
+    val reminderEnabled: Boolean = false,
+    val reminderHour: Int = SettingsManager.DEFAULT_HOUR,
 )
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val userRepo: UserRepository,
     private val reviewRepo: ReviewRepository,
+    private val settings: SettingsManager,
+    private val scheduler: ReminderScheduler,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileUiState(loading = true))
@@ -58,5 +65,34 @@ class ProfileViewModel @Inject constructor(
                 _state.value = _state.value.copy(achievements = achievements)
             }
         }
+        viewModelScope.launch {
+            settings.dailyGoal(userId).collect { goal ->
+                _state.value = _state.value.copy(dailyGoal = goal)
+            }
+        }
+        viewModelScope.launch {
+            settings.reminderEnabled.collect { enabled ->
+                _state.value = _state.value.copy(reminderEnabled = enabled)
+            }
+        }
+        viewModelScope.launch {
+            settings.reminderHour.collect { hour ->
+                _state.value = _state.value.copy(reminderHour = hour)
+            }
+        }
+    }
+
+    fun setGoal(userId: Long, goal: Int) = viewModelScope.launch {
+        settings.setDailyGoal(userId, goal)
+    }
+
+    fun setReminderEnabled(enabled: Boolean, hour: Int) = viewModelScope.launch {
+        settings.setReminderEnabled(enabled)
+        if (enabled) scheduler.schedule(hour) else scheduler.cancel()
+    }
+
+    fun setReminderHour(hour: Int, enabled: Boolean) = viewModelScope.launch {
+        settings.setReminderHour(hour)
+        if (enabled) scheduler.schedule(hour)
     }
 }

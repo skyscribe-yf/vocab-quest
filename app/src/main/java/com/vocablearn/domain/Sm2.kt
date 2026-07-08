@@ -88,6 +88,7 @@ object Xp {
     const val REVIEW_AGAIN = 1L // participation
     const val PERFECT_SESSION = 25L      // every card in a session graded Good/Easy
     const val STREAK_DAY_BONUS = 15L
+    const val DAILY_GOAL_BONUS = 20L
     const val ACHIEVEMENT_UNLOCK = 30L
 
     fun forGrade(grade: ReviewGrade, isNew: Boolean): Long = when {

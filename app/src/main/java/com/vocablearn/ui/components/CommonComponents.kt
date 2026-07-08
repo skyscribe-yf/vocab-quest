@@ -2,6 +2,7 @@ package com.vocablearn.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,8 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.vocablearn.domain.DailyGoal
 import com.vocablearn.ui.theme.RewardPalette
 
 /** A pill that shows an XP value with a gold gradient — the core reward signal. */
@@ -109,5 +113,34 @@ fun EmptyState(title: String, subtitle: String, modifier: Modifier = Modifier) {
         Text(title, style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(4.dp))
         Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+fun DailyGoalRing(done: Int, target: Int, modifier: Modifier = Modifier) {
+    val progress = DailyGoal.progress(done, target)
+    val fraction by animateFloatAsState(progress.fraction, tween(600), label = "goal")
+    Box(modifier.size(88.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(88.dp)) {
+            val stroke = 10.dp.toPx()
+            drawArc(
+                color = RewardPalette.grape.copy(alpha = 0.18f),
+                startAngle = -90f,
+                sweepAngle = 360f,
+                useCenter = false,
+                style = Stroke(stroke, cap = StrokeCap.Round),
+            )
+            drawArc(
+                color = if (progress.met) RewardPalette.grass else RewardPalette.gold,
+                startAngle = -90f,
+                sweepAngle = 360f * fraction,
+                useCenter = false,
+                style = Stroke(stroke, cap = StrokeCap.Round),
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(if (progress.met) "✅" else "🎯", style = MaterialTheme.typography.titleMedium)
+            Text("$done / $target", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+        }
     }
 }

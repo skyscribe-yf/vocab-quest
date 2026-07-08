@@ -2,6 +2,7 @@ package com.vocablearn.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.DayCount
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.repository.ReviewRepository
@@ -12,11 +13,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.vocablearn.domain.Badge
@@ -31,6 +30,8 @@ data class HomeUiState(
     val totalWords: Int = 0,
     val todayReviews: Int = 0,
     val todayCorrect: Int = 0,
+    val dailyDone: Int = 0,
+    val dailyGoal: Int = SettingsManager.DEFAULT_GOAL,
     val forecast: List<DayCount> = emptyList(),
 )
 
@@ -39,6 +40,7 @@ class HomeViewModel @Inject constructor(
     private val userRepo: UserRepository,
     private val reviewRepo: ReviewRepository,
     private val wordRepo: WordRepository,
+    private val settings: SettingsManager,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeUiState(loading = true))
@@ -76,6 +78,8 @@ class HomeViewModel @Inject constructor(
                     totalWords = total,
                     todayReviews = reviewRepo.todayReviews(userId),
                     todayCorrect = reviewRepo.todayCorrect(userId),
+                    dailyDone = reviewRepo.todayReviews(userId),
+                    dailyGoal = settings.dailyGoalNow(userId),
                     forecast = reviewRepo.dueForecast(userId, 14),
                 )
             }

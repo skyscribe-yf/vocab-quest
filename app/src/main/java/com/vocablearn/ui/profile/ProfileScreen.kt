@@ -1,5 +1,10 @@
 package com.vocablearn.ui.profile
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,12 +24,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.core.content.ContextCompat
+import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.AchievementEntity
 import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.domain.Badge
@@ -55,6 +65,12 @@ fun ProfileScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(userId) { viewModel.load(userId) }
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) viewModel.setReminderEnabled(true, state.reminderHour)
+    }
 
     val user = state.user
 
@@ -122,6 +138,76 @@ fun ProfileScreen(
                 RewardPalette.grape,
                 Modifier.widthIn(max = 720.dp).fillMaxWidth(),
             )
+        }
+
+        item {
+            Card(
+                Modifier.widthIn(max = 720.dp).fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Daily goal", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SettingsManager.GOAL_OPTIONS.forEach { goal ->
+                            FilterChip(
+                                selected = state.dailyGoal == goal,
+                                onClick = { viewModel.setGoal(userId, goal) },
+                                label = { Text("$goal words") },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Card(
+                Modifier.widthIn(max = 720.dp).fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Daily reminder", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Switch(
+                            checked = state.reminderEnabled,
+                            onCheckedChange = { want ->
+                                if (!want) {
+                                    viewModel.setReminderEnabled(false, state.reminderHour)
+                                    return@Switch
+                                }
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                    ContextCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.POST_NOTIFICATIONS,
+                                    ) != PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    viewModel.setReminderEnabled(true, state.reminderHour)
+                                }
+                            },
+                        )
+                    }
+                    Text(
+                        "Remind me at",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(16, 18, 20).forEach { hour ->
+                            FilterChip(
+                                selected = state.reminderHour == hour,
+                                onClick = { viewModel.setReminderHour(hour, state.reminderEnabled) },
+                                label = { Text("${hour}:00") },
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         // Switch user info
