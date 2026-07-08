@@ -4,6 +4,8 @@ import com.vocablearn.data.local.DeckDao
 import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.local.WordDao
 import com.vocablearn.data.local.WordEntity
+import com.vocablearn.data.local.WordWithProgress
+import com.vocablearn.domain.practice.WordCard
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,6 +22,11 @@ class WordRepository @Inject constructor(
 
     suspend fun getWord(id: Long): WordEntity? = wordDao.byId(id)
     suspend fun search(query: String, limit: Int = 50): List<WordEntity> = wordDao.search(query, limit)
+    suspend fun distractorPool(excludeId: Long, limit: Int = 40): List<WordCard> =
+        wordDao.search("", limit)
+            .filter { it.id != excludeId }
+            .map { it.toCard() }
+
     suspend fun wordOfTheDay(): WordEntity? = wordDao.wordOfTheDay(1_000_003L) // ponytail: prime keeps ORDER BY stable-ish
     suspend fun totalWords(): Int = wordDao.count()
 
@@ -38,3 +45,21 @@ class WordRepository @Inject constructor(
     suspend fun deleteDeck(id: Long) = deckDao.delete(id)
     suspend fun deckWordCount(deckId: Long): Int = deckDao.wordCount(deckId)
 }
+
+fun WordEntity.toCard(): WordCard = WordCard(
+    id = id,
+    text = text,
+    definition = definition,
+    example = example,
+    phonetic = phonetic,
+    partOfSpeech = partOfSpeech,
+)
+
+fun WordWithProgress.toCard(): WordCard = WordCard(
+    id = wordId,
+    text = text,
+    definition = definition,
+    example = example,
+    phonetic = phonetic,
+    partOfSpeech = partOfSpeech,
+)
