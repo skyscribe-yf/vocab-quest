@@ -10,24 +10,44 @@ multi-user, scan + CSV import, backup/restore, rich exploration).
 
 ## Stack
 
-- Kotlin 2.0.21, AGP 8.5.2, JDK 17, compileSdk 35, minSdk 26.
-- Jetpack Compose (BOM 2024.10.01), Material 3, Navigation-Compose, WindowSizeClass (adaptive).
-- Hilt for DI, Room for persistence, DataStore for the active-user session, WorkManager ready.
-- CameraX + ML Kit text recognition for scan-to-identify; kotlinx.serialization for backup JSON.
+- Kotlin 2.0.21, AGP 8.5.2, JDK 17, compileSdk 35, minSdk 26, targetSdk 35.
+- Jetpack Compose (BOM 2024.10.01), Material 3 + window-size-class, Navigation-Compose 2.8.3.
+- Hilt 2.51.1 (KSP) for DI, Room 2.6.1 (KSP) for persistence, DataStore 1.1.1 for the
+  active-user session, WorkManager 2.9.1 ready (worker factory wired, not yet scheduled).
+- CameraX 1.3.4 + ML Kit text-recognition 16.0.1 for scan-to-identify.
+- `kotlinx-serialization-json` 1.7.3 for backup JSON; Coil 2.7.0 for optional word images.
 - No backend. Offline-first. Backup/restore is a local JSON snapshot.
+- Release builds: R8 minify + resource shrink on, with keep rules in `app/proguard-rules.pro`
+  (serialization, Room entities, ML Kit).
 
 ## Architecture & Layering
 
 Single `:app` module, package `com.vocablearn`. Dependencies flow inward: `ui` → `domain` → `data`.
 
-- `ui/` — Compose screens, ViewModels (`@HiltViewModel`), theme, navigation. State via `StateFlow`
-  collected with `collectAsStateWithLifecycle()`. Screens are stateless where possible (state
-  hoisted into ViewModels); `Modifier` is the first optional param on reusable composables.
-- `domain/` — pure Kotlin: `Sm2.kt` (SM-2 scheduler + XP rules), `NextStepRecommender.kt`
-  (forgetting-curve-driven "what should I learn next"). No Android imports here.
-- `data/` — Room (`local/`), repositories (`repository/`), CSV import (`csv/`), backup
-  (`backup/`), seed data (`seed/`), `SessionManager` (DataStore active user).
+- `domain/` — pure Kotlin, **no Android imports**: `Sm2.kt` (SM-2 scheduler + the `Xp` reward
+  object), `NextStepRecommender.kt` (forgetting-curve-driven "what should I learn next"),
+  `Badge.kt` (badge enum + `fromKey` lookup).
+- `data/` — Room (`local/`: `Entities.kt`, `Daos.kt`, `VocabDatabase.kt`), repositories
+  (`repository/`: `Word`, `Review`, `User`), CSV import (`csv/CsvImporter.kt`), backup
+  (`backup/BackupRepository.kt`), seed data (`seed/SeedData.kt`), `SessionManager.kt`
+  (DataStore active user).
+- `ui/` — Compose screens, ViewModels (`@HiltViewModel`), theme (`theme/`), navigation
+  (`navigation/Routes.kt` is the single source of truth for destinations + arg keys;
+  `NavGraph.kt` wires them). State via `StateFlow` collected with
+  `collectAsStateWithLifecycle()`. Screens are stateless where possible (state hoisted into
+  ViewModels); `Modifier` is the first optional param on reusable composables.
 - `di/AppModule.kt` — Hilt providers for the database, DAOs, and session.
+
+## Build & Verify
+
+```bash
+./gradlew :app:assembleDebug        # release: :app:assembleRelease (R8 on)
+./gradlew :app:test                 # unit tests (domain: Sm2, Xp, NextStepRecommender)
+./gradlew :app:installDebug         # device/emulator install
+```
+
+Requirements: Android SDK (compileSdk 35), JDK 17. CSV import format and `sample_words.csv`
+live in `app/src/main/assets/`.
 
 ## Agent Operating Rules
 
@@ -50,22 +70,29 @@ Single `:app` module, package `com.vocablearn`. Dependencies flow inward: `ui` �
    Prefer stdlib / platform features (e.g. `TextToSpeech`, `FileProvider`) over new libraries.
 4. **Keep it child-friendly and tablet-safe.** Vivid colors via `RewardPalette`, big touch
    targets, `widthIn(max = 720.dp)` for wide content, and stress for long strings/RTL.
-5. **Forgetting curve is sacred.** All review grading flows through `domain/Sm2.kt`. Never
-   hand-roll due-date math in a screen or repository; call the scheduler.
+5. **Forgetting curve is sacred.** All review grading flows through `domain/Sm2.kt` — both the
+   scheduler (`Sm2.schedule`) and the reward economy (`Xp.forGrade`). Never hand-roll due-date
+   or XP math in a screen or repository; call the scheduler.
 6. **Multi-user correctness.** Every per-user query must scope by `userId`. The active user comes
    from `SessionManager.currentUserId`; do not cache it in singletons.
-7. **Backup is full-replace.** `BackupRepository.restore` wipes the DB first by design. Don't add
-   partial-restore paths without explicit approval.
-8. **Verify before claiming done.** Run `./gradlew :app:assembleDebug` (and unit tests where
-   relevant) before declaring a change complete. Evidence before assertions.
+7. **Backup is full-replace.** `BackupRepository.restore` wipes the DB first by design (FK-safe
+   order, re-insert keeping original ids). Don't add partial-restore paths without explicit
+   approval.
+8. **Verify before claiming done.** Run `./gradlew :app:assembleDebug` and the domain unit
+   tests before declaring a change complete. Evidence before assertions.
 9. **Ponytail.** Write the minimum correct code. Mark deliberate simplifications with a
    `// ponytail:` comment naming the ceiling and the upgrade path. Deletion over addition.
+   Non-trivial logic leaves one runnable check (the domain already does this: `Sm2Test`,
+   `XpTest`, `NextStepRecommenderTest`).
 
 ## Current Status / Known Simplifications
 
-- Room `exportSchema = false` and `fallbackToDestructiveMigration` — flip on + add real migrations
-  before release (`// ponytail:` in `VocabDatabase.kt` / `AppModule.kt`).
+- Room `exportSchema = false` and `fallbackToDestructiveMigration` — flip on + add real
+  migrations before release (`// ponytail:` in `VocabDatabase.kt` / `AppModule.kt`).
 - Single `:app` module; multi-module split (`:core:*`, `:feature:*`) is future work.
 - No password auth — profiles are shared-device, by design (not a security boundary).
 - Review-reminder `WorkManager` job is wired (worker factory) but not yet scheduled.
-- No screenshot/UI tests yet; unit tests cover pure domain logic where added.
+- `WordRepository.wordOfTheDay` uses a prime multiplier to keep `ORDER BY` stable-ish
+  (`// ponytail:`) — replace with a deterministic daily pick if reproducibility matters.
+- Unit tests cover pure domain logic only (Sm2, Xp, NextStepRecommender); no
+  screenshot / instrumented UI tests yet.
