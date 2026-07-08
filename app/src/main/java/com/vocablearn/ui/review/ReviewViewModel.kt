@@ -2,9 +2,17 @@ package com.vocablearn.ui.review
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.WordWithProgress
 import com.vocablearn.data.repository.ReviewRepository
+import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.data.repository.toCard
 import com.vocablearn.domain.ReviewGrade
+import com.vocablearn.domain.practice.AnswerCheck
+import com.vocablearn.domain.practice.PracticeGrading
+import com.vocablearn.domain.practice.PracticeModeSelector
+import com.vocablearn.domain.practice.PracticeQuestion
+import com.vocablearn.domain.practice.PracticeQuestionFactory
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,15 +20,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class ReviewPhase { SHOW, REVEAL, GRADED, DONE }
+enum class ReviewPhase { QUESTION, GRADED, DONE }
 
 data class ReviewUiState(
     val loading: Boolean = true,
-    val phase: ReviewPhase = ReviewPhase.SHOW,
+    val phase: ReviewPhase = ReviewPhase.QUESTION,
     val index: Int = 0,
     val total: Int = 0,
-    val word: WordWithProgress? = null,
+    val question: PracticeQuestion? = null,
     val lastGrade: ReviewGrade? = null,
+    val lastCorrect: Boolean = false,
+    val correctAnswer: String = "",
     val lastXp: Long = 0,
     val lastHint: String = "",
     val xpThisSession: Long = 0,
@@ -35,6 +45,8 @@ data class ReviewUiState(
 @HiltViewModel
 class ReviewViewModel @Inject constructor(
     private val reviewRepo: ReviewRepository,
+    private val wordRepo: WordRepository,
+    private val settings: SettingsManager,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ReviewUiState())
@@ -55,28 +67,48 @@ class ReviewViewModel @Inject constructor(
         }
     }
 
-    private fun show(i: Int) {
-        _state.value = ReviewUiState(loading = false, phase = ReviewPhase.SHOW, index = i, total = queue.size, word = queue[i])
+    private suspend fun show(i: Int) {
+        val card = queue[i]
+        val style = settings.practiceStyleNow(userId)
+        val hasCloze = card.example.contains(card.text, ignoreCase = true)
+        val mode = PracticeModeSelector.select(style, card.repetitions, hasCloze)
+        val pool = wordRepo.distractorPool(card.wordId, 40)
+        val question = PracticeQuestionFactory.build(card.toCard(), pool, mode)
+        _state.value = _state.value.copy(
+            loading = false,
+            phase = ReviewPhase.QUESTION,
+            index = i,
+            total = queue.size,
+            question = question,
+        )
     }
 
-    fun reveal() { _state.value = _state.value.copy(phase = ReviewPhase.REVEAL) }
+    fun answerChoice(option: String) {
+        val question = _state.value.question ?: return
+        val correct = option == question.answer
+        val grade = PracticeGrading.gradeForChoice(correct)
+        gradeAnswer(correct, grade, question.answer)
+    }
 
-    fun grade(grade: ReviewGrade) {
+    fun answerText(text: String) {
+        val question = _state.value.question ?: return
+        val match = AnswerCheck.match(text, question.answer)
+        val grade = PracticeGrading.gradeFor(match)
+        gradeAnswer(match != AnswerCheck.Match.WRONG, grade, question.answer)
+    }
+
+    private fun gradeAnswer(correct: Boolean, grade: ReviewGrade, answer: String) {
         val card = queue[_state.value.index]
         if (grade == ReviewGrade.AGAIN) allCorrect = false
         viewModelScope.launch {
             val result = reviewRepo.submitReview(userId, card, grade)
-            val hint = when (grade) {
-                ReviewGrade.AGAIN -> "See it again in a moment"
-                ReviewGrade.HARD -> "Back in ~1 day"
-                ReviewGrade.GOOD -> if (card.intervalDays == 0) "Back tomorrow" else "Back in ~${card.intervalDays} days"
-                ReviewGrade.EASY -> "Spaced out — nice work!"
-            }
             _state.value = _state.value.copy(
                 phase = ReviewPhase.GRADED,
                 lastGrade = grade,
+                lastCorrect = correct,
+                correctAnswer = answer,
                 lastXp = result.xpEarned,
-                lastHint = hint,
+                lastHint = hintFor(grade, card),
                 xpThisSession = _state.value.xpThisSession + result.xpEarned,
             )
         }
@@ -84,7 +116,11 @@ class ReviewViewModel @Inject constructor(
 
     fun next() {
         val nextIdx = _state.value.index + 1
-        if (nextIdx >= queue.size) finishAll() else show(nextIdx)
+        if (nextIdx >= queue.size) {
+            finishAll()
+        } else {
+            viewModelScope.launch { show(nextIdx) }
+        }
     }
 
     private fun finishAll() {
@@ -101,5 +137,12 @@ class ReviewViewModel @Inject constructor(
                 finishedMessage = msg,
             )
         }
+    }
+
+    private fun hintFor(grade: ReviewGrade, card: WordWithProgress): String = when (grade) {
+        ReviewGrade.AGAIN -> "See it again in a moment"
+        ReviewGrade.HARD -> "Back in ~1 day"
+        ReviewGrade.GOOD -> if (card.intervalDays == 0) "Back tomorrow" else "Back in ~${card.intervalDays} days"
+        ReviewGrade.EASY -> "Spaced out — nice work!"
     }
 }

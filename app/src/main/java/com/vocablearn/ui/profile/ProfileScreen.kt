@@ -47,6 +47,7 @@ import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.AchievementEntity
 import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.domain.Badge
+import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.ui.components.BadgeCard
 import com.vocablearn.ui.components.EmptyState
 import com.vocablearn.ui.components.StreakFlame
@@ -153,6 +154,26 @@ fun ProfileScreen(
                                 selected = state.dailyGoal == goal,
                                 onClick = { viewModel.setGoal(userId, goal) },
                                 label = { Text("$goal words") },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Card(
+                Modifier.widthIn(max = 720.dp).fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Practice style", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PracticeStyle.entries.forEach { style ->
+                            FilterChip(
+                                selected = state.practiceStyle == style,
+                                onClick = { viewModel.setPracticeStyle(userId, style) },
+                                label = { Text(practiceStyleLabel(style)) },
                             )
                         }
                     }
@@ -284,6 +305,14 @@ fun ProfileScreen(
             }
         }
     }
+}
+
+private fun practiceStyleLabel(style: PracticeStyle): String = when (style) {
+    PracticeStyle.MIXED -> "Mixed"
+    PracticeStyle.MULTIPLE_CHOICE -> "Choices"
+    PracticeStyle.TYPED -> "Typing"
+    PracticeStyle.CLOZE -> "Fill-blank"
+    PracticeStyle.LISTENING -> "Listening"
 }
 
 @Composable

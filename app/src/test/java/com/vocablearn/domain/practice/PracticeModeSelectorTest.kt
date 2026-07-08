@@ -1,0 +1,115 @@
+package com.vocablearn.domain.practice
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.random.Random
+
+class PracticeModeSelectorTest {
+
+    private val recognition = setOf(PracticeMode.MULTIPLE_CHOICE, PracticeMode.REVERSE_CHOICE)
+    private val production = setOf(PracticeMode.TYPED_RECALL, PracticeMode.CLOZE)
+
+    @Test
+    fun explicitMultipleChoiceAlwaysReturnsMultipleChoice() {
+        assertEquals(
+            PracticeMode.MULTIPLE_CHOICE,
+            PracticeModeSelector.select(
+                style = PracticeStyle.MULTIPLE_CHOICE,
+                repetitions = 9,
+                hasCloze = true,
+            ),
+        )
+    }
+
+    @Test
+    fun firstExposureIsAlwaysRecognitionEvenForTypedStyle() {
+        assertEquals(
+            PracticeMode.MULTIPLE_CHOICE,
+            PracticeModeSelector.select(
+                style = PracticeStyle.TYPED,
+                repetitions = 0,
+                hasCloze = true,
+            ),
+        )
+        assertEquals(
+            PracticeMode.MULTIPLE_CHOICE,
+            PracticeModeSelector.select(
+                style = PracticeStyle.CLOZE,
+                repetitions = 0,
+                hasCloze = true,
+            ),
+        )
+    }
+
+    @Test
+    fun explicitTypedAfterFirstExposureIsTypedRecall() {
+        assertEquals(
+            PracticeMode.TYPED_RECALL,
+            PracticeModeSelector.select(
+                style = PracticeStyle.TYPED,
+                repetitions = 3,
+                hasCloze = false,
+            ),
+        )
+    }
+
+    @Test
+    fun explicitClozeFallsBackToTypedWhenNoClozeAvailable() {
+        assertEquals(
+            PracticeMode.TYPED_RECALL,
+            PracticeModeSelector.select(
+                style = PracticeStyle.CLOZE,
+                repetitions = 3,
+                hasCloze = false,
+            ),
+        )
+        assertEquals(
+            PracticeMode.CLOZE,
+            PracticeModeSelector.select(
+                style = PracticeStyle.CLOZE,
+                repetitions = 3,
+                hasCloze = true,
+            ),
+        )
+    }
+
+    @Test
+    fun mixedStaysRecognitionBelowProductionThreshold() {
+        repeat(20) { seed ->
+            val mode = PracticeModeSelector.select(
+                style = PracticeStyle.MIXED,
+                repetitions = 1,
+                hasCloze = true,
+                rng = Random(seed.toLong()),
+            )
+            assertTrue("$mode should be recognition", mode in recognition)
+        }
+    }
+
+    @Test
+    fun mixedEscalatesToProductionAtOrAboveThreshold() {
+        repeat(20) { seed ->
+            val mode = PracticeModeSelector.select(
+                style = PracticeStyle.MIXED,
+                repetitions = PracticeModeSelector.PRODUCTION_REPS,
+                hasCloze = true,
+                rng = Random(seed.toLong()),
+            )
+            assertTrue("$mode should be production", mode in production)
+        }
+    }
+
+    @Test
+    fun mixedProductionNeverReturnsClozeWhenUnavailable() {
+        repeat(20) { seed ->
+            val mode = PracticeModeSelector.select(
+                style = PracticeStyle.MIXED,
+                repetitions = 5,
+                hasCloze = false,
+                rng = Random(seed.toLong()),
+            )
+            assertEquals(PracticeMode.TYPED_RECALL, mode)
+        }
+    }
+}

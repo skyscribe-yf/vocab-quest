@@ -8,6 +8,7 @@ import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.data.work.ReminderScheduler
+import com.vocablearn.domain.practice.PracticeStyle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +27,7 @@ data class ProfileUiState(
     val todayReviews: Int = 0,
     val todayCorrect: Int = 0,
     val dailyGoal: Int = SettingsManager.DEFAULT_GOAL,
+    val practiceStyle: PracticeStyle = PracticeStyle.MIXED,
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = SettingsManager.DEFAULT_HOUR,
 )
@@ -71,6 +73,11 @@ class ProfileViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            settings.practiceStyle(userId).collect { style ->
+                _state.value = _state.value.copy(practiceStyle = style)
+            }
+        }
+        viewModelScope.launch {
             settings.reminderEnabled.collect { enabled ->
                 _state.value = _state.value.copy(reminderEnabled = enabled)
             }
@@ -84,6 +91,10 @@ class ProfileViewModel @Inject constructor(
 
     fun setGoal(userId: Long, goal: Int) = viewModelScope.launch {
         settings.setDailyGoal(userId, goal)
+    }
+
+    fun setPracticeStyle(userId: Long, style: PracticeStyle) = viewModelScope.launch {
+        settings.setPracticeStyle(userId, style)
     }
 
     fun setReminderEnabled(enabled: Boolean, hour: Int) = viewModelScope.launch {
