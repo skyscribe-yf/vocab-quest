@@ -27,6 +27,24 @@ interface UserDao {
 interface DeckDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(deck: DeckEntity): Long
     @Query("SELECT * FROM decks ORDER BY name ASC") fun observeAll(): Flow<List<DeckEntity>>
+    @Query("SELECT * FROM decks ORDER BY name ASC") suspend fun allNow(): List<DeckEntity>
+    @Query(
+        """SELECT d.* FROM decks d
+           WHERE (
+             SELECT COUNT(*)
+             FROM words w
+             LEFT JOIN user_word_progress p
+               ON p.wordId = w.id AND p.userId = :userId
+             WHERE w.deckId = d.id
+               AND (p.wordId IS NULL OR p.dueAt <= :now)
+           ) >= :minimumWords
+           ORDER BY d.name ASC, d.id ASC"""
+    )
+    suspend fun questEligibleNow(
+        userId: Long,
+        now: Long,
+        minimumWords: Int,
+    ): List<DeckEntity>
     @Query("SELECT * FROM decks WHERE id = :id") suspend fun byId(id: Long): DeckEntity?
     @Query("DELETE FROM decks WHERE id = :id AND builtIn = 0") suspend fun delete(id: Long)
     @Query("DELETE FROM decks") suspend fun deleteAll()
@@ -145,11 +163,89 @@ interface ProgressDao {
 /** Aggregate row: a day bucket (epoch days) and a count. */
 data class DayCount(val dayBucket: Int, val cnt: Int)
 
+/** Aggregate row: a deck id and its review count. */
+data class DeckCount(val deckId: Long, val cnt: Int)
+
 @Dao
 interface ReviewLogDao {
     @Insert suspend fun insert(log: ReviewLogEntity): Long
     @Query("SELECT COUNT(*) FROM review_log WHERE userId = :userId AND reviewedAt >= :since") suspend fun countSince(userId: Long, since: Long): Int
     @Query("SELECT COUNT(*) FROM review_log WHERE userId = :userId AND correct = 1 AND reviewedAt >= :since") suspend fun correctSince(userId: Long, since: Long): Int
+    @Query(
+        """SELECT COUNT(*) FROM review_log
+           WHERE userId = :userId
+             AND reviewedAt >= :startInclusive
+             AND reviewedAt < :endExclusive"""
+    )
+    suspend fun countForQuestDay(
+        userId: Long,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Int
+
+    @Query(
+        """SELECT COUNT(*) FROM review_log
+           WHERE userId = :userId
+             AND correct = 1
+             AND reviewedAt >= :startInclusive
+             AND reviewedAt < :endExclusive"""
+    )
+    suspend fun correctForQuestDay(
+        userId: Long,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Int
+
+    @Query(
+        """SELECT w.deckId AS deckId, COUNT(*) AS cnt
+           FROM review_log r
+           INNER JOIN words w ON w.id = r.wordId
+           WHERE r.userId = :userId AND r.reviewedAt >= :since
+           GROUP BY w.deckId"""
+    )
+    suspend fun perDeckCountSince(userId: Long, since: Long): List<DeckCount>
+
+    @Query(
+        """SELECT w.deckId AS deckId, COUNT(*) AS cnt
+           FROM review_log r
+           INNER JOIN words w ON w.id = r.wordId
+           WHERE r.userId = :userId
+             AND r.reviewedAt >= :startInclusive
+             AND r.reviewedAt < :endExclusive
+           GROUP BY w.deckId"""
+    )
+    suspend fun perDeckCountForQuestDay(
+        userId: Long,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): List<DeckCount>
+
+    @Query(
+        """SELECT COUNT(*) FROM (
+             SELECT wordId, MIN(reviewedAt) AS firstAt
+             FROM review_log
+             WHERE userId = :userId
+             GROUP BY wordId
+           )
+           WHERE firstAt >= :since"""
+    )
+    suspend fun newWordsSince(userId: Long, since: Long): Int
+
+    @Query(
+        """SELECT COUNT(*) FROM (
+             SELECT wordId, MIN(reviewedAt) AS firstAt
+             FROM review_log
+             WHERE userId = :userId
+             GROUP BY wordId
+           )
+           WHERE firstAt >= :startInclusive AND firstAt < :endExclusive"""
+    )
+    suspend fun newWordsForQuestDay(
+        userId: Long,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Int
+
     @Query("SELECT * FROM review_log WHERE userId = :userId ORDER BY reviewedAt DESC LIMIT :limit") suspend fun recent(userId: Long, limit: Int): List<ReviewLogEntity>
     @Query("DELETE FROM review_log") suspend fun deleteAll()
 }

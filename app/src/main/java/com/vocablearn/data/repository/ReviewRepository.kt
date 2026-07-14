@@ -15,12 +15,19 @@ import com.vocablearn.domain.NextStepRecommender
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.Sm2
 import com.vocablearn.domain.Xp
+import com.vocablearn.domain.quest.DailyQuest
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
 data class ReviewResult(val xpEarned: Long, val unlockedBadge: Badge?)
-data class SessionResult(val bonusXp: Long, val unlockedBadge: Badge?, val dailyGoalMet: Boolean = false)
+data class SessionResult(
+    val bonusXp: Long,
+    val unlockedBadge: Badge?,
+    val dailyGoalMet: Boolean = false,
+    val completedQuests: List<DailyQuest> = emptyList(),
+    val questComboMet: Boolean = false,
+)
 
 @Singleton
 class ReviewRepository @Inject constructor(
@@ -29,6 +36,7 @@ class ReviewRepository @Inject constructor(
     private val achievementDao: AchievementDao,
     private val userRepo: UserRepository,
     private val settings: SettingsManager,
+    private val questRepo: QuestRepository,
 ) {
     private val dayMs = 86_400_000L
 
@@ -96,8 +104,19 @@ class ReviewRepository @Inject constructor(
             goalMet = true
         }
 
+        // ponytail: claims (DataStore) and XP (Room) are not one transaction; move claim
+        // records into Room when real migrations replace destructive fallback.
+        val questClaim = questRepo.claimCompleted(userId)
+        bonus += questClaim.xp
+
         if (bonus > 0) userRepo.addXp(userId, bonus)
-        return SessionResult(bonus, badge, goalMet)
+        return SessionResult(
+            bonusXp = bonus,
+            unlockedBadge = badge,
+            dailyGoalMet = goalMet,
+            completedQuests = questClaim.completed,
+            questComboMet = questClaim.comboMet,
+        )
     }
 
     suspend fun unlockAchievement(userId: Long, key: String): Boolean {

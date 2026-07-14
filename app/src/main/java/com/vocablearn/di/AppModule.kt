@@ -16,6 +16,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.time.Clock
 import javax.inject.Singleton
 
 @Module
@@ -40,4 +41,7 @@ object AppModule {
 
     @Provides @Singleton
     fun provideSettingsManager(@ApplicationContext context: Context): SettingsManager = SettingsManager(context)
+
+    @Provides @Singleton
+    fun provideClock(): Clock = Clock.systemUTC()
 }
