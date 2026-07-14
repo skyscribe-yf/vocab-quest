@@ -90,6 +90,8 @@ object Xp {
     const val STREAK_DAY_BONUS = 15L
     const val DAILY_GOAL_BONUS = 20L
     const val ACHIEVEMENT_UNLOCK = 30L
+    const val QUEST_COMPLETE = 15L
+    const val QUEST_COMBO = 30L
 
     fun forGrade(grade: ReviewGrade, isNew: Boolean): Long = when {
         isNew && grade.correct -> NEW_WORD_LEARNED

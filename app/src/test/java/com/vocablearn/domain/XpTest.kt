@@ -41,4 +41,14 @@ class XpTest {
     fun `daily goal bonus is 20 XP`() {
         assertEquals(20L, Xp.DAILY_GOAL_BONUS)
     }
+
+    @Test
+    fun `quest completion is 15 XP`() {
+        assertEquals(15L, Xp.QUEST_COMPLETE)
+    }
+
+    @Test
+    fun `quest combo is 30 XP`() {
+        assertEquals(30L, Xp.QUEST_COMBO)
+    }
 }
