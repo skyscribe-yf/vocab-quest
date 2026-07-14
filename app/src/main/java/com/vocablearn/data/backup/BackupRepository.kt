@@ -1,10 +1,18 @@
 package com.vocablearn.data.backup
 
+import androidx.room.withTransaction
 import com.vocablearn.data.local.AchievementEntity
+import com.vocablearn.data.local.ActiveTrailEntity
+import com.vocablearn.data.local.ActiveTrailStepEntity
+import com.vocablearn.data.local.BackupDao
 import com.vocablearn.data.local.DeckEntity
+import com.vocablearn.data.local.IslandProgressEntity
 import com.vocablearn.data.local.ReviewLogEntity
+import com.vocablearn.data.local.SessionCompletionReceiptEntity
+import com.vocablearn.data.local.TrailDao
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.local.UserWordProgressEntity
+import com.vocablearn.data.local.VocabDatabase
 import com.vocablearn.data.local.WordEntity
 import com.vocablearn.data.local.AchievementDao
 import com.vocablearn.data.local.DeckDao
@@ -12,8 +20,17 @@ import com.vocablearn.data.local.ProgressDao
 import com.vocablearn.data.local.ReviewLogDao
 import com.vocablearn.data.local.UserDao
 import com.vocablearn.data.local.WordDao
-import kotlinx.coroutines.flow.first
+import com.vocablearn.data.repository.CrossStoreClaimPlan
+import com.vocablearn.data.repository.CrossStoreSessionReward
+import com.vocablearn.domain.Badge
+import com.vocablearn.domain.ReviewGrade
+import com.vocablearn.domain.Xp
+import com.vocablearn.domain.practice.PracticeQuestion
+import com.vocablearn.domain.practice.PracticeQuestionValidator
+import com.vocablearn.domain.wordisles.WordIsland
+import com.vocablearn.domain.wordisles.WordIsles
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,12 +50,15 @@ class BackupRepository @Inject constructor(
     private val progressDao: ProgressDao,
     private val reviewLogDao: ReviewLogDao,
     private val achievementDao: AchievementDao,
+    private val trailDao: TrailDao,
+    private val backupDao: BackupDao,
+    private val database: VocabDatabase,
 ) {
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true; encodeDefaults = true }
 
     @Serializable
     data class Snapshot(
-        val version: Int = 1,
+        val version: Int = 4,
         val exportedAt: Long,
         val users: List<UserEntity>,
         val decks: List<DeckEntity>,
@@ -46,39 +66,310 @@ class BackupRepository @Inject constructor(
         val progress: List<UserWordProgressEntity>,
         val reviewLogs: List<ReviewLogEntity>,
         val achievements: List<AchievementEntity>,
+        val islandProgress: List<IslandProgressEntity> = emptyList(),
+        val activeTrails: List<ActiveTrailEntity> = emptyList(),
+        val activeTrailSteps: List<ActiveTrailStepEntity> = emptyList(),
+        val completionReceipts: List<SessionCompletionReceiptEntity> = emptyList(),
     )
 
     suspend fun export(): String {
-        val users = userDao.observeAll().first()
-        val decks = deckDao.observeAll().first()
-        val words = wordDao.observeAll().first()
-        val progress = users.flatMap { progressDao.observeAllForUser(it.id).first() }
-        val logs = users.flatMap { reviewLogDao.recent(it.id, Int.MAX_VALUE) }
-        val achievements = users.flatMap { achievementDao.observeFor(it.id).first() }
+        val snapshot = backupDao.exportSnapshot()
         val snap = Snapshot(
             exportedAt = System.currentTimeMillis(),
-            users = users, decks = decks, words = words,
-            progress = progress, reviewLogs = logs, achievements = achievements,
+            users = snapshot.users,
+            decks = snapshot.decks,
+            words = snapshot.words,
+            progress = snapshot.progress,
+            reviewLogs = snapshot.reviewLogs,
+            achievements = snapshot.achievements,
+            islandProgress = snapshot.islandProgress,
+            activeTrails = snapshot.activeTrails,
+            activeTrailSteps = snapshot.activeTrailSteps,
+            completionReceipts = snapshot.completionReceipts,
         )
         return json.encodeToString(Snapshot.serializer(), snap)
     }
 
     /** Replace the current DB with the snapshot. Returns a short summary string. */
     suspend fun restore(jsonText: String): String {
-        val snap = json.decodeFromString(Snapshot.serializer(), jsonText)
-        // ponytail: full wipe in FK-safe order, then re-insert keeping original ids.
-        achievementDao.deleteAll()
-        reviewLogDao.deleteAll()
-        progressDao.deleteAll()
-        wordDao.deleteAll()
-        deckDao.deleteAll()
-        userDao.deleteAll()
-        snap.users.forEach { userDao.insert(it) }
-        snap.decks.forEach { deckDao.insert(it) }
-        snap.words.forEach { wordDao.insertAll(listOf(it)) }
-        snap.progress.forEach { progressDao.upsertAll(listOf(it)) }
-        snap.reviewLogs.forEach { reviewLogDao.insert(it) }
-        snap.achievements.forEach { achievementDao.unlock(it) }
+        val snap = normalizeSnapshotForRestore(json.decodeFromString(Snapshot.serializer(), jsonText))
+        BackupSnapshotValidator.validate(snap)
+        database.withTransaction {
+            // Full replace in FK-safe order, preserving source ids for portable backups.
+            trailDao.deleteAllSteps()
+            trailDao.deleteAllSessions()
+            database.sessionCompletionReceiptDao().deleteAll()
+            trailDao.deleteAllIslandProgress()
+            achievementDao.deleteAll()
+            reviewLogDao.deleteAll()
+            progressDao.deleteAll()
+            wordDao.deleteAll()
+            deckDao.deleteAll()
+            userDao.deleteAll()
+
+            snap.users.forEach { userDao.insert(it) }
+            snap.decks.forEach { deckDao.insert(it) }
+            snap.words.forEach { wordDao.insertAll(listOf(it)) }
+            snap.progress.forEach { progressDao.upsertAll(listOf(it)) }
+            snap.reviewLogs.forEach { reviewLogDao.insert(it) }
+            snap.achievements.forEach { achievementDao.unlock(it) }
+            snap.islandProgress.forEach { trailDao.insertIslandProgress(it) }
+            snap.activeTrails.forEach { trailDao.insertSession(it) }
+            trailDao.insertSteps(snap.activeTrailSteps)
+            snap.completionReceipts.forEach { database.sessionCompletionReceiptDao().insert(it) }
+        }
         return "Restored ${snap.users.size} users, ${snap.words.size} words, ${snap.progress.size} progress rows."
     }
+
 }
+
+/** v2 preceded durable trail keys; later formats must retain an empty key for validation to reject. */
+internal fun normalizeSnapshotForRestore(
+    snapshot: BackupRepository.Snapshot,
+): BackupRepository.Snapshot =
+    if (snapshot.version != 2) {
+        snapshot
+    } else {
+        snapshot.copy(
+            activeTrails = snapshot.activeTrails.map { trail ->
+                if (trail.sessionKey.isBlank()) {
+                    trail.copy(sessionKey = legacyTrailSessionKey(trail))
+                } else {
+                    trail
+                }
+            },
+        )
+    }
+
+/** Validates backup relationships before full-replace restore can mutate the current database. */
+internal object BackupSnapshotValidator {
+    private const val QUESTION_PHASE = "QUESTION"
+    private const val FEEDBACK_PHASE = "FEEDBACK"
+    private const val SETTLING_PHASE = "SETTLING"
+    private val strictJson = Json { ignoreUnknownKeys = false }
+
+    fun validate(snapshot: BackupRepository.Snapshot) {
+        require(snapshot.version in 1..4) { "Unsupported backup version ${snapshot.version}" }
+        val userIds = snapshot.users.map { it.id }.toSet()
+        require(userIds.size == snapshot.users.size) { "Backup contains duplicate user ids" }
+        val wordIds = snapshot.words.map { it.id }.toSet()
+        require(wordIds.size == snapshot.words.size) { "Backup contains duplicate word ids" }
+        val wordTexts = snapshot.words.map { it.text }
+        require(wordTexts.toSet().size == wordTexts.size) { "Backup contains duplicate word text" }
+        val progressKeys = snapshot.progress.map { it.userId to it.wordId }
+        require(progressKeys.toSet().size == progressKeys.size) { "Backup contains duplicate word progress" }
+        snapshot.progress.forEach { progress ->
+            require(progress.userId in userIds && progress.wordId in wordIds) {
+                "Word progress references a missing user or word"
+            }
+        }
+        val achievementKeys = snapshot.achievements.map { it.userId to it.key }
+        require(achievementKeys.toSet().size == achievementKeys.size) { "Backup contains duplicate achievements" }
+        snapshot.achievements.forEach { achievement ->
+            require(achievement.userId in userIds) { "Achievement references an unknown user" }
+        }
+        snapshot.reviewLogs.forEach { log ->
+            require(log.userId in userIds) { "Review log references an unknown user" }
+        }
+
+        val islandsById = WordIsland.entries.associateBy { it.id }
+        val islandKeys = snapshot.islandProgress.map { it.userId to it.islandId }
+        require(islandKeys.toSet().size == islandKeys.size) { "Backup contains duplicate island progress" }
+        snapshot.islandProgress.forEach { progress ->
+            require(progress.userId in userIds) { "Island progress references an unknown user" }
+            require(progress.islandId in islandsById) { "Backup contains an unknown island" }
+            require(progress.totalStars >= 0 && progress.completedTrails >= 0) {
+                "Island progress counts must be nonnegative"
+            }
+            require(progress.totalStars.toLong() <= progress.completedTrails.toLong() * 3L) {
+                "Island progress contains impossible star totals"
+            }
+        }
+
+        val knownStarsByUser = snapshot.islandProgress
+            .groupBy { it.userId }
+            .mapValues { (_, progress) ->
+                progress.sumOf { it.totalStars.toLong() }.also {
+                    require(it <= Int.MAX_VALUE) { "Total stars overflow" }
+                }.toInt()
+            }
+        val trailsByUser = snapshot.activeTrails.associateBy { it.userId }
+        require(trailsByUser.size == snapshot.activeTrails.size) { "Backup contains duplicate active trails" }
+        snapshot.activeTrails.forEach { trail ->
+            require(trail.userId in userIds) { "Active trail references an unknown user" }
+            require(trail.sessionKey.isNotBlank()) {
+                "Active trail session key is missing"
+            }
+            val island = islandsById[trail.islandId] ?: throw IllegalArgumentException(
+                "Active trail references an unknown island",
+            )
+            require(island in WordIsles.availableIslands(knownStarsByUser[trail.userId] ?: 0)) {
+                "Active trail is locked by the validated star total"
+            }
+            require(trail.currentPosition in 0 until WordIsles.TRAIL_QUESTION_COUNT) {
+                "Active trail position is invalid"
+            }
+            require(
+                trail.phase == QUESTION_PHASE ||
+                    trail.phase == FEEDBACK_PHASE ||
+                    trail.phase == SETTLING_PHASE,
+            ) {
+                "Active trail phase is invalid"
+            }
+            require(trail.correctCount >= 0 && trail.xpThisTrail >= 0L) {
+                "Active trail counters must be nonnegative"
+            }
+        }
+
+        val stepsByUser = snapshot.activeTrailSteps.groupBy { it.userId }
+        require(stepsByUser.keys.all { it in trailsByUser }) { "Trail steps must belong to an active trail" }
+        snapshot.activeTrails.forEach { trail ->
+            val steps = stepsByUser[trail.userId].orEmpty()
+            require(steps.size == WordIsles.TRAIL_QUESTION_COUNT) { "Active trail must have five steps" }
+            require(steps.map { it.position }.sorted() == (0 until WordIsles.TRAIL_QUESTION_COUNT).toList()) {
+                "Trail step positions are invalid"
+            }
+            steps.forEach { step ->
+                require(step.wordId in wordIds) { "Trail step references a missing word" }
+                validateQuestion(step)
+                validateStepFields(step)
+            }
+            validateTrailState(trail, steps.sortedBy { it.position })
+        }
+        val receiptKeys = snapshot.completionReceipts.map { it.userId to it.sessionKey }
+        require(receiptKeys.toSet().size == receiptKeys.size) { "Backup contains duplicate completion receipts" }
+        snapshot.completionReceipts.forEach { receipt ->
+            require(receipt.userId in userIds && receipt.sessionKey.isNotBlank()) {
+                "Completion receipt is invalid"
+            }
+            require(receipt.roomBonusXp >= 0L) { "Completion receipt bonus is invalid" }
+            require(receipt.unlockedBadgeKey == null || Badge.fromKey(receipt.unlockedBadgeKey) != null) {
+                "Completion receipt badge is invalid"
+            }
+            validateCrossStoreReceipt(receipt)
+        }
+    }
+
+    private fun validateCrossStoreReceipt(receipt: SessionCompletionReceiptEntity) {
+        val plan = receipt.crossStorePlanJson?.let { raw ->
+            try {
+                strictJson.decodeFromString<CrossStoreClaimPlan>(raw)
+            } catch (_: Exception) {
+                throw IllegalArgumentException("Completion receipt claim plan is invalid")
+            }
+        }
+        val result = receipt.crossStoreResultJson?.let { raw ->
+            try {
+                strictJson.decodeFromString<CrossStoreSessionReward>(raw)
+            } catch (_: Exception) {
+                throw IllegalArgumentException("Completion receipt claim result is invalid")
+            }
+        }
+        require(result == null || plan != null) {
+            "Completion receipt result must have a persisted claim plan"
+        }
+        plan?.let(::validateCrossStorePlan)
+        if (result != null) validateCrossStoreResult(plan!!, result)
+    }
+
+    private fun validateCrossStorePlan(plan: CrossStoreClaimPlan) {
+        require(plan.goalEpochDay == null || plan.goalEpochDay >= 0) {
+            "Completion receipt goal day is invalid"
+        }
+        plan.questPlan?.let { questPlan ->
+            require(questPlan.epochDay >= 0) { "Completion receipt quest day is invalid" }
+            require(questPlan.completed.map { it.slot }.toSet().size == questPlan.completed.size) {
+                "Completion receipt contains duplicate quest claims"
+            }
+            questPlan.completed.forEach { quest ->
+                require(quest.slot in 0..2 && quest.title.isNotBlank() && quest.emoji.isNotBlank()) {
+                    "Completion receipt quest is invalid"
+                }
+                require(quest.target > 0 && quest.xpReward >= 0L) {
+                    "Completion receipt quest reward is invalid"
+                }
+            }
+            require(!questPlan.comboEligible || questPlan.completed.size == 3) {
+                "Completion receipt combo requires all quests"
+            }
+        }
+    }
+
+    private fun validateCrossStoreResult(
+        plan: CrossStoreClaimPlan,
+        result: CrossStoreSessionReward,
+    ) {
+        require(!result.dailyGoalMet || plan.goalEpochDay != null) {
+            "Completion receipt contains an unplanned goal reward"
+        }
+        val plannedQuests = plan.questPlan?.completed.orEmpty()
+        require(result.completedQuests.all { it in plannedQuests }) {
+            "Completion receipt contains an unplanned quest reward"
+        }
+        require(result.completedQuests.map { it.slot }.toSet().size == result.completedQuests.size) {
+            "Completion receipt contains duplicate quest rewards"
+        }
+        require(!result.questComboMet || plan.questPlan?.comboEligible == true) {
+            "Completion receipt contains an unplanned combo reward"
+        }
+        val expectedXp = (if (result.dailyGoalMet) Xp.DAILY_GOAL_BONUS else 0L) +
+            result.completedQuests.sumOf { it.xpReward } +
+            if (result.questComboMet) Xp.QUEST_COMBO else 0L
+        require(result.bonusXp == expectedXp) { "Completion receipt reward total is invalid" }
+    }
+
+    private fun validateQuestion(step: ActiveTrailStepEntity) {
+        val question = try {
+            strictJson.decodeFromString<PracticeQuestion>(step.questionJson)
+        } catch (_: Exception) {
+            throw IllegalArgumentException("Trail step question is invalid")
+        }
+        require(question.wordId == step.wordId) { "Trail question belongs to a different word" }
+        require(PracticeQuestionValidator.isValid(question)) { "Trail question shape is invalid" }
+    }
+
+    private fun validateStepFields(step: ActiveTrailStepEntity) {
+        if (step.gradeQuality == null && step.correct == null && step.answeredAt == null) {
+            require(step.xpEarned == 0L) { "Unanswered step cannot contain XP" }
+            return
+        }
+        val grade = ReviewGrade.entries.firstOrNull { it.quality == step.gradeQuality }
+            ?: throw IllegalArgumentException("Trail step contains an unknown grade")
+        require(step.correct == grade.correct) { "Trail step correctness does not match its grade" }
+        require(step.answeredAt != null && step.xpEarned >= 0L) { "Answered step fields are invalid" }
+    }
+
+    private fun validateTrailState(
+        trail: ActiveTrailEntity,
+        steps: List<ActiveTrailStepEntity>,
+    ) {
+        require(
+            trail.phase != SETTLING_PHASE ||
+                trail.currentPosition == WordIsles.TRAIL_QUESTION_COUNT - 1,
+        ) {
+            "Settling trail must be on its final question"
+        }
+        val answeredCount = if (trail.phase == QUESTION_PHASE) trail.currentPosition
+        else trail.currentPosition + 1
+        val answered = steps.take(answeredCount)
+        val pending = steps.drop(answeredCount)
+        require(answered.all { it.gradeQuality != null && it.correct != null && it.answeredAt != null }) {
+            "Active trail is missing an answered step"
+        }
+        require(pending.all { it.gradeQuality == null && it.correct == null && it.answeredAt == null && it.xpEarned == 0L }) {
+            "Active trail contains an answer in the wrong phase"
+        }
+        require(trail.correctCount == answered.count { it.correct == true }) {
+            "Active trail correct count is inconsistent"
+        }
+        require(trail.xpThisTrail == answered.sumOf { it.xpEarned }) {
+            "Active trail XP is inconsistent"
+        }
+        require(trail.allCorrect == answered.all { it.correct == true }) {
+            "Active trail all-correct state is inconsistent"
+        }
+    }
+}
+
+internal fun legacyTrailSessionKey(trail: ActiveTrailEntity): String =
+    "legacy:${trail.userId}:${trail.islandId}:${trail.createdAt}"

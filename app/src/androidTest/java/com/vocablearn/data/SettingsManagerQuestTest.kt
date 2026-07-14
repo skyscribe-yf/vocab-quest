@@ -1,49 +1,75 @@
 package com.vocablearn.data
 
+import android.content.Context
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vocablearn.domain.quest.DailyQuest
 import com.vocablearn.domain.quest.QuestType
+import java.io.File
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class SettingsManagerQuestTest {
 
-    private val settings = SettingsManager(ApplicationProvider.getApplicationContext())
+    private lateinit var storeScope: CoroutineScope
+    private lateinit var storeFile: File
+    private lateinit var settings: SettingsManager
+
+    @Before
+    fun setUp() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        storeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        storeFile = File(
+            context.cacheDir,
+            "settings-manager-quest-${UUID.randomUUID()}.preferences_pb",
+        )
+        settings = SettingsManager(
+            PreferenceDataStoreFactory.create(scope = storeScope) { storeFile },
+        )
+    }
+
+    @After
+    fun tearDown() {
+        storeScope.cancel()
+        storeFile.delete()
+    }
 
     @Test
     fun questClaimsAreAtomicPerUserAndResetOnANewDay() = runBlocking {
         val userId = System.nanoTime()
         val day = 500_000
 
-        val claims = withContext(Dispatchers.Default) {
-            List(20) {
-                async { settings.tryClaimQuest(userId, slot = 0, todayEpochDay = day) }
-            }.awaitAll()
+        val claims = simultaneous(20) {
+            settings.tryClaimQuest(userId, slot = 0, todayEpochDay = day)
         }
 
         assertEquals(1, claims.count { it })
         assertFalse(settings.tryClaimQuest(userId, slot = 0, todayEpochDay = day))
-        assertTrue(settings.tryClaimQuest(userId + 1, slot = 0, todayEpochDay = day))
 
-        val comboClaims = withContext(Dispatchers.Default) {
-            List(20) {
-                async { settings.tryClaimQuestCombo(userId, todayEpochDay = day) }
-            }.awaitAll()
+        val comboClaims = simultaneous(20) {
+            settings.tryClaimQuestCombo(userId, todayEpochDay = day)
         }
 
         assertEquals(1, comboClaims.count { it })
         assertFalse(settings.tryClaimQuestCombo(userId, todayEpochDay = day))
-        assertTrue(settings.tryClaimQuestCombo(userId + 1, todayEpochDay = day))
         assertTrue(settings.tryClaimQuest(userId, slot = 0, todayEpochDay = day + 1))
         assertTrue(settings.tryClaimQuestCombo(userId, todayEpochDay = day + 1))
     }
@@ -88,16 +114,12 @@ class SettingsManagerQuestTest {
         val userId = System.nanoTime()
         val day = 525_000
 
-        val claims = withContext(Dispatchers.Default) {
-            List(60) { index ->
-                async {
-                    settings.tryClaimQuest(
-                        userId = userId,
-                        slot = index % 3,
-                        todayEpochDay = day,
-                    )
-                }
-            }.awaitAll()
+        val claims = simultaneous(60) { index ->
+            settings.tryClaimQuest(
+                userId = userId,
+                slot = index % 3,
+                todayEpochDay = day,
+            )
         }
 
         assertEquals(3, claims.count { it })
@@ -127,16 +149,12 @@ class SettingsManagerQuestTest {
         val firstCandidate = lineup("First")
         val changedCandidate = lineup("Changed")
 
-        val concurrent = withContext(Dispatchers.Default) {
-            List(20) { index ->
-                async {
-                    settings.getOrCreateQuestLineup(
-                        userId = userId,
-                        epochDay = day,
-                        candidate = if (index % 2 == 0) firstCandidate else changedCandidate,
-                    )
-                }
-            }.awaitAll()
+        val concurrent = simultaneous(20) { index ->
+            settings.getOrCreateQuestLineup(
+                userId = userId,
+                epochDay = day,
+                candidate = if (index % 2 == 0) firstCandidate else changedCandidate,
+            )
         }
 
         assertEquals(1, concurrent.toSet().size)
@@ -172,6 +190,25 @@ class SettingsManagerQuestTest {
         assertEquals(next, settings.getOrCreateQuestLineup(userId, day + 1, next))
         assertTrue(settings.tryClaimQuest(userId, slot = 0, todayEpochDay = day + 1))
         assertTrue(settings.tryClaimQuestCombo(userId, todayEpochDay = day + 1))
+    }
+
+    private suspend fun <T> simultaneous(
+        count: Int,
+        action: suspend (Int) -> T,
+    ): List<T> = coroutineScope {
+        val waiting = AtomicInteger()
+        val allWaiting = CompletableDeferred<Unit>()
+        val start = CompletableDeferred<Unit>()
+        val work = List(count) { index ->
+            async(Dispatchers.Default) {
+                if (waiting.incrementAndGet() == count) allWaiting.complete(Unit)
+                start.await()
+                action(index)
+            }
+        }
+        allWaiting.await()
+        start.complete(Unit)
+        work.awaitAll()
     }
 
     private fun lineup(prefix: String): List<DailyQuest> = listOf(

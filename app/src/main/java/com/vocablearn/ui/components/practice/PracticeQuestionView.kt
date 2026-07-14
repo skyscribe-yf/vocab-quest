@@ -1,6 +1,5 @@
 package com.vocablearn.ui.components.practice
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,13 +8,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -27,15 +30,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.vocablearn.domain.practice.InputKind
 import com.vocablearn.domain.practice.PracticeQuestion
 import com.vocablearn.ui.components.WordSpeaker
-import com.vocablearn.ui.theme.RewardPalette
 
 @Composable
 fun PracticeQuestionView(
@@ -77,6 +80,7 @@ fun PracticeQuestionView(
 
             InputKind.TEXT -> {
                 TextAnswer(
+                    question = question,
                     enabled = enabled,
                     onSubmit = onSubmitText,
                 )
@@ -101,13 +105,11 @@ private fun PromptCard(question: PracticeQuestion, speaker: WordSpeaker) {
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Spacer(Modifier.height(8.dp))
-            if (question.audioWord != null) {
-                Text(
-                    text = "🔊",
-                    fontSize = 48.sp,
-                    modifier = Modifier.clickable { speaker.speak(question.audioWord) },
+            question.audioWord?.let { audioWord ->
+                PronunciationButton(
+                    onPlayPronunciation = { speaker.speak(audioWord) },
                 )
-            } else {
+            } ?: run {
                 Text(
                     text = question.promptText,
                     style = MaterialTheme.typography.headlineSmall,
@@ -129,11 +131,34 @@ private fun PromptCard(question: PracticeQuestion, speaker: WordSpeaker) {
 }
 
 @Composable
+internal fun PronunciationButton(
+    onPlayPronunciation: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Button(
+        onClick = onPlayPronunciation,
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .semantics { contentDescription = "Play pronunciation" },
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+            contentDescription = null,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text("Play pronunciation")
+    }
+}
+
+@Composable
 private fun TextAnswer(
+    question: PracticeQuestion,
     enabled: Boolean,
     onSubmit: (String) -> Unit,
 ) {
-    var value by rememberSaveable { mutableStateOf("") }
+    var value by rememberSaveable(question.wordId, question.mode, question.inputKind) {
+        mutableStateOf("")
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -166,7 +191,6 @@ private fun TextAnswer(
             },
             enabled = enabled,
             modifier = Modifier.heightIn(min = 56.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = RewardPalette.grape),
         ) {
             Text("Check", fontWeight = FontWeight.Bold)
         }

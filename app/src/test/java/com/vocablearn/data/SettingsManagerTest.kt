@@ -1,0 +1,125 @@
+package com.vocablearn.data
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.nio.file.Files
+
+class SettingsManagerTest {
+
+    @Test
+    fun concurrentGoalClaimsAwardExactlyOnceAndResetOnANewDay() = runTest {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val directory = Files.createTempDirectory("settings-manager-test")
+        val store = PreferenceDataStoreFactory.create(scope = scope) {
+            directory.resolve("settings.preferences_pb").toFile()
+        }
+        val manager = SettingsManager(store)
+
+        try {
+            val start = CompletableDeferred<Unit>()
+            val claims = coroutineScope {
+                List(64) {
+                    async(Dispatchers.Default) {
+                        start.await()
+                        manager.tryClaimGoalBonus(USER_ID, FIRST_DAY)
+                    }
+                }.also { start.complete(Unit) }.awaitAll()
+            }
+
+            assertEquals(1, claims.count { it })
+            assertFalse(manager.tryClaimGoalBonus(USER_ID, FIRST_DAY))
+            assertTrue(manager.tryClaimGoalBonus(USER_ID, FIRST_DAY + 1))
+        } finally {
+            scope.cancel()
+            Files.deleteIfExists(directory.resolve("settings.preferences_pb"))
+            Files.deleteIfExists(directory)
+        }
+    }
+
+    @Test
+    fun sessionOwnedGoalClaimCanBeRecoveredWithoutGivingItToAnotherSession() = runTest {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val directory = Files.createTempDirectory("settings-session-claim-test")
+        val store = PreferenceDataStoreFactory.create(scope = scope) {
+            directory.resolve("settings.preferences_pb").toFile()
+        }
+        val manager = SettingsManager(store)
+
+        try {
+            assertEquals(
+                RewardClaimOutcome.CLAIMED,
+                manager.claimGoalBonusForSession(USER_ID, "trail-a", FIRST_DAY),
+            )
+            assertEquals(
+                RewardClaimOutcome.OWNED,
+                manager.claimGoalBonusForSession(USER_ID, "trail-a", FIRST_DAY),
+            )
+            assertEquals(
+                RewardClaimOutcome.OWNED_BY_OTHER,
+                manager.claimGoalBonusForSession(USER_ID, "trail-b", FIRST_DAY),
+            )
+        } finally {
+            scope.cancel()
+            Files.deleteIfExists(directory.resolve("settings.preferences_pb"))
+            Files.deleteIfExists(directory)
+        }
+    }
+
+    @Test
+    fun sessionOwnedClaimsRemainRecoverableAfterLaterDaysHaveClaims() = runTest {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val directory = Files.createTempDirectory("settings-historical-claim-test")
+        val store = PreferenceDataStoreFactory.create(scope = scope) {
+            directory.resolve("settings.preferences_pb").toFile()
+        }
+        val manager = SettingsManager(store)
+
+        try {
+            assertEquals(
+                RewardClaimOutcome.CLAIMED,
+                manager.claimGoalBonusForSession(USER_ID, "trail-a", FIRST_DAY),
+            )
+            assertEquals(
+                RewardClaimOutcome.CLAIMED,
+                manager.claimGoalBonusForSession(USER_ID, "trail-b", FIRST_DAY + 1),
+            )
+            assertEquals(
+                RewardClaimOutcome.OWNED,
+                manager.claimGoalBonusForSession(USER_ID, "trail-a", FIRST_DAY),
+            )
+            assertEquals(
+                RewardClaimOutcome.CLAIMED,
+                manager.claimQuestForSession(USER_ID, 0, "trail-a", FIRST_DAY),
+            )
+            assertEquals(
+                RewardClaimOutcome.CLAIMED,
+                manager.claimQuestForSession(USER_ID, 0, "trail-b", FIRST_DAY + 1),
+            )
+            assertEquals(
+                RewardClaimOutcome.OWNED,
+                manager.claimQuestForSession(USER_ID, 0, "trail-a", FIRST_DAY),
+            )
+        } finally {
+            scope.cancel()
+            Files.deleteIfExists(directory.resolve("settings.preferences_pb"))
+            Files.deleteIfExists(directory)
+        }
+    }
+
+    private companion object {
+        const val USER_ID = 77L
+        const val FIRST_DAY = 20_000
+    }
+}

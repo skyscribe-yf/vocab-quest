@@ -17,6 +17,7 @@ sealed interface Route {
 
     data object Learn : Route { override val path: String = "learn" }
     data object Review : Route { override val path: String = "review" }
+    data object WordIsles : Route { override val path: String = "word-isles" }
     data object Explore : Route { override val path: String = "explore" }
     data object Scan : Route { override val path: String = "scan" }
     data object Backup : Route { override val path: String = "backup" }

@@ -1,5 +1,8 @@
 package com.vocablearn.domain.practice
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class WordCard(
     val id: Long,
     val text: String,
@@ -9,8 +12,10 @@ data class WordCard(
     val partOfSpeech: String = "",
 )
 
+@Serializable
 enum class InputKind { CHOICE, TEXT }
 
+@Serializable
 data class PracticeQuestion(
     val mode: PracticeMode,
     val wordId: Long,

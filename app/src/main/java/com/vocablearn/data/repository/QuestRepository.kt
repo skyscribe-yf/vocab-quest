@@ -1,6 +1,7 @@
 package com.vocablearn.data.repository
 
 import androidx.room.withTransaction
+import com.vocablearn.data.RewardClaimOutcome
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.DeckDao
 import com.vocablearn.data.local.ReviewLogDao
@@ -17,11 +18,20 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.Serializable
 
 data class QuestClaim(
     val xp: Long,
     val completed: List<DailyQuest>,
     val comboMet: Boolean,
+)
+
+/** Durable candidate rewards prepared before a settlement mutates DataStore. */
+@Serializable
+data class QuestClaimPlan(
+    val epochDay: Int,
+    val completed: List<DailyQuest>,
+    val comboEligible: Boolean,
 )
 
 data class QuestSnapshot(
@@ -78,21 +88,83 @@ class QuestRepository @Inject constructor(
 
     /** Claims newly completed quest and combo rewards once per day. */
     suspend fun claimCompleted(userId: Long): QuestClaim = mutex.withLock {
+        claimPlanUnlocked(
+            userId = userId,
+            sessionKey = LEGACY_SESSION_KEY,
+            plan = prepareCompletedClaimsUnlocked(userId),
+            recoverOwnedClaims = false,
+        )
+    }
+
+    /**
+     * Freezes currently eligible rewards before a durable session settlement claims DataStore.
+     * The returned plan can be safely persisted and replayed after process death.
+     */
+    suspend fun prepareCompletedClaims(userId: Long): QuestClaimPlan = mutex.withLock {
+        prepareCompletedClaimsUnlocked(userId)
+    }
+
+    /**
+     * Claims a previously persisted plan. Replays by [sessionKey] include rewards it already
+     * owns, which lets the caller finish a Room XP credit interrupted after the DataStore edit.
+     */
+    suspend fun claimPrepared(
+        userId: Long,
+        sessionKey: String,
+        plan: QuestClaimPlan,
+    ): QuestClaim = mutex.withLock {
+        claimPlanUnlocked(
+            userId = userId,
+            sessionKey = sessionKey,
+            plan = plan,
+            recoverOwnedClaims = true,
+        )
+    }
+
+    private suspend fun prepareCompletedClaimsUnlocked(userId: Long): QuestClaimPlan {
         val now = clock.instant()
         val day = QuestDay.from(now)
         val progress = todayQuestsUnlocked(userId, day, now.toEpochMilli())
+        val completed = progress.filter { it.complete }.map { it.quest }
+        return QuestClaimPlan(
+            epochDay = day.epochDay,
+            completed = completed,
+            comboEligible = progress.size == DailyQuestGenerator.COUNT && progress.all { it.complete },
+        )
+    }
+
+    private suspend fun claimPlanUnlocked(
+        userId: Long,
+        sessionKey: String,
+        plan: QuestClaimPlan,
+        recoverOwnedClaims: Boolean,
+    ): QuestClaim {
         var xp = 0L
         val completed = buildList {
-            progress.forEach { item ->
-                if (item.complete && settings.tryClaimQuest(userId, item.quest.slot, day.epochDay)) {
-                    xp += item.quest.xpReward
-                    add(item.quest)
+            plan.completed.forEach { quest ->
+                val outcome = settings.claimQuestForSession(
+                    userId = userId,
+                    slot = quest.slot,
+                    sessionKey = sessionKey,
+                    todayEpochDay = plan.epochDay,
+                )
+                if (outcome == RewardClaimOutcome.CLAIMED || (recoverOwnedClaims && outcome.isOwnedByCaller)) {
+                    xp += quest.xpReward
+                    add(quest)
                 }
             }
         }
-        val comboMet = progress.size == DailyQuestGenerator.COUNT &&
-            progress.all { it.complete } &&
-            settings.tryClaimQuestCombo(userId, day.epochDay)
+        val comboOutcome = if (plan.comboEligible) {
+            settings.claimQuestComboForSession(
+                userId = userId,
+                sessionKey = sessionKey,
+                todayEpochDay = plan.epochDay,
+            )
+        } else {
+            RewardClaimOutcome.UNAVAILABLE
+        }
+        val comboMet = comboOutcome == RewardClaimOutcome.CLAIMED ||
+            (recoverOwnedClaims && comboOutcome.isOwnedByCaller)
         if (comboMet) xp += Xp.QUEST_COMBO
 
         return QuestClaim(
@@ -100,6 +172,10 @@ class QuestRepository @Inject constructor(
             completed = completed,
             comboMet = comboMet,
         )
+    }
+
+    private companion object {
+        const val LEGACY_SESSION_KEY = "legacy"
     }
 
     private suspend fun statsToday(userId: Long, day: QuestDay): DailyStats =

@@ -23,55 +23,121 @@ import kotlinx.serialization.json.Json
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
-/** App/user settings not tied to the forgetting-curve DB — daily goal + reminder prefs. */
-class SettingsManager(private val context: Context) {
+/**
+ * Identifies whether a DataStore reward was just claimed, belongs to this durable settlement, or
+ * has already been claimed elsewhere. [OWNED] is the recovery signal after a process death.
+ */
+enum class RewardClaimOutcome {
+    CLAIMED,
+    OWNED,
+    OWNED_BY_OTHER,
+    UNAVAILABLE,
+    ;
 
+    val isOwnedByCaller: Boolean
+        get() = this == CLAIMED || this == OWNED
+}
+
+/** App/user settings not tied to the forgetting-curve DB — daily goal + reminder prefs. */
+class SettingsManager(
+    private val settingsStore: DataStore<Preferences>,
+) {
     private val reminderEnabledKey = booleanPreferencesKey("reminder_enabled")
     private val reminderHourKey = intPreferencesKey("reminder_hour")
     private fun goalKey(userId: Long) = intPreferencesKey("goal_$userId")
-    private fun goalBonusDayKey(userId: Long) = intPreferencesKey("goal_bonus_day_$userId")
+    private fun legacyGoalBonusDayKey(userId: Long) = intPreferencesKey("goal_bonus_day_$userId")
+    private fun legacyGoalBonusOwnerKey(userId: Long) = stringPreferencesKey("goal_bonus_owner_$userId")
+    // ponytail: per-day receipt ownership keys are retained indefinitely; prune keys once their
+    // matching portable Room receipt ages out if settings growth becomes measurable.
+    private fun goalBonusOwnerKey(userId: Long, epochDay: Int) =
+        stringPreferencesKey("settlement_goal_owner_${userId}_$epochDay")
     private fun practiceStyleKey(userId: Long) = stringPreferencesKey("practice_style_$userId")
-    private fun questClaimDayKey(userId: Long) = intPreferencesKey("quest_claim_day_$userId")
-    private fun questClaimMaskKey(userId: Long) = intPreferencesKey("quest_claim_mask_$userId")
-    private fun questComboDayKey(userId: Long) = intPreferencesKey("quest_combo_day_$userId")
+    private fun legacyQuestClaimDayKey(userId: Long) = intPreferencesKey("quest_claim_day_$userId")
+    private fun legacyQuestClaimMaskKey(userId: Long) = intPreferencesKey("quest_claim_mask_$userId")
+    private fun legacyQuestClaimOwnerKey(userId: Long, slot: Int) =
+        stringPreferencesKey("quest_claim_owner_${userId}_$slot")
+    private fun questClaimOwnerKey(userId: Long, epochDay: Int, slot: Int) =
+        stringPreferencesKey("settlement_quest_owner_${userId}_${epochDay}_$slot")
+    private fun legacyQuestComboDayKey(userId: Long) = intPreferencesKey("quest_combo_day_$userId")
+    private fun legacyQuestComboOwnerKey(userId: Long) = stringPreferencesKey("quest_combo_owner_$userId")
+    private fun questComboOwnerKey(userId: Long, epochDay: Int) =
+        stringPreferencesKey("settlement_quest_combo_owner_${userId}_$epochDay")
     private fun questLineupKey(userId: Long) = stringPreferencesKey("quest_lineup_$userId")
     private fun questHighWaterDayKey(userId: Long) = intPreferencesKey("quest_high_water_day_$userId")
 
-    val reminderEnabled: Flow<Boolean> = context.settingsStore.data.map { it[reminderEnabledKey] ?: false }
-    val reminderHour: Flow<Int> = context.settingsStore.data.map { it[reminderHourKey] ?: DEFAULT_HOUR }
+    val reminderEnabled: Flow<Boolean> = settingsStore.data.map { it[reminderEnabledKey] ?: false }
+    val reminderHour: Flow<Int> = settingsStore.data.map { it[reminderHourKey] ?: DEFAULT_HOUR }
 
-    fun dailyGoal(userId: Long): Flow<Int> = context.settingsStore.data.map { it[goalKey(userId)] ?: DEFAULT_GOAL }
-    fun practiceStyle(userId: Long): Flow<PracticeStyle> = context.settingsStore.data.map { it.toPracticeStyle(userId) }
+    fun dailyGoal(userId: Long): Flow<Int> = settingsStore.data.map { it[goalKey(userId)] ?: DEFAULT_GOAL }
+    fun practiceStyle(userId: Long): Flow<PracticeStyle> = settingsStore.data.map { it.toPracticeStyle(userId) }
 
-    suspend fun dailyGoalNow(userId: Long): Int = context.settingsStore.data.first()[goalKey(userId)] ?: DEFAULT_GOAL
-    suspend fun practiceStyleNow(userId: Long): PracticeStyle = context.settingsStore.data.first().toPracticeStyle(userId)
+    suspend fun dailyGoalNow(userId: Long): Int = settingsStore.data.first()[goalKey(userId)] ?: DEFAULT_GOAL
+    suspend fun practiceStyleNow(userId: Long): PracticeStyle = settingsStore.data.first().toPracticeStyle(userId)
 
-    suspend fun reminderEnabledNow(): Boolean = context.settingsStore.data.first()[reminderEnabledKey] ?: false
+    suspend fun reminderEnabledNow(): Boolean = settingsStore.data.first()[reminderEnabledKey] ?: false
 
-    suspend fun reminderHourNow(): Int = context.settingsStore.data.first()[reminderHourKey] ?: DEFAULT_HOUR
+    suspend fun reminderHourNow(): Int = settingsStore.data.first()[reminderHourKey] ?: DEFAULT_HOUR
 
     suspend fun setDailyGoal(userId: Long, goal: Int) {
-        context.settingsStore.edit { it[goalKey(userId)] = goal }
+        settingsStore.edit { it[goalKey(userId)] = goal }
     }
 
     suspend fun setPracticeStyle(userId: Long, style: PracticeStyle) {
-        context.settingsStore.edit { it[practiceStyleKey(userId)] = style.name }
+        settingsStore.edit { it[practiceStyleKey(userId)] = style.name }
     }
 
     suspend fun setReminderEnabled(enabled: Boolean) {
-        context.settingsStore.edit { it[reminderEnabledKey] = enabled }
+        settingsStore.edit { it[reminderEnabledKey] = enabled }
     }
 
     suspend fun setReminderHour(hour: Int) {
-        context.settingsStore.edit { it[reminderHourKey] = hour }
+        settingsStore.edit { it[reminderHourKey] = hour }
     }
 
     /** Returns true and stamps today if the goal bonus has NOT yet been awarded today. */
     suspend fun tryClaimGoalBonus(userId: Long, todayEpochDay: Int = UserRepository.todayEpochDay()): Boolean {
-        val already = context.settingsStore.data.first()[goalBonusDayKey(userId)] ?: -1
-        if (already == todayEpochDay) return false
-        context.settingsStore.edit { it[goalBonusDayKey(userId)] = todayEpochDay }
-        return true
+        return claimGoalBonusForSession(userId, LEGACY_CLAIM_OWNER, todayEpochDay) ==
+            RewardClaimOutcome.CLAIMED
+    }
+
+    /**
+     * Atomically assigns a goal reward to [sessionKey]. A retry by that key returns [OWNED], so
+     * Room can complete an interrupted XP credit without a second DataStore mutation.
+     */
+    suspend fun claimGoalBonusForSession(
+        userId: Long,
+        sessionKey: String,
+        todayEpochDay: Int = UserRepository.todayEpochDay(),
+    ): RewardClaimOutcome {
+        if (sessionKey.isBlank()) return RewardClaimOutcome.UNAVAILABLE
+        var outcome = RewardClaimOutcome.UNAVAILABLE
+        settingsStore.edit { preferences ->
+            val ownerKey = goalBonusOwnerKey(userId, todayEpochDay)
+            val owner = preferences[ownerKey]
+            outcome = when {
+                owner != null -> {
+                    if (owner == sessionKey) {
+                        RewardClaimOutcome.OWNED
+                    } else {
+                        RewardClaimOutcome.OWNED_BY_OTHER
+                    }
+                }
+
+                preferences[legacyGoalBonusDayKey(userId)] == todayEpochDay -> {
+                    if (preferences[legacyGoalBonusOwnerKey(userId)] == sessionKey) {
+                        RewardClaimOutcome.OWNED
+                    } else {
+                        RewardClaimOutcome.OWNED_BY_OTHER
+                    }
+                }
+
+                else -> {
+                    preferences[ownerKey] = sessionKey
+                    RewardClaimOutcome.CLAIMED
+                }
+            }
+        }
+        return outcome
     }
 
     /** Bits for quest slots already claimed today; resets implicitly on a new day. */
@@ -79,12 +145,18 @@ class SettingsManager(private val context: Context) {
         userId: Long,
         todayEpochDay: Int = UserRepository.todayEpochDay(),
     ): Int {
-        val preferences = context.settingsStore.data.first()
-        return if (preferences[questClaimDayKey(userId)] == todayEpochDay) {
-            (preferences[questClaimMaskKey(userId)] ?: 0) and QUEST_CLAIM_MASK
-        } else {
-            0
+        val preferences = settingsStore.data.first()
+        val durableMask = (0 until QUEST_SLOT_COUNT).fold(0) { mask, slot ->
+            if (preferences[questClaimOwnerKey(userId, todayEpochDay, slot)] != null) {
+                mask or (1 shl slot)
+            } else {
+                mask
+            }
         }
+        val legacyMask = if (preferences[legacyQuestClaimDayKey(userId)] == todayEpochDay) {
+            (preferences[legacyQuestClaimMaskKey(userId)] ?: 0) and QUEST_CLAIM_MASK
+        } else 0
+        return durableMask or legacyMask
     }
 
     /** Atomically claims [slot] once for the current user and day. */
@@ -92,44 +164,96 @@ class SettingsManager(private val context: Context) {
         userId: Long,
         slot: Int,
         todayEpochDay: Int = UserRepository.todayEpochDay(),
-    ): Boolean {
-        if (slot !in 0 until QUEST_SLOT_COUNT) return false
+    ): Boolean =
+        claimQuestForSession(
+            userId,
+            slot,
+            LEGACY_CLAIM_OWNER,
+            todayEpochDay,
+            allowHistoricalRecovery = false,
+        ) ==
+            RewardClaimOutcome.CLAIMED
+
+    /** Same quest claim as [tryClaimQuest], but supports idempotent recovery by [sessionKey]. */
+    suspend fun claimQuestForSession(
+        userId: Long,
+        slot: Int,
+        sessionKey: String,
+        todayEpochDay: Int = UserRepository.todayEpochDay(),
+        allowHistoricalRecovery: Boolean = true,
+    ): RewardClaimOutcome {
+        if (slot !in 0 until QUEST_SLOT_COUNT || sessionKey.isBlank()) return RewardClaimOutcome.UNAVAILABLE
         val bit = 1 shl slot
-        var claimed = false
-        context.settingsStore.edit { preferences ->
-            if (!preferences.acceptQuestDay(userId, todayEpochDay)) return@edit
-            val dayKey = questClaimDayKey(userId)
-            val storedDay = preferences[dayKey]
-            val mask = if (storedDay == todayEpochDay) {
-                (preferences[questClaimMaskKey(userId)] ?: 0) and QUEST_CLAIM_MASK
-            } else {
-                0
-            }
-            if (mask and bit == 0) {
-                preferences[dayKey] = todayEpochDay
-                preferences[questClaimMaskKey(userId)] = mask or bit
-                claimed = true
+        var outcome = RewardClaimOutcome.UNAVAILABLE
+        settingsStore.edit { preferences ->
+            if (!allowHistoricalRecovery && !preferences.acceptQuestDay(userId, todayEpochDay)) return@edit
+            val ownerKey = questClaimOwnerKey(userId, todayEpochDay, slot)
+            val owner = preferences[ownerKey]
+            outcome = when {
+                owner != null && owner == sessionKey -> RewardClaimOutcome.OWNED
+                owner != null -> RewardClaimOutcome.OWNED_BY_OTHER
+                preferences[legacyQuestClaimDayKey(userId)] == todayEpochDay &&
+                    (preferences[legacyQuestClaimMaskKey(userId)] ?: 0) and bit != 0 -> {
+                    if (preferences[legacyQuestClaimOwnerKey(userId, slot)] == sessionKey) {
+                        RewardClaimOutcome.OWNED
+                    } else {
+                        RewardClaimOutcome.OWNED_BY_OTHER
+                    }
+                }
+
+                else -> {
+                    preferences[ownerKey] = sessionKey
+                    RewardClaimOutcome.CLAIMED
+                }
             }
         }
-        return claimed
+        return outcome
     }
 
     /** Atomically claims the all-quests combo once for the current user and day. */
     suspend fun tryClaimQuestCombo(
         userId: Long,
         todayEpochDay: Int = UserRepository.todayEpochDay(),
-    ): Boolean {
-        var claimed = false
-        context.settingsStore.edit { preferences ->
-            if (!preferences.acceptQuestDay(userId, todayEpochDay)) return@edit
-            val key = questComboDayKey(userId)
-            val storedDay = preferences[key]
-            if (storedDay != todayEpochDay) {
-                preferences[key] = todayEpochDay
-                claimed = true
+    ): Boolean =
+        claimQuestComboForSession(
+            userId,
+            LEGACY_CLAIM_OWNER,
+            todayEpochDay,
+            allowHistoricalRecovery = false,
+        ) ==
+            RewardClaimOutcome.CLAIMED
+
+    /** Same combo claim as [tryClaimQuestCombo], but supports idempotent recovery by [sessionKey]. */
+    suspend fun claimQuestComboForSession(
+        userId: Long,
+        sessionKey: String,
+        todayEpochDay: Int = UserRepository.todayEpochDay(),
+        allowHistoricalRecovery: Boolean = true,
+    ): RewardClaimOutcome {
+        if (sessionKey.isBlank()) return RewardClaimOutcome.UNAVAILABLE
+        var outcome = RewardClaimOutcome.UNAVAILABLE
+        settingsStore.edit { preferences ->
+            if (!allowHistoricalRecovery && !preferences.acceptQuestDay(userId, todayEpochDay)) return@edit
+            val ownerKey = questComboOwnerKey(userId, todayEpochDay)
+            val owner = preferences[ownerKey]
+            outcome = when {
+                owner != null && owner == sessionKey -> RewardClaimOutcome.OWNED
+                owner != null -> RewardClaimOutcome.OWNED_BY_OTHER
+                preferences[legacyQuestComboDayKey(userId)] == todayEpochDay -> {
+                    if (preferences[legacyQuestComboOwnerKey(userId)] == sessionKey) {
+                        RewardClaimOutcome.OWNED
+                    } else {
+                        RewardClaimOutcome.OWNED_BY_OTHER
+                    }
+                }
+
+                else -> {
+                    preferences[ownerKey] = sessionKey
+                    RewardClaimOutcome.CLAIMED
+                }
             }
         }
-        return claimed
+        return outcome
     }
 
     /** Returns one immutable lineup for [epochDay], creating it atomically when needed. */
@@ -140,7 +264,7 @@ class SettingsManager(private val context: Context) {
     ): List<DailyQuest> {
         require(candidate.isValidQuestLineup()) { "Candidate quest lineup is invalid" }
         var resolved = DailyQuestLineup(epochDay = epochDay, quests = candidate)
-        context.settingsStore.edit { preferences ->
+        settingsStore.edit { preferences ->
             if (!preferences.acceptQuestDay(userId, epochDay)) return@edit
             val key = questLineupKey(userId)
             val cached = preferences[key]
@@ -178,11 +302,14 @@ class SettingsManager(private val context: Context) {
     }
 
     companion object {
+        fun from(context: Context): SettingsManager = SettingsManager(context.settingsStore)
+
         const val DEFAULT_GOAL = 10
         const val DEFAULT_HOUR = 18
         val GOAL_OPTIONS = listOf(5, 10, 20)
         private const val QUEST_SLOT_COUNT = 3
         private val QUEST_CLAIM_MASK = (1 shl QUEST_SLOT_COUNT) - 1
+        private const val LEGACY_CLAIM_OWNER = "legacy"
         private val json = Json { ignoreUnknownKeys = true }
     }
 }

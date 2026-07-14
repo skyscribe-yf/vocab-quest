@@ -43,6 +43,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -71,6 +73,7 @@ fun HomeScreen(
     contentPadding: PaddingValues,
     onLearn: () -> Unit,
     onReview: () -> Unit,
+    onWordIsles: () -> Unit,
     onExplore: () -> Unit,
     onOpenWord: (Long) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
@@ -182,6 +185,10 @@ fun HomeScreen(
                 QuickAction("Explore", Icons.Filled.Explore, RewardPalette.grape, onExplore, Modifier.weight(1f))
             }
         }
+
+        item {
+            WordIslesLaunchCard(onLaunch = onWordIsles)
+        }
     }
 
     // Overlays
@@ -196,6 +203,43 @@ fun HomeScreen(
         BadgeUnlockScreen(badge = badge, onDismiss = { unlockedBadge = null })
     }
     } // Box close
+}
+
+@Composable
+private fun WordIslesLaunchCard(
+    onLaunch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .widthIn(max = 720.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = "Word Isles",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = "Set sail on five-question word adventures and earn stars.",
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Button(
+                onClick = onLaunch,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = "Open Word Isles adventures" },
+            ) {
+                Text("Explore Word Isles", fontWeight = FontWeight.Bold)
+            }
+        }
+    }
 }
 
 @Composable

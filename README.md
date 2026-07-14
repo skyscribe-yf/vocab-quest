@@ -13,7 +13,8 @@ restore everything to a single file.
    navigation rail, driven by `WindowSizeClass`.
 2. **Gamified learning + rewards** — XP, levels, streaks, badges, celebration animations, and
    adaptive practice modes (multiple choice, reverse choice, typed recall, cloze, listening)
-   that still grade through SM-2.
+   that still grade through SM-2. Word Isles adds a three-island map with five-question adaptive
+   trails that can be resumed or abandoned while in progress.
 3. **Forgetting curve + "what next"** — an SM-2 spaced-repetition scheduler
    (`domain/Sm2.kt`) drives per-word due dates; the home dashboard recommends the next action
    (review due → learn new → explore) and shows a 14-day due-forecast chart.
@@ -69,6 +70,6 @@ more. Load the relevant `SKILL.md` before touching each area.
 
 ## Status
 
-Initial scaffold — all seven features have a working implementation. Future work: real Room
-migrations (flip `exportSchema` on + add `room.schemaLocation`), multi-module split, a dedicated
-review-reminder `WorkManager` job, screenshot/UI tests.
+Initial scaffold — all seven features have a working implementation. Room schemas are exported
+and migrations are covered by instrumentation tests. Future work: multi-module split, a dedicated
+review-reminder `WorkManager` job, and screenshot tests.
