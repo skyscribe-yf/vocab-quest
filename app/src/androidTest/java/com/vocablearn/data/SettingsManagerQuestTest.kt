@@ -63,6 +63,7 @@ class SettingsManagerQuestTest {
 
         assertEquals(1, claims.count { it })
         assertFalse(settings.tryClaimQuest(userId, slot = 0, todayEpochDay = day))
+        assertTrue(settings.tryClaimQuest(userId + 1, slot = 0, todayEpochDay = day))
 
         val comboClaims = simultaneous(20) {
             settings.tryClaimQuestCombo(userId, todayEpochDay = day)
@@ -70,6 +71,7 @@ class SettingsManagerQuestTest {
 
         assertEquals(1, comboClaims.count { it })
         assertFalse(settings.tryClaimQuestCombo(userId, todayEpochDay = day))
+        assertTrue(settings.tryClaimQuestCombo(userId + 1, todayEpochDay = day))
         assertTrue(settings.tryClaimQuest(userId, slot = 0, todayEpochDay = day + 1))
         assertTrue(settings.tryClaimQuestCombo(userId, todayEpochDay = day + 1))
     }
