@@ -1,0 +1,170 @@
+package com.vocablearn.ui.home
+
+import com.vocablearn.data.SettingsManager
+import com.vocablearn.data.local.UserEntity
+import com.vocablearn.data.repository.QuestRepository
+import com.vocablearn.data.repository.QuestSnapshot
+import com.vocablearn.data.repository.ReviewRepository
+import com.vocablearn.data.repository.UserRepository
+import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.domain.NextStep
+import com.vocablearn.domain.quest.DailyQuest
+import com.vocablearn.domain.quest.QuestProgress
+import com.vocablearn.domain.quest.QuestRefreshSchedule
+import com.vocablearn.domain.quest.QuestType
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class HomeViewModelTest {
+    private val dispatcher = StandardTestDispatcher()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `failed refresh clears quests captured on a previous local day`() = runTest(dispatcher) {
+        val clock = MutableClock(Instant.parse("2026-07-12T12:00:00Z"))
+        val harness = homeHarness(clock)
+        val oldDay = QuestRefreshSchedule.epochDay(clock.instant(), ZoneId.systemDefault())
+        coEvery { harness.questRepository.todayQuestSnapshot(USER_ID) } returns
+            QuestSnapshot(oldDay, quests)
+
+        harness.viewModel.load(USER_ID)
+        advanceUntilIdle()
+        assertEquals(quests, harness.viewModel.state.value.quests)
+        assertEquals(oldDay, harness.viewModel.state.value.questEpochDay)
+
+        clock.current = Instant.parse("2026-07-14T12:00:00Z")
+        coEvery { harness.questRepository.todayQuestSnapshot(USER_ID) } throws
+            IllegalStateException("quest refresh failed")
+        harness.viewModel.load(USER_ID)
+        advanceUntilIdle()
+
+        assertTrue(harness.viewModel.state.value.questsUnavailable)
+        assertEquals(emptyList<QuestProgress>(), harness.viewModel.state.value.quests)
+        assertNull(harness.viewModel.state.value.questEpochDay)
+    }
+
+    @Test
+    fun `failed same-day refresh preserves matching quest snapshot`() = runTest(dispatcher) {
+        val clock = MutableClock(Instant.parse("2026-07-12T06:00:00Z"))
+        val harness = homeHarness(clock)
+        val epochDay = QuestRefreshSchedule.epochDay(clock.instant(), ZoneId.systemDefault())
+        coEvery { harness.questRepository.todayQuestSnapshot(USER_ID) } returns
+            QuestSnapshot(epochDay, quests)
+
+        harness.viewModel.load(USER_ID)
+        advanceUntilIdle()
+
+        clock.current = Instant.parse("2026-07-12T07:00:00Z")
+        coEvery { harness.questRepository.todayQuestSnapshot(USER_ID) } throws
+            IllegalStateException("quest refresh failed")
+        harness.viewModel.load(USER_ID)
+        advanceUntilIdle()
+
+        assertTrue(harness.viewModel.state.value.questsUnavailable)
+        assertEquals(quests, harness.viewModel.state.value.quests)
+        assertEquals(epochDay, harness.viewModel.state.value.questEpochDay)
+    }
+
+    private fun homeHarness(clock: Clock): HomeHarness {
+        val userRepository = mockk<UserRepository>()
+        val reviewRepository = mockk<ReviewRepository>()
+        val wordRepository = mockk<WordRepository>()
+        val settings = mockk<SettingsManager>()
+        val questRepository = mockk<QuestRepository>()
+
+        every { userRepository.observeUser(USER_ID) } returns flowOf(user)
+        coEvery { wordRepository.totalWords() } returns 10
+        coEvery { reviewRepository.recommendNext(USER_ID, 10) } returns nextStep
+        coEvery { reviewRepository.dueCount(USER_ID) } returns 0
+        coEvery { reviewRepository.learnedCount(USER_ID) } returns 0
+        coEvery { reviewRepository.masteredCount(USER_ID) } returns 0
+        coEvery { reviewRepository.todayReviews(USER_ID) } returns 0
+        coEvery { reviewRepository.todayCorrect(USER_ID) } returns 0
+        coEvery { reviewRepository.dueForecast(USER_ID, 14) } returns emptyList()
+        coEvery { settings.dailyGoalNow(USER_ID) } returns SettingsManager.DEFAULT_GOAL
+
+        return HomeHarness(
+            questRepository = questRepository,
+            viewModel = HomeViewModel(
+                userRepo = userRepository,
+                reviewRepo = reviewRepository,
+                wordRepo = wordRepository,
+                settings = settings,
+                questRepo = questRepository,
+                clock = clock,
+            ),
+        )
+    }
+
+    private data class HomeHarness(
+        val questRepository: QuestRepository,
+        val viewModel: HomeViewModel,
+    )
+
+    private class MutableClock(
+        var current: Instant,
+    ) : Clock() {
+        override fun instant(): Instant = current
+        override fun getZone(): ZoneId = ZoneOffset.UTC
+        override fun withZone(zone: ZoneId): Clock = Clock.fixed(current, zone)
+    }
+
+    companion object {
+        private const val USER_ID = 7L
+
+        private val user = UserEntity(
+            id = USER_ID,
+            name = "Learner",
+            avatarSeed = "seed",
+        )
+        private val nextStep = NextStep(
+            action = NextStep.Action.EXPLORE,
+            title = "Explore",
+            detail = "Browse words",
+            count = 0,
+            priority = 3,
+        )
+        private val quests = listOf(
+            QuestProgress(
+                quest = DailyQuest(
+                    slot = 0,
+                    type = QuestType.REVIEW_COUNT,
+                    title = "Practice 5 words",
+                    emoji = "⚔️",
+                    target = 5,
+                    xpReward = 15L,
+                ),
+                done = 2,
+            ),
+        )
+    }
+}

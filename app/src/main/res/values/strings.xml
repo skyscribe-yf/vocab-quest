@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Vocab Quest</string>
+    <string name="quest_card_title">Today\'s Quests</string>
+    <string name="quest_progress">"%1$d / %2$d"</string>
+    <string name="quest_progress_complete">Completed, %1$d of %2$d</string>
+    <string name="quest_progress_incomplete">%1$d of %2$d completed</string>
+    <string name="quests_unavailable">Quests couldn\'t refresh. Try again.</string>
+    <string name="retry">Retry</string>
 </resources>

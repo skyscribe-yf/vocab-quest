@@ -44,6 +44,7 @@ fun PracticeQuestionView(
     onChoice: (String) -> Unit,
     onSubmitText: (String) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     LaunchedEffect(question.wordId, question.mode) {
         question.audioWord?.let { speaker.speak(it) }
@@ -59,6 +60,7 @@ fun PracticeQuestionView(
                 question.options.forEach { option ->
                     Button(
                         onClick = { onChoice(option) },
+                        enabled = enabled,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 56.dp),
@@ -74,7 +76,10 @@ fun PracticeQuestionView(
             }
 
             InputKind.TEXT -> {
-                TextAnswer(onSubmit = onSubmitText)
+                TextAnswer(
+                    enabled = enabled,
+                    onSubmit = onSubmitText,
+                )
             }
         }
     }
@@ -124,7 +129,10 @@ private fun PromptCard(question: PracticeQuestion, speaker: WordSpeaker) {
 }
 
 @Composable
-private fun TextAnswer(onSubmit: (String) -> Unit) {
+private fun TextAnswer(
+    enabled: Boolean,
+    onSubmit: (String) -> Unit,
+) {
     var value by rememberSaveable { mutableStateOf("") }
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -134,6 +142,7 @@ private fun TextAnswer(onSubmit: (String) -> Unit) {
         OutlinedTextField(
             value = value,
             onValueChange = { value = it },
+            enabled = enabled,
             modifier = Modifier.weight(1f),
             singleLine = true,
             label = { Text("Your answer") },
@@ -143,7 +152,7 @@ private fun TextAnswer(onSubmit: (String) -> Unit) {
             ),
             keyboardActions = KeyboardActions(
                 onDone = {
-                    if (value.isNotBlank()) {
+                    if (enabled && value.isNotBlank()) {
                         onSubmit(value)
                     }
                 },
@@ -151,10 +160,11 @@ private fun TextAnswer(onSubmit: (String) -> Unit) {
         )
         Button(
             onClick = {
-                if (value.isNotBlank()) {
+                if (enabled && value.isNotBlank()) {
                     onSubmit(value)
                 }
             },
+            enabled = enabled,
             modifier = Modifier.heightIn(min = 56.dp),
             colors = ButtonDefaults.buttonColors(containerColor = RewardPalette.grape),
         ) {

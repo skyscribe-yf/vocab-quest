@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -27,6 +29,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,9 +42,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.vocablearn.ui.components.practice.PracticeQuestionView
+import androidx.lifecycle.repeatOnLifecycle
+import com.vocablearn.ui.components.ConfettiOverlay
 import com.vocablearn.ui.components.WordSpeaker
+import com.vocablearn.ui.components.practice.PracticeQuestionView
 import com.vocablearn.ui.theme.RewardPalette
 
 @Composable
@@ -51,6 +60,15 @@ fun LearnScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(userId) { viewModel.start(userId) }
+    var showQuestConfetti by remember(userId) { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(viewModel, lifecycleOwner, userId) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewModel.questComboCelebration.collect { completedUserId ->
+                if (completedUserId == userId) showQuestConfetti = true
+            }
+        }
+    }
     val context = androidx.compose.ui.platform.LocalContext.current
     val speaker = androidx.compose.runtime.remember { WordSpeaker(context) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { speaker.shutdown() } }
@@ -82,10 +100,14 @@ fun LearnScreen(
                         speaker = speaker,
                         onChoice = viewModel::answerChoice,
                         onSubmitText = viewModel::answerText,
+                        enabled = !state.answering,
                     )
                 }
                 LearnPhase.RESULT -> ResultView(state, viewModel::next)
             }
+        }
+        if (showQuestConfetti) {
+            ConfettiOverlay(onFinished = { showQuestConfetti = false })
         }
     }
 }
@@ -131,7 +153,13 @@ private fun ResultView(state: LearnUiState, onNext: () -> Unit) {
                         )
                     }
                     Spacer(Modifier.height(16.dp))
-                    Button(onClick = onNext, colors = ButtonDefaults.buttonColors(containerColor = color)) { Text("Next →", color = Color.White, fontWeight = FontWeight.Bold) }
+                    Button(
+                        onClick = onNext,
+                        enabled = !state.finishing,
+                        colors = ButtonDefaults.buttonColors(containerColor = color),
+                    ) {
+                        Text("Next →", fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
@@ -140,7 +168,13 @@ private fun ResultView(state: LearnUiState, onNext: () -> Unit) {
 
 @Composable
 private fun DoneView(state: LearnUiState, onDone: () -> Unit) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Text("🏆", fontSize = 80.sp)
         Text(state.finishedMessage, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         if (state.sessionBonus > 0) Text("Bonus: +${state.sessionBonus} XP 🌟", style = MaterialTheme.typography.titleMedium, color = RewardPalette.gold)
