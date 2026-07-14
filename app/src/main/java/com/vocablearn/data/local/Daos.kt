@@ -27,6 +27,24 @@ interface UserDao {
 interface DeckDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(deck: DeckEntity): Long
     @Query("SELECT * FROM decks ORDER BY name ASC") fun observeAll(): Flow<List<DeckEntity>>
+    @Query("SELECT * FROM decks ORDER BY name ASC") suspend fun allNow(): List<DeckEntity>
+    @Query(
+        """SELECT d.* FROM decks d
+           WHERE (
+             SELECT COUNT(*)
+             FROM words w
+             LEFT JOIN user_word_progress p
+               ON p.wordId = w.id AND p.userId = :userId
+             WHERE w.deckId = d.id
+               AND (p.wordId IS NULL OR p.dueAt <= :now)
+           ) >= :minimumWords
+           ORDER BY d.name ASC, d.id ASC"""
+    )
+    suspend fun questEligibleNow(
+        userId: Long,
+        now: Long,
+        minimumWords: Int,
+    ): List<DeckEntity>
     @Query("SELECT * FROM decks WHERE id = :id") suspend fun byId(id: Long): DeckEntity?
     @Query("DELETE FROM decks WHERE id = :id AND builtIn = 0") suspend fun delete(id: Long)
     @Query("DELETE FROM decks") suspend fun deleteAll()
@@ -145,11 +163,89 @@ interface ProgressDao {
 /** Aggregate row: a day bucket (epoch days) and a count. */
 data class DayCount(val dayBucket: Int, val cnt: Int)
 
+/** Aggregate row: a deck id and its review count. */
+data class DeckCount(val deckId: Long, val cnt: Int)
+
 @Dao
 interface ReviewLogDao {
     @Insert suspend fun insert(log: ReviewLogEntity): Long
     @Query("SELECT COUNT(*) FROM review_log WHERE userId = :userId AND reviewedAt >= :since") suspend fun countSince(userId: Long, since: Long): Int
     @Query("SELECT COUNT(*) FROM review_log WHERE userId = :userId AND correct = 1 AND reviewedAt >= :since") suspend fun correctSince(userId: Long, since: Long): Int
+    @Query(
+        """SELECT COUNT(*) FROM review_log
+           WHERE userId = :userId
+             AND reviewedAt >= :startInclusive
+             AND reviewedAt < :endExclusive"""
+    )
+    suspend fun countForQuestDay(
+        userId: Long,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Int
+
+    @Query(
+        """SELECT COUNT(*) FROM review_log
+           WHERE userId = :userId
+             AND correct = 1
+             AND reviewedAt >= :startInclusive
+             AND reviewedAt < :endExclusive"""
+    )
+    suspend fun correctForQuestDay(
+        userId: Long,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Int
+
+    @Query(
+        """SELECT w.deckId AS deckId, COUNT(*) AS cnt
+           FROM review_log r
+           INNER JOIN words w ON w.id = r.wordId
+           WHERE r.userId = :userId AND r.reviewedAt >= :since
+           GROUP BY w.deckId"""
+    )
+    suspend fun perDeckCountSince(userId: Long, since: Long): List<DeckCount>
+
+    @Query(
+        """SELECT w.deckId AS deckId, COUNT(*) AS cnt
+           FROM review_log r
+           INNER JOIN words w ON w.id = r.wordId
+           WHERE r.userId = :userId
+             AND r.reviewedAt >= :startInclusive
+             AND r.reviewedAt < :endExclusive
+           GROUP BY w.deckId"""
+    )
+    suspend fun perDeckCountForQuestDay(
+        userId: Long,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): List<DeckCount>
+
+    @Query(
+        """SELECT COUNT(*) FROM (
+             SELECT wordId, MIN(reviewedAt) AS firstAt
+             FROM review_log
+             WHERE userId = :userId
+             GROUP BY wordId
+           )
+           WHERE firstAt >= :since"""
+    )
+    suspend fun newWordsSince(userId: Long, since: Long): Int
+
+    @Query(
+        """SELECT COUNT(*) FROM (
+             SELECT wordId, MIN(reviewedAt) AS firstAt
+             FROM review_log
+             WHERE userId = :userId
+             GROUP BY wordId
+           )
+           WHERE firstAt >= :startInclusive AND firstAt < :endExclusive"""
+    )
+    suspend fun newWordsForQuestDay(
+        userId: Long,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Int
+
     @Query("SELECT * FROM review_log WHERE userId = :userId ORDER BY reviewedAt DESC LIMIT :limit") suspend fun recent(userId: Long, limit: Int): List<ReviewLogEntity>
     @Query("DELETE FROM review_log") suspend fun deleteAll()
 }
@@ -161,4 +257,317 @@ interface AchievementDao {
     @Query("SELECT COUNT(*) FROM achievements WHERE userId = :userId") suspend fun count(userId: Long): Int
     @Query("SELECT EXISTS(SELECT 1 FROM achievements WHERE userId = :userId AND key = :key)") suspend fun has(userId: Long, key: String): Boolean
     @Query("DELETE FROM achievements") suspend fun deleteAll()
+}
+
+@Dao
+interface SessionCompletionReceiptDao {
+    @Query(
+        """SELECT * FROM session_completion_receipts
+           WHERE userId = :userId AND sessionKey = :sessionKey"""
+    )
+    suspend fun get(userId: Long, sessionKey: String): SessionCompletionReceiptEntity?
+
+    @Query(
+        """SELECT * FROM session_completion_receipts
+           WHERE userId = :userId
+             AND crossStorePlanJson IS NOT NULL
+             AND crossStoreResultJson IS NOT NULL
+           ORDER BY createdAt ASC, sessionKey ASC"""
+    )
+    suspend fun completedCrossStoreReceiptsForUser(userId: Long): List<SessionCompletionReceiptEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insert(receipt: SessionCompletionReceiptEntity)
+
+    @Query(
+        """UPDATE session_completion_receipts
+           SET crossStorePlanJson = :planJson
+           WHERE userId = :userId
+             AND sessionKey = :sessionKey
+             AND crossStorePlanJson IS NULL
+             AND crossStoreResultJson IS NULL"""
+    )
+    suspend fun persistCrossStorePlanIfAbsent(
+        userId: Long,
+        sessionKey: String,
+        planJson: String,
+    ): Int
+
+    @Query(
+        """UPDATE session_completion_receipts
+           SET crossStoreResultJson = :resultJson
+           WHERE userId = :userId
+             AND sessionKey = :sessionKey
+             AND crossStoreResultJson IS NULL"""
+    )
+    suspend fun updateCrossStoreResultIfAbsent(
+        userId: Long,
+        sessionKey: String,
+        resultJson: String,
+    ): Int
+
+    @Query("DELETE FROM session_completion_receipts")
+    suspend fun deleteAll()
+}
+
+@Dao
+interface TrailDao {
+    @Query("SELECT * FROM active_trails WHERE userId = :userId")
+    suspend fun activeSession(userId: Long): ActiveTrailEntity?
+
+    @Query("SELECT * FROM active_trail_steps WHERE userId = :userId ORDER BY position ASC")
+    suspend fun activeSteps(userId: Long): List<ActiveTrailStepEntity>
+
+    @Transaction
+    suspend fun activeTrail(userId: Long): ActiveTrailWithSteps? =
+        activeSession(userId)?.let { session ->
+            ActiveTrailWithSteps(session = session, steps = activeSteps(userId))
+        }
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertSession(session: ActiveTrailEntity)
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertSteps(steps: List<ActiveTrailStepEntity>)
+
+    @Transaction
+    suspend fun insertTrail(session: ActiveTrailEntity, steps: List<ActiveTrailStepEntity>) {
+        insertSession(session)
+        insertSteps(steps)
+    }
+
+    @Query(
+        """UPDATE active_trail_steps
+           SET gradeQuality = :gradeQuality, correct = :correct, xpEarned = :xpEarned, answeredAt = :answeredAt
+           WHERE userId = :userId AND position = :position AND answeredAt IS NULL"""
+    )
+    suspend fun markAnsweredIfCurrent(
+        userId: Long,
+        position: Int,
+        gradeQuality: Int,
+        correct: Boolean,
+        xpEarned: Long,
+        answeredAt: Long,
+    ): Int
+
+    @Query(
+        """UPDATE active_trails
+           SET correctCount = :correctCount, xpThisTrail = :xpThisTrail, allCorrect = :allCorrect,
+               phase = 'FEEDBACK', updatedAt = :updatedAt
+           WHERE userId = :userId AND currentPosition = :position AND phase = :expectedPhase"""
+    )
+    suspend fun showFeedbackIfCurrent(
+        userId: Long,
+        position: Int,
+        correctCount: Int,
+        xpThisTrail: Long,
+        allCorrect: Boolean,
+        expectedPhase: String,
+        updatedAt: Long,
+    ): Int
+
+    @Query(
+        """UPDATE active_trails
+           SET currentPosition = :nextPosition, phase = 'QUESTION', updatedAt = :updatedAt
+           WHERE userId = :userId AND currentPosition = :position AND phase = 'FEEDBACK'"""
+    )
+    suspend fun advanceFromFeedback(
+        userId: Long,
+        position: Int,
+        nextPosition: Int,
+        updatedAt: Long,
+    ): Int
+
+    @Query(
+        """UPDATE active_trails
+           SET phase = 'SETTLING', updatedAt = :updatedAt
+           WHERE userId = :userId
+             AND currentPosition = :position
+             AND sessionKey = :sessionKey
+             AND phase = 'FEEDBACK'"""
+    )
+    suspend fun reserveFinalFeedback(
+        userId: Long,
+        position: Int,
+        sessionKey: String,
+        updatedAt: Long,
+    ): Int
+
+    @Query("DELETE FROM active_trail_steps WHERE userId = :userId")
+    suspend fun deleteStepsForUser(userId: Long): Int
+
+    @Query("DELETE FROM active_trails WHERE userId = :userId AND phase != 'SETTLING'")
+    suspend fun deleteAbandonableSession(userId: Long): Int
+
+    @Transaction
+    suspend fun abandonTrail(userId: Long): Int {
+        val deleted = deleteAbandonableSession(userId)
+        if (deleted == 1) deleteStepsForUser(userId)
+        return deleted
+    }
+
+    /**
+     * Recovery-only DAO path for data that failed repository validation. The repository exposes
+     * no public force-delete operation; unlike [abandonTrail], this clears corrupt SETTLING state
+     * without awarding rewards.
+     */
+    @Query("DELETE FROM active_trails WHERE userId = :userId")
+    suspend fun deleteSessionForInvalidation(userId: Long): Int
+
+    @Transaction
+    suspend fun invalidateTrailForRecovery(userId: Long): Int {
+        val deleted = deleteSessionForInvalidation(userId)
+        if (deleted == 1) deleteStepsForUser(userId)
+        return deleted
+    }
+
+    @Query(
+        """DELETE FROM active_trails
+           WHERE userId = :userId
+             AND currentPosition = :position
+             AND sessionKey = :sessionKey
+             AND phase = 'SETTLING'"""
+    )
+    suspend fun deleteSettlingTrailIfCurrent(userId: Long, position: Int, sessionKey: String): Int
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIslandProgress(progress: IslandProgressEntity): Long
+
+    @Query(
+        """UPDATE island_progress
+           SET totalStars = totalStars + :stars, completedTrails = completedTrails + 1
+           WHERE userId = :userId AND islandId = :islandId"""
+    )
+    suspend fun addIslandCompletion(userId: Long, islandId: String, stars: Int): Int
+
+    @Transaction
+    suspend fun incrementIslandProgress(userId: Long, islandId: String, stars: Int) {
+        insertIslandProgress(IslandProgressEntity(userId = userId, islandId = islandId))
+        addIslandCompletion(userId, islandId, stars)
+    }
+
+    @Query(
+        """SELECT totalStars FROM island_progress
+           WHERE userId = :userId AND islandId = :islandId"""
+    )
+    suspend fun islandStars(userId: Long, islandId: String): Int?
+
+    @Query(
+        """SELECT COALESCE(SUM(totalStars), 0)
+           FROM island_progress
+           WHERE userId = :userId
+             AND islandId IN ('definition_dock', 'synonym_shore', 'listening_lagoon')"""
+    )
+    suspend fun totalStars(userId: Long): Int
+
+    @Query("SELECT * FROM island_progress WHERE userId = :userId ORDER BY islandId ASC")
+    suspend fun islandProgressForUser(userId: Long): List<IslandProgressEntity>
+
+    /** Recovery-only cleanup for rows that cannot be produced by normal trail completion. */
+    @Query(
+        """DELETE FROM island_progress
+           WHERE userId = :userId
+             AND (
+               islandId NOT IN ('definition_dock', 'synonym_shore', 'listening_lagoon')
+               OR totalStars < 0
+               OR completedTrails < 0
+               OR totalStars > completedTrails * 3
+             )"""
+    )
+    suspend fun deleteCorruptIslandProgressForUser(userId: Long): Int
+
+    @Query("DELETE FROM island_progress WHERE userId = :userId")
+    suspend fun deleteIslandProgressForUser(userId: Long): Int
+
+    /** Looks up a persisted step's card with safe, non-null defaults for words never reviewed. */
+    @Query(
+        """SELECT w.id AS wordId, w.text AS text, w.phonetic AS phonetic, w.partOfSpeech AS partOfSpeech,
+                  w.definition AS definition, w.example AS example, w.exampleTranslation AS exampleTranslation,
+                  w.difficulty AS difficulty, COALESCE(p.easeFactor, 2.5) AS easeFactor,
+                  COALESCE(p.intervalDays, 0) AS intervalDays, COALESCE(p.repetitions, 0) AS repetitions,
+                  COALESCE(p.state, 0) AS state, COALESCE(p.dueAt, 0) AS dueAt, COALESCE(p.lapses, 0) AS lapses
+           FROM words w
+           LEFT JOIN user_word_progress p ON p.wordId = w.id AND p.userId = :userId
+           WHERE w.id = :wordId"""
+    )
+    suspend fun wordWithProgress(userId: Long, wordId: Long): WordWithProgress?
+
+    @Query("SELECT * FROM island_progress ORDER BY userId ASC, islandId ASC")
+    suspend fun allIslandProgress(): List<IslandProgressEntity>
+
+    @Query("SELECT * FROM active_trails ORDER BY userId ASC")
+    suspend fun allActiveSessions(): List<ActiveTrailEntity>
+
+    @Query("SELECT * FROM active_trail_steps ORDER BY userId ASC, position ASC")
+    suspend fun allActiveSteps(): List<ActiveTrailStepEntity>
+
+    @Query("DELETE FROM active_trail_steps")
+    suspend fun deleteAllSteps()
+
+    @Query("DELETE FROM active_trails")
+    suspend fun deleteAllSessions()
+
+    @Query("DELETE FROM island_progress")
+    suspend fun deleteAllIslandProgress()
+}
+
+/** A single consistent database snapshot for portable backup. */
+data class BackupSnapshotData(
+    val users: List<UserEntity>,
+    val decks: List<DeckEntity>,
+    val words: List<WordEntity>,
+    val progress: List<UserWordProgressEntity>,
+    val reviewLogs: List<ReviewLogEntity>,
+    val achievements: List<AchievementEntity>,
+    val islandProgress: List<IslandProgressEntity>,
+    val activeTrails: List<ActiveTrailEntity>,
+    val activeTrailSteps: List<ActiveTrailStepEntity>,
+    val completionReceipts: List<SessionCompletionReceiptEntity>,
+)
+
+@Dao
+interface BackupDao {
+    @Query("SELECT * FROM users ORDER BY id ASC")
+    suspend fun users(): List<UserEntity>
+
+    @Query("SELECT * FROM decks ORDER BY id ASC")
+    suspend fun decks(): List<DeckEntity>
+
+    @Query("SELECT * FROM words ORDER BY id ASC")
+    suspend fun words(): List<WordEntity>
+
+    @Query("SELECT * FROM user_word_progress ORDER BY userId ASC, wordId ASC")
+    suspend fun progress(): List<UserWordProgressEntity>
+
+    @Query("SELECT * FROM review_log ORDER BY id ASC")
+    suspend fun reviewLogs(): List<ReviewLogEntity>
+
+    @Query("SELECT * FROM achievements ORDER BY userId ASC, key ASC")
+    suspend fun achievements(): List<AchievementEntity>
+
+    @Query("SELECT * FROM island_progress ORDER BY userId ASC, islandId ASC")
+    suspend fun islandProgress(): List<IslandProgressEntity>
+
+    @Query("SELECT * FROM active_trails ORDER BY userId ASC")
+    suspend fun activeTrails(): List<ActiveTrailEntity>
+
+    @Query("SELECT * FROM active_trail_steps ORDER BY userId ASC, position ASC")
+    suspend fun activeTrailSteps(): List<ActiveTrailStepEntity>
+
+    @Query("SELECT * FROM session_completion_receipts ORDER BY userId ASC, sessionKey ASC")
+    suspend fun completionReceipts(): List<SessionCompletionReceiptEntity>
+
+    @Transaction
+    suspend fun exportSnapshot(): BackupSnapshotData = BackupSnapshotData(
+        users = users(),
+        decks = decks(),
+        words = words(),
+        progress = progress(),
+        reviewLogs = reviewLogs(),
+        achievements = achievements(),
+        islandProgress = islandProgress(),
+        activeTrails = activeTrails(),
+        activeTrailSteps = activeTrailSteps(),
+        completionReceipts = completionReceipts(),
+    )
 }

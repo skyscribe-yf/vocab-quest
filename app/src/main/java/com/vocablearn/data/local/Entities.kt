@@ -120,6 +120,96 @@ data class AchievementEntity(
     val unlockedAt: Long = System.currentTimeMillis(),
 )
 
+/** Durable per-island rewards; landmark restoration remains a [com.vocablearn.domain.wordisles.WordIsles] derivation. */
+@Serializable
+@Entity(
+    tableName = "island_progress",
+    primaryKeys = ["userId", "islandId"],
+    foreignKeys = [
+        ForeignKey(entity = UserEntity::class, parentColumns = ["id"], childColumns = ["userId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class IslandProgressEntity(
+    val userId: Long,
+    val islandId: String,
+    val totalStars: Int = 0,
+    val completedTrails: Int = 0,
+)
+
+/** The single resumable Word Isles trail for a learner. */
+@Serializable
+@Entity(
+    tableName = "active_trails",
+    foreignKeys = [
+        ForeignKey(entity = UserEntity::class, parentColumns = ["id"], childColumns = ["userId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class ActiveTrailEntity(
+    @PrimaryKey val userId: Long,
+    val islandId: String,
+    val currentPosition: Int = 0,
+    val correctCount: Int = 0,
+    val xpThisTrail: Long = 0L,
+    val allCorrect: Boolean = true,
+    /** [com.vocablearn.data.repository.TrailPhase] name: QUESTION, FEEDBACK, or SETTLING. */
+    val phase: String,
+    val createdAt: Long,
+    val updatedAt: Long,
+    /** Stable idempotency key for settlement of this exact trail session. */
+    @ColumnInfo(defaultValue = "''") val sessionKey: String = "",
+)
+
+/**
+ * A frozen generated question. It deliberately has no word FK: missing/deleted words invalidate
+ * the whole active trail instead of blocking library maintenance.
+ */
+@Serializable
+@Entity(
+    tableName = "active_trail_steps",
+    primaryKeys = ["userId", "position"],
+    foreignKeys = [
+        ForeignKey(entity = UserEntity::class, parentColumns = ["id"], childColumns = ["userId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("wordId")],
+)
+data class ActiveTrailStepEntity(
+    val userId: Long,
+    val position: Int,
+    val wordId: Long,
+    val questionJson: String,
+    val gradeQuality: Int? = null,
+    val correct: Boolean? = null,
+    val xpEarned: Long = 0L,
+    val answeredAt: Long? = null,
+)
+
+/** Records Room-local end-of-session rewards so keyed completion retries cannot duplicate them. */
+@Serializable
+@Entity(
+    tableName = "session_completion_receipts",
+    primaryKeys = ["userId", "sessionKey"],
+    foreignKeys = [
+        ForeignKey(entity = UserEntity::class, parentColumns = ["id"], childColumns = ["userId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class SessionCompletionReceiptEntity(
+    val userId: Long,
+    val sessionKey: String,
+    val roomBonusXp: Long,
+    val unlockedBadgeKey: String? = null,
+    /** Frozen before DataStore claims so a process-death retry knows which rewards it owns. */
+    val crossStorePlanJson: String? = null,
+    /** Written with Room XP in one transaction; its presence makes restore/retry a no-op. */
+    val crossStoreResultJson: String? = null,
+    val createdAt: Long = System.currentTimeMillis(),
+)
+
+/** A session paired with its ordered immutable steps. */
+data class ActiveTrailWithSteps(
+    val session: ActiveTrailEntity,
+    val steps: List<ActiveTrailStepEntity>,
+)
+
 /** A word joined with the current user's progress, for review sessions and dashboards. */
 data class WordWithProgress(
     @ColumnInfo(name = "wordId") val wordId: Long,

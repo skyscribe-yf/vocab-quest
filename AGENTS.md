@@ -88,8 +88,8 @@ live in `app/src/main/assets/`.
 
 ## Current Status / Known Simplifications
 
-- Room `exportSchema = false` and `fallbackToDestructiveMigration` — flip on + add real
-  migrations before release (`// ponytail:` in `VocabDatabase.kt` / `AppModule.kt`).
+- Room schemas are exported and migrations are explicit; continue adding a real migration for
+  every future schema version.
 - Single `:app` module; multi-module split (`:core:*`, `:feature:*`) is future work.
 - No password auth — profiles are shared-device, by design (not a security boundary).
 - Review-reminder `WorkManager` job is wired (worker factory) but not yet scheduled.
@@ -97,5 +97,5 @@ live in `app/src/main/assets/`.
   (`// ponytail:`) — replace with a deterministic daily pick if reproducibility matters.
 - Mode-weighted XP for production modes is intentionally deferred; all practice modes map to
   existing `ReviewGrade` and current `Xp.forGrade` values (`// ponytail:` upgrade path).
-- Unit tests cover pure domain logic only (Sm2, Xp, NextStepRecommender, DailyGoal, practice);
-  no screenshot / instrumented UI tests yet.
+- Unit tests cover domain, repository, and ViewModel logic; instrumentation tests cover Room
+  migrations, DAO behavior, backup/restore, and key Compose flows. Screenshot tests are future work.

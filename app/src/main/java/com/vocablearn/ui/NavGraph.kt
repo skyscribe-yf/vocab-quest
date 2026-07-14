@@ -14,6 +14,7 @@ import com.vocablearn.ui.navigation.Route
 import com.vocablearn.ui.profile.ProfileScreen
 import com.vocablearn.ui.review.ReviewScreen
 import com.vocablearn.ui.scan.ScanScreen
+import com.vocablearn.ui.wordisles.WordIslesScreen
 
 @Composable
 fun NavGraph(
@@ -29,12 +30,22 @@ fun NavGraph(
                 contentPadding = contentPadding,
                 onLearn = { navController.navigate(Route.Learn.path) },
                 onReview = { navController.navigate(Route.Review.path) },
+                onWordIsles = { navController.navigate(Route.WordIsles.path) },
                 onExplore = { navController.navigate(Route.Explore.path) },
                 onOpenWord = { id -> navController.navigate("word/$id") },
             )
         }
         composable(Route.Learn.path) { LearnScreen(userId = userId, contentPadding = contentPadding, onDone = { navController.popBackStack() }) }
         composable(Route.Review.path) { ReviewScreen(userId = userId, contentPadding = contentPadding, onDone = { navController.popBackStack() }) }
+        composable(Route.WordIsles.path) {
+            WordIslesScreen(
+                userId = userId,
+                contentPadding = contentPadding,
+                onBackHome = { navController.popBackStack() },
+                onLearn = { navController.navigate(Route.Learn.path) },
+                onReview = { navController.navigate(Route.Review.path) },
+            )
+        }
         composable(Route.Explore.path) {
             ExploreScreen(
                 userId = userId,

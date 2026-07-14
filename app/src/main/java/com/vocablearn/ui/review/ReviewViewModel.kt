@@ -8,19 +8,32 @@ import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.WordRepository
 import com.vocablearn.data.repository.toCard
 import com.vocablearn.domain.ReviewGrade
+import com.vocablearn.domain.Xp
 import com.vocablearn.domain.practice.AnswerCheck
 import com.vocablearn.domain.practice.PracticeGrading
 import com.vocablearn.domain.practice.PracticeModeSelector
 import com.vocablearn.domain.practice.PracticeQuestion
 import com.vocablearn.domain.practice.PracticeQuestionFactory
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 enum class ReviewPhase { QUESTION, GRADED, DONE }
+
+private const val FINISH_FAILURE_MESSAGE =
+    "Session ended, but bonus saving failed. Please go back home."
+
+private data class ReviewSession(
+    val userId: Long,
+    val generation: Long,
+)
 
 data class ReviewUiState(
     val loading: Boolean = true,
@@ -36,6 +49,8 @@ data class ReviewUiState(
     val xpThisSession: Long = 0,
     val sessionBonus: Long = 0,
     val finishedMessage: String = "",
+    val answering: Boolean = false,
+    val finishing: Boolean = false,
 )
 
 /**
@@ -51,35 +66,58 @@ class ReviewViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(ReviewUiState())
     val state: StateFlow<ReviewUiState> = _state.asStateFlow()
+    private val questComboCelebrationChannel = Channel<Long>(capacity = Channel.BUFFERED)
+    val questComboCelebration: Flow<Long> = questComboCelebrationChannel.receiveAsFlow()
     private val queue = mutableListOf<WordWithProgress>()
+    private var startedUserId: Long? = null
     private var userId: Long = 0
+    private var sessionGeneration = 0L
     private var allCorrect = true
+    private var answerSubmitted = false
+    private var finishRequested = false
 
     fun start(userId: Long) {
+        if (startedUserId == userId) return
+        sessionGeneration += 1
+        startedUserId = userId
         this.userId = userId
+        val session = currentSession()
+        drainQuestComboCelebrations()
+        queue.clear()
+        allCorrect = true
+        answerSubmitted = false
+        finishRequested = false
+        _state.value = ReviewUiState()
         viewModelScope.launch {
-            queue.clear(); queue.addAll(reviewRepo.reviewQueue(userId, 30))
+            val loaded = reviewRepo.reviewQueue(userId, 30)
+            if (!isCurrent(session)) return@launch
+            queue.addAll(loaded)
             if (queue.isEmpty()) {
                 _state.value = ReviewUiState(loading = false, phase = ReviewPhase.DONE, finishedMessage = "Nothing due right now — you're all caught up! 🎉")
                 return@launch
             }
-            show(0)
+            show(0, session)
         }
     }
 
-    private suspend fun show(i: Int) {
-        val card = queue[i]
-        val style = settings.practiceStyleNow(userId)
+    private suspend fun show(i: Int, session: ReviewSession) {
+        if (!isCurrent(session)) return
+        val card = queue.getOrNull(i) ?: return
+        val style = settings.practiceStyleNow(session.userId)
+        if (!isCurrent(session)) return
         val hasCloze = card.example.contains(card.text, ignoreCase = true)
         val mode = PracticeModeSelector.select(style, card.repetitions, hasCloze)
         val pool = wordRepo.distractorPool(card.wordId, 40)
+        if (!isCurrent(session)) return
         val question = PracticeQuestionFactory.build(card.toCard(), pool, mode)
+        answerSubmitted = false
         _state.value = _state.value.copy(
             loading = false,
             phase = ReviewPhase.QUESTION,
             index = i,
             total = queue.size,
             question = question,
+            answering = false,
         )
     }
 
@@ -98,44 +136,109 @@ class ReviewViewModel @Inject constructor(
     }
 
     private fun gradeAnswer(correct: Boolean, grade: ReviewGrade, answer: String) {
-        val card = queue[_state.value.index]
+        val session = currentSession()
+        if (!isCurrent(session) || answerSubmitted) return
+        val card = queue.getOrNull(_state.value.index) ?: return
+        answerSubmitted = true
+        _state.value = _state.value.copy(answering = true)
         if (grade == ReviewGrade.AGAIN) allCorrect = false
         viewModelScope.launch {
-            val result = reviewRepo.submitReview(userId, card, grade)
-            _state.value = _state.value.copy(
-                phase = ReviewPhase.GRADED,
-                lastGrade = grade,
-                lastCorrect = correct,
-                correctAnswer = answer,
-                lastXp = result.xpEarned,
-                lastHint = hintFor(grade, card),
-                xpThisSession = _state.value.xpThisSession + result.xpEarned,
-            )
+            try {
+                val result = reviewRepo.submitReview(session.userId, card, grade)
+                if (!isCurrent(session)) return@launch
+                _state.value = _state.value.copy(
+                    phase = ReviewPhase.GRADED,
+                    lastGrade = grade,
+                    lastCorrect = correct,
+                    correctAnswer = answer,
+                    lastXp = result.xpEarned,
+                    lastHint = hintFor(grade, card),
+                    xpThisSession = _state.value.xpThisSession + result.xpEarned,
+                    answering = false,
+                )
+            } catch (cancelled: CancellationException) {
+                if (isCurrent(session)) {
+                    answerSubmitted = false
+                    _state.value = _state.value.copy(answering = false)
+                }
+                throw cancelled
+            } catch (_: Exception) {
+                if (isCurrent(session)) {
+                    answerSubmitted = false
+                    _state.value = _state.value.copy(answering = false)
+                }
+            }
         }
     }
 
     fun next() {
-        val nextIdx = _state.value.index + 1
+        val current = _state.value
+        if (finishRequested || current.phase == ReviewPhase.DONE) return
+        val session = currentSession()
+        if (!isCurrent(session)) return
+        val nextIdx = current.index + 1
         if (nextIdx >= queue.size) {
-            finishAll()
+            finishRequested = true
+            _state.value = current.copy(finishing = true)
+            finishAll(session, allCorrect)
         } else {
-            viewModelScope.launch { show(nextIdx) }
+            viewModelScope.launch { show(nextIdx, session) }
         }
     }
 
-    private fun finishAll() {
+    private fun finishAll(session: ReviewSession, sessionAllCorrect: Boolean) {
         viewModelScope.launch {
-            val result = reviewRepo.finishSession(userId, allCorrect)
-            val msg = buildString {
-                append("Review done! ⭐ ${_state.value.xpThisSession + result.bonusXp} XP earned.")
-                result.unlockedBadge?.let { append("\n🏆 Badge unlocked: ${it.label}!") }
-                if (result.dailyGoalMet) append("\n🎯 Daily goal complete! +${com.vocablearn.domain.Xp.DAILY_GOAL_BONUS} XP")
+            try {
+                val result = reviewRepo.finishSession(session.userId, sessionAllCorrect)
+                if (!isCurrent(session)) return@launch
+                val msg = buildString {
+                    append("Review done! ⭐ ${_state.value.xpThisSession + result.bonusXp} XP earned.")
+                    result.unlockedBadge?.let { append("\n🏆 Badge unlocked: ${it.label}!") }
+                    if (result.dailyGoalMet) append("\n🎯 Daily goal complete! +${Xp.DAILY_GOAL_BONUS} XP")
+                    result.completedQuests.forEach { quest ->
+                        append("\n⚔️ Quest done: ${quest.title}! +${quest.xpReward} XP")
+                    }
+                    if (result.questComboMet) {
+                        append("\n🏆 All quests complete! +${Xp.QUEST_COMBO} XP")
+                    }
+                }
+                _state.value = _state.value.copy(
+                    phase = ReviewPhase.DONE,
+                    sessionBonus = result.bonusXp,
+                    finishedMessage = msg,
+                    finishing = false,
+                )
+                if (result.questComboMet && isCurrent(session)) {
+                    questComboCelebrationChannel.trySend(session.userId)
+                }
+            } catch (cancelled: CancellationException) {
+                if (isCurrent(session)) {
+                    finishRequested = false
+                    _state.value = _state.value.copy(finishing = false)
+                }
+                throw cancelled
+            } catch (_: Exception) {
+                if (!isCurrent(session)) return@launch
+                _state.value = _state.value.copy(
+                    phase = ReviewPhase.DONE,
+                    finishedMessage = FINISH_FAILURE_MESSAGE,
+                    finishing = false,
+                )
             }
-            _state.value = _state.value.copy(
-                phase = ReviewPhase.DONE,
-                sessionBonus = result.bonusXp,
-                finishedMessage = msg,
-            )
+        }
+    }
+
+    private fun currentSession(): ReviewSession = ReviewSession(
+        userId = userId,
+        generation = sessionGeneration,
+    )
+
+    private fun isCurrent(session: ReviewSession): Boolean =
+        startedUserId == session.userId && sessionGeneration == session.generation
+
+    private fun drainQuestComboCelebrations() {
+        while (questComboCelebrationChannel.tryReceive().isSuccess) {
+            // Drop transient events belonging to the previous user's session.
         }
     }
 

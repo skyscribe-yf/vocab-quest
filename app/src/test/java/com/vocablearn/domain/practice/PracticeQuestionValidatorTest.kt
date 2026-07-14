@@ -1,0 +1,74 @@
+package com.vocablearn.domain.practice
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PracticeQuestionValidatorTest {
+
+    @Test
+    fun acceptsAnswerableChoiceTextAndListeningShapes() {
+        assertTrue(PracticeQuestionValidator.isValid(choiceQuestion()))
+        assertTrue(PracticeQuestionValidator.isValid(textQuestion()))
+        assertTrue(PracticeQuestionValidator.isValid(listeningQuestion()))
+    }
+
+    @Test
+    fun rejectsBlankAnswersAndInvalidChoiceOptions() {
+        val choice = choiceQuestion()
+
+        assertFalse(PracticeQuestionValidator.isValid(choice.copy(answer = "  ")))
+        assertFalse(PracticeQuestionValidator.isValid(choice.copy(options = emptyList())))
+        assertFalse(PracticeQuestionValidator.isValid(choice.copy(options = listOf("A meaning", "  "))))
+        assertFalse(PracticeQuestionValidator.isValid(choice.copy(options = listOf("Another meaning"))))
+        assertFalse(PracticeQuestionValidator.isValid(choice.copy(options = listOf("A meaning", "A meaning"))))
+    }
+
+    @Test
+    fun rejectsTextOptionsAndInvalidListeningAudio() {
+        assertFalse(PracticeQuestionValidator.isValid(textQuestion().copy(options = listOf("A meaning"))))
+        assertFalse(PracticeQuestionValidator.isValid(listeningQuestion().copy(audioWord = "")))
+        assertFalse(PracticeQuestionValidator.isValid(choiceQuestion().copy(audioWord = "word")))
+    }
+
+    @Test
+    fun rejectsQuestionsWithoutVisiblePromptContent() {
+        assertFalse(
+            PracticeQuestionValidator.isValid(
+                choiceQuestion().copy(instruction = " ", promptText = " "),
+            ),
+        )
+        assertFalse(PracticeQuestionValidator.isValid(textQuestion().copy(promptText = " ")))
+        assertFalse(PracticeQuestionValidator.isValid(listeningQuestion().copy(instruction = " ")))
+    }
+
+    private fun choiceQuestion() = PracticeQuestion(
+        mode = PracticeMode.MULTIPLE_CHOICE,
+        wordId = 1L,
+        inputKind = InputKind.CHOICE,
+        instruction = "Choose",
+        promptText = "word",
+        answer = "A meaning",
+        options = listOf("A meaning", "Another meaning"),
+    )
+
+    private fun textQuestion() = PracticeQuestion(
+        mode = PracticeMode.TYPED_RECALL,
+        wordId = 1L,
+        inputKind = InputKind.TEXT,
+        instruction = "Type",
+        promptText = "A meaning",
+        answer = "word",
+    )
+
+    private fun listeningQuestion() = PracticeQuestion(
+        mode = PracticeMode.LISTENING,
+        wordId = 1L,
+        inputKind = InputKind.CHOICE,
+        instruction = "Listen",
+        promptText = "",
+        answer = "A meaning",
+        options = listOf("A meaning", "Another meaning"),
+        audioWord = "word",
+    )
+}

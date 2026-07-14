@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,6 +28,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,21 +42,30 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.collectLatest
+import androidx.lifecycle.repeatOnLifecycle
+import com.vocablearn.R
 import com.vocablearn.domain.Badge
 import com.vocablearn.domain.NextStep
 import com.vocablearn.ui.components.BadgeUnlockScreen
 import com.vocablearn.ui.components.ConfettiOverlay
 import com.vocablearn.ui.components.DailyGoalRing
+import com.vocablearn.ui.components.QuestCard
 import com.vocablearn.ui.components.StreakFlame
 import com.vocablearn.ui.components.StatCard
 import com.vocablearn.ui.components.XpBar
 import com.vocablearn.ui.theme.RewardPalette
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun HomeScreen(
@@ -62,12 +73,21 @@ fun HomeScreen(
     contentPadding: PaddingValues,
     onLearn: () -> Unit,
     onReview: () -> Unit,
+    onWordIsles: () -> Unit,
     onExplore: () -> Unit,
     onOpenWord: (Long) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(userId) { viewModel.load(userId) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(userId, lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                viewModel.load(userId)
+                delay(viewModel.nextQuestRefreshDelayMillis())
+            }
+        }
+    }
 
     val next = state.nextStep
     val user = state.user
@@ -115,6 +135,20 @@ fun HomeScreen(
             }
         }
 
+        if (state.quests.isNotEmpty()) {
+            item {
+                QuestCard(quests = state.quests)
+            }
+        }
+
+        if (state.questsUnavailable) {
+            item {
+                QuestsUnavailable(
+                    onRetry = { viewModel.load(userId) },
+                )
+            }
+        }
+
         item {
             Row(Modifier.fillMaxWidth().widthIn(max = 720.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatCard("Due now", state.dueToday.toString(), RewardPalette.coral, Modifier.weight(1f))
@@ -151,6 +185,10 @@ fun HomeScreen(
                 QuickAction("Explore", Icons.Filled.Explore, RewardPalette.grape, onExplore, Modifier.weight(1f))
             }
         }
+
+        item {
+            WordIslesLaunchCard(onLaunch = onWordIsles)
+        }
     }
 
     // Overlays
@@ -165,6 +203,75 @@ fun HomeScreen(
         BadgeUnlockScreen(badge = badge, onDismiss = { unlockedBadge = null })
     }
     } // Box close
+}
+
+@Composable
+private fun WordIslesLaunchCard(
+    onLaunch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .widthIn(max = 720.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = "Word Isles",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = "Set sail on five-question word adventures and earn stars.",
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Button(
+                onClick = onLaunch,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = "Open Word Isles adventures" },
+            ) {
+                Text("Explore Word Isles", fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuestsUnavailable(
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .widthIn(max = 720.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        ),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(R.string.quests_unavailable),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = onRetry,
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.retry))
+            }
+        }
+    }
 }
 
 @Composable

@@ -1,7 +1,9 @@
 package com.vocablearn.domain.practice
 
+import kotlinx.serialization.Serializable
 import kotlin.random.Random
 
+@Serializable
 enum class PracticeMode {
     MULTIPLE_CHOICE,
     REVERSE_CHOICE,
@@ -10,6 +12,7 @@ enum class PracticeMode {
     LISTENING,
 }
 
+@Serializable
 enum class PracticeStyle {
     MIXED,
     MULTIPLE_CHOICE,

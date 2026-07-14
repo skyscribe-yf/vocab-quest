@@ -1,12 +1,16 @@
 package com.vocablearn.data.repository
 
+import androidx.room.withTransaction
 import com.vocablearn.data.local.AchievementDao
 import com.vocablearn.data.local.AchievementEntity
 import com.vocablearn.data.local.DayCount
 import com.vocablearn.data.local.ProgressDao
 import com.vocablearn.data.local.ReviewLogDao
 import com.vocablearn.data.local.ReviewLogEntity
+import com.vocablearn.data.local.SessionCompletionReceiptDao
+import com.vocablearn.data.local.SessionCompletionReceiptEntity
 import com.vocablearn.data.local.UserWordProgressEntity
+import com.vocablearn.data.local.VocabDatabase
 import com.vocablearn.data.local.WordWithProgress
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.domain.Badge
@@ -15,12 +19,38 @@ import com.vocablearn.domain.NextStepRecommender
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.Sm2
 import com.vocablearn.domain.Xp
+import com.vocablearn.domain.quest.DailyQuest
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
 data class ReviewResult(val xpEarned: Long, val unlockedBadge: Badge?)
-data class SessionResult(val bonusXp: Long, val unlockedBadge: Badge?, val dailyGoalMet: Boolean = false)
+data class SessionResult(
+    val bonusXp: Long,
+    val unlockedBadge: Badge?,
+    val dailyGoalMet: Boolean = false,
+    val completedQuests: List<DailyQuest> = emptyList(),
+    val questComboMet: Boolean = false,
+)
+
+/** Frozen before a durable session mutates DataStore so recovery can replay the same claims. */
+@Serializable
+internal data class CrossStoreClaimPlan(
+    val goalEpochDay: Int? = null,
+    val questPlan: QuestClaimPlan? = null,
+)
+
+@Serializable
+internal data class CrossStoreSessionReward(
+    val bonusXp: Long,
+    val dailyGoalMet: Boolean,
+    val completedQuests: List<DailyQuest>,
+    val questComboMet: Boolean,
+)
 
 @Singleton
 class ReviewRepository @Inject constructor(
@@ -29,8 +59,13 @@ class ReviewRepository @Inject constructor(
     private val achievementDao: AchievementDao,
     private val userRepo: UserRepository,
     private val settings: SettingsManager,
+    private val questRepo: QuestRepository,
+    private val database: VocabDatabase,
+    private val sessionCompletionReceiptDao: SessionCompletionReceiptDao,
+    private val transactionRunner: TrailTransactionRunner,
 ) {
     private val dayMs = 86_400_000L
+    private val receiptJson = Json { ignoreUnknownKeys = false }
 
     fun observeProgress(userId: Long): Flow<List<UserWordProgressEntity>> = progressDao.observeAllForUser(userId)
     fun observeAchievements(userId: Long): Flow<List<AchievementEntity>> = achievementDao.observeFor(userId)
@@ -55,7 +90,20 @@ class ReviewRepository @Inject constructor(
         (totalWords - learnedCount(userId)).coerceAtLeast(0)
 
     /** Submit one review grade; persists SM-2 state, logs the review, awards XP, and unlocks achievements. */
-    suspend fun submitReview(userId: Long, word: WordWithProgress, grade: ReviewGrade): ReviewResult {
+    suspend fun submitReview(userId: Long, word: WordWithProgress, grade: ReviewGrade): ReviewResult =
+        database.withTransaction {
+            submitReviewInTransaction(userId, word, grade)
+        }
+
+    /**
+     * Shared atomic grading core for regular sessions and Word Isles trails.
+     * Callers must already be executing in the same [VocabDatabase] transaction.
+     */
+    internal suspend fun submitReviewInTransaction(
+        userId: Long,
+        word: WordWithProgress,
+        grade: ReviewGrade,
+    ): ReviewResult {
         val now = System.currentTimeMillis()
         val current = if (word.state == UserWordProgressEntity.STATE_NEW && word.repetitions == 0) null
                       else progressDao.get(userId, word.wordId)
@@ -72,11 +120,51 @@ class ReviewRepository @Inject constructor(
         return ReviewResult(xp, badge)
     }
 
-    /** End-of-session bonus + streak touch. Returns total bonus XP and any newly unlocked badge. */
-    suspend fun finishSession(userId: Long, allCorrect: Boolean): SessionResult {
+    /** Ends a session. A [completionKey] makes both Room and DataStore-backed rewards recoverable. */
+    suspend fun finishSession(
+        userId: Long,
+        allCorrect: Boolean,
+        completionKey: String? = null,
+    ): SessionResult {
+        if (completionKey == null) {
+            val room = settleRoomSessionRewards(userId, allCorrect)
+            val crossStore = settleDataStoreSessionClaims(userId)
+            return SessionResult(
+                bonusXp = room.bonusXp + crossStore.bonusXp,
+                unlockedBadge = room.unlockedBadge,
+                dailyGoalMet = crossStore.dailyGoalMet,
+                completedQuests = crossStore.completedQuests,
+                questComboMet = crossStore.questComboMet,
+            )
+        }
+
+        reconcileCompletedCrossStoreClaims(userId)
+        val receipt = transactionRunner.inTransaction {
+            sessionCompletionReceiptDao.get(userId, completionKey) ?: run {
+                val reward = settleRoomSessionRewards(userId, allCorrect)
+                val created = SessionCompletionReceiptEntity(
+                    userId = userId,
+                    sessionKey = completionKey,
+                    roomBonusXp = reward.bonusXp,
+                    unlockedBadgeKey = reward.unlockedBadge?.key,
+                )
+                sessionCompletionReceiptDao.insert(created)
+                created
+            }
+        }
+        val crossStore = settleKeyedDataStoreClaims(userId, completionKey, receipt)
+        return SessionResult(
+            bonusXp = receipt.roomBonusXp + crossStore.bonusXp,
+            unlockedBadge = receipt.unlockedBadgeKey?.let(Badge::fromKey),
+            dailyGoalMet = crossStore.dailyGoalMet,
+            completedQuests = crossStore.completedQuests,
+            questComboMet = crossStore.questComboMet,
+        )
+    }
+
+    private suspend fun settleRoomSessionRewards(userId: Long, allCorrect: Boolean): RoomSessionReward {
         var bonus = 0L
         var badge: Badge? = null
-        var goalMet = false
         if (allCorrect) {
             bonus += Xp.PERFECT_SESSION
             if (unlockAchievement(userId, Badge.PERFECT_DAY.key)) badge = Badge.PERFECT_DAY
@@ -89,16 +177,145 @@ class ReviewRepository @Inject constructor(
         if (streak >= 30 && unlockAchievement(userId, Badge.UNSTOPPABLE.key) && badge == null) badge = Badge.UNSTOPPABLE
         if (streak >= 7 && unlockAchievement(userId, Badge.ON_FIRE.key) && badge == null) badge = Badge.ON_FIRE
         if (streak >= 3 && unlockAchievement(userId, Badge.HOT_STREAK.key) && badge == null) badge = Badge.HOT_STREAK
+        if (bonus > 0) userRepo.addXp(userId, bonus)
+        return RoomSessionReward(bonusXp = bonus, unlockedBadge = badge)
+    }
 
+    private suspend fun settleDataStoreSessionClaims(userId: Long): CrossStoreSessionReward {
+        var bonus = 0L
+        var goalMet = false
         val target = settings.dailyGoalNow(userId)
         if (todayReviews(userId) >= target && settings.tryClaimGoalBonus(userId)) {
             bonus += Xp.DAILY_GOAL_BONUS
             goalMet = true
         }
 
+        // ponytail: ordinary unkeyed sessions predate durable settlement; pass a completion key
+        // from their persistent session owner to use the receipt-backed recovery path above.
+        val questClaim = questRepo.claimCompleted(userId)
+        bonus += questClaim.xp
         if (bonus > 0) userRepo.addXp(userId, bonus)
-        return SessionResult(bonus, badge, goalMet)
+        return CrossStoreSessionReward(
+            bonusXp = bonus,
+            dailyGoalMet = goalMet,
+            completedQuests = questClaim.completed,
+            questComboMet = questClaim.comboMet,
+        )
     }
+
+    private suspend fun settleKeyedDataStoreClaims(
+        userId: Long,
+        completionKey: String,
+        initialReceipt: SessionCompletionReceiptEntity,
+    ): CrossStoreSessionReward {
+        initialReceipt.crossStoreResultJson?.let(::decodeCrossStoreResult)?.let { return it }
+
+        val receipt = if (initialReceipt.crossStorePlanJson != null) {
+            initialReceipt
+        } else {
+            val planJson = receiptJson.encodeToString(prepareCrossStoreClaimPlan(userId))
+            transactionRunner.inTransaction {
+                sessionCompletionReceiptDao.persistCrossStorePlanIfAbsent(userId, completionKey, planJson)
+                requireNotNull(sessionCompletionReceiptDao.get(userId, completionKey))
+            }
+        }
+        receipt.crossStoreResultJson?.let(::decodeCrossStoreResult)?.let { return it }
+        val plan = decodeCrossStorePlan(requireNotNull(receipt.crossStorePlanJson))
+        val attempted = claimCrossStorePlan(userId, completionKey, plan)
+        val resultJson = receiptJson.encodeToString(attempted)
+
+        return transactionRunner.inTransaction {
+            val latest = requireNotNull(sessionCompletionReceiptDao.get(userId, completionKey))
+            latest.crossStoreResultJson?.let(::decodeCrossStoreResult) ?: run {
+                if (attempted.bonusXp > 0L) userRepo.addXp(userId, attempted.bonusXp)
+                sessionCompletionReceiptDao.updateCrossStoreResultIfAbsent(userId, completionKey, resultJson)
+                requireNotNull(sessionCompletionReceiptDao.get(userId, completionKey)).crossStoreResultJson
+                    ?.let(::decodeCrossStoreResult)
+                    ?: attempted
+            }
+        }
+    }
+
+    private suspend fun prepareCrossStoreClaimPlan(userId: Long): CrossStoreClaimPlan {
+        val goalEpochDay = UserRepository.todayEpochDay()
+        val goalEligible = todayReviews(userId) >= settings.dailyGoalNow(userId)
+        val questPlan = questRepo.prepareCompletedClaims(userId)
+        return CrossStoreClaimPlan(
+            goalEpochDay = goalEpochDay.takeIf { goalEligible },
+            questPlan = questPlan.takeIf {
+                it.completed.isNotEmpty() || it.comboEligible
+            },
+        )
+    }
+
+    private suspend fun claimCrossStorePlan(
+        userId: Long,
+        completionKey: String,
+        plan: CrossStoreClaimPlan,
+    ): CrossStoreSessionReward {
+        val goalMet = plan.goalEpochDay?.let { epochDay ->
+            settings.claimGoalBonusForSession(userId, completionKey, epochDay).isOwnedByCaller
+        } ?: false
+        val questClaim = plan.questPlan?.let {
+            questRepo.claimPrepared(userId, completionKey, it)
+        } ?: QuestClaim(0L, emptyList(), false)
+        return CrossStoreSessionReward(
+            bonusXp = (if (goalMet) Xp.DAILY_GOAL_BONUS else 0L) + questClaim.xp,
+            dailyGoalMet = goalMet,
+            completedQuests = questClaim.completed,
+            questComboMet = questClaim.comboMet,
+        )
+    }
+
+    /**
+     * Rebuilds DataStore claim ownership after a Room-only backup restore. Completed receipts
+     * already include their Room XP, so they reserve claims without awarding anything again.
+     */
+    private suspend fun reconcileCompletedCrossStoreClaims(userId: Long) {
+        sessionCompletionReceiptDao.completedCrossStoreReceiptsForUser(userId).forEach { receipt ->
+            val plan = decodeCrossStorePlan(requireNotNull(receipt.crossStorePlanJson))
+            val result = decodeCrossStoreResult(requireNotNull(receipt.crossStoreResultJson))
+            if (result.dailyGoalMet) {
+                settings.claimGoalBonusForSession(
+                    userId,
+                    receipt.sessionKey,
+                    requireNotNull(plan.goalEpochDay),
+                )
+            }
+            val questPlan = plan.questPlan
+            if (questPlan != null) {
+                result.completedQuests.forEach { quest ->
+                    settings.claimQuestForSession(
+                        userId = userId,
+                        slot = quest.slot,
+                        sessionKey = receipt.sessionKey,
+                        todayEpochDay = questPlan.epochDay,
+                    )
+                }
+                if (result.questComboMet) {
+                    settings.claimQuestComboForSession(
+                        userId = userId,
+                        sessionKey = receipt.sessionKey,
+                        todayEpochDay = questPlan.epochDay,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun decodeCrossStorePlan(raw: String): CrossStoreClaimPlan =
+        try {
+            receiptJson.decodeFromString(raw)
+        } catch (error: Exception) {
+            throw IllegalStateException("Invalid durable session claim plan", error)
+        }
+
+    private fun decodeCrossStoreResult(raw: String): CrossStoreSessionReward =
+        try {
+            receiptJson.decodeFromString(raw)
+        } catch (error: Exception) {
+            throw IllegalStateException("Invalid durable session claim result", error)
+        }
 
     suspend fun unlockAchievement(userId: Long, key: String): Boolean {
         if (achievementDao.has(userId, key)) return false
@@ -147,4 +364,10 @@ class ReviewRepository @Inject constructor(
         cal.set(java.util.Calendar.SECOND, 0); cal.set(java.util.Calendar.MILLISECOND, 0)
         return cal.timeInMillis
     }
+
+    private data class RoomSessionReward(
+        val bonusXp: Long,
+        val unlockedBadge: Badge?,
+    )
+
 }
