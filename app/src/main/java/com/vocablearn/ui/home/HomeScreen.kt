@@ -187,7 +187,12 @@ fun HomeScreen(
         }
 
         item {
-            WordIslesLaunchCard(onLaunch = onWordIsles)
+            WordIslesLaunchCard(
+                adventureAvailable = state.adventureAvailable,
+                adventureEpisodeTitle = state.adventureEpisodeTitle,
+                adventureProgressLabel = state.adventureProgressLabel,
+                onLaunch = onWordIsles,
+            )
         }
     }
 
@@ -207,6 +212,9 @@ fun HomeScreen(
 
 @Composable
 private fun WordIslesLaunchCard(
+    adventureAvailable: Boolean,
+    adventureEpisodeTitle: String?,
+    adventureProgressLabel: String?,
     onLaunch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -221,12 +229,20 @@ private fun WordIslesLaunchCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "Word Isles",
+                text = if (adventureAvailable) "Continue The Lost Lexicon" else "Word Isles",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "Set sail on five-question word adventures and earn stars.",
+                text = when {
+                    adventureAvailable && adventureEpisodeTitle != null ->
+                        adventureProgressLabel
+                            ?: "Continue $adventureEpisodeTitle and restore the stolen words."
+                    adventureAvailable ->
+                        "A word-stealing fog threatens the isles. Continue your voyage."
+                    else ->
+                        "Set sail on five-question word adventures and earn stars."
+                },
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Button(
@@ -234,9 +250,18 @@ private fun WordIslesLaunchCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .semantics { contentDescription = "Open Word Isles adventures" },
+                    .semantics {
+                        contentDescription = if (adventureAvailable) {
+                            "Continue The Lost Lexicon adventure"
+                        } else {
+                            "Open Word Isles adventures"
+                        }
+                    },
             ) {
-                Text("Explore Word Isles", fontWeight = FontWeight.Bold)
+                Text(
+                    if (adventureAvailable) "Continue voyage" else "Explore Word Isles",
+                    fontWeight = FontWeight.Bold,
+                )
             }
         }
     }

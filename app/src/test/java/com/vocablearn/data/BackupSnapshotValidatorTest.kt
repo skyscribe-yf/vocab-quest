@@ -2,6 +2,7 @@ package com.vocablearn.data.backup
 
 import com.vocablearn.data.local.ActiveTrailEntity
 import com.vocablearn.data.local.ActiveTrailStepEntity
+import com.vocablearn.data.local.AdventureProgressEntity
 import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.local.IslandProgressEntity
 import com.vocablearn.data.local.SessionCompletionReceiptEntity
@@ -60,7 +61,45 @@ class BackupSnapshotValidatorTest {
 
     @Test
     fun rejectsUnsupportedFutureSnapshotVersion() {
-        val snapshot = snapshot(version = 6)
+        val snapshot = snapshot(version = 7)
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun acceptsValidAdventureProgressInVersionSix() {
+        val snapshot = snapshot(
+            version = 6,
+            adventureProgress = listOf(
+                AdventureProgressEntity(
+                    userId = USER_ID,
+                    seasonId = "season_1",
+                    currentEpisodeId = "ep1_fog_at_the_dock",
+                    currentNodeId = "ep1_prep",
+                    episodeStartedAt = 100L,
+                    completedNodeIdsJson = """["ep1_start"]""",
+                    choiceFlagsJson = """["helped_marina"]""",
+                    updatedAt = 200L,
+                ),
+            ),
+        )
+
+        BackupSnapshotValidator.validate(snapshot)
+    }
+
+    @Test
+    fun rejectsAdventureProgressWithInvalidJson() {
+        val snapshot = snapshot(
+            version = 6,
+            adventureProgress = listOf(
+                AdventureProgressEntity(
+                    userId = USER_ID,
+                    seasonId = "season_1",
+                    completedNodeIdsJson = "not-json",
+                    updatedAt = 1L,
+                ),
+            ),
+        )
 
         assertInvalid { BackupSnapshotValidator.validate(snapshot) }
     }
@@ -342,6 +381,7 @@ class BackupSnapshotValidatorTest {
         activeTrails: List<ActiveTrailEntity> = emptyList(),
         activeTrailSteps: List<ActiveTrailStepEntity> = emptyList(),
         progress: List<UserWordProgressEntity> = emptyList(),
+        adventureProgress: List<AdventureProgressEntity> = emptyList(),
         version: Int = 5,
         users: List<UserEntity> = listOf(
             UserEntity(id = USER_ID, name = "Learner", avatarSeed = "seed"),
@@ -360,6 +400,7 @@ class BackupSnapshotValidatorTest {
         islandProgress = islandProgress,
         activeTrails = activeTrails,
         activeTrailSteps = activeTrailSteps,
+        adventureProgress = adventureProgress,
     )
 
     private fun activeTrail(islandId: String) = ActiveTrailEntity(

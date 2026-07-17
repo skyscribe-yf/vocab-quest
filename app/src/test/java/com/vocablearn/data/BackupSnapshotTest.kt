@@ -24,8 +24,9 @@ class BackupSnapshotTest {
         assertTrue(restored.activeTrails.isEmpty())
         assertTrue(restored.activeTrailSteps.isEmpty())
         assertTrue(restored.completionReceipts.isEmpty())
+        assertTrue(restored.adventureProgress.isEmpty())
         assertEquals(
-            5,
+            6,
             BackupRepository.Snapshot(
                 exportedAt = 10L,
                 users = emptyList(),

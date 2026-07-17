@@ -49,6 +49,8 @@ import com.vocablearn.data.repository.SessionResult
 import com.vocablearn.data.repository.TrailPhase
 import com.vocablearn.data.repository.TrailSession
 import com.vocablearn.data.repository.TrailUnavailableReason
+import com.vocablearn.domain.adventure.AdventureNodeType
+import com.vocablearn.domain.adventure.StoryChoice
 import com.vocablearn.domain.wordisles.WordIsland
 import com.vocablearn.domain.wordisles.WordIsles
 import com.vocablearn.ui.components.WordSpeaker
@@ -87,6 +89,35 @@ fun WordIslesScreen(
                 onStartIsland = viewModel::startIsland,
                 onResume = viewModel::resumeTrail,
                 onAbandon = viewModel::requestAbandon,
+                onOpenAdventure = viewModel::openAdventure,
+            )
+
+            WordIslesPhase.ADVENTURE_HUB -> AdventureHubView(
+                hub = state.adventureHub,
+                onContinue = viewModel::continueAdventureNode,
+                onBack = viewModel::backToIslandMap,
+            )
+
+            WordIslesPhase.EPISODE_MAP -> EpisodeMapView(
+                state = state,
+                onContinue = viewModel::continueAdventureNode,
+                onSkipDiscovery = viewModel::skipDiscovery,
+                onBack = viewModel::backToIslandMap,
+            )
+
+            WordIslesPhase.DIALOGUE -> DialogueView(
+                state = state,
+                onChoice = viewModel::chooseStory,
+                onContinue = viewModel::advanceDialogue,
+                onBack = viewModel::backToIslandMap,
+            )
+
+            WordIslesPhase.PREPARE -> PrepareView(
+                state = state,
+                onRefresh = viewModel::refreshPreparation,
+                onLearn = onLearn,
+                onReview = onReview,
+                onBack = viewModel::backToIslandMap,
             )
 
             WordIslesPhase.QUESTION -> QuestionView(
@@ -102,7 +133,11 @@ fun WordIslesScreen(
                 canRetry = state.canRetrySettlement,
                 onRetry = viewModel::retrySettlement,
             )
-            WordIslesPhase.RESULTS -> ResultsView(state = state, onBackHome = onBackHome)
+            WordIslesPhase.RESULTS -> ResultsView(
+                state = state,
+                onBackHome = onBackHome,
+                onContinueStory = viewModel::afterResultsContinue,
+            )
             WordIslesPhase.UNAVAILABLE -> UnavailableView(
                 reason = state.unavailableReason,
                 onBackHome = onBackHome,
@@ -148,6 +183,7 @@ private fun WordIslesMap(
     onStartIsland: (WordIsland) -> Unit,
     onResume: () -> Unit,
     onAbandon: () -> Unit,
+    onOpenAdventure: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val availableIslands = WordIsles.availableIslands(state.totalStars).toSet()
@@ -179,6 +215,39 @@ private fun WordIslesMap(
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
                 )
+            }
+        }
+
+        if (state.adventureAvailable) {
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = "The Lost Lexicon",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = "A word-stealing fog threatens the isles. Begin the season voyage.",
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
+                        Button(
+                            onClick = onOpenAdventure,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .semantics { contentDescription = "Open The Lost Lexicon adventure" },
+                        ) {
+                            Text("Continue the voyage", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
             }
         }
 
@@ -497,6 +566,7 @@ private fun SettlingView(
 private fun ResultsView(
     state: WordIslesUiState,
     onBackHome: () -> Unit,
+    onContinueStory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val session = state.sessionResult
@@ -530,6 +600,17 @@ private fun ResultsView(
             )
         }
         SessionRewards(session = session)
+        if (state.storyMode) {
+            Button(
+                onClick = onContinueStory,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = "Continue the Lost Lexicon story" },
+            ) {
+                Text("Continue story")
+            }
+        }
         Button(
             onClick = onBackHome,
             modifier = Modifier
@@ -538,6 +619,307 @@ private fun ResultsView(
                 .semantics { contentDescription = "Back home" },
         ) {
             Text("Back home")
+        }
+    }
+}
+
+@Composable
+private fun AdventureHubView(
+    hub: AdventureHubUi?,
+    onContinue: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    WordIslesScrollColumn(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = hub?.seasonTitle ?: "The Lost Lexicon",
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = hub?.theme.orEmpty(),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = "Episodes ${hub?.completedEpisodes ?: 0} / ${hub?.totalEpisodes ?: 6}",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+        )
+        hub?.episodeTitle?.let { title ->
+            Text(text = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(text = hub.episodeSynopsis.orEmpty(), style = MaterialTheme.typography.bodyMedium)
+        }
+        if (!hub?.journal.isNullOrEmpty()) {
+            val entries = hub?.journal.orEmpty()
+            Text("Voyage journal", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            entries.takeLast(5).forEach { entry ->
+                Text("• $entry", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        if (hub?.canContinue == true) {
+            Button(
+                onClick = onContinue,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = "Continue current Lost Lexicon episode" },
+            ) {
+                Text("Continue episode")
+            }
+        }
+        OutlinedButton(
+            onClick = onBack,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .semantics { contentDescription = "Back to island map" },
+        ) {
+            Text("Back to islands")
+        }
+    }
+}
+
+@Composable
+private fun EpisodeMapView(
+    state: WordIslesUiState,
+    onContinue: () -> Unit,
+    onSkipDiscovery: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val current = state.currentAdventureNodeId
+    val currentNode = state.episodeNodes.firstOrNull { it.id == current }
+    WordIslesScrollColumn(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = state.adventureEpisodeTitle.ifBlank { "Episode path" },
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = "Next: ${state.adventureNodeTitle}",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        state.episodeNodes.forEach { node ->
+            val done = node.id in state.completedAdventureNodeIds
+            val active = node.id == current
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = node.title
+                        stateDescription = when {
+                            done -> "Complete"
+                            active -> "Current"
+                            else -> "Upcoming"
+                        }
+                    },
+                colors = CardDefaults.cardColors(
+                    containerColor = when {
+                        active -> MaterialTheme.colorScheme.primaryContainer
+                        done -> MaterialTheme.colorScheme.surfaceVariant
+                        else -> MaterialTheme.colorScheme.surface
+                    },
+                ),
+            ) {
+                Text(
+                    text = node.title,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = node.type.name.lowercase().replace('_', ' '),
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Button(
+            onClick = onContinue,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .semantics { contentDescription = "Start ${state.adventureNodeTitle}" },
+        ) {
+            Text("Start ${state.adventureNodeTitle.ifBlank { "encounter" }}")
+        }
+        if (currentNode?.type == AdventureNodeType.DISCOVERY && currentNode.optional) {
+            OutlinedButton(
+                onClick = onSkipDiscovery,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = "Skip optional discovery" },
+            ) {
+                Text("Skip discovery")
+            }
+        }
+        OutlinedButton(
+            onClick = onBack,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .semantics { contentDescription = "Back to island map" },
+        ) {
+            Text("Back to islands")
+        }
+    }
+}
+
+@Composable
+private fun DialogueView(
+    state: WordIslesUiState,
+    onChoice: (String) -> Unit,
+    onContinue: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    WordIslesScrollColumn(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = state.adventureNodeTitle.ifBlank { "Story" },
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+        )
+        state.adventureDialogue.forEach { line ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = line.speakerId.replaceFirstChar { it.titlecase() },
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = line.text,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 4.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
+        if (state.adventureChoices.isNotEmpty()) {
+            state.adventureChoices.forEach { choice: StoryChoice ->
+                Button(
+                    onClick = { onChoice(choice.id) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .semantics { contentDescription = choice.text },
+                ) {
+                    Text(choice.text)
+                }
+            }
+        } else {
+            Button(
+                onClick = onContinue,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = "Continue story" },
+            ) {
+                Text("Continue")
+            }
+        }
+        OutlinedButton(
+            onClick = onBack,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .semantics { contentDescription = "Back to island map" },
+        ) {
+            Text("Back to islands")
+        }
+    }
+}
+
+@Composable
+private fun PrepareView(
+    state: WordIslesUiState,
+    onRefresh: () -> Unit,
+    onLearn: () -> Unit,
+    onReview: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val done = state.preparationDone
+    val target = state.preparationTarget.coerceAtLeast(1)
+    WordIslesScrollColumn(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = state.adventureNodeTitle.ifBlank { "Prepare" },
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = "Practice $target words to charge the Compass. Progress counts from Learn, Review, or free-play trails.",
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Text(
+            text = "$done / $target reviews",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+        )
+        LinearProgressIndicator(
+            progress = { (done.toFloat() / target).coerceIn(0f, 1f) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(10.dp),
+            color = RewardPalette.gold,
+        )
+        Button(
+            onClick = onRefresh,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .semantics { contentDescription = "Check preparation progress" },
+        ) {
+            Text(if (done >= target) "Continue voyage" else "Check progress")
+        }
+        Button(
+            onClick = onReview,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .semantics { contentDescription = "Review words for preparation" },
+        ) {
+            Text("Review words")
+        }
+        OutlinedButton(
+            onClick = onLearn,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .semantics { contentDescription = "Learn words for preparation" },
+        ) {
+            Text("Learn words")
+        }
+        OutlinedButton(
+            onClick = onBack,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .semantics { contentDescription = "Back to island map" },
+        ) {
+            Text("Back to islands")
         }
     }
 }
@@ -656,6 +1038,9 @@ private fun ErrorView(
         WordIslesError.ANSWER ->
             "We need to check whether your answer was saved before you continue."
 
+        WordIslesError.ADVENTURE ->
+            "The Lost Lexicon needs a moment. Check again, or return to free-play islands."
+
         null -> "We need to check your trail before you continue."
     }
     WordIslesScrollColumn(
@@ -771,6 +1156,7 @@ private fun WordIslesMapPreview() {
             onStartIsland = {},
             onResume = {},
             onAbandon = {},
+            onOpenAdventure = {},
         )
     }
 }

@@ -1,0 +1,678 @@
+{
+  "id": "season_1",
+  "title": "The Lost Lexicon",
+  "theme": "A word-stealing fog threatens the Word Isles.",
+  "characters": [
+    { "id": "scout", "displayName": "Scout", "emoji": "🧭" },
+    { "id": "marina", "displayName": "Marina", "emoji": "⚓" },
+    { "id": "echo", "displayName": "Echo", "emoji": "🐚" },
+    { "id": "twin", "displayName": "Twin", "emoji": "🪞" },
+    { "id": "warden", "displayName": "Fog Warden", "emoji": "🌫️" }
+  ],
+  "episodes": [
+    {
+      "id": "ep1_fog_at_the_dock",
+      "islandId": "definition_dock",
+      "title": "Fog at the Dock",
+      "synopsis": "Signs at Definition Dock have gone blank. Recover the first stolen meanings.",
+      "startNodeId": "ep1_start",
+      "nodes": [
+        {
+          "id": "ep1_start",
+          "type": "STORY",
+          "title": "Blank Signs",
+          "dialogue": [
+            { "speakerId": "marina", "text": "The dock signs are empty. The fog ate the meanings!" },
+            { "speakerId": "scout", "text": "We can bring the words back—if we learn them again." }
+          ],
+          "choices": [
+            {
+              "id": "help_marina",
+              "text": "Stay and help Marina",
+              "setsFlag": "helped_marina",
+              "nextNodeId": "ep1_prep"
+            },
+            {
+              "id": "scout_ahead",
+              "text": "Scout the fog alone",
+              "setsFlag": "scouted_alone",
+              "nextNodeId": "ep1_prep"
+            }
+          ],
+          "journalEntry": "Definition Dock's signs went blank overnight."
+        },
+        {
+          "id": "ep1_prep",
+          "type": "PREPARATION",
+          "title": "Gather Meanings",
+          "preparationReviewTarget": 5,
+          "nextNodeId": "ep1_enc1",
+          "dialogue": [
+            { "speakerId": "scout", "text": "Practice five words to charge the Compass." }
+          ]
+        },
+        {
+          "id": "ep1_enc1",
+          "type": "ENCOUNTER",
+          "title": "Bridge of Clues",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep1_enc2"
+        },
+        {
+          "id": "ep1_enc2",
+          "type": "ENCOUNTER",
+          "title": "Dictionary Dock Gate",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep1_discovery"
+        },
+        {
+          "id": "ep1_discovery",
+          "type": "DISCOVERY",
+          "title": "Hidden Lighthouse Note",
+          "optional": true,
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep1_camp",
+          "journalEntry": "A lighthouse note hints that the fog listens for spoken words."
+        },
+        {
+          "id": "ep1_camp",
+          "type": "CAMP",
+          "title": "Camp by the Lantern",
+          "dialogue": [
+            {
+              "speakerId": "marina",
+              "text": "Thanks for staying with me. The Compass feels warmer.",
+              "requiresFlags": ["helped_marina"]
+            },
+            {
+              "speakerId": "scout",
+              "text": "Going alone was risky—but you mapped the fog's edge.",
+              "requiresFlags": ["scouted_alone"]
+            },
+            { "speakerId": "scout", "text": "Rest. The Fog Warden waits beyond the pier." }
+          ],
+          "nextNodeId": "ep1_boss"
+        },
+        {
+          "id": "ep1_boss",
+          "type": "BOSS",
+          "title": "Fog Warden",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep1_ending",
+          "journalEntry": "The Fog Warden fled when the dock meanings returned."
+        },
+        {
+          "id": "ep1_ending",
+          "type": "STORY",
+          "title": "Meanings Restored",
+          "dialogue": [
+            {
+              "speakerId": "marina",
+              "text": "The lighthouse is lit again—because we faced it together.",
+              "requiresFlags": ["helped_marina"]
+            },
+            {
+              "speakerId": "scout",
+              "text": "Your solo map showed us where the fog hides.",
+              "requiresFlags": ["scouted_alone"]
+            },
+            { "speakerId": "warden", "text": "Recover the words… and I will return." }
+          ],
+          "nextNodeId": null
+        }
+      ]
+    },
+    {
+      "id": "ep2_lighthouse_ledger",
+      "islandId": "definition_dock",
+      "title": "The Lighthouse Ledger",
+      "synopsis": "A stolen ledger lists every blanked definition. Chase its pages through the fog.",
+      "startNodeId": "ep2_start",
+      "nodes": [
+        {
+          "id": "ep2_start",
+          "type": "STORY",
+          "title": "Torn Pages",
+          "dialogue": [
+            { "speakerId": "marina", "text": "The ledger's pages are scattered along the pier." },
+            { "speakerId": "scout", "text": "Each page is a word we must reclaim." }
+          ],
+          "choices": [
+            {
+              "id": "trust_marina",
+              "text": "Trust Marina's reading",
+              "setsFlag": "trust_marina",
+              "nextNodeId": "ep2_prep"
+            },
+            {
+              "id": "follow_compass",
+              "text": "Follow the Compass alone",
+              "setsFlag": "follow_compass",
+              "nextNodeId": "ep2_prep"
+            }
+          ],
+          "journalEntry": "The lighthouse ledger was torn into fog-blown pages."
+        },
+        {
+          "id": "ep2_prep",
+          "type": "PREPARATION",
+          "title": "Charge the Lantern",
+          "preparationReviewTarget": 5,
+          "nextNodeId": "ep2_enc1"
+        },
+        {
+          "id": "ep2_enc1",
+          "type": "ENCOUNTER",
+          "title": "Pier of Pages",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep2_enc2"
+        },
+        {
+          "id": "ep2_enc2",
+          "type": "ENCOUNTER",
+          "title": "Meaning Map Room",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep2_discovery"
+        },
+        {
+          "id": "ep2_discovery",
+          "type": "DISCOVERY",
+          "title": "Ledger Seal",
+          "optional": true,
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep2_camp",
+          "journalEntry": "The ledger seal glows when spoken definitions match."
+        },
+        {
+          "id": "ep2_camp",
+          "type": "CAMP",
+          "title": "Lantern Watch",
+          "dialogue": [
+            {
+              "speakerId": "marina",
+              "text": "Your trust kept the pages in order.",
+              "requiresFlags": ["trust_marina"]
+            },
+            {
+              "speakerId": "scout",
+              "text": "The Compass found pages Marina would have missed.",
+              "requiresFlags": ["follow_compass"]
+            },
+            { "speakerId": "echo", "text": "Something louder waits in the fog." }
+          ],
+          "nextNodeId": "ep2_boss"
+        },
+        {
+          "id": "ep2_boss",
+          "type": "BOSS",
+          "title": "Blankstorm",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep2_ending",
+          "journalEntry": "Definition Dock stands clear. The fog drifts toward Synonym Shore."
+        },
+        {
+          "id": "ep2_ending",
+          "type": "STORY",
+          "title": "Dock Restored",
+          "dialogue": [
+            { "speakerId": "marina", "text": "The ledger is whole. Synonym Shore needs us next." },
+            {
+              "speakerId": "scout",
+              "text": "Marina's readings will guide the next voyage.",
+              "requiresFlags": ["trust_marina"]
+            },
+            {
+              "speakerId": "scout",
+              "text": "The Compass points to twin words across the water.",
+              "requiresFlags": ["follow_compass"]
+            }
+          ],
+          "nextNodeId": null
+        }
+      ]
+    },
+    {
+      "id": "ep3_twin_bridge",
+      "islandId": "synonym_shore",
+      "title": "Twin Bridge",
+      "synopsis": "On Synonym Shore, matching words have drifted apart. Rebuild the Twin Bridge.",
+      "startNodeId": "ep3_start",
+      "nodes": [
+        {
+          "id": "ep3_start",
+          "type": "STORY",
+          "title": "Split Words",
+          "dialogue": [
+            { "speakerId": "twin", "text": "My bridge is broken. Twins no longer meet." },
+            { "speakerId": "scout", "text": "We'll match the pairs and rebuild it." }
+          ],
+          "choices": [
+            {
+              "id": "invite_twin",
+              "text": "Invite Twin to travel with you",
+              "setsFlag": "twin_companion",
+              "nextNodeId": "ep3_prep"
+            },
+            {
+              "id": "work_quietly",
+              "text": "Work quietly from the shore",
+              "setsFlag": "quiet_worker",
+              "nextNodeId": "ep3_prep"
+            }
+          ],
+          "journalEntry": "Synonym Shore's Twin Bridge has split into fog."
+        },
+        {
+          "id": "ep3_prep",
+          "type": "PREPARATION",
+          "title": "Pair Practice",
+          "preparationReviewTarget": 5,
+          "nextNodeId": "ep3_enc1"
+        },
+        {
+          "id": "ep3_enc1",
+          "type": "ENCOUNTER",
+          "title": "Word-Twin Bridge",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep3_enc2"
+        },
+        {
+          "id": "ep3_enc2",
+          "type": "ENCOUNTER",
+          "title": "Matchmaker Market",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep3_discovery"
+        },
+        {
+          "id": "ep3_discovery",
+          "type": "DISCOVERY",
+          "title": "Buddy Palm Echo",
+          "optional": true,
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep3_camp",
+          "journalEntry": "Buddy Palm whispers synonyms when you listen closely."
+        },
+        {
+          "id": "ep3_camp",
+          "type": "CAMP",
+          "title": "Shore Camp",
+          "dialogue": [
+            {
+              "speakerId": "twin",
+              "text": "Traveling together made the pairs feel closer.",
+              "requiresFlags": ["twin_companion"]
+            },
+            {
+              "speakerId": "scout",
+              "text": "Quiet work still stitched the bridge beams.",
+              "requiresFlags": ["quiet_worker"]
+            },
+            { "speakerId": "scout", "text": "A larger twin storm is gathering." }
+          ],
+          "nextNodeId": "ep3_boss"
+        },
+        {
+          "id": "ep3_boss",
+          "type": "BOSS",
+          "title": "Mirror Mist",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep3_ending"
+        },
+        {
+          "id": "ep3_ending",
+          "type": "STORY",
+          "title": "Bridge Holds",
+          "dialogue": [
+            { "speakerId": "twin", "text": "The bridge holds—for now." },
+            {
+              "speakerId": "twin",
+              "text": "I'll stay by your side on the next trail.",
+              "requiresFlags": ["twin_companion"]
+            },
+            {
+              "speakerId": "twin",
+              "text": "I'll guard the shore while you press on.",
+              "requiresFlags": ["quiet_worker"]
+            }
+          ],
+          "nextNodeId": null,
+          "journalEntry": "Twin Bridge stands again, though the fog still tests it."
+        }
+      ]
+    },
+    {
+      "id": "ep4_market_of_echoes",
+      "islandId": "synonym_shore",
+      "title": "Market of Echoes",
+      "synopsis": "Vendors shout the wrong twins. Clear the market before the fog seals the stalls.",
+      "startNodeId": "ep4_start",
+      "nodes": [
+        {
+          "id": "ep4_start",
+          "type": "STORY",
+          "title": "Wrong Twins",
+          "dialogue": [
+            { "speakerId": "twin", "text": "Every stall sells a false pair today." },
+            { "speakerId": "scout", "text": "We'll sort true matches from fog tricks." }
+          ],
+          "choices": [
+            {
+              "id": "rally_crowd",
+              "text": "Rally the market crowd",
+              "setsFlag": "rallied_crowd",
+              "nextNodeId": "ep4_prep"
+            },
+            {
+              "id": "quiet_sort",
+              "text": "Sort stalls quietly",
+              "setsFlag": "quiet_sort",
+              "nextNodeId": "ep4_prep"
+            }
+          ]
+        },
+        {
+          "id": "ep4_prep",
+          "type": "PREPARATION",
+          "title": "Market Warm-up",
+          "preparationReviewTarget": 5,
+          "nextNodeId": "ep4_enc1"
+        },
+        {
+          "id": "ep4_enc1",
+          "type": "ENCOUNTER",
+          "title": "Stall of Near-Misses",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep4_enc2"
+        },
+        {
+          "id": "ep4_enc2",
+          "type": "ENCOUNTER",
+          "title": "True-Pair Tent",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep4_discovery"
+        },
+        {
+          "id": "ep4_discovery",
+          "type": "DISCOVERY",
+          "title": "Hidden Twin Token",
+          "optional": true,
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep4_camp",
+          "journalEntry": "A twin token proves which pairs the fog cannot fake."
+        },
+        {
+          "id": "ep4_camp",
+          "type": "CAMP",
+          "title": "Market Square Rest",
+          "dialogue": [
+            {
+              "speakerId": "twin",
+              "text": "The crowd cheered every true pair.",
+              "requiresFlags": ["rallied_crowd"]
+            },
+            {
+              "speakerId": "scout",
+              "text": "Quiet sorting kept the fog from noticing.",
+              "requiresFlags": ["quiet_sort"]
+            },
+            { "speakerId": "echo", "text": "Listen… the lagoon is calling." }
+          ],
+          "nextNodeId": "ep4_boss"
+        },
+        {
+          "id": "ep4_boss",
+          "type": "BOSS",
+          "title": "False Chorus",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep4_ending",
+          "journalEntry": "Synonym Shore is clear. Listening Lagoon waits."
+        },
+        {
+          "id": "ep4_ending",
+          "type": "STORY",
+          "title": "Shore Celebration",
+          "dialogue": [
+            { "speakerId": "twin", "text": "The market sings in true pairs again." },
+            { "speakerId": "scout", "text": "Next stop: Listening Lagoon." }
+          ],
+          "nextNodeId": null
+        }
+      ]
+    },
+    {
+      "id": "ep5_shell_signal",
+      "islandId": "listening_lagoon",
+      "title": "Shell Signal",
+      "synopsis": "The Echo Shell only answers clear listeners. Decode its signal through the fog.",
+      "startNodeId": "ep5_start",
+      "nodes": [
+        {
+          "id": "ep5_start",
+          "type": "STORY",
+          "title": "Silent Shore",
+          "dialogue": [
+            { "speakerId": "echo", "text": "I can hear the fog… but it cannot hear you yet." },
+            { "speakerId": "scout", "text": "Then we'll practice listening until the shell opens." }
+          ],
+          "choices": [
+            {
+              "id": "listen_with_echo",
+              "text": "Listen with Echo",
+              "setsFlag": "echo_companion",
+              "nextNodeId": "ep5_prep"
+            },
+            {
+              "id": "listen_alone",
+              "text": "Train your own ear",
+              "setsFlag": "solo_listener",
+              "nextNodeId": "ep5_prep"
+            }
+          ],
+          "journalEntry": "Listening Lagoon's Echo Shell stayed shut until someone truly listened."
+        },
+        {
+          "id": "ep5_prep",
+          "type": "PREPARATION",
+          "title": "Ear Training",
+          "preparationReviewTarget": 5,
+          "nextNodeId": "ep5_enc1"
+        },
+        {
+          "id": "ep5_enc1",
+          "type": "ENCOUNTER",
+          "title": "Echo Shell Path",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep5_enc2"
+        },
+        {
+          "id": "ep5_enc2",
+          "type": "ENCOUNTER",
+          "title": "Soundwave Steps",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep5_discovery"
+        },
+        {
+          "id": "ep5_discovery",
+          "type": "DISCOVERY",
+          "title": "Listening Lookout",
+          "optional": true,
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep5_camp",
+          "journalEntry": "From Listening Lookout, the fog's voice sounds like unfinished words."
+        },
+        {
+          "id": "ep5_camp",
+          "type": "CAMP",
+          "title": "Lagoon Camp",
+          "dialogue": [
+            {
+              "speakerId": "echo",
+              "text": "Your listening matched mine. The shell opens wider.",
+              "requiresFlags": ["echo_companion"]
+            },
+            {
+              "speakerId": "scout",
+              "text": "Training alone sharpened every soft sound.",
+              "requiresFlags": ["solo_listener"]
+            },
+            { "speakerId": "warden", "text": "Speak clearly… or vanish." }
+          ],
+          "nextNodeId": "ep5_boss"
+        },
+        {
+          "id": "ep5_boss",
+          "type": "BOSS",
+          "title": "Mute Tide",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep5_ending"
+        },
+        {
+          "id": "ep5_ending",
+          "type": "STORY",
+          "title": "Shell Opens",
+          "dialogue": [
+            { "speakerId": "echo", "text": "One more storm, and the lexicon can return." },
+            {
+              "speakerId": "echo",
+              "text": "I'll echo your answers in the finale.",
+              "requiresFlags": ["echo_companion"]
+            },
+            {
+              "speakerId": "scout",
+              "text": "My ear is ready for the final listening.",
+              "requiresFlags": ["solo_listener"]
+            }
+          ],
+          "nextNodeId": null
+        }
+      ]
+    },
+    {
+      "id": "ep6_lexicon_returns",
+      "islandId": "listening_lagoon",
+      "title": "The Lexicon Returns",
+      "synopsis": "Face the Fog Warden's last stand and choose how the Word Isles remember this voyage.",
+      "startNodeId": "ep6_start",
+      "nodes": [
+        {
+          "id": "ep6_start",
+          "type": "STORY",
+          "title": "Final Gathering",
+          "dialogue": [
+            { "speakerId": "scout", "text": "Every island sent a signal. The fog is cornered." },
+            { "speakerId": "marina", "text": "Definition Dock stands ready." },
+            { "speakerId": "twin", "text": "Synonym Shore stands ready." },
+            { "speakerId": "echo", "text": "Listening Lagoon stands ready." }
+          ],
+          "choices": [
+            {
+              "id": "speak_together",
+              "text": "Call the islands together",
+              "setsFlag": "chorus_ending",
+              "nextNodeId": "ep6_prep"
+            },
+            {
+              "id": "steady_compass",
+              "text": "Lead with the Compass",
+              "setsFlag": "compass_ending",
+              "nextNodeId": "ep6_prep"
+            }
+          ],
+          "journalEntry": "The final voyage begins at Listening Lagoon."
+        },
+        {
+          "id": "ep6_prep",
+          "type": "PREPARATION",
+          "title": "Final Charge",
+          "preparationReviewTarget": 5,
+          "nextNodeId": "ep6_enc1"
+        },
+        {
+          "id": "ep6_enc1",
+          "type": "ENCOUNTER",
+          "title": "Fog Curtain",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep6_enc2"
+        },
+        {
+          "id": "ep6_enc2",
+          "type": "ENCOUNTER",
+          "title": "Lexicon Gate",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep6_discovery"
+        },
+        {
+          "id": "ep6_discovery",
+          "type": "DISCOVERY",
+          "title": "Lost Lexicon Fragment",
+          "optional": true,
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep6_camp",
+          "journalEntry": "A lexicon fragment names every learner who restored a word."
+        },
+        {
+          "id": "ep6_camp",
+          "type": "CAMP",
+          "title": "Before the Last Wave",
+          "dialogue": [
+            {
+              "speakerId": "scout",
+              "text": "We'll finish this as a chorus.",
+              "requiresFlags": ["chorus_ending"]
+            },
+            {
+              "speakerId": "scout",
+              "text": "The Compass will cut a clear path.",
+              "requiresFlags": ["compass_ending"]
+            },
+            { "speakerId": "warden", "text": "One last test." }
+          ],
+          "nextNodeId": "ep6_boss"
+        },
+        {
+          "id": "ep6_boss",
+          "type": "BOSS",
+          "title": "Fog Warden Unmasked",
+          "encounterQuestionCount": 5,
+          "nextNodeId": "ep6_ending",
+          "journalEntry": "The Fog Warden dissolved into ordinary morning mist."
+        },
+        {
+          "id": "ep6_ending",
+          "type": "STORY",
+          "title": "Epilogue",
+          "dialogue": [
+            {
+              "speakerId": "marina",
+              "text": "The islands sing together—and every word came home.",
+              "requiresFlags": ["chorus_ending"]
+            },
+            {
+              "speakerId": "scout",
+              "text": "The Compass remembers each choice that brought us here.",
+              "requiresFlags": ["compass_ending"]
+            },
+            {
+              "speakerId": "marina",
+              "text": "I'll keep the dock lanterns lit for you.",
+              "requiresFlags": ["helped_marina"]
+            },
+            {
+              "speakerId": "twin",
+              "text": "And I'll keep the true pairs matched.",
+              "requiresFlags": ["twin_companion"]
+            },
+            {
+              "speakerId": "echo",
+              "text": "Call, and I will answer.",
+              "requiresFlags": ["echo_companion"]
+            },
+            { "speakerId": "scout", "text": "The Lost Lexicon is found. Until the next voyage!" }
+          ],
+          "nextNodeId": null,
+          "journalEntry": "Season One complete: the Lost Lexicon returned to the Word Isles."
+        }
+      ]
+    }
+  ]
+}

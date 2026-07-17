@@ -2,6 +2,7 @@ package com.vocablearn.ui.home
 
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.UserEntity
+import com.vocablearn.data.repository.AdventureRepository
 import com.vocablearn.data.repository.QuestRepository
 import com.vocablearn.data.repository.QuestSnapshot
 import com.vocablearn.data.repository.ReviewRepository
@@ -100,6 +101,7 @@ class HomeViewModelTest {
         val wordRepository = mockk<WordRepository>()
         val settings = mockk<SettingsManager>()
         val questRepository = mockk<QuestRepository>()
+        val adventureRepository = mockk<AdventureRepository>()
 
         every { userRepository.observeUser(USER_ID) } returns flowOf(user)
         coEvery { wordRepository.totalWords(USER_ID) } returns 10
@@ -111,6 +113,7 @@ class HomeViewModelTest {
         coEvery { reviewRepository.todayCorrect(USER_ID) } returns 0
         coEvery { reviewRepository.dueForecast(USER_ID, 14) } returns emptyList()
         coEvery { settings.dailyGoalNow(USER_ID) } returns SettingsManager.DEFAULT_GOAL
+        coEvery { adventureRepository.snapshot(USER_ID) } returns null
 
         return HomeHarness(
             questRepository = questRepository,
@@ -120,6 +123,7 @@ class HomeViewModelTest {
                 wordRepo = wordRepository,
                 settings = settings,
                 questRepo = questRepository,
+                adventureRepo = adventureRepository,
                 clock = clock,
             ),
         )

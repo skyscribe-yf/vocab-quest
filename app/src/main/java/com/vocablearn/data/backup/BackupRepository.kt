@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.vocablearn.data.local.AchievementEntity
 import com.vocablearn.data.local.ActiveTrailEntity
 import com.vocablearn.data.local.ActiveTrailStepEntity
+import com.vocablearn.data.local.AdventureProgressEntity
 import com.vocablearn.data.local.BackupDao
 import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.local.IslandProgressEntity
@@ -58,7 +59,7 @@ class BackupRepository @Inject constructor(
 
     @Serializable
     data class Snapshot(
-        val version: Int = 5,
+        val version: Int = 6,
         val exportedAt: Long,
         val users: List<UserEntity>,
         val decks: List<DeckEntity>,
@@ -70,6 +71,7 @@ class BackupRepository @Inject constructor(
         val activeTrails: List<ActiveTrailEntity> = emptyList(),
         val activeTrailSteps: List<ActiveTrailStepEntity> = emptyList(),
         val completionReceipts: List<SessionCompletionReceiptEntity> = emptyList(),
+        val adventureProgress: List<AdventureProgressEntity> = emptyList(),
     )
 
     suspend fun export(): String {
@@ -86,6 +88,7 @@ class BackupRepository @Inject constructor(
             activeTrails = snapshot.activeTrails,
             activeTrailSteps = snapshot.activeTrailSteps,
             completionReceipts = snapshot.completionReceipts,
+            adventureProgress = snapshot.adventureProgress,
         )
         return json.encodeToString(Snapshot.serializer(), snap)
     }
@@ -100,6 +103,7 @@ class BackupRepository @Inject constructor(
             trailDao.deleteAllSessions()
             database.sessionCompletionReceiptDao().deleteAll()
             trailDao.deleteAllIslandProgress()
+            database.adventureDao().deleteAll()
             achievementDao.deleteAll()
             reviewLogDao.deleteAll()
             progressDao.deleteAll()
@@ -117,6 +121,7 @@ class BackupRepository @Inject constructor(
             snap.activeTrails.forEach { trailDao.insertSession(it) }
             trailDao.insertSteps(snap.activeTrailSteps)
             snap.completionReceipts.forEach { database.sessionCompletionReceiptDao().insert(it) }
+            snap.adventureProgress.forEach { database.adventureDao().upsert(it) }
         }
         return "Restored ${snap.users.size} users, ${snap.words.size} words, ${snap.progress.size} progress rows."
     }
@@ -158,7 +163,7 @@ internal object BackupSnapshotValidator {
     private val strictJson = Json { ignoreUnknownKeys = false }
 
     fun validate(snapshot: BackupRepository.Snapshot) {
-        require(snapshot.version in 1..5) { "Unsupported backup version ${snapshot.version}" }
+        require(snapshot.version in 1..6) { "Unsupported backup version ${snapshot.version}" }
         val userIds = snapshot.users.map { it.id }.toSet()
         require(userIds.size == snapshot.users.size) { "Backup contains duplicate user ids" }
         val deckIds = snapshot.decks.map { it.id }.toSet()
@@ -325,6 +330,29 @@ internal object BackupSnapshotValidator {
                 "Completion receipt badge is invalid"
             }
             validateCrossStoreReceipt(receipt)
+        }
+
+        val adventureKeys = snapshot.adventureProgress.map { it.userId to it.seasonId }
+        require(adventureKeys.toSet().size == adventureKeys.size) {
+            "Backup contains duplicate adventure progress"
+        }
+        snapshot.adventureProgress.forEach { progress ->
+            require(progress.userId in userIds) { "Adventure progress references an unknown user" }
+            require(progress.seasonId.isNotBlank()) { "Adventure season id is blank" }
+            require(progress.updatedAt >= 0L) { "Adventure progress timestamp is invalid" }
+            validateJsonStringList(progress.completedNodeIdsJson, "completed nodes")
+            validateJsonStringList(progress.skippedNodeIdsJson, "skipped nodes")
+            validateJsonStringList(progress.choiceFlagsJson, "choice flags")
+            validateJsonStringList(progress.completedEpisodeIdsJson, "completed episodes")
+            validateJsonStringList(progress.journalUnlockedJson, "journal entries")
+        }
+    }
+
+    private fun validateJsonStringList(raw: String, label: String) {
+        try {
+            strictJson.decodeFromString<List<String>>(raw)
+        } catch (_: Exception) {
+            throw IllegalArgumentException("Adventure $label json is invalid")
         }
     }
 

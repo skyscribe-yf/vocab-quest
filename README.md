@@ -14,7 +14,8 @@ restore everything to a single file.
 2. **Gamified learning + rewards** — XP, levels, streaks, badges, celebration animations, and
    adaptive practice modes (multiple choice, reverse choice, typed recall, cloze, listening)
    that still grade through SM-2. Word Isles adds a three-island map with five-question adaptive
-   trails that can be resumed or abandoned while in progress.
+   trails that can be resumed or abandoned while in progress, plus **The Lost Lexicon** — a
+   six-episode story season with branching dialogue, preparation missions, and boss encounters.
 3. **Forgetting curve + "what next"** — an SM-2 spaced-repetition scheduler
    (`domain/Sm2.kt`) drives per-word due dates; the home dashboard recommends the next action
    (review due → learn new → explore) and shows a 14-day due-forecast chart.
@@ -35,8 +36,10 @@ Clean-ish layering in a single `:app` module (package `com.vocablearn`):
 
 ```
 ui/         Compose screens + ViewModels + theme + navigation (presentation)
-domain/     SM-2 scheduler, XP rules, "what next" recommender, practice engine (pure Kotlin)
-data/       Room entities/DAOs/db, repositories, CSV importer, backup, seed, session (data)
+domain/     SM-2 scheduler, XP rules, "what next" recommender, practice engine, adventure
+            story engine (pure Kotlin)
+data/       Room entities/DAOs/db, repositories, CSV importer, backup, seed, session,
+            adventure catalog (data)
 di/         Hilt module
 ```
 
@@ -74,4 +77,6 @@ more. Load the relevant `SKILL.md` before touching each area.
 
 Initial scaffold — all seven features have a working implementation. Room schemas are exported
 and migrations are covered by instrumentation tests. Goal-aware review reminders are scheduled
-with WorkManager. Future work: multi-module split, complete DataStore backup, and screenshot tests.
+with WorkManager. Word Isles includes Season One (**The Lost Lexicon**): six offline story
+episodes with branching dialogue and SM-2-backed encounters. Future work: multi-module split,
+complete DataStore backup, and screenshot tests.

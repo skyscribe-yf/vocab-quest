@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.DayCount
 import com.vocablearn.data.local.UserEntity
+import com.vocablearn.data.repository.AdventureRepository
 import com.vocablearn.data.repository.QuestRepository
 import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.UserRepository
@@ -44,6 +45,9 @@ data class HomeUiState(
     val quests: List<QuestProgress> = emptyList(),
     val questEpochDay: Int? = null,
     val questsUnavailable: Boolean = false,
+    val adventureAvailable: Boolean = false,
+    val adventureEpisodeTitle: String? = null,
+    val adventureProgressLabel: String? = null,
 )
 
 @HiltViewModel
@@ -53,6 +57,7 @@ class HomeViewModel @Inject constructor(
     private val wordRepo: WordRepository,
     private val settings: SettingsManager,
     private val questRepo: QuestRepository,
+    private val adventureRepo: AdventureRepository,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -120,6 +125,13 @@ class HomeViewModel @Inject constructor(
                         emptyList()
                     }
                 }
+                val adventureSnap = try {
+                    adventureRepo.snapshot(userId)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    null
+                }
                 val loadedState = HomeUiState(
                     loading = false,
                     user = user,
@@ -136,6 +148,16 @@ class HomeViewModel @Inject constructor(
                     quests = quests,
                     questEpochDay = questEpochDay,
                     questsUnavailable = questsUnavailable,
+                    adventureAvailable = adventureSnap != null,
+                    adventureEpisodeTitle = adventureSnap?.currentEpisode?.title
+                        ?: adventureSnap?.season?.title,
+                    adventureProgressLabel = adventureSnap?.let { snap ->
+                        val done = snap.progress.completedEpisodeIds.size
+                        val totalEpisodes = snap.season.episodes.size
+                        val node = snap.currentNode?.title
+                        if (node != null) "$node · $done/$totalEpisodes episodes"
+                        else "$done/$totalEpisodes episodes"
+                    },
                 )
                 if (activeUserId != userId) return@collect
                 _state.value = loadedState

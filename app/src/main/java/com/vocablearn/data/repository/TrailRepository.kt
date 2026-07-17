@@ -56,6 +56,7 @@ data class TrailSession(
     val createdAt: Long,
     val updatedAt: Long,
     val steps: List<TrailStep>,
+    val adventureNodeId: String? = null,
 )
 
 data class IslandProgress(
@@ -87,6 +88,7 @@ sealed interface TrailCompletionResult {
         val session: SessionResult,
         val trailXp: Long = 0L,
         val newlyRestoredLandmarks: List<String> = emptyList(),
+        val adventureNodeId: String? = null,
     ) : TrailCompletionResult
     data object NotReady : TrailCompletionResult
     data object InvalidTrail : TrailCompletionResult
@@ -118,8 +120,14 @@ class TrailRepository @Inject constructor(
      * Reopens a durable trail exactly as generated, or creates its five immutable questions.
      * Candidate questions are prepared outside Room; a final transaction rechecks the one active
      * trail slot before writing so concurrent starts return the winning durable trail.
+     *
+     * [adventureNodeId] ties a story encounter to this trail; null keeps free-play behavior.
      */
-    suspend fun getOrCreateTrail(userId: Long, islandId: String): TrailLoadResult {
+    suspend fun getOrCreateTrail(
+        userId: Long,
+        islandId: String,
+        adventureNodeId: String? = null,
+    ): TrailLoadResult {
         val island = WordIsland.entries.find { it.id == islandId }
             ?: return TrailLoadResult.Unavailable(TrailUnavailableReason.UNKNOWN_ISLAND)
         val initial = transactionRunner.inTransaction {
@@ -173,6 +181,7 @@ class TrailRepository @Inject constructor(
             createdAt = now,
             updatedAt = now,
             sessionKey = UUID.randomUUID().toString(),
+            adventureNodeId = adventureNodeId,
         )
         val generated = TrailSession(
             islandId = islandId,
@@ -184,6 +193,7 @@ class TrailRepository @Inject constructor(
             createdAt = now,
             updatedAt = now,
             steps = steps.map { it.toTrailStep() },
+            adventureNodeId = adventureNodeId,
         )
 
         return transactionRunner.inTransaction {
@@ -367,6 +377,7 @@ class TrailRepository @Inject constructor(
                     val newlyRestoredLandmarks = WordIsles
                         .restoredLandmarks(island, newStars)
                         .drop(WordIsles.restoredLandmarks(island, priorStars).size)
+                    val adventureNodeId = active.adventureNodeId
                     if (
                         trailDao.deleteSettlingTrailIfCurrent(
                             userId = userId,
@@ -378,7 +389,7 @@ class TrailRepository @Inject constructor(
                     }
                     trailDao.deleteStepsForUser(userId)
                     trailDao.incrementIslandProgress(userId, active.islandId, completion.stars)
-                    FinalizedTrail(newlyRestoredLandmarks)
+                    FinalizedTrail(newlyRestoredLandmarks, adventureNodeId)
                 }
                 if (finalized != null) {
                     TrailCompletionResult.Completed(
@@ -386,6 +397,7 @@ class TrailRepository @Inject constructor(
                         session = session,
                         trailXp = completion.trailXp,
                         newlyRestoredLandmarks = finalized.newlyRestoredLandmarks,
+                        adventureNodeId = finalized.adventureNodeId,
                     )
                 } else {
                     TrailCompletionResult.NotReady
@@ -464,6 +476,7 @@ class TrailRepository @Inject constructor(
             createdAt = raw.session.createdAt,
             updatedAt = raw.session.updatedAt,
             steps = steps,
+            adventureNodeId = raw.session.adventureNodeId,
         )
     }
 
@@ -591,5 +604,6 @@ class TrailRepository @Inject constructor(
 
     private data class FinalizedTrail(
         val newlyRestoredLandmarks: List<String>,
+        val adventureNodeId: String?,
     )
 }

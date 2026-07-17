@@ -102,3 +102,6 @@ live in `app/src/main/assets/`.
   existing `ReviewGrade` and current `Xp.forGrade` values (`// ponytail:` upgrade path).
 - Unit tests cover domain, repository, and ViewModel logic; instrumentation tests cover Room
   migrations, DAO behavior, backup/restore, and key Compose flows. Screenshot tests are future work.
+- The Lost Lexicon story encounters reuse the five-question trail machinery (`// ponytail:`
+  shorter 3-question encounters would need variable-length trails). Story choice outcomes affect
+  dialogue and journal only, never SM-2 scheduling or XP.

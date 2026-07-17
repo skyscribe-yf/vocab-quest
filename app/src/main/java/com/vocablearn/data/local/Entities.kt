@@ -164,6 +164,39 @@ data class IslandProgressEntity(
     val completedTrails: Int = 0,
 )
 
+/** Durable per-learner progress for one adventure season. */
+@Serializable
+@Entity(
+    tableName = "adventure_progress",
+    primaryKeys = ["userId", "seasonId"],
+    foreignKeys = [
+        ForeignKey(
+            entity = UserEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["userId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class AdventureProgressEntity(
+    val userId: Long,
+    val seasonId: String,
+    val currentEpisodeId: String? = null,
+    val currentNodeId: String? = null,
+    val episodeStartedAt: Long? = null,
+    /** JSON array of completed node ids. */
+    val completedNodeIdsJson: String = "[]",
+    /** JSON array of skipped optional node ids. */
+    val skippedNodeIdsJson: String = "[]",
+    /** JSON array of story choice flags. */
+    val choiceFlagsJson: String = "[]",
+    /** JSON array of completed episode ids. */
+    val completedEpisodeIdsJson: String = "[]",
+    /** JSON array of unlocked journal entry strings. */
+    val journalUnlockedJson: String = "[]",
+    val updatedAt: Long = 0L,
+)
+
 /** The single resumable Word Isles trail for a learner. */
 @Serializable
 @Entity(
@@ -185,6 +218,8 @@ data class ActiveTrailEntity(
     val updatedAt: Long,
     /** Stable idempotency key for settlement of this exact trail session. */
     @ColumnInfo(defaultValue = "''") val sessionKey: String = "",
+    /** Story encounter node id when this trail belongs to an adventure; null for free-play. */
+    val adventureNodeId: String? = null,
 )
 
 /**

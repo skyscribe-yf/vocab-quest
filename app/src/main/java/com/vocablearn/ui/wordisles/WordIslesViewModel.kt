@@ -2,6 +2,8 @@ package com.vocablearn.ui.wordisles
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vocablearn.data.repository.AdventureRepository
+import com.vocablearn.data.repository.AdventureSnapshot
 import com.vocablearn.data.repository.SessionResult
 import com.vocablearn.data.repository.TrailAnswerResult
 import com.vocablearn.data.repository.TrailCompletionResult
@@ -11,10 +13,14 @@ import com.vocablearn.data.repository.TrailRepository
 import com.vocablearn.data.repository.TrailSession
 import com.vocablearn.data.repository.TrailUnavailableReason
 import com.vocablearn.domain.ReviewGrade
+import com.vocablearn.domain.adventure.AdventureNextAction
+import com.vocablearn.domain.adventure.AdventureNode
+import com.vocablearn.domain.adventure.DialogueLine
+import com.vocablearn.domain.adventure.StoryChoice
 import com.vocablearn.domain.practice.AnswerCheck
 import com.vocablearn.domain.practice.PracticeGrading
-import com.vocablearn.domain.wordisles.WordIsland
 import com.vocablearn.domain.practice.PracticeQuestion
+import com.vocablearn.domain.wordisles.WordIsland
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -28,6 +34,10 @@ import kotlinx.coroutines.launch
 enum class WordIslesPhase {
     LOADING,
     MAP,
+    ADVENTURE_HUB,
+    DIALOGUE,
+    PREPARE,
+    EPISODE_MAP,
     QUESTION,
     FEEDBACK,
     SETTLING,
@@ -42,6 +52,7 @@ enum class WordIslesError {
     ABANDON,
     ADVANCE,
     ANSWER,
+    ADVENTURE,
 }
 
 data class WordIslesIslandUiState(
@@ -53,6 +64,17 @@ data class WordIslesIslandUiState(
 data class WordIslesFeedback(
     val correct: Boolean,
     val xpEarned: Long,
+)
+
+data class AdventureHubUi(
+    val seasonTitle: String,
+    val theme: String,
+    val episodeTitle: String?,
+    val episodeSynopsis: String?,
+    val completedEpisodes: Int,
+    val totalEpisodes: Int,
+    val journal: List<String>,
+    val canContinue: Boolean,
 )
 
 data class WordIslesUiState(
@@ -75,11 +97,24 @@ data class WordIslesUiState(
     val settlingMessage: String = "",
     val canRetrySettlement: Boolean = false,
     val error: WordIslesError? = null,
+    val adventureAvailable: Boolean = false,
+    val adventureHub: AdventureHubUi? = null,
+    val adventureDialogue: List<DialogueLine> = emptyList(),
+    val adventureChoices: List<StoryChoice> = emptyList(),
+    val adventureNodeTitle: String = "",
+    val adventureEpisodeTitle: String = "",
+    val preparationDone: Int = 0,
+    val preparationTarget: Int = 0,
+    val episodeNodes: List<AdventureNode> = emptyList(),
+    val currentAdventureNodeId: String? = null,
+    val completedAdventureNodeIds: Set<String> = emptySet(),
+    val storyMode: Boolean = false,
 )
 
 @HiltViewModel
 class WordIslesViewModel @Inject constructor(
     private val trailRepository: TrailRepository,
+    private val adventureRepository: AdventureRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(WordIslesUiState())
     val state: StateFlow<WordIslesUiState> = _state.asStateFlow()
@@ -102,6 +137,7 @@ class WordIslesViewModel @Inject constructor(
             try {
                 val progress = trailRepository.islandProgress(session.userId)
                 if (!isCurrent(session)) return@launch
+                val adventure = adventureRepository.snapshot(session.userId)
                 val mapState = WordIslesUiState(
                     totalStars = progress.totalStars,
                     islands = progress.islands.map {
@@ -111,6 +147,7 @@ class WordIslesViewModel @Inject constructor(
                             completedTrails = it.completedTrails,
                         )
                     },
+                    adventureAvailable = adventure != null,
                 )
                 when (val loaded = trailRepository.loadActiveTrail(session.userId)) {
                     null -> if (isCurrent(session)) {
@@ -123,6 +160,7 @@ class WordIslesViewModel @Inject constructor(
                             _state.value = mapState.copy(
                                 phase = WordIslesPhase.SETTLING,
                                 activeTrail = loaded.trail,
+                                storyMode = loaded.trail.adventureNodeId != null,
                                 settlingMessage = "Finishing your adventure…",
                             )
                             recoverSettlingTrail(session)
@@ -130,6 +168,7 @@ class WordIslesViewModel @Inject constructor(
                             _state.value = mapState.copy(
                                 phase = WordIslesPhase.MAP,
                                 activeTrail = loaded.trail,
+                                storyMode = loaded.trail.adventureNodeId != null,
                             )
                         }
                     }
@@ -177,17 +216,229 @@ class WordIslesViewModel @Inject constructor(
             phase = WordIslesPhase.ERROR,
             totalStars = _state.value.totalStars,
             islands = _state.value.islands,
+            adventureAvailable = _state.value.adventureAvailable,
             error = error,
         )
+    }
+
+    fun openAdventure() {
+        val userId = activeUserId ?: return
+        val session = currentSession()
+        viewModelScope.launch {
+            try {
+                val snap = adventureRepository.startOrResumeSeason(userId)
+                    ?: run {
+                        showOperationError(session, WordIslesError.ADVENTURE)
+                        return@launch
+                    }
+                if (isCurrent(session)) showAdventureSnapshot(snap)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                showOperationError(session, WordIslesError.ADVENTURE)
+            }
+        }
+    }
+
+    fun backToIslandMap() {
+        val session = currentSession()
+        _state.update {
+            it.copy(
+                phase = WordIslesPhase.MAP,
+                adventureHub = null,
+                adventureDialogue = emptyList(),
+                adventureChoices = emptyList(),
+                storyMode = false,
+            )
+        }
+        loadMap(session)
+    }
+
+    fun continueAdventureNode() {
+        val userId = activeUserId ?: return
+        val session = currentSession()
+        viewModelScope.launch {
+            try {
+                val snap = adventureRepository.snapshot(userId) ?: return@launch
+                if (!isCurrent(session)) return@launch
+                when (snap.nextAction?.type) {
+                    AdventureNextAction.Type.STORY,
+                    AdventureNextAction.Type.CAMP,
+                    -> showDialogue(snap)
+
+                    AdventureNextAction.Type.PREPARE -> showPrepare(snap)
+                    AdventureNextAction.Type.ENCOUNTER,
+                    AdventureNextAction.Type.DISCOVERY,
+                    AdventureNextAction.Type.BOSS,
+                    -> startStoryEncounter(session)
+
+                    AdventureNextAction.Type.EPISODE_COMPLETE,
+                    null,
+                    -> showAdventureSnapshot(snap)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                showOperationError(session, WordIslesError.ADVENTURE)
+            }
+        }
+    }
+
+    fun chooseStory(choiceId: String) {
+        val userId = activeUserId ?: return
+        val session = currentSession()
+        viewModelScope.launch {
+            try {
+                val snap = adventureRepository.applyChoice(userId, choiceId) ?: return@launch
+                if (isCurrent(session)) showAdventureSnapshot(snap)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                showOperationError(session, WordIslesError.ADVENTURE)
+            }
+        }
+    }
+
+    fun advanceDialogue() {
+        val userId = activeUserId ?: return
+        val session = currentSession()
+        viewModelScope.launch {
+            try {
+                val snap = adventureRepository.advanceStoryOrCamp(userId) ?: return@launch
+                if (isCurrent(session)) showAdventureSnapshot(snap)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                showOperationError(session, WordIslesError.ADVENTURE)
+            }
+        }
+    }
+
+    fun refreshPreparation() {
+        val userId = activeUserId ?: return
+        val session = currentSession()
+        viewModelScope.launch {
+            try {
+                adventureRepository.completePreparationIfReady(userId)
+                val snap = adventureRepository.snapshot(userId) ?: return@launch
+                if (isCurrent(session)) showAdventureSnapshot(snap)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                showOperationError(session, WordIslesError.ADVENTURE)
+            }
+        }
+    }
+
+    fun skipDiscovery() {
+        val userId = activeUserId ?: return
+        val session = currentSession()
+        viewModelScope.launch {
+            try {
+                val snap = adventureRepository.skipDiscovery(userId) ?: return@launch
+                if (isCurrent(session)) showAdventureSnapshot(snap)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                showOperationError(session, WordIslesError.ADVENTURE)
+            }
+        }
+    }
+
+    private fun showAdventureSnapshot(snap: AdventureSnapshot) {
+        val hub = AdventureHubUi(
+            seasonTitle = snap.season.title,
+            theme = snap.season.theme,
+            episodeTitle = snap.currentEpisode?.title,
+            episodeSynopsis = snap.currentEpisode?.synopsis,
+            completedEpisodes = snap.progress.completedEpisodeIds.size,
+            totalEpisodes = snap.season.episodes.size,
+            journal = snap.progress.journalUnlocked,
+            canContinue = snap.nextAction != null &&
+                snap.nextAction.type != AdventureNextAction.Type.EPISODE_COMPLETE,
+        )
+        val base = _state.value.copy(
+            adventureAvailable = true,
+            adventureHub = hub,
+            adventureEpisodeTitle = snap.currentEpisode?.title.orEmpty(),
+            episodeNodes = snap.currentEpisode?.nodes.orEmpty(),
+            currentAdventureNodeId = snap.progress.currentNodeId,
+            completedAdventureNodeIds = snap.progress.completedNodeIds,
+            storyMode = true,
+            error = null,
+        )
+        when (snap.nextAction?.type) {
+            AdventureNextAction.Type.STORY,
+            AdventureNextAction.Type.CAMP,
+            -> _state.value = base.copy(
+                phase = WordIslesPhase.DIALOGUE,
+                adventureDialogue = snap.visibleDialogue,
+                adventureChoices = snap.currentNode?.choices.orEmpty(),
+                adventureNodeTitle = snap.currentNode?.title.orEmpty(),
+            )
+
+            AdventureNextAction.Type.PREPARE -> _state.value = base.copy(
+                phase = WordIslesPhase.PREPARE,
+                adventureNodeTitle = snap.currentNode?.title.orEmpty(),
+                preparationDone = snap.nextAction.preparationDone,
+                preparationTarget = snap.nextAction.preparationTarget,
+            )
+
+            AdventureNextAction.Type.ENCOUNTER,
+            AdventureNextAction.Type.DISCOVERY,
+            AdventureNextAction.Type.BOSS,
+            -> _state.value = base.copy(
+                phase = WordIslesPhase.EPISODE_MAP,
+                adventureNodeTitle = snap.currentNode?.title.orEmpty(),
+            )
+
+            AdventureNextAction.Type.EPISODE_COMPLETE,
+            null,
+            -> _state.value = base.copy(phase = WordIslesPhase.ADVENTURE_HUB)
+        }
+    }
+
+    private fun showDialogue(snap: AdventureSnapshot) {
+        showAdventureSnapshot(snap)
+    }
+
+    private fun showPrepare(snap: AdventureSnapshot) {
+        showAdventureSnapshot(snap)
+    }
+
+    private fun startStoryEncounter(session: WordIslesSession) {
+        viewModelScope.launch {
+            try {
+                when (val result = adventureRepository.startCurrentEncounter(session.userId)) {
+                    is TrailLoadResult.Active -> showTrail(session, result.trail, storyMode = true)
+                    is TrailLoadResult.Unavailable -> {
+                        if (!isCurrent(session)) return@launch
+                        _state.value = _state.value.copy(
+                            phase = WordIslesPhase.UNAVAILABLE,
+                            unavailableReason = result.reason,
+                            storyMode = true,
+                        )
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                showOperationError(session, WordIslesError.TRAIL_CREATION)
+            }
+        }
     }
 
     fun resumeTrail() {
         if (activeUserId == null) return
         val trail = _state.value.activeTrail ?: return
-        showTrail(currentSession(), trail)
+        showTrail(currentSession(), trail, storyMode = trail.adventureNodeId != null)
     }
 
-    private fun showTrail(session: WordIslesSession, trail: TrailSession) {
+    private fun showTrail(
+        session: WordIslesSession,
+        trail: TrailSession,
+        storyMode: Boolean = trail.adventureNodeId != null,
+    ) {
         if (!isCurrent(session)) return
         val step = trail.steps.getOrNull(trail.currentPosition) ?: return
         val phase = when (trail.phase) {
@@ -211,6 +462,7 @@ class WordIslesViewModel @Inject constructor(
             settlingMessage = "",
             canRetrySettlement = false,
             error = null,
+            storyMode = storyMode,
         )
     }
 
@@ -234,18 +486,26 @@ class WordIslesViewModel @Inject constructor(
         val userId = activeUserId ?: return
         val session = currentSession()
         if (!_state.value.showAbandonConfirmation || _state.value.abandoning) return
+        val wasStory = _state.value.storyMode
         _state.value = _state.value.copy(abandoning = true)
         viewModelScope.launch {
             try {
                 if (trailRepository.abandonTrail(userId) && isCurrent(session)) {
-                    _state.value = _state.value.copy(
-                        phase = WordIslesPhase.MAP,
-                        activeTrail = null,
-                        question = null,
-                        feedback = null,
-                        showAbandonConfirmation = false,
-                        abandoning = false,
-                    )
+                    if (wasStory) {
+                        val snap = adventureRepository.snapshot(userId)
+                        if (snap != null) showAdventureSnapshot(snap)
+                        else loadMap(session)
+                    } else {
+                        _state.value = _state.value.copy(
+                            phase = WordIslesPhase.MAP,
+                            activeTrail = null,
+                            question = null,
+                            feedback = null,
+                            showAbandonConfirmation = false,
+                            abandoning = false,
+                            storyMode = false,
+                        )
+                    }
                 } else {
                     showOperationError(session, WordIslesError.ABANDON)
                 }
@@ -326,7 +586,12 @@ class WordIslesViewModel @Inject constructor(
             }
             viewModelScope.launch {
                 try {
-                    showCompletion(session, trailRepository.completeTrail(userId))
+                    val completion = if (_state.value.storyMode) {
+                        adventureRepository.completeCurrentEncounter(userId)
+                    } else {
+                        trailRepository.completeTrail(userId)
+                    }
+                    showCompletion(session, completion)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
@@ -375,7 +640,12 @@ class WordIslesViewModel @Inject constructor(
 
     private suspend fun recoverSettlingTrail(session: WordIslesSession) {
         try {
-            showCompletion(session, trailRepository.resumeSettlingTrail(session.userId))
+            val completion = if (_state.value.storyMode) {
+                adventureRepository.resumeSettlingEncounter(session.userId)
+            } else {
+                trailRepository.resumeSettlingTrail(session.userId)
+            }
+            showCompletion(session, completion)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -408,6 +678,7 @@ class WordIslesViewModel @Inject constructor(
                                     it.copy(
                                         phase = WordIslesPhase.SETTLING,
                                         activeTrail = loaded.trail,
+                                        storyMode = loaded.trail.adventureNodeId != null,
                                     )
                                 }
                                 recoverSettlingTrail(session)
@@ -476,6 +747,20 @@ class WordIslesViewModel @Inject constructor(
         }
     }
 
+    fun afterResultsContinue() {
+        val userId = activeUserId ?: return
+        val session = currentSession()
+        if (_state.value.storyMode) {
+            viewModelScope.launch {
+                val snap = adventureRepository.snapshot(userId)
+                if (snap != null && isCurrent(session)) showAdventureSnapshot(snap)
+                else loadMap(session)
+            }
+        } else {
+            loadMap(session)
+        }
+    }
+
     fun startIsland(island: WordIsland) {
         val userId = activeUserId ?: return
         val session = currentSession()
@@ -485,7 +770,7 @@ class WordIslesViewModel @Inject constructor(
             try {
                 when (val result = trailRepository.getOrCreateTrail(userId, island.id)) {
                     is TrailLoadResult.Active -> {
-                        showTrail(session, result.trail)
+                        showTrail(session, result.trail, storyMode = false)
                     }
 
                     is TrailLoadResult.Unavailable -> {

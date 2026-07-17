@@ -17,8 +17,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ActiveTrailEntity::class,
         ActiveTrailStepEntity::class,
         SessionCompletionReceiptEntity::class,
+        AdventureProgressEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class VocabDatabase : RoomDatabase() {
@@ -29,6 +30,7 @@ abstract class VocabDatabase : RoomDatabase() {
     abstract fun reviewLogDao(): ReviewLogDao
     abstract fun achievementDao(): AchievementDao
     abstract fun trailDao(): TrailDao
+    abstract fun adventureDao(): AdventureDao
     abstract fun backupDao(): BackupDao
     abstract fun sessionCompletionReceiptDao(): SessionCompletionReceiptDao
 
@@ -147,6 +149,32 @@ abstract class VocabDatabase : RoomDatabase() {
                 db.execSQL(
                     """CREATE UNIQUE INDEX IF NOT EXISTS `index_words_ownerUserId_text`
                        ON `words` (`ownerUserId`, `text`)""".trimIndent(),
+                )
+            }
+        }
+
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """ALTER TABLE `active_trails`
+                       ADD COLUMN `adventureNodeId` TEXT""".trimIndent(),
+                )
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `adventure_progress` (
+                        `userId` INTEGER NOT NULL,
+                        `seasonId` TEXT NOT NULL,
+                        `currentEpisodeId` TEXT,
+                        `currentNodeId` TEXT,
+                        `episodeStartedAt` INTEGER,
+                        `completedNodeIdsJson` TEXT NOT NULL,
+                        `skippedNodeIdsJson` TEXT NOT NULL,
+                        `choiceFlagsJson` TEXT NOT NULL,
+                        `completedEpisodeIdsJson` TEXT NOT NULL,
+                        `journalUnlockedJson` TEXT NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`userId`, `seasonId`),
+                        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )""".trimIndent(),
                 )
             }
         }

@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.SessionManager
 import com.vocablearn.data.local.AchievementDao
+import com.vocablearn.data.local.AdventureDao
 import com.vocablearn.data.local.BackupDao
 import com.vocablearn.data.local.DeckDao
 import com.vocablearn.data.local.ProgressDao
@@ -35,6 +36,7 @@ object AppModule {
             .addMigrations(VocabDatabase.MIGRATION_2_3)
             .addMigrations(VocabDatabase.MIGRATION_3_4)
             .addMigrations(VocabDatabase.MIGRATION_4_5)
+            .addMigrations(VocabDatabase.MIGRATION_5_6)
             .build()
 
     @Provides fun provideUserDao(db: VocabDatabase): UserDao = db.userDao()
@@ -44,6 +46,7 @@ object AppModule {
     @Provides fun provideReviewLogDao(db: VocabDatabase): ReviewLogDao = db.reviewLogDao()
     @Provides fun provideAchievementDao(db: VocabDatabase): AchievementDao = db.achievementDao()
     @Provides fun provideTrailDao(db: VocabDatabase): TrailDao = db.trailDao()
+    @Provides fun provideAdventureDao(db: VocabDatabase): AdventureDao = db.adventureDao()
     @Provides fun provideBackupDao(db: VocabDatabase): BackupDao = db.backupDao()
     @Provides fun provideSessionCompletionReceiptDao(db: VocabDatabase): SessionCompletionReceiptDao =
         db.sessionCompletionReceiptDao()

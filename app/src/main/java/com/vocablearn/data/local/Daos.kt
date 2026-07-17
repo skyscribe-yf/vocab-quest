@@ -617,6 +617,76 @@ interface TrailDao {
     suspend fun deleteAllIslandProgress()
 }
 
+@Dao
+interface AdventureDao {
+    @Query(
+        """SELECT * FROM adventure_progress
+           WHERE userId = :userId AND seasonId = :seasonId""",
+    )
+    suspend fun progressFor(userId: Long, seasonId: String): AdventureProgressEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(progress: AdventureProgressEntity)
+
+    @Query(
+        """UPDATE adventure_progress
+           SET currentEpisodeId = :currentEpisodeId,
+               currentNodeId = :currentNodeId,
+               episodeStartedAt = :episodeStartedAt,
+               completedNodeIdsJson = :completedNodeIdsJson,
+               skippedNodeIdsJson = :skippedNodeIdsJson,
+               choiceFlagsJson = :choiceFlagsJson,
+               completedEpisodeIdsJson = :completedEpisodeIdsJson,
+               journalUnlockedJson = :journalUnlockedJson,
+               updatedAt = :updatedAt
+           WHERE userId = :userId AND seasonId = :seasonId""",
+    )
+    suspend fun updateProgress(
+        userId: Long,
+        seasonId: String,
+        currentEpisodeId: String?,
+        currentNodeId: String?,
+        episodeStartedAt: Long?,
+        completedNodeIdsJson: String,
+        skippedNodeIdsJson: String,
+        choiceFlagsJson: String,
+        completedEpisodeIdsJson: String,
+        journalUnlockedJson: String,
+        updatedAt: Long,
+    ): Int
+
+    @Transaction
+    suspend fun upsertProgress(progress: AdventureProgressEntity) {
+        val existing = progressFor(progress.userId, progress.seasonId)
+        if (existing == null) {
+            upsert(progress)
+        } else {
+            updateProgress(
+                userId = progress.userId,
+                seasonId = progress.seasonId,
+                currentEpisodeId = progress.currentEpisodeId,
+                currentNodeId = progress.currentNodeId,
+                episodeStartedAt = progress.episodeStartedAt,
+                completedNodeIdsJson = progress.completedNodeIdsJson,
+                skippedNodeIdsJson = progress.skippedNodeIdsJson,
+                choiceFlagsJson = progress.choiceFlagsJson,
+                completedEpisodeIdsJson = progress.completedEpisodeIdsJson,
+                journalUnlockedJson = progress.journalUnlockedJson,
+                updatedAt = progress.updatedAt,
+            )
+        }
+    }
+
+    @Query("SELECT * FROM adventure_progress ORDER BY userId ASC, seasonId ASC")
+    suspend fun allProgress(): List<AdventureProgressEntity>
+
+    @Query("DELETE FROM adventure_progress WHERE userId = :userId")
+    suspend fun deleteForUser(userId: Long): Int
+
+    @Query("DELETE FROM adventure_progress")
+    suspend fun deleteAll()
+}
+
 /** A single consistent database snapshot for portable backup. */
 data class BackupSnapshotData(
     val users: List<UserEntity>,
@@ -629,6 +699,7 @@ data class BackupSnapshotData(
     val activeTrails: List<ActiveTrailEntity>,
     val activeTrailSteps: List<ActiveTrailStepEntity>,
     val completionReceipts: List<SessionCompletionReceiptEntity>,
+    val adventureProgress: List<AdventureProgressEntity> = emptyList(),
 )
 
 @Dao
@@ -663,6 +734,9 @@ interface BackupDao {
     @Query("SELECT * FROM session_completion_receipts ORDER BY userId ASC, sessionKey ASC")
     suspend fun completionReceipts(): List<SessionCompletionReceiptEntity>
 
+    @Query("SELECT * FROM adventure_progress ORDER BY userId ASC, seasonId ASC")
+    suspend fun adventureProgress(): List<AdventureProgressEntity>
+
     @Transaction
     suspend fun exportSnapshot(): BackupSnapshotData = BackupSnapshotData(
         users = users(),
@@ -675,5 +749,6 @@ interface BackupDao {
         activeTrails = activeTrails(),
         activeTrailSteps = activeTrailSteps(),
         completionReceipts = completionReceipts(),
+        adventureProgress = adventureProgress(),
     )
 }
