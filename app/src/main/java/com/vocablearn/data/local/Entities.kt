@@ -22,11 +22,23 @@ data class UserEntity(
     val lastStreakDay: Int = 0,
 )
 
-/** A word in the library. Shared across users; per-user state lives in [UserWordProgressEntity]. */
+/** A word visible to all users when [ownerUserId] is null, or only to its owning learner. */
 @Serializable
 @Entity(
     tableName = "words",
-    indices = [Index("text", unique = true), Index("deckId")]
+    foreignKeys = [
+        ForeignKey(
+            entity = UserEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["ownerUserId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [
+        Index(value = ["ownerUserId", "text"], unique = true),
+        Index("ownerUserId"),
+        Index("deckId"),
+    ],
 )
 data class WordEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -41,16 +53,32 @@ data class WordEntity(
     val tags: String = "",
     val deckId: Long = 0L,
     val source: String = "seed",
+    val ownerUserId: Long? = null,
 )
 
 @Serializable
-@Entity(tableName = "decks")
+@Entity(
+    tableName = "decks",
+    foreignKeys = [
+        ForeignKey(
+            entity = UserEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["ownerUserId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [
+        Index(value = ["ownerUserId", "name"], unique = true),
+        Index("ownerUserId"),
+    ],
+)
 data class DeckEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val description: String = "",
     val createdAt: Long = System.currentTimeMillis(),
     val builtIn: Boolean = false,
+    val ownerUserId: Long? = null,
 )
 
 /** Per-user per-word spaced-repetition state. This is the forgetting-curve core. */

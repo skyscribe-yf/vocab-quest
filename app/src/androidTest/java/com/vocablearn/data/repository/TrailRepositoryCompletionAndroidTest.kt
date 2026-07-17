@@ -96,7 +96,7 @@ class TrailRepositoryCompletionAndroidTest {
         trailRepository = TrailRepository(
             trailDao = database.trailDao(),
             reviewRepository = reviewRepository,
-            wordRepository = WordRepository(database.wordDao(), database.deckDao()),
+            wordRepository = WordRepository(database.wordDao(), database.deckDao(), database),
             settings = settings,
             transactionRunner = transactionRunner,
             clock = clock,

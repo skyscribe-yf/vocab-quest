@@ -156,7 +156,7 @@ class TrailRepository @Inject constructor(
             )
             val question = PracticeQuestionFactory.build(
                 target = card.toCard(),
-                pool = wordRepository.distractorPool(card.wordId, 40),
+                pool = wordRepository.distractorPool(userId, card.wordId, 40),
                 mode = mode,
             )
             ActiveTrailStepEntity(

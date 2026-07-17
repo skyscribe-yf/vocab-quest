@@ -47,11 +47,12 @@ class VocabDatabaseMigrationTest {
 
         helper.runMigrationsAndValidate(
             DATABASE_NAME,
-            4,
+            5,
             true,
             VocabDatabase.MIGRATION_1_2,
             VocabDatabase.MIGRATION_2_3,
             VocabDatabase.MIGRATION_3_4,
+            VocabDatabase.MIGRATION_4_5,
         ).use { database ->
             database.query("SELECT name, totalXp FROM users WHERE id = 7").use { cursor ->
                 assertTrue(cursor.moveToFirst())
@@ -102,10 +103,11 @@ class VocabDatabaseMigrationTest {
 
         helper.runMigrationsAndValidate(
             V2_DATABASE_NAME,
-            4,
+            5,
             true,
             VocabDatabase.MIGRATION_2_3,
             VocabDatabase.MIGRATION_3_4,
+            VocabDatabase.MIGRATION_4_5,
         ).use { database ->
             database.query("SELECT sessionKey FROM active_trails WHERE userId = 8").use { cursor ->
                 assertTrue(cursor.moveToFirst())
@@ -131,9 +133,10 @@ class VocabDatabaseMigrationTest {
 
         helper.runMigrationsAndValidate(
             V3_DATABASE_NAME,
-            4,
+            5,
             true,
             VocabDatabase.MIGRATION_3_4,
+            VocabDatabase.MIGRATION_4_5,
         ).use { database ->
             database.query(
                 """SELECT crossStorePlanJson, crossStoreResultJson
@@ -147,9 +150,47 @@ class VocabDatabaseMigrationTest {
         }
     }
 
+    @Test
+    fun migratesV4LibraryRowsAsSharedLegacyContent() {
+        helper.createDatabase(V4_DATABASE_NAME, 4).apply {
+            execSQL(
+                """INSERT INTO users (id, name, avatarSeed, createdAt, totalXp, streakDays, lastStreakDay)
+                   VALUES (10, 'Scanner', 'fox', 10, 0, 0, 0)""",
+            )
+            execSQL(
+                """INSERT INTO decks (id, name, description, createdAt, builtIn)
+                   VALUES (21, 'Imported', '', 20, 0)""",
+            )
+            execSQL(
+                """INSERT INTO words
+                   (id, text, phonetic, partOfSpeech, definition, example, exampleTranslation,
+                    difficulty, tags, deckId, source)
+                   VALUES (31, 'legacy', '', '', 'Kept shared', '', '', 3, '', 21, 'csv')""",
+            )
+            close()
+        }
+
+        helper.runMigrationsAndValidate(
+            V4_DATABASE_NAME,
+            5,
+            true,
+            VocabDatabase.MIGRATION_4_5,
+        ).use { database ->
+            database.query("SELECT ownerUserId FROM decks WHERE id = 21").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertTrue(cursor.isNull(0))
+            }
+            database.query("SELECT ownerUserId FROM words WHERE id = 31").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertTrue(cursor.isNull(0))
+            }
+        }
+    }
+
     private companion object {
         const val DATABASE_NAME = "vocab-migration-test"
         const val V2_DATABASE_NAME = "vocab-v2-migration-test"
         const val V3_DATABASE_NAME = "vocab-v3-migration-test"
+        const val V4_DATABASE_NAME = "vocab-v4-migration-test"
     }
 }

@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vocablearn.data.local.ActiveTrailEntity
 import com.vocablearn.data.local.ActiveTrailStepEntity
+import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.local.SessionCompletionReceiptEntity
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.local.VocabDatabase
@@ -140,6 +141,32 @@ class BackupRepositoryTrailQuestTest {
     }
 
     @Test
+    fun v5RoundTripKeepsLearnerOwnedDeckAndWord() = runBlocking {
+        val userId = database.userDao().insert(
+            UserEntity(name = "Learner", avatarSeed = "learner"),
+        )
+        val deckId = database.deckDao().insert(
+            DeckEntity(name = "My Scans", ownerUserId = userId),
+        )
+        val wordId = database.wordDao().insert(
+            WordEntity(
+                text = "comet",
+                definition = "An icy space object",
+                deckId = deckId,
+                source = "scan",
+                ownerUserId = userId,
+            ),
+        )
+
+        val exported = backupRepository.export()
+        database.userDao().delete(userId)
+        backupRepository.restore(exported)
+
+        assertEquals(userId, database.deckDao().byId(deckId)?.ownerUserId)
+        assertEquals(userId, database.wordDao().byId(wordId)?.ownerUserId)
+    }
+
+    @Test
     fun invalidV2RestoreIsRejectedBeforeCurrentDataIsWiped() = runBlocking {
         val userId = database.userDao().insert(UserEntity(name = "Keep me", avatarSeed = "keep"))
         val sentinelWordId = database.wordDao().insert(
@@ -181,7 +208,7 @@ class BackupRepositoryTrailQuestTest {
             WordEntity(text = "sentinel-future", definition = "Must survive a future format"),
         )
         val future = BackupRepository.Snapshot(
-            version = 5,
+            version = 6,
             exportedAt = 2L,
             users = listOf(UserEntity(id = userId, name = "Replacement", avatarSeed = "replacement")),
             decks = emptyList(),

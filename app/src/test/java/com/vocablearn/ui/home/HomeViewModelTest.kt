@@ -102,7 +102,7 @@ class HomeViewModelTest {
         val questRepository = mockk<QuestRepository>()
 
         every { userRepository.observeUser(USER_ID) } returns flowOf(user)
-        coEvery { wordRepository.totalWords() } returns 10
+        coEvery { wordRepository.totalWords(USER_ID) } returns 10
         coEvery { reviewRepository.recommendNext(USER_ID, 10) } returns nextStep
         coEvery { reviewRepository.dueCount(USER_ID) } returns 0
         coEvery { reviewRepository.learnedCount(USER_ID) } returns 0

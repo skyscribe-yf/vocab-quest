@@ -25,17 +25,38 @@ interface UserDao {
 
 @Dao
 interface DeckDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(deck: DeckEntity): Long
+    @Insert suspend fun insert(deck: DeckEntity): Long
+    @Update suspend fun update(deck: DeckEntity)
     @Query("SELECT * FROM decks ORDER BY name ASC") fun observeAll(): Flow<List<DeckEntity>>
     @Query("SELECT * FROM decks ORDER BY name ASC") suspend fun allNow(): List<DeckEntity>
     @Query(
+        """SELECT * FROM decks
+           WHERE ownerUserId IS NULL OR ownerUserId = :userId
+           ORDER BY name ASC, id ASC"""
+    )
+    fun observeVisible(userId: Long): Flow<List<DeckEntity>>
+    @Query(
+        """SELECT * FROM decks
+           WHERE ownerUserId IS NULL OR ownerUserId = :userId
+           ORDER BY name ASC, id ASC"""
+    )
+    suspend fun visibleNow(userId: Long): List<DeckEntity>
+    @Query(
+        """SELECT * FROM decks
+           WHERE ownerUserId = :userId
+           ORDER BY name ASC, id ASC"""
+    )
+    suspend fun ownedNow(userId: Long): List<DeckEntity>
+    @Query(
         """SELECT d.* FROM decks d
-           WHERE (
+           WHERE (d.ownerUserId IS NULL OR d.ownerUserId = :userId)
+             AND (
              SELECT COUNT(*)
              FROM words w
              LEFT JOIN user_word_progress p
                ON p.wordId = w.id AND p.userId = :userId
              WHERE w.deckId = d.id
+               AND (w.ownerUserId IS NULL OR w.ownerUserId = :userId)
                AND (p.wordId IS NULL OR p.dueAt <= :now)
            ) >= :minimumWords
            ORDER BY d.name ASC, d.id ASC"""
@@ -46,9 +67,25 @@ interface DeckDao {
         minimumWords: Int,
     ): List<DeckEntity>
     @Query("SELECT * FROM decks WHERE id = :id") suspend fun byId(id: Long): DeckEntity?
+    @Query(
+        """SELECT * FROM decks
+           WHERE id = :id AND (ownerUserId IS NULL OR ownerUserId = :userId)"""
+    )
+    suspend fun visibleById(userId: Long, id: Long): DeckEntity?
+    @Query("SELECT * FROM decks WHERE id = :id AND ownerUserId = :userId")
+    suspend fun ownedById(userId: Long, id: Long): DeckEntity?
+    @Query("SELECT * FROM decks WHERE ownerUserId = :userId AND name = :name COLLATE NOCASE LIMIT 1")
+    suspend fun ownedByName(userId: Long, name: String): DeckEntity?
     @Query("DELETE FROM decks WHERE id = :id AND builtIn = 0") suspend fun delete(id: Long)
+    @Query("DELETE FROM decks WHERE id = :id AND ownerUserId = :userId")
+    suspend fun deleteOwned(userId: Long, id: Long): Int
     @Query("DELETE FROM decks") suspend fun deleteAll()
     @Query("SELECT COUNT(*) FROM words WHERE deckId = :deckId") suspend fun wordCount(deckId: Long): Int
+    @Query(
+        """SELECT COUNT(*) FROM words
+           WHERE deckId = :deckId AND (ownerUserId IS NULL OR ownerUserId = :userId)"""
+    )
+    suspend fun visibleWordCount(userId: Long, deckId: Long): Int
 }
 
 @Dao
@@ -57,12 +94,39 @@ interface WordDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertAll(words: List<WordEntity>): List<Long>
     @Update suspend fun update(word: WordEntity)
     @Query("DELETE FROM words WHERE id = :id") suspend fun delete(id: Long)
+    @Query("DELETE FROM words WHERE id = :id AND ownerUserId = :userId")
+    suspend fun deleteOwned(userId: Long, id: Long): Int
     @Query("DELETE FROM words") suspend fun deleteAll()
 
     @Query("SELECT * FROM words WHERE id = :id") suspend fun byId(id: Long): WordEntity?
     @Query("SELECT * FROM words WHERE id = :id") fun observeById(id: Long): Flow<WordEntity?>
     @Query("SELECT * FROM words ORDER BY text ASC") fun observeAll(): Flow<List<WordEntity>>
     @Query("SELECT * FROM words WHERE deckId = :deckId ORDER BY text ASC") fun observeByDeck(deckId: Long): Flow<List<WordEntity>>
+    @Query(
+        """SELECT * FROM words
+           WHERE ownerUserId IS NULL OR ownerUserId = :userId
+           ORDER BY text ASC, id ASC"""
+    )
+    fun observeVisible(userId: Long): Flow<List<WordEntity>>
+    @Query(
+        """SELECT * FROM words
+           WHERE deckId = :deckId
+             AND (ownerUserId IS NULL OR ownerUserId = :userId)
+           ORDER BY text ASC, id ASC"""
+    )
+    fun observeVisibleByDeck(userId: Long, deckId: Long): Flow<List<WordEntity>>
+    @Query(
+        """SELECT * FROM words
+           WHERE id = :id AND (ownerUserId IS NULL OR ownerUserId = :userId)"""
+    )
+    fun observeVisibleById(userId: Long, id: Long): Flow<WordEntity?>
+    @Query(
+        """SELECT * FROM words
+           WHERE id = :id AND (ownerUserId IS NULL OR ownerUserId = :userId)"""
+    )
+    suspend fun visibleById(userId: Long, id: Long): WordEntity?
+    @Query("SELECT * FROM words WHERE id = :id AND ownerUserId = :userId")
+    suspend fun ownedById(userId: Long, id: Long): WordEntity?
 
     /** Free-text search across the columns a child is most likely to explore by. */
     @Query(
@@ -72,14 +136,44 @@ interface WordDao {
            ORDER BY text ASC LIMIT :limit"""
     )
     suspend fun search(q: String, limit: Int): List<WordEntity>
+    @Query(
+        """SELECT * FROM words
+           WHERE (ownerUserId IS NULL OR ownerUserId = :userId)
+             AND (
+               text LIKE '%' || :q || '%' OR definition LIKE '%' || :q || '%'
+               OR tags LIKE '%' || :q || '%' OR example LIKE '%' || :q || '%'
+             )
+           ORDER BY text ASC, id ASC LIMIT :limit"""
+    )
+    suspend fun searchVisible(userId: Long, q: String, limit: Int): List<WordEntity>
 
     @Query("SELECT COUNT(*) FROM words") suspend fun count(): Int
+    @Query("SELECT COUNT(*) FROM words WHERE ownerUserId IS NULL") suspend fun countShared(): Int
     @Query("SELECT COUNT(*) FROM words WHERE deckId = :deckId") suspend fun countInDeck(deckId: Long): Int
     @Query("SELECT * FROM words WHERE text = :text LIMIT 1") suspend fun byText(text: String): WordEntity?
+    @Query(
+        """SELECT COUNT(*) FROM words
+           WHERE ownerUserId IS NULL OR ownerUserId = :userId"""
+    )
+    suspend fun countVisible(userId: Long): Int
+    @Query(
+        """SELECT * FROM words
+           WHERE (ownerUserId IS NULL OR ownerUserId = :userId)
+             AND text = :text COLLATE NOCASE
+           ORDER BY ownerUserId IS NULL DESC, id ASC
+           LIMIT 1"""
+    )
+    suspend fun byVisibleText(userId: Long, text: String): WordEntity?
 
     /** A deterministic "word of the day" so every device picks the same one on a given day. */
     @Query("SELECT * FROM words ORDER BY ((id * 2654435761) % :prime) LIMIT 1")
     suspend fun wordOfTheDay(prime: Long): WordEntity?
+    @Query(
+        """SELECT * FROM words
+           WHERE ownerUserId IS NULL OR ownerUserId = :userId
+           ORDER BY ((id * 2654435761) % :prime) LIMIT 1"""
+    )
+    suspend fun wordOfTheDayVisible(userId: Long, prime: Long): WordEntity?
 }
 
 @Dao
@@ -104,7 +198,8 @@ interface ProgressDao {
                   p.repetitions AS repetitions, p.state AS state, p.dueAt AS dueAt, p.lapses AS lapses
            FROM words w
            LEFT JOIN user_word_progress p ON p.wordId = w.id AND p.userId = :userId
-           WHERE p.dueAt <= :now OR p.wordId IS NULL
+           WHERE (w.ownerUserId IS NULL OR w.ownerUserId = :userId)
+             AND (p.dueAt <= :now OR p.wordId IS NULL)
            ORDER BY (p.wordId IS NULL) DESC, p.dueAt ASC
            LIMIT :limit"""
     )
@@ -118,7 +213,8 @@ interface ProgressDao {
                   p.repetitions AS repetitions, p.state AS state, p.dueAt AS dueAt, p.lapses AS lapses
            FROM words w
            INNER JOIN user_word_progress p ON p.wordId = w.id AND p.userId = :userId
-           WHERE p.dueAt <= :now
+           WHERE (w.ownerUserId IS NULL OR w.ownerUserId = :userId)
+             AND p.dueAt <= :now
            ORDER BY p.dueAt ASC LIMIT :limit"""
     )
     suspend fun reviewQueue(userId: Long, now: Long, limit: Int): List<WordWithProgress>
@@ -131,7 +227,8 @@ interface ProgressDao {
                   0 AS state, 0 AS dueAt, 0 AS lapses
            FROM words w
            LEFT JOIN user_word_progress p ON p.wordId = w.id AND p.userId = :userId
-           WHERE p.wordId IS NULL
+           WHERE (w.ownerUserId IS NULL OR w.ownerUserId = :userId)
+             AND p.wordId IS NULL
            ORDER BY w.difficulty ASC, w.id ASC LIMIT :limit"""
     )
     suspend fun newQueue(userId: Long, limit: Int): List<WordWithProgress>
@@ -396,6 +493,14 @@ interface TrailDao {
     @Query("DELETE FROM active_trail_steps WHERE userId = :userId")
     suspend fun deleteStepsForUser(userId: Long): Int
 
+    @Query(
+        """SELECT EXISTS(
+             SELECT 1 FROM active_trail_steps
+             WHERE userId = :userId AND wordId = :wordId
+           )"""
+    )
+    suspend fun activeTrailUsesWord(userId: Long, wordId: Long): Boolean
+
     @Query("DELETE FROM active_trails WHERE userId = :userId AND phase != 'SETTLING'")
     suspend fun deleteAbandonableSession(userId: Long): Int
 
@@ -488,7 +593,8 @@ interface TrailDao {
                   COALESCE(p.state, 0) AS state, COALESCE(p.dueAt, 0) AS dueAt, COALESCE(p.lapses, 0) AS lapses
            FROM words w
            LEFT JOIN user_word_progress p ON p.wordId = w.id AND p.userId = :userId
-           WHERE w.id = :wordId"""
+           WHERE w.id = :wordId
+             AND (w.ownerUserId IS NULL OR w.ownerUserId = :userId)"""
     )
     suspend fun wordWithProgress(userId: Long, wordId: Long): WordWithProgress?
 

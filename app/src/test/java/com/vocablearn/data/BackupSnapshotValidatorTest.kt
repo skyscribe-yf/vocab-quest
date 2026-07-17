@@ -2,6 +2,7 @@ package com.vocablearn.data.backup
 
 import com.vocablearn.data.local.ActiveTrailEntity
 import com.vocablearn.data.local.ActiveTrailStepEntity
+import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.local.IslandProgressEntity
 import com.vocablearn.data.local.SessionCompletionReceiptEntity
 import com.vocablearn.data.local.UserEntity
@@ -59,18 +60,164 @@ class BackupSnapshotValidatorTest {
 
     @Test
     fun rejectsUnsupportedFutureSnapshotVersion() {
-        val snapshot = snapshot(version = 5)
+        val snapshot = snapshot(version = 6)
 
         assertInvalid { BackupSnapshotValidator.validate(snapshot) }
     }
 
     @Test
-    fun rejectsDuplicateWordTextBeforeRestore() {
+    fun rejectsDuplicateWordTextForTheSameOwnerBeforeRestore() {
         val snapshot = snapshot(
             words = listOf(
                 WordEntity(id = WORD_ID, text = "orbit", definition = "A path"),
                 WordEntity(id = 3L, text = "orbit", definition = "A duplicate"),
             ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun acceptsSameWordTextOwnedByDifferentLearners() {
+        val otherUserId = 3L
+        val snapshot = snapshot(
+            users = listOf(
+                UserEntity(id = USER_ID, name = "Learner", avatarSeed = "seed"),
+                UserEntity(id = otherUserId, name = "Sibling", avatarSeed = "sibling"),
+            ),
+            decks = listOf(
+                DeckEntity(id = 10L, name = "Scans", ownerUserId = USER_ID),
+                DeckEntity(id = 11L, name = "Scans", ownerUserId = otherUserId),
+            ),
+            words = listOf(
+                WordEntity(
+                    id = WORD_ID,
+                    text = "orbit",
+                    definition = "First",
+                    deckId = 10L,
+                    ownerUserId = USER_ID,
+                ),
+                WordEntity(
+                    id = 4L,
+                    text = "orbit",
+                    definition = "Second",
+                    deckId = 11L,
+                    ownerUserId = otherUserId,
+                ),
+            ),
+        )
+
+        BackupSnapshotValidator.validate(snapshot)
+    }
+
+    @Test
+    fun rejectsOwnedWordDuplicatingVisibleSharedSpelling() {
+        val snapshot = snapshot(
+            decks = listOf(DeckEntity(id = 10L, name = "Scans", ownerUserId = USER_ID)),
+            words = listOf(
+                WordEntity(id = WORD_ID, text = "orbit", definition = "Shared"),
+                WordEntity(
+                    id = 4L,
+                    text = "orbit",
+                    definition = "Owned duplicate",
+                    deckId = 10L,
+                    ownerUserId = USER_ID,
+                ),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun acceptsLegacyCaseDistinctSharedWordText() {
+        val snapshot = snapshot(
+            version = 4,
+            words = listOf(
+                WordEntity(id = WORD_ID, text = "Orbit", definition = "First"),
+                WordEntity(id = 4L, text = "orbit", definition = "Second"),
+            ),
+        )
+
+        BackupSnapshotValidator.validate(snapshot)
+    }
+
+    @Test
+    fun rejectsOwnedWordWithMissingOwner() {
+        val snapshot = snapshot(
+            words = listOf(
+                WordEntity(
+                    id = WORD_ID,
+                    text = "orbit",
+                    definition = "A path",
+                    ownerUserId = 99L,
+                ),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsVersionFiveOwnedWordWithoutDefinition() {
+        val snapshot = snapshot(
+            decks = listOf(DeckEntity(id = 10L, name = "Scans", ownerUserId = USER_ID)),
+            words = listOf(
+                WordEntity(
+                    id = WORD_ID,
+                    text = "orbit",
+                    definition = " ",
+                    deckId = 10L,
+                    ownerUserId = USER_ID,
+                ),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsOwnedWordInAnotherLearnersDeck() {
+        val siblingId = 3L
+        val snapshot = snapshot(
+            users = listOf(
+                UserEntity(id = USER_ID, name = "Learner", avatarSeed = "seed"),
+                UserEntity(id = siblingId, name = "Sibling", avatarSeed = "sibling"),
+            ),
+            decks = listOf(DeckEntity(id = 10L, name = "Scans", ownerUserId = siblingId)),
+            words = listOf(
+                WordEntity(
+                    id = WORD_ID,
+                    text = "orbit",
+                    definition = "A path",
+                    deckId = 10L,
+                    ownerUserId = USER_ID,
+                ),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsProgressForAnotherLearnersOwnedWord() {
+        val siblingId = 3L
+        val snapshot = snapshot(
+            users = listOf(
+                UserEntity(id = USER_ID, name = "Learner", avatarSeed = "seed"),
+                UserEntity(id = siblingId, name = "Sibling", avatarSeed = "sibling"),
+            ),
+            decks = listOf(DeckEntity(id = 10L, name = "Scans", ownerUserId = siblingId)),
+            words = listOf(
+                WordEntity(
+                    id = WORD_ID,
+                    text = "orbit",
+                    definition = "A path",
+                    deckId = 10L,
+                    ownerUserId = siblingId,
+                ),
+            ),
+            progress = listOf(UserWordProgressEntity(userId = USER_ID, wordId = WORD_ID)),
         )
 
         assertInvalid { BackupSnapshotValidator.validate(snapshot) }
@@ -195,13 +342,17 @@ class BackupSnapshotValidatorTest {
         activeTrails: List<ActiveTrailEntity> = emptyList(),
         activeTrailSteps: List<ActiveTrailStepEntity> = emptyList(),
         progress: List<UserWordProgressEntity> = emptyList(),
-        version: Int = 4,
+        version: Int = 5,
+        users: List<UserEntity> = listOf(
+            UserEntity(id = USER_ID, name = "Learner", avatarSeed = "seed"),
+        ),
+        decks: List<DeckEntity> = emptyList(),
         words: List<WordEntity> = listOf(WordEntity(id = WORD_ID, text = "orbit", definition = "A path")),
     ) = BackupRepository.Snapshot(
         version = version,
         exportedAt = 1L,
-        users = listOf(UserEntity(id = USER_ID, name = "Learner", avatarSeed = "seed")),
-        decks = emptyList(),
+        users = users,
+        decks = decks,
         words = words,
         progress = progress,
         reviewLogs = emptyList(),

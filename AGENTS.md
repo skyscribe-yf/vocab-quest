@@ -13,7 +13,7 @@ multi-user, scan + CSV import, backup/restore, rich exploration).
 - Kotlin 2.0.21, AGP 8.5.2, JDK 17, compileSdk 35, minSdk 26, targetSdk 35.
 - Jetpack Compose (BOM 2024.10.01), Material 3 + window-size-class, Navigation-Compose 2.8.3.
 - Hilt 2.51.1 (KSP) for DI, Room 2.6.1 (KSP) for persistence, DataStore 1.1.1 for the
-  active-user session, WorkManager 2.9.1 ready (worker factory wired, not yet scheduled).
+  active-user session, and WorkManager 2.9.1 for scheduled goal-aware review reminders.
 - CameraX 1.3.4 + ML Kit text-recognition 16.0.1 for scan-to-identify.
 - `kotlinx-serialization-json` 1.7.3 for backup JSON; Coil 2.7.0 for optional word images.
 - No backend. Offline-first. Backup/restore is a local JSON snapshot.
@@ -74,8 +74,10 @@ live in `app/src/main/assets/`.
 5. **Forgetting curve is sacred.** All review grading flows through `domain/Sm2.kt` — both the
    scheduler (`Sm2.schedule`) and the reward economy (`Xp.forGrade`). Never hand-roll due-date
    or XP math in a screen or repository; call the scheduler.
-6. **Multi-user correctness.** Every per-user query must scope by `userId`. The active user comes
-   from `SessionManager.currentUserId`; do not cache it in singletons.
+6. **Multi-user correctness.** Every per-user query must scope by `userId`. Built-in and migrated
+ shared vocabulary has `ownerUserId = null`; new custom decks and words belong to one learner and
+ must never leak through search, queues, distractors, quests, or direct-id lookups. The active user
+ comes from `SessionManager.currentUserId`; do not cache it in singletons.
 7. **Backup is full-replace.** `BackupRepository.restore` wipes the DB first by design (FK-safe
    order, re-insert keeping original ids). Don't add partial-restore paths without explicit
    approval.
@@ -92,7 +94,8 @@ live in `app/src/main/assets/`.
   every future schema version.
 - Single `:app` module; multi-module split (`:core:*`, `:feature:*`) is future work.
 - No password auth — profiles are shared-device, by design (not a security boundary).
-- Review-reminder `WorkManager` job is wired (worker factory) but not yet scheduled.
+- Goal-aware review reminders are scheduled through `ReminderScheduler`; timing remains inexact
+  because WorkManager periodic requests may drift.
 - `WordRepository.wordOfTheDay` uses a prime multiplier to keep `ORDER BY` stable-ish
   (`// ponytail:`) — replace with a deterministic daily pick if reproducibility matters.
 - Mode-weighted XP for production modes is intentionally deferred; all practice modes map to

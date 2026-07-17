@@ -1,50 +1,328 @@
 package com.vocablearn.data.repository
 
+import androidx.room.withTransaction
 import com.vocablearn.data.local.DeckDao
 import com.vocablearn.data.local.DeckEntity
+import com.vocablearn.data.local.VocabDatabase
 import com.vocablearn.data.local.WordDao
 import com.vocablearn.data.local.WordEntity
 import com.vocablearn.data.local.WordWithProgress
 import com.vocablearn.domain.practice.WordCard
+import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
+
+data class CustomWordDraft(
+    val text: String,
+    val definition: String,
+    val phonetic: String = "",
+    val partOfSpeech: String = "",
+    val example: String = "",
+    val exampleTranslation: String = "",
+    val difficulty: Int = 3,
+    val tags: String = "",
+)
+
+sealed interface CustomWordWriteOutcome {
+    val text: String
+
+    data class Created(
+        override val text: String,
+        val wordId: Long,
+        val deckId: Long,
+    ) : CustomWordWriteOutcome
+
+    data class Updated(
+        override val text: String,
+        val wordId: Long,
+    ) : CustomWordWriteOutcome
+
+    data class Reused(
+        override val text: String,
+        val wordId: Long,
+    ) : CustomWordWriteOutcome
+
+    data class Deleted(
+        override val text: String,
+        val wordId: Long,
+    ) : CustomWordWriteOutcome
+
+    data class Forbidden(override val text: String) : CustomWordWriteOutcome
+
+    data class Invalid(
+        override val text: String,
+        val reason: String,
+    ) : CustomWordWriteOutcome
+}
+
+data class CustomWordsSaveResult(
+    val deckId: Long?,
+    val outcomes: List<CustomWordWriteOutcome>,
+)
+
+sealed interface CustomDeckWriteOutcome {
+    data class Updated(val deckId: Long, val name: String) : CustomDeckWriteOutcome
+    data class Deleted(val deckId: Long) : CustomDeckWriteOutcome
+    data object Forbidden : CustomDeckWriteOutcome
+    data class Invalid(val reason: String) : CustomDeckWriteOutcome
+}
 
 @Singleton
 class WordRepository @Inject constructor(
     private val wordDao: WordDao,
     private val deckDao: DeckDao,
+    private val database: VocabDatabase,
 ) {
-    fun observeAllWords(): Flow<List<WordEntity>> = wordDao.observeAll()
-    fun observeDecks(): Flow<List<DeckEntity>> = deckDao.observeAll()
-    fun observeDeckWords(deckId: Long): Flow<List<WordEntity>> = wordDao.observeByDeck(deckId)
-    fun observeWord(id: Long): Flow<WordEntity?> = wordDao.observeById(id)
+    fun observeAllWords(userId: Long): Flow<List<WordEntity>> = wordDao.observeVisible(userId)
+    fun observeDecks(userId: Long): Flow<List<DeckEntity>> = deckDao.observeVisible(userId)
+    fun observeDeckWords(userId: Long, deckId: Long): Flow<List<WordEntity>> =
+        wordDao.observeVisibleByDeck(userId, deckId)
+    fun observeWord(userId: Long, id: Long): Flow<WordEntity?> = wordDao.observeVisibleById(userId, id)
 
-    suspend fun getWord(id: Long): WordEntity? = wordDao.byId(id)
-    suspend fun search(query: String, limit: Int = 50): List<WordEntity> = wordDao.search(query, limit)
-    suspend fun distractorPool(excludeId: Long, limit: Int = 40): List<WordCard> =
-        wordDao.search("", limit)
+    suspend fun getWord(userId: Long, id: Long): WordEntity? = wordDao.visibleById(userId, id)
+    suspend fun search(userId: Long, query: String, limit: Int = 50): List<WordEntity> =
+        wordDao.searchVisible(userId, query, limit)
+    suspend fun distractorPool(userId: Long, excludeId: Long, limit: Int = 40): List<WordCard> =
+        wordDao.searchVisible(userId, "", limit)
             .filter { it.id != excludeId }
             .map { it.toCard() }
 
-    suspend fun wordOfTheDay(): WordEntity? = wordDao.wordOfTheDay(1_000_003L) // ponytail: prime keeps ORDER BY stable-ish
-    suspend fun totalWords(): Int = wordDao.count()
+    suspend fun wordOfTheDay(userId: Long): WordEntity? =
+        wordDao.wordOfTheDayVisible(userId, 1_000_003L) // ponytail: prime keeps ORDER BY stable-ish
+    suspend fun totalWords(userId: Long): Int = wordDao.countVisible(userId)
+    suspend fun totalSharedWords(): Int = wordDao.countShared()
 
-    suspend fun createDeck(name: String, description: String = "", builtIn: Boolean = false): Long =
-        deckDao.insert(DeckEntity(name = name, description = description, builtIn = builtIn))
+    internal suspend fun createSharedSeedDeck(
+        name: String,
+        description: String = "",
+    ): Long = deckDao.insert(
+        DeckEntity(
+            name = name,
+            description = description,
+            builtIn = true,
+        ),
+    )
 
-    suspend fun addWord(word: WordEntity): Long = wordDao.insert(word)
-
-    /** Bulk insert, skipping words whose text already exists. Returns the number actually added. */
-    suspend fun addWords(words: List<WordEntity>): Int {
+    /** Seeds shared built-in words, skipping rows already present after a partial first launch. */
+    internal suspend fun addSharedSeedWords(words: List<WordEntity>): Int {
         val ids = wordDao.insertAll(words)
         return ids.count { it > 0 }
     }
 
-    suspend fun deleteWord(id: Long) = wordDao.delete(id)
-    suspend fun deleteDeck(id: Long) = deckDao.delete(id)
-    suspend fun deckWordCount(deckId: Long): Int = deckDao.wordCount(deckId)
+    suspend fun ownedDecks(userId: Long): List<DeckEntity> = deckDao.ownedNow(userId)
+
+    suspend fun saveCustomWords(
+        userId: Long,
+        drafts: List<CustomWordDraft>,
+        existingDeckId: Long? = null,
+        newDeckName: String? = null,
+        source: String,
+    ): CustomWordsSaveResult = database.withTransaction {
+        if (database.userDao().byId(userId) == null) {
+            return@withTransaction CustomWordsSaveResult(
+                deckId = null,
+                outcomes = drafts.map { CustomWordWriteOutcome.Forbidden(it.text) },
+            )
+        }
+
+        var deck = existingDeckId?.let { deckDao.ownedById(userId, it) }
+        if (existingDeckId != null && deck == null) {
+            return@withTransaction CustomWordsSaveResult(
+                deckId = null,
+                outcomes = drafts.map { CustomWordWriteOutcome.Forbidden(it.text) },
+            )
+        }
+        val deckName = newDeckName?.trim().takeUnless { it.isNullOrBlank() } ?: DEFAULT_SCAN_DECK
+        val outcomes = buildList {
+            drafts.forEach { rawDraft ->
+                val draft = rawDraft.normalizedOrNull()
+                if (draft == null) {
+                    add(
+                        CustomWordWriteOutcome.Invalid(
+                            text = rawDraft.text.trim(),
+                            reason = rawDraft.validationError(),
+                        ),
+                    )
+                    return@forEach
+                }
+
+                wordDao.byVisibleText(userId, draft.text)?.let { existing ->
+                    add(CustomWordWriteOutcome.Reused(draft.text, existing.id))
+                    return@forEach
+                }
+
+                if (deck == null) {
+                    deck = deckDao.ownedByName(userId, deckName) ?: run {
+                        val id = deckDao.insert(
+                            DeckEntity(name = deckName, ownerUserId = userId),
+                        )
+                        deckDao.ownedById(userId, id)
+                    }
+                }
+                val targetDeck = deck
+                if (targetDeck == null) {
+                    add(CustomWordWriteOutcome.Invalid(draft.text, "Could not create a deck"))
+                    return@forEach
+                }
+                val wordId = wordDao.insert(
+                    draft.toEntity(
+                        deckId = targetDeck.id,
+                        ownerUserId = userId,
+                        source = source,
+                    ),
+                )
+                if (wordId > 0L) {
+                    add(CustomWordWriteOutcome.Created(draft.text, wordId, targetDeck.id))
+                } else {
+                    val existing = wordDao.byVisibleText(userId, draft.text)
+                    if (existing != null) {
+                        add(CustomWordWriteOutcome.Reused(draft.text, existing.id))
+                    } else {
+                        add(CustomWordWriteOutcome.Invalid(draft.text, "Could not save this word"))
+                    }
+                }
+            }
+        }
+        CustomWordsSaveResult(deckId = deck?.id, outcomes = outcomes)
+    }
+
+    suspend fun updateCustomWord(
+        userId: Long,
+        wordId: Long,
+        deckId: Long,
+        draft: CustomWordDraft,
+    ): CustomWordWriteOutcome = database.withTransaction {
+        val existing = wordDao.ownedById(userId, wordId)
+            ?: return@withTransaction CustomWordWriteOutcome.Forbidden(draft.text)
+        if (deckDao.ownedById(userId, deckId) == null) {
+            return@withTransaction CustomWordWriteOutcome.Forbidden(existing.text)
+        }
+        val normalized = draft.normalizedOrNull()
+            ?: return@withTransaction CustomWordWriteOutcome.Invalid(
+                text = draft.text.trim(),
+                reason = draft.validationError(),
+            )
+        val duplicate = wordDao.byVisibleText(userId, normalized.text)
+        if (duplicate != null && duplicate.id != wordId) {
+            return@withTransaction CustomWordWriteOutcome.Reused(normalized.text, duplicate.id)
+        }
+        wordDao.update(
+            normalized.toEntity(
+                id = wordId,
+                deckId = deckId,
+                ownerUserId = userId,
+                source = existing.source,
+            ),
+        )
+        CustomWordWriteOutcome.Updated(normalized.text, wordId)
+    }
+
+    suspend fun deleteCustomWord(userId: Long, wordId: Long): CustomWordWriteOutcome =
+        database.withTransaction {
+            val existing = wordDao.ownedById(userId, wordId)
+                ?: return@withTransaction CustomWordWriteOutcome.Forbidden("")
+            val trailDao = database.trailDao()
+            if (trailDao.activeTrailUsesWord(userId, wordId)) {
+                trailDao.invalidateTrailForRecovery(userId)
+            }
+            if (wordDao.deleteOwned(userId, wordId) != 1) {
+                return@withTransaction CustomWordWriteOutcome.Forbidden(existing.text)
+            }
+            CustomWordWriteOutcome.Deleted(existing.text, wordId)
+        }
+
+    suspend fun renameCustomDeck(
+        userId: Long,
+        deckId: Long,
+        name: String,
+    ): CustomDeckWriteOutcome = database.withTransaction {
+        val deck = deckDao.ownedById(userId, deckId)
+            ?: return@withTransaction CustomDeckWriteOutcome.Forbidden
+        val normalizedName = name.trim()
+        if (normalizedName.isBlank()) {
+            return@withTransaction CustomDeckWriteOutcome.Invalid("Deck name is required")
+        }
+        val duplicate = deckDao.ownedByName(userId, normalizedName)
+        if (duplicate != null && duplicate.id != deckId) {
+            return@withTransaction CustomDeckWriteOutcome.Invalid(
+                "A deck with that name already exists",
+            )
+        }
+        deckDao.update(deck.copy(name = normalizedName))
+        CustomDeckWriteOutcome.Updated(deckId, normalizedName)
+    }
+
+    suspend fun deleteCustomDeck(
+        userId: Long,
+        deckId: Long,
+    ): CustomDeckWriteOutcome = database.withTransaction {
+        if (deckDao.ownedById(userId, deckId) == null) {
+            return@withTransaction CustomDeckWriteOutcome.Forbidden
+        }
+        if (deckDao.wordCount(deckId) > 0) {
+            return@withTransaction CustomDeckWriteOutcome.Invalid(
+                "Move or delete the words in this deck first",
+            )
+        }
+        if (deckDao.deleteOwned(userId, deckId) == 1) {
+            CustomDeckWriteOutcome.Deleted(deckId)
+        } else {
+            CustomDeckWriteOutcome.Forbidden
+        }
+    }
+
+    suspend fun deckWordCount(userId: Long, deckId: Long): Int =
+        deckDao.visibleWordCount(userId, deckId)
+
+    private companion object {
+        const val DEFAULT_SCAN_DECK = "My Scans"
+    }
 }
+
+private fun CustomWordDraft.validationError(): String = when {
+    text.trim().isBlank() -> "Word is required"
+    definition.trim().isBlank() -> "Definition is required"
+    difficulty !in 1..5 -> "Difficulty must be from 1 to 5"
+    else -> "Word is invalid"
+}
+
+private fun CustomWordDraft.normalizedOrNull(): CustomWordDraft? {
+    if (text.trim().isBlank() || definition.trim().isBlank() || difficulty !in 1..5) return null
+    return copy(
+        text = text.trim().lowercase(Locale.ROOT),
+        definition = definition.trim(),
+        phonetic = phonetic.trim(),
+        partOfSpeech = partOfSpeech.trim(),
+        example = example.trim(),
+        exampleTranslation = exampleTranslation.trim(),
+        tags = tags.split(",")
+            .map(String::trim)
+            .filter(String::isNotBlank)
+            .distinct()
+            .joinToString(","),
+    )
+}
+
+private fun CustomWordDraft.toEntity(
+    id: Long = 0L,
+    deckId: Long,
+    ownerUserId: Long,
+    source: String,
+): WordEntity = WordEntity(
+    id = id,
+    text = text,
+    phonetic = phonetic,
+    partOfSpeech = partOfSpeech,
+    definition = definition,
+    example = example,
+    exampleTranslation = exampleTranslation,
+    difficulty = difficulty,
+    tags = tags,
+    deckId = deckId,
+    source = source,
+    ownerUserId = ownerUserId,
+)
 
 fun WordEntity.toCard(): WordCard = WordCard(
     id = id,

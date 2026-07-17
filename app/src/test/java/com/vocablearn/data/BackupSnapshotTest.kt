@@ -1,7 +1,9 @@
 package com.vocablearn.data.backup
 
 import com.vocablearn.data.local.ActiveTrailEntity
+import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.local.UserEntity
+import com.vocablearn.data.local.WordEntity
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -23,7 +25,7 @@ class BackupSnapshotTest {
         assertTrue(restored.activeTrailSteps.isEmpty())
         assertTrue(restored.completionReceipts.isEmpty())
         assertEquals(
-            4,
+            5,
             BackupRepository.Snapshot(
                 exportedAt = 10L,
                 users = emptyList(),
@@ -60,6 +62,33 @@ class BackupSnapshotTest {
             "",
             normalizeSnapshotForRestore(v3).activeTrails.single().sessionKey,
         )
+    }
+
+    @Test
+    fun versionFourOwnershipFieldsAreNormalizedToShared() {
+        val snapshot = BackupRepository.Snapshot(
+            version = 4,
+            exportedAt = 10L,
+            users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
+            decks = listOf(DeckEntity(id = 8L, name = "Legacy", ownerUserId = 7L)),
+            words = listOf(
+                WordEntity(
+                    id = 9L,
+                    text = "legacy",
+                    definition = "Shared after migration",
+                    deckId = 8L,
+                    ownerUserId = 7L,
+                ),
+            ),
+            progress = emptyList(),
+            reviewLogs = emptyList(),
+            achievements = emptyList(),
+        )
+
+        val normalized = normalizeSnapshotForRestore(snapshot)
+
+        assertEquals(null, normalized.decks.single().ownerUserId)
+        assertEquals(null, normalized.words.single().ownerUserId)
     }
 
     private fun trailSnapshot(version: Int) = BackupRepository.Snapshot(

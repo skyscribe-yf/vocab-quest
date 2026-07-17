@@ -58,7 +58,7 @@ class BackupRepository @Inject constructor(
 
     @Serializable
     data class Snapshot(
-        val version: Int = 4,
+        val version: Int = 5,
         val exportedAt: Long,
         val users: List<UserEntity>,
         val decks: List<DeckEntity>,
@@ -126,12 +126,18 @@ class BackupRepository @Inject constructor(
 /** v2 preceded durable trail keys; later formats must retain an empty key for validation to reject. */
 internal fun normalizeSnapshotForRestore(
     snapshot: BackupRepository.Snapshot,
-): BackupRepository.Snapshot =
-    if (snapshot.version != 2) {
-        snapshot
-    } else {
+): BackupRepository.Snapshot {
+    val ownershipNormalized = if (snapshot.version < 5) {
         snapshot.copy(
-            activeTrails = snapshot.activeTrails.map { trail ->
+            decks = snapshot.decks.map { it.copy(ownerUserId = null) },
+            words = snapshot.words.map { it.copy(ownerUserId = null) },
+        )
+    } else {
+        snapshot
+    }
+    return if (ownershipNormalized.version == 2) {
+        ownershipNormalized.copy(
+            activeTrails = ownershipNormalized.activeTrails.map { trail ->
                 if (trail.sessionKey.isBlank()) {
                     trail.copy(sessionKey = legacyTrailSessionKey(trail))
                 } else {
@@ -139,7 +145,10 @@ internal fun normalizeSnapshotForRestore(
                 }
             },
         )
+    } else {
+        ownershipNormalized
     }
+}
 
 /** Validates backup relationships before full-replace restore can mutate the current database. */
 internal object BackupSnapshotValidator {
@@ -149,18 +158,81 @@ internal object BackupSnapshotValidator {
     private val strictJson = Json { ignoreUnknownKeys = false }
 
     fun validate(snapshot: BackupRepository.Snapshot) {
-        require(snapshot.version in 1..4) { "Unsupported backup version ${snapshot.version}" }
+        require(snapshot.version in 1..5) { "Unsupported backup version ${snapshot.version}" }
         val userIds = snapshot.users.map { it.id }.toSet()
         require(userIds.size == snapshot.users.size) { "Backup contains duplicate user ids" }
+        val deckIds = snapshot.decks.map { it.id }.toSet()
+        require(deckIds.size == snapshot.decks.size) { "Backup contains duplicate deck ids" }
+        val decksById = snapshot.decks.associateBy { it.id }
+        snapshot.decks.forEach { deck ->
+            require(deck.ownerUserId == null || deck.ownerUserId in userIds) {
+                "Deck references an unknown owner"
+            }
+            require(!deck.builtIn || deck.ownerUserId == null) {
+                "Built-in deck cannot be learner-owned"
+            }
+            if (snapshot.version >= 5 && deck.ownerUserId != null) {
+                require(deck.name.isNotBlank() && deck.name == deck.name.trim()) {
+                    "Learner-owned deck has an invalid name"
+                }
+            }
+        }
+        val ownedDeckNames = snapshot.decks
+            .filter { it.ownerUserId != null }
+            .map { it.ownerUserId to it.name.trim().lowercase() }
+        require(ownedDeckNames.toSet().size == ownedDeckNames.size) {
+            "Backup contains duplicate learner deck names"
+        }
         val wordIds = snapshot.words.map { it.id }.toSet()
         require(wordIds.size == snapshot.words.size) { "Backup contains duplicate word ids" }
-        val wordTexts = snapshot.words.map { it.text }
-        require(wordTexts.toSet().size == wordTexts.size) { "Backup contains duplicate word text" }
+        val wordKeys = snapshot.words.map { it.ownerUserId to it.text }
+        require(wordKeys.toSet().size == wordKeys.size) { "Backup contains duplicate word text" }
+        if (snapshot.version >= 5) {
+            val sharedSpellings = snapshot.words
+                .filter { it.ownerUserId == null }
+                .map { it.text.trim().lowercase() }
+                .toSet()
+            require(
+                snapshot.words
+                    .filter { it.ownerUserId != null }
+                    .none { it.text.trim().lowercase() in sharedSpellings },
+            ) {
+                "Learner-owned word duplicates visible shared content"
+            }
+        }
+        val wordsById = snapshot.words.associateBy { it.id }
+        snapshot.words.forEach { word ->
+            require(word.ownerUserId == null || word.ownerUserId in userIds) {
+                "Word references an unknown owner"
+            }
+            if (snapshot.version >= 5 && word.ownerUserId != null) {
+                require(
+                    word.text.isNotBlank() &&
+                        word.text == word.text.trim().lowercase() &&
+                        word.definition.isNotBlank(),
+                ) {
+                    "Learner-owned word has invalid card content"
+                }
+            }
+            val deck = decksById[word.deckId]
+            if (word.ownerUserId != null) {
+                require(word.deckId != 0L && deck?.ownerUserId == word.ownerUserId) {
+                    "Learner-owned word must belong to that learner's deck"
+                }
+            } else {
+                require(deck?.ownerUserId == null) {
+                    "Shared word cannot belong to a learner-owned deck"
+                }
+            }
+        }
         val progressKeys = snapshot.progress.map { it.userId to it.wordId }
         require(progressKeys.toSet().size == progressKeys.size) { "Backup contains duplicate word progress" }
         snapshot.progress.forEach { progress ->
             require(progress.userId in userIds && progress.wordId in wordIds) {
                 "Word progress references a missing user or word"
+            }
+            require(wordsById[progress.wordId]?.ownerUserId in setOf(null, progress.userId)) {
+                "Word progress belongs to a different learner's word"
             }
         }
         val achievementKeys = snapshot.achievements.map { it.userId to it.key }
@@ -170,6 +242,9 @@ internal object BackupSnapshotValidator {
         }
         snapshot.reviewLogs.forEach { log ->
             require(log.userId in userIds) { "Review log references an unknown user" }
+            require(wordsById[log.wordId]?.ownerUserId in setOf(null, log.userId)) {
+                "Review log belongs to a different learner's word"
+            }
         }
 
         val islandsById = WordIsland.entries.associateBy { it.id }
@@ -231,6 +306,9 @@ internal object BackupSnapshotValidator {
             }
             steps.forEach { step ->
                 require(step.wordId in wordIds) { "Trail step references a missing word" }
+                require(wordsById[step.wordId]?.ownerUserId in setOf(null, step.userId)) {
+                    "Trail step belongs to a different learner's word"
+                }
                 validateQuestion(step)
                 validateStepFields(step)
             }

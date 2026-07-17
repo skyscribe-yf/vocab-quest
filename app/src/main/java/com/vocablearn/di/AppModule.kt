@@ -34,6 +34,7 @@ object AppModule {
             .addMigrations(VocabDatabase.MIGRATION_1_2)
             .addMigrations(VocabDatabase.MIGRATION_2_3)
             .addMigrations(VocabDatabase.MIGRATION_3_4)
+            .addMigrations(VocabDatabase.MIGRATION_4_5)
             .build()
 
     @Provides fun provideUserDao(db: VocabDatabase): UserDao = db.userDao()

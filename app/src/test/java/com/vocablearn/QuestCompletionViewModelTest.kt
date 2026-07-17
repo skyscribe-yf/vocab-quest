@@ -395,7 +395,7 @@ class QuestCompletionViewModelTest {
         coEvery { reviewRepository.finishSession(OTHER_USER_ID, true) } coAnswers { finishResult() }
         coEvery { settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
         coEvery { settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
-        coEvery { wordRepository.distractorPool(WORD_ID, 40) } returns emptyList()
+        coEvery { wordRepository.distractorPool(any(), WORD_ID, 40) } returns emptyList()
         return ReviewHarness(
             repository = reviewRepository,
             viewModel = ReviewViewModel(
@@ -425,7 +425,7 @@ class QuestCompletionViewModelTest {
         coEvery { reviewRepository.finishSession(OTHER_USER_ID, true) } coAnswers { finishResult() }
         coEvery { settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
         coEvery { settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
-        coEvery { wordRepository.distractorPool(WORD_ID, 40) } returns emptyList()
+        coEvery { wordRepository.distractorPool(any(), WORD_ID, 40) } returns emptyList()
         return LearnHarness(
             repository = reviewRepository,
             viewModel = LearnViewModel(

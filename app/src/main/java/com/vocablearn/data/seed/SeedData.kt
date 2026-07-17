@@ -14,19 +14,19 @@ import javax.inject.Singleton
 class SeedData @Inject constructor(private val wordRepo: WordRepository) {
 
     suspend fun seedIfEmpty() {
-        if (wordRepo.totalWords() > 0) return
+        if (wordRepo.totalSharedWords() > 0) return
 
-        val starter = wordRepo.createDeck("Academic Core", "Words from textbooks and academic writing.", builtIn = true)
-        val animals = wordRepo.createDeck("Science & Tech", "Science, nature, and technology terms.", builtIn = true)
-        val nature = wordRepo.createDeck("Daily Life", "Everyday English for conversation and writing.", builtIn = true)
-        val emotions = wordRepo.createDeck("Emotions & Ideas", "Words for feelings, opinions, and abstract ideas.", builtIn = true)
-        val exam = wordRepo.createDeck("Exam Boost", "Connectors and transitions for essays and tests.", builtIn = true)
+        val starter = wordRepo.createSharedSeedDeck("Academic Core", "Words from textbooks and academic writing.")
+        val animals = wordRepo.createSharedSeedDeck("Science & Tech", "Science, nature, and technology terms.")
+        val nature = wordRepo.createSharedSeedDeck("Daily Life", "Everyday English for conversation and writing.")
+        val emotions = wordRepo.createSharedSeedDeck("Emotions & Ideas", "Words for feelings, opinions, and abstract ideas.")
+        val exam = wordRepo.createSharedSeedDeck("Exam Boost", "Connectors and transitions for essays and tests.")
 
-        wordRepo.addWords(AcademicCoreWords.map { it.copy(deckId = starter) })
-        wordRepo.addWords(ScienceTechWords.map { it.copy(deckId = animals) })
-        wordRepo.addWords(DailyLifeWords.map { it.copy(deckId = nature) })
-        wordRepo.addWords(EmotionsIdeasWords.map { it.copy(deckId = emotions) })
-        wordRepo.addWords(ExamBoostWords.map { it.copy(deckId = exam) })
+        wordRepo.addSharedSeedWords(AcademicCoreWords.map { it.copy(deckId = starter) })
+        wordRepo.addSharedSeedWords(ScienceTechWords.map { it.copy(deckId = animals) })
+        wordRepo.addSharedSeedWords(DailyLifeWords.map { it.copy(deckId = nature) })
+        wordRepo.addSharedSeedWords(EmotionsIdeasWords.map { it.copy(deckId = emotions) })
+        wordRepo.addSharedSeedWords(ExamBoostWords.map { it.copy(deckId = exam) })
     }
 
     private val w: (String, String, String, String, String, String, Int, String) -> WordEntity = { text, phon, pos, def, ex, exTr, diff, tags ->

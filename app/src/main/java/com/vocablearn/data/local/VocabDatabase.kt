@@ -18,7 +18,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ActiveTrailStepEntity::class,
         SessionCompletionReceiptEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class VocabDatabase : RoomDatabase() {
@@ -116,6 +116,37 @@ abstract class VocabDatabase : RoomDatabase() {
                 db.execSQL(
                     """ALTER TABLE `session_completion_receipts`
                        ADD COLUMN `crossStoreResultJson` TEXT""".trimIndent(),
+                )
+            }
+        }
+
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """ALTER TABLE `decks`
+                       ADD COLUMN `ownerUserId` INTEGER
+                       REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE""".trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_decks_ownerUserId` ON `decks` (`ownerUserId`)",
+                )
+                db.execSQL(
+                    """CREATE UNIQUE INDEX IF NOT EXISTS `index_decks_ownerUserId_name`
+                       ON `decks` (`ownerUserId`, `name`)""".trimIndent(),
+                )
+
+                db.execSQL(
+                    """ALTER TABLE `words`
+                       ADD COLUMN `ownerUserId` INTEGER
+                       REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE""".trimIndent(),
+                )
+                db.execSQL("DROP INDEX IF EXISTS `index_words_text`")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_words_ownerUserId` ON `words` (`ownerUserId`)",
+                )
+                db.execSQL(
+                    """CREATE UNIQUE INDEX IF NOT EXISTS `index_words_ownerUserId_text`
+                       ON `words` (`ownerUserId`, `text`)""".trimIndent(),
                 )
             }
         }

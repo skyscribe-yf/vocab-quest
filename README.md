@@ -19,9 +19,11 @@ restore everything to a single file.
    (`domain/Sm2.kt`) drives per-word due dates; the home dashboard recommends the next action
    (review due → learn new → explore) and shows a 14-day due-forecast chart.
 4. **Multi-user** — every learner on the device is a profile; the active user is stored in
-   DataStore and each has independent progress, XP, streak, and badges.
+   DataStore and each has independent progress, XP, streak, badges, and custom vocabulary.
+   Built-in content stays shared, while new scanned/CSV decks are visible only to their owner.
 5. **Scan & import** — CameraX + ML Kit on-device text recognition turns real-world text into
-   word candidates; CSV import accepts a `word,definition,...` file via the system file picker.
+   editable card drafts with a required meaning and deck assignment; CSV import accepts a
+   `word,definition,...` file via the system file picker into a learner-owned deck.
 6. **Backup & restore** — one JSON snapshot of the whole DB, exportable to a file and shareable
    via FileProvider; restore replaces the DB.
 7. **Rich exploration** — search, browse by deck, word-of-the-day, and a full word detail screen
@@ -71,5 +73,5 @@ more. Load the relevant `SKILL.md` before touching each area.
 ## Status
 
 Initial scaffold — all seven features have a working implementation. Room schemas are exported
-and migrations are covered by instrumentation tests. Future work: multi-module split, a dedicated
-review-reminder `WorkManager` job, and screenshot tests.
+and migrations are covered by instrumentation tests. Goal-aware review reminders are scheduled
+with WorkManager. Future work: multi-module split, complete DataStore backup, and screenshot tests.

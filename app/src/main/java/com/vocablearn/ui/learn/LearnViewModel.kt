@@ -106,7 +106,7 @@ class LearnViewModel @Inject constructor(
         if (!isCurrent(session)) return
         val hasCloze = card.example.contains(card.text, ignoreCase = true)
         val mode = PracticeModeSelector.select(style, card.repetitions, hasCloze)
-        val pool = wordRepo.distractorPool(card.wordId, 40)
+        val pool = wordRepo.distractorPool(userId, card.wordId, 40)
         if (!isCurrent(session)) return
         val question = PracticeQuestionFactory.build(card.toCard(), pool, mode)
         answerSubmitted = false

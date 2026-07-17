@@ -96,7 +96,7 @@ class HomeViewModel @Inject constructor(
                 }
                 if (activeUserId != userId) return@collect
                 lastLevel = currentLevel
-                val total = wordRepo.totalWords()
+                val total = wordRepo.totalWords(userId)
                 val next = reviewRepo.recommendNext(userId, total)
                 val previousState = _state.value
                 var questEpochDay: Int? = null

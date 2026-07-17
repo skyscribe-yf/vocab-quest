@@ -72,7 +72,7 @@ class TrailRepositoryTest {
         coEvery { harness.reviewRepository.reviewQueue(USER_ID, 5) } returns due
         coEvery { harness.reviewRepository.newQueue(USER_ID, 2) } returns fresh
         coEvery { harness.settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
-        coEvery { harness.wordRepository.distractorPool(any(), 40) } returns emptyList()
+        coEvery { harness.wordRepository.distractorPool(USER_ID, any(), 40) } returns emptyList()
         coEvery { harness.trailDao.insertTrail(any(), capture(steps)) } returns Unit
 
         val result = harness.repository.getOrCreateTrail(USER_ID, ISLAND_ID)
@@ -95,7 +95,7 @@ class TrailRepositoryTest {
         coEvery { harness.trailDao.wordWithProgress(USER_ID, any()) } returns card(1)
         coEvery { harness.reviewRepository.reviewQueue(USER_ID, 5) } returns (1L..5L).map(::card)
         coEvery { harness.settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
-        coEvery { harness.wordRepository.distractorPool(any(), 40) } returns emptyList()
+        coEvery { harness.wordRepository.distractorPool(USER_ID, any(), 40) } returns emptyList()
         coEvery { harness.trailDao.insertTrail(any(), any()) } returns Unit
 
         val result = harness.repository.getOrCreateTrail(USER_ID, ISLAND_ID)
@@ -405,7 +405,7 @@ class TrailRepositoryTest {
         coEvery { harness.trailDao.activeTrail(OTHER_USER_ID) } returns null
         coEvery { harness.reviewRepository.reviewQueue(OTHER_USER_ID, 5) } returns (6L..10L).map(::card)
         coEvery { harness.settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
-        coEvery { harness.wordRepository.distractorPool(any(), 40) } returns emptyList()
+        coEvery { harness.wordRepository.distractorPool(any(), any(), 40) } returns emptyList()
         coEvery { harness.trailDao.insertTrail(any(), any()) } returns Unit
 
         harness.repository.getOrCreateTrail(OTHER_USER_ID, ISLAND_ID)
@@ -714,7 +714,7 @@ class TrailRepositoryTest {
         coEvery { harness.trailDao.invalidateTrailForRecovery(USER_ID) } returns 1
         coEvery { harness.reviewRepository.reviewQueue(USER_ID, 5) } returns (1L..5L).map(::card)
         coEvery { harness.settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
-        coEvery { harness.wordRepository.distractorPool(any(), 40) } returns emptyList()
+        coEvery { harness.wordRepository.distractorPool(USER_ID, any(), 40) } returns emptyList()
         coEvery { harness.trailDao.insertTrail(any(), any()) } returns Unit
 
         val invalid = harness.repository.resumeSettlingTrail(USER_ID)
