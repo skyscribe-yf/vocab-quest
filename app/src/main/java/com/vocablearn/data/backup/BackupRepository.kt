@@ -419,9 +419,9 @@ internal object BackupSnapshotValidator {
             require(flair.userId in userIds) { "Owned flair references an unknown user" }
             require(flair.kind == KIND_FRAME || flair.kind == KIND_TITLE) { "Owned flair has an unknown kind" }
         }
-        val ownedFlairKeysByUser = snapshot.rewardOwnedFlair
-            .groupBy({ it.userId }, { it.flairKey })
-            .mapValues { (_, keys) -> keys.toSet() }
+        val ownedFlairKindsByUser = snapshot.rewardOwnedFlair
+            .groupBy { it.userId }
+            .mapValues { (_, flairs) -> flairs.associate { it.flairKey to it.kind } }
 
         val equippedUserIds = snapshot.rewardEquippedFlair.map { it.userId }
         require(equippedUserIds.toSet().size == equippedUserIds.size) {
@@ -429,12 +429,14 @@ internal object BackupSnapshotValidator {
         }
         snapshot.rewardEquippedFlair.forEach { equipped ->
             require(equipped.userId in userIds) { "Equipped flair references an unknown user" }
-            val owned = ownedFlairKeysByUser[equipped.userId].orEmpty()
-            require(equipped.frameKey == null || equipped.frameKey in owned) {
-                "Equipped frame is not owned by that learner"
+            val ownedKinds = ownedFlairKindsByUser[equipped.userId].orEmpty()
+            equipped.frameKey?.let { key ->
+                require(key in ownedKinds) { "Equipped frame is not owned by that learner" }
+                require(ownedKinds[key] == KIND_FRAME) { "Equipped frame is owned as the wrong kind" }
             }
-            require(equipped.titleKey == null || equipped.titleKey in owned) {
-                "Equipped title is not owned by that learner"
+            equipped.titleKey?.let { key ->
+                require(key in ownedKinds) { "Equipped title is not owned by that learner" }
+                require(ownedKinds[key] == KIND_TITLE) { "Equipped title is owned as the wrong kind" }
             }
         }
 

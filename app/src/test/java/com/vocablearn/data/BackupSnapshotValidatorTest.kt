@@ -100,6 +100,34 @@ class BackupSnapshotValidatorTest {
     }
 
     @Test
+    fun rejectsEquippedFrameOwnedAsTitleAtVersionSix() {
+        val snapshot = snapshot(version = 6).copy(
+            rewardOwnedFlair = listOf(
+                RewardOwnedFlairEntity(userId = USER_ID, flairKey = "title_word_scout", kind = "title"),
+            ),
+            rewardEquippedFlair = listOf(
+                RewardEquippedFlairEntity(userId = USER_ID, frameKey = "title_word_scout"),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsEquippedTitleOwnedAsFrameAtVersionSix() {
+        val snapshot = snapshot(version = 6).copy(
+            rewardOwnedFlair = listOf(
+                RewardOwnedFlairEntity(userId = USER_ID, flairKey = "frame_gold", kind = "frame"),
+            ),
+            rewardEquippedFlair = listOf(
+                RewardEquippedFlairEntity(userId = USER_ID, titleKey = "frame_gold"),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
     fun rewardValidationIsSkippedBelowVersionSix() {
         val snapshot = snapshot(version = 5).copy(
             rewardStarBalances = listOf(RewardStarBalanceEntity(userId = 99L, balance = 10)),
