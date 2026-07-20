@@ -42,7 +42,7 @@ class UserRepository @Inject constructor(private val userDao: UserDao) {
         if (u.lastStreakDay == todayDay) return u.streakDays
         val newStreak = when {
             u.lastStreakDay == todayDay - 1 -> u.streakDays + 1
-            u.lastStreakDay < todayDay - 1 && tryConsumeStreakShield() -> u.streakDays
+            u.lastStreakDay > 0 && u.lastStreakDay < todayDay - 1 && tryConsumeStreakShield() -> u.streakDays
             else -> 1
         }
         userDao.setStreak(userId, newStreak, todayDay)

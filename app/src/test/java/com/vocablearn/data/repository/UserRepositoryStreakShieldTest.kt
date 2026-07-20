@@ -33,6 +33,25 @@ class UserRepositoryStreakShieldTest {
     }
 
     @Test
+    fun `touchStreak first play with shield does not consume shield and starts streak at one`() = runTest {
+        val userDao = mockk<UserDao>()
+        coEvery { userDao.byId(USER_ID) } returns
+            UserEntity(id = USER_ID, name = "Kid", avatarSeed = "seed", streakDays = 0, lastStreakDay = 0)
+        coEvery { userDao.setStreak(USER_ID, any(), any()) } returns Unit
+        val repository = UserRepository(userDao)
+        var shieldQueried = false
+
+        val newStreak = repository.touchStreak(USER_ID, TODAY) {
+            shieldQueried = true
+            true
+        }
+
+        assertEquals(1, newStreak)
+        assertFalse(shieldQueried)
+        coVerify(exactly = 1) { userDao.setStreak(USER_ID, 1, TODAY) }
+    }
+
+    @Test
     fun `touchStreak gap without shield resets streak to one`() = runTest {
         val userDao = mockk<UserDao>()
         coEvery { userDao.byId(USER_ID) } returns
