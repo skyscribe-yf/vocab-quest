@@ -20,6 +20,10 @@ import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.Sm2
 import com.vocablearn.domain.Xp
 import com.vocablearn.domain.quest.DailyQuest
+import com.vocablearn.domain.reward.BoostRules
+import com.vocablearn.domain.reward.BoostType
+import com.vocablearn.domain.reward.RewardEconomy
+import com.vocablearn.domain.reward.StarSource
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -63,6 +67,7 @@ class ReviewRepository @Inject constructor(
     private val database: VocabDatabase,
     private val sessionCompletionReceiptDao: SessionCompletionReceiptDao,
     private val transactionRunner: TrailTransactionRunner,
+    private val rewardRepo: RewardRepository,
 ) {
     private val dayMs = 86_400_000L
     private val receiptJson = Json { ignoreUnknownKeys = false }
@@ -90,9 +95,14 @@ class ReviewRepository @Inject constructor(
         (totalWords - learnedCount(userId)).coerceAtLeast(0)
 
     /** Submit one review grade; persists SM-2 state, logs the review, awards XP, and unlocks achievements. */
-    suspend fun submitReview(userId: Long, word: WordWithProgress, grade: ReviewGrade): ReviewResult =
+    suspend fun submitReview(
+        userId: Long,
+        word: WordWithProgress,
+        grade: ReviewGrade,
+        xpBoostActive: Boolean = false,
+    ): ReviewResult =
         database.withTransaction {
-            submitReviewInTransaction(userId, word, grade)
+            submitReviewInTransaction(userId, word, grade, xpBoostActive)
         }
 
     /**
@@ -103,6 +113,7 @@ class ReviewRepository @Inject constructor(
         userId: Long,
         word: WordWithProgress,
         grade: ReviewGrade,
+        xpBoostActive: Boolean = false,
     ): ReviewResult {
         val now = System.currentTimeMillis()
         val current = if (word.state == UserWordProgressEntity.STATE_NEW && word.repetitions == 0) null
@@ -112,8 +123,16 @@ class ReviewRepository @Inject constructor(
         reviewLogDao.insert(ReviewLogEntity(userId = userId, wordId = word.wordId, reviewedAt = now, grade = grade.quality, correct = grade.correct))
 
         val isNew = current == null
-        val xp = Xp.forGrade(grade, isNew)
+        val xp = BoostRules.applyXpBoost(Xp.forGrade(grade, isNew), xpBoostActive)
         userRepo.addXp(userId, xp)
+        if (grade.correct) {
+            rewardRepo.grantStars(
+                userId,
+                RewardEconomy.starsForCorrectAnswer(),
+                StarSource.REVIEW_CORRECT,
+                receiptKey = null, // many per session; ledger without receipt is fine
+            )
+        }
 
         // Check badge unlocks
         val badge: Badge? = checkBadgeUnlocks(userId)
@@ -141,7 +160,7 @@ class ReviewRepository @Inject constructor(
         reconcileCompletedCrossStoreClaims(userId)
         val receipt = transactionRunner.inTransaction {
             sessionCompletionReceiptDao.get(userId, completionKey) ?: run {
-                val reward = settleRoomSessionRewards(userId, allCorrect)
+                val reward = settleRoomSessionRewards(userId, allCorrect, completionKey)
                 val created = SessionCompletionReceiptEntity(
                     userId = userId,
                     sessionKey = completionKey,
@@ -162,14 +181,20 @@ class ReviewRepository @Inject constructor(
         )
     }
 
-    private suspend fun settleRoomSessionRewards(userId: Long, allCorrect: Boolean): RoomSessionReward {
+    private suspend fun settleRoomSessionRewards(
+        userId: Long,
+        allCorrect: Boolean,
+        completionKey: String? = null,
+    ): RoomSessionReward {
         var bonus = 0L
         var badge: Badge? = null
         if (allCorrect) {
             bonus += Xp.PERFECT_SESSION
             if (unlockAchievement(userId, Badge.PERFECT_DAY.key)) badge = Badge.PERFECT_DAY
         }
-        val streak = userRepo.touchStreak(userId)
+        val streak = userRepo.touchStreak(userId) {
+            rewardRepo.tryConsumeBoost(userId, BoostType.STREAK_SHIELD)
+        }
         if (streak > 1) {
             bonus += Xp.STREAK_DAY_BONUS
         }
@@ -178,6 +203,14 @@ class ReviewRepository @Inject constructor(
         if (streak >= 7 && unlockAchievement(userId, Badge.ON_FIRE.key) && badge == null) badge = Badge.ON_FIRE
         if (streak >= 3 && unlockAchievement(userId, Badge.HOT_STREAK.key) && badge == null) badge = Badge.HOT_STREAK
         if (bonus > 0) userRepo.addXp(userId, bonus)
+        if (completionKey != null) {
+            rewardRepo.grantStars(
+                userId,
+                RewardEconomy.starsForSessionBonus(),
+                StarSource.SESSION_BONUS,
+                receiptKey = "session-stars:$completionKey",
+            )
+        }
         return RoomSessionReward(bonusXp = bonus, unlockedBadge = badge)
     }
 

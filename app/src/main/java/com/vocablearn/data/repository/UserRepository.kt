@@ -30,12 +30,21 @@ class UserRepository @Inject constructor(private val userDao: UserDao) {
 
     /**
      * Update the streak for [userId] given today's epoch day. Consecutive days extend the
-     * streak; a gap resets it to 1 (today counts). Same-day re-entry is a no-op.
+     * streak; a gap resets it to 1 (today counts) unless [tryConsumeStreakShield] consumes a
+     * shield, in which case the streak survives the gap. Same-day re-entry is a no-op.
      */
-    suspend fun touchStreak(userId: Long, todayDay: Int = todayEpochDay()): Int {
+    suspend fun touchStreak(
+        userId: Long,
+        todayDay: Int = todayEpochDay(),
+        tryConsumeStreakShield: suspend () -> Boolean = { false },
+    ): Int {
         val u = userDao.byId(userId) ?: return 0
         if (u.lastStreakDay == todayDay) return u.streakDays
-        val newStreak = if (u.lastStreakDay == todayDay - 1) u.streakDays + 1 else 1
+        val newStreak = when {
+            u.lastStreakDay == todayDay - 1 -> u.streakDays + 1
+            u.lastStreakDay < todayDay - 1 && tryConsumeStreakShield() -> u.streakDays
+            else -> 1
+        }
         userDao.setStreak(userId, newStreak, todayDay)
         return newStreak
     }

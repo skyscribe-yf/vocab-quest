@@ -9,6 +9,8 @@ import com.vocablearn.data.local.SessionCompletionReceiptDao
 import com.vocablearn.data.local.SessionCompletionReceiptEntity
 import com.vocablearn.data.local.VocabDatabase
 import com.vocablearn.domain.Xp
+import com.vocablearn.domain.reward.RewardEconomy
+import com.vocablearn.domain.reward.StarSource
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -28,6 +30,7 @@ class ReviewRepositoryCompletionReceiptTest {
         val settings = mockk<SettingsManager>()
         val reviewLogDao = mockk<ReviewLogDao>()
         val questRepository = mockk<QuestRepository>()
+        val rewardRepository = mockk<RewardRepository>()
         var receipt: SessionCompletionReceiptEntity? = null
         coEvery { receiptDao.completedCrossStoreReceiptsForUser(USER_ID) } returns emptyList()
         coEvery { receiptDao.get(USER_ID, SESSION_KEY) } answers { receipt }
@@ -35,7 +38,7 @@ class ReviewRepositoryCompletionReceiptTest {
             receipt = firstArg()
             Unit
         }
-        coEvery { userRepository.touchStreak(USER_ID, any()) } returns 1
+        coEvery { userRepository.touchStreak(USER_ID, any(), any()) } returns 1
         coEvery { settings.dailyGoalNow(USER_ID) } returns 10
         coEvery { reviewLogDao.countSince(USER_ID, any()) } returns 0
         coEvery { questRepository.prepareCompletedClaims(USER_ID) } returns
@@ -52,6 +55,14 @@ class ReviewRepositoryCompletionReceiptTest {
             receipt = requireNotNull(receipt).copy(crossStoreResultJson = thirdArg())
             1
         }
+        coEvery {
+            rewardRepository.grantStars(
+                USER_ID,
+                RewardEconomy.starsForSessionBonus(),
+                StarSource.SESSION_BONUS,
+                "session-stars:$SESSION_KEY",
+            )
+        } returns true
         val repository = ReviewRepository(
             progressDao = mockk<ProgressDao>(),
             reviewLogDao = reviewLogDao,
@@ -62,6 +73,7 @@ class ReviewRepositoryCompletionReceiptTest {
             database = mockk<VocabDatabase>(),
             sessionCompletionReceiptDao = receiptDao,
             transactionRunner = ImmediateTransactionRunner,
+            rewardRepo = rewardRepository,
         )
 
         val first = repository.finishSession(USER_ID, allCorrect = false, completionKey = SESSION_KEY)
@@ -69,10 +81,18 @@ class ReviewRepositoryCompletionReceiptTest {
 
         assertEquals(0L, first.bonusXp)
         assertEquals(0L, retry.bonusXp)
-        coVerify(exactly = 1) { userRepository.touchStreak(USER_ID, any()) }
+        coVerify(exactly = 1) { userRepository.touchStreak(USER_ID, any(), any()) }
         coVerify(exactly = 1) { receiptDao.insert(any()) }
         coVerify(exactly = 1) { questRepository.prepareCompletedClaims(USER_ID) }
         coVerify(exactly = 0) { questRepository.claimCompleted(USER_ID) }
+        coVerify(exactly = 1) {
+            rewardRepository.grantStars(
+                USER_ID,
+                RewardEconomy.starsForSessionBonus(),
+                StarSource.SESSION_BONUS,
+                "session-stars:$SESSION_KEY",
+            )
+        }
     }
 
     @Test
@@ -112,6 +132,7 @@ class ReviewRepositoryCompletionReceiptTest {
             database = mockk<VocabDatabase>(),
             sessionCompletionReceiptDao = receiptDao,
             transactionRunner = ImmediateTransactionRunner,
+            rewardRepo = mockk<RewardRepository>(),
         )
 
         val recovered = repository.finishSession(USER_ID, allCorrect = false, completionKey = SESSION_KEY)
@@ -177,6 +198,7 @@ class ReviewRepositoryCompletionReceiptTest {
             database = mockk<VocabDatabase>(),
             sessionCompletionReceiptDao = receiptDao,
             transactionRunner = ImmediateTransactionRunner,
+            rewardRepo = mockk<RewardRepository>(),
         )
 
         val result = repository.finishSession(USER_ID, allCorrect = false, completionKey = "trail-b")
