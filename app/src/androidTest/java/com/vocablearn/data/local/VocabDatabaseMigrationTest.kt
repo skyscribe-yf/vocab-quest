@@ -47,12 +47,13 @@ class VocabDatabaseMigrationTest {
 
         helper.runMigrationsAndValidate(
             DATABASE_NAME,
-            5,
+            6,
             true,
             VocabDatabase.MIGRATION_1_2,
             VocabDatabase.MIGRATION_2_3,
             VocabDatabase.MIGRATION_3_4,
             VocabDatabase.MIGRATION_4_5,
+            VocabDatabase.MIGRATION_5_6,
         ).use { database ->
             database.query("SELECT name, totalXp FROM users WHERE id = 7").use { cursor ->
                 assertTrue(cursor.moveToFirst())
@@ -76,6 +77,12 @@ class VocabDatabaseMigrationTest {
                 "active_trails",
                 "active_trail_steps",
                 "session_completion_receipts",
+                "reward_star_balances",
+                "reward_star_ledger",
+                "reward_boost_inventory",
+                "reward_owned_flair",
+                "reward_equipped_flair",
+                "reward_chest_claims",
             ).forEach { table ->
                 database.query("SELECT EXISTS(SELECT 1 FROM $table)").use { cursor ->
                     assertTrue(cursor.moveToFirst())
@@ -103,11 +110,12 @@ class VocabDatabaseMigrationTest {
 
         helper.runMigrationsAndValidate(
             V2_DATABASE_NAME,
-            5,
+            6,
             true,
             VocabDatabase.MIGRATION_2_3,
             VocabDatabase.MIGRATION_3_4,
             VocabDatabase.MIGRATION_4_5,
+            VocabDatabase.MIGRATION_5_6,
         ).use { database ->
             database.query("SELECT sessionKey FROM active_trails WHERE userId = 8").use { cursor ->
                 assertTrue(cursor.moveToFirst())
@@ -133,10 +141,11 @@ class VocabDatabaseMigrationTest {
 
         helper.runMigrationsAndValidate(
             V3_DATABASE_NAME,
-            5,
+            6,
             true,
             VocabDatabase.MIGRATION_3_4,
             VocabDatabase.MIGRATION_4_5,
+            VocabDatabase.MIGRATION_5_6,
         ).use { database ->
             database.query(
                 """SELECT crossStorePlanJson, crossStoreResultJson
@@ -172,9 +181,10 @@ class VocabDatabaseMigrationTest {
 
         helper.runMigrationsAndValidate(
             V4_DATABASE_NAME,
-            5,
+            6,
             true,
             VocabDatabase.MIGRATION_4_5,
+            VocabDatabase.MIGRATION_5_6,
         ).use { database ->
             database.query("SELECT ownerUserId FROM decks WHERE id = 21").use { cursor ->
                 assertTrue(cursor.moveToFirst())

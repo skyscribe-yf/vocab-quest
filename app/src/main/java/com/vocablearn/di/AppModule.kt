@@ -8,6 +8,7 @@ import com.vocablearn.data.local.AchievementDao
 import com.vocablearn.data.local.BackupDao
 import com.vocablearn.data.local.DeckDao
 import com.vocablearn.data.local.ProgressDao
+import com.vocablearn.data.local.RewardDao
 import com.vocablearn.data.local.ReviewLogDao
 import com.vocablearn.data.local.SessionCompletionReceiptDao
 import com.vocablearn.data.local.TrailDao
@@ -35,6 +36,7 @@ object AppModule {
             .addMigrations(VocabDatabase.MIGRATION_2_3)
             .addMigrations(VocabDatabase.MIGRATION_3_4)
             .addMigrations(VocabDatabase.MIGRATION_4_5)
+            .addMigrations(VocabDatabase.MIGRATION_5_6)
             .build()
 
     @Provides fun provideUserDao(db: VocabDatabase): UserDao = db.userDao()
@@ -42,6 +44,7 @@ object AppModule {
     @Provides fun provideWordDao(db: VocabDatabase): WordDao = db.wordDao()
     @Provides fun provideProgressDao(db: VocabDatabase): ProgressDao = db.progressDao()
     @Provides fun provideReviewLogDao(db: VocabDatabase): ReviewLogDao = db.reviewLogDao()
+    @Provides fun provideRewardDao(db: VocabDatabase): RewardDao = db.rewardDao()
     @Provides fun provideAchievementDao(db: VocabDatabase): AchievementDao = db.achievementDao()
     @Provides fun provideTrailDao(db: VocabDatabase): TrailDao = db.trailDao()
     @Provides fun provideBackupDao(db: VocabDatabase): BackupDao = db.backupDao()

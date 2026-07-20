@@ -17,8 +17,14 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ActiveTrailEntity::class,
         ActiveTrailStepEntity::class,
         SessionCompletionReceiptEntity::class,
+        RewardStarBalanceEntity::class,
+        RewardStarLedgerEntity::class,
+        RewardBoostInventoryEntity::class,
+        RewardOwnedFlairEntity::class,
+        RewardEquippedFlairEntity::class,
+        RewardChestClaimEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class VocabDatabase : RoomDatabase() {
@@ -31,6 +37,7 @@ abstract class VocabDatabase : RoomDatabase() {
     abstract fun trailDao(): TrailDao
     abstract fun backupDao(): BackupDao
     abstract fun sessionCompletionReceiptDao(): SessionCompletionReceiptDao
+    abstract fun rewardDao(): RewardDao
 
     companion object {
         const val NAME = "vocab_quest.db"
@@ -147,6 +154,74 @@ abstract class VocabDatabase : RoomDatabase() {
                 db.execSQL(
                     """CREATE UNIQUE INDEX IF NOT EXISTS `index_words_ownerUserId_text`
                        ON `words` (`ownerUserId`, `text`)""".trimIndent(),
+                )
+            }
+        }
+
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `reward_star_balances` (
+                        `userId` INTEGER NOT NULL,
+                        `balance` INTEGER NOT NULL,
+                        PRIMARY KEY(`userId`),
+                        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )""".trimIndent(),
+                )
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `reward_star_ledger` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `userId` INTEGER NOT NULL,
+                        `delta` INTEGER NOT NULL,
+                        `source` TEXT NOT NULL,
+                        `receiptKey` TEXT,
+                        `createdAt` INTEGER NOT NULL,
+                        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )""".trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_reward_star_ledger_userId` ON `reward_star_ledger` (`userId`)",
+                )
+                db.execSQL(
+                    """CREATE UNIQUE INDEX IF NOT EXISTS `index_reward_star_ledger_userId_receiptKey`
+                       ON `reward_star_ledger` (`userId`, `receiptKey`)""".trimIndent(),
+                )
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `reward_boost_inventory` (
+                        `userId` INTEGER NOT NULL,
+                        `boostType` TEXT NOT NULL,
+                        `count` INTEGER NOT NULL,
+                        PRIMARY KEY(`userId`, `boostType`),
+                        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )""".trimIndent(),
+                )
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `reward_owned_flair` (
+                        `userId` INTEGER NOT NULL,
+                        `flairKey` TEXT NOT NULL,
+                        `kind` TEXT NOT NULL,
+                        `unlockedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`userId`, `flairKey`),
+                        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )""".trimIndent(),
+                )
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `reward_equipped_flair` (
+                        `userId` INTEGER NOT NULL,
+                        `frameKey` TEXT,
+                        `titleKey` TEXT,
+                        PRIMARY KEY(`userId`),
+                        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )""".trimIndent(),
+                )
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `reward_chest_claims` (
+                        `userId` INTEGER NOT NULL,
+                        `claimKey` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`userId`, `claimKey`),
+                        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )""".trimIndent(),
                 )
             }
         }
