@@ -58,6 +58,14 @@ class RewardRepository @Inject constructor(
     suspend fun boostCount(userId: Long, type: BoostType): Int =
         rewardDao.boostInventory(userId, type.name)?.count ?: 0
 
+    fun observeBoostCounts(userId: Long): Flow<Map<BoostType, Int>> =
+        rewardDao.observeBoostInventory(userId).map { rows ->
+            val byType = rows.mapNotNull { row ->
+                runCatching { BoostType.valueOf(row.boostType) }.getOrNull()?.let { it to row.count }
+            }.toMap()
+            BoostType.entries.associateWith { byType[it] ?: 0 }
+        }
+
     suspend fun addBoost(userId: Long, type: BoostType, n: Int = 1) {
         transactionRunner.inTransaction { addBoostInTransaction(userId, type, n) }
     }
@@ -145,6 +153,9 @@ class RewardRepository @Inject constructor(
     }
 
     fun observeEquipped(userId: Long): Flow<RewardEquippedFlairEntity?> = rewardDao.observeEquippedFlair(userId)
+
+    fun observeOwnedFlairKeys(userId: Long): Flow<Set<String>> =
+        rewardDao.observeOwnedFlair(userId).map { rows -> rows.map { it.flairKey }.toSet() }
 
     private suspend fun grantStarsInTransaction(
         userId: Long,

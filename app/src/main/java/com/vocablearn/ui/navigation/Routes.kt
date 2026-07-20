@@ -22,6 +22,7 @@ sealed interface Route {
     data object Scan : Route { override val path: String = "scan" }
     data object Backup : Route { override val path: String = "backup" }
     data object Profile : Route { override val path: String = "profile" }
+    data object Rewards : Route { override val path: String = "rewards" }
 
     data class WordDetail(val wordId: Long) : Route {
         override val path: String = "word/$wordId"

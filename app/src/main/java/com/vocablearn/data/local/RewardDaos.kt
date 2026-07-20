@@ -34,6 +34,9 @@ interface RewardDao {
     )
     suspend fun boostInventory(userId: Long, boostType: String): RewardBoostInventoryEntity?
 
+    @Query("SELECT * FROM reward_boost_inventory WHERE userId = :userId")
+    fun observeBoostInventory(userId: Long): Flow<List<RewardBoostInventoryEntity>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertBoostInventory(inventory: RewardBoostInventoryEntity)
 
@@ -45,6 +48,9 @@ interface RewardDao {
            WHERE userId = :userId AND flairKey = :flairKey""",
     )
     suspend fun ownedFlair(userId: Long, flairKey: String): RewardOwnedFlairEntity?
+
+    @Query("SELECT * FROM reward_owned_flair WHERE userId = :userId")
+    fun observeOwnedFlair(userId: Long): Flow<List<RewardOwnedFlairEntity>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertOwnedFlair(flair: RewardOwnedFlairEntity): Long

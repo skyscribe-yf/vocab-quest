@@ -18,13 +18,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -62,6 +66,7 @@ fun ProfileScreen(
     userId: Long,
     contentPadding: PaddingValues,
     onSignOut: () -> Unit,
+    onOpenRewards: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -100,6 +105,33 @@ fun ProfileScreen(
                 XpBar(user?.totalXp ?: 0L, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 if (user != null) StreakFlame(user.streakDays)
+            }
+        }
+
+        // Rewards shop entry point
+        item {
+            Card(
+                onClick = onOpenRewards,
+                modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("⭐", style = MaterialTheme.typography.headlineMedium)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Rewards Shop", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        val flair = listOfNotNull(state.equippedFrameEmoji, state.equippedTitleLabel)
+                        Text(
+                            if (flair.isEmpty()) "Boosts, frames & titles" else flair.joinToString("  ·  "),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                }
             }
         }
 

@@ -13,6 +13,7 @@ import com.vocablearn.ui.learn.LearnScreen
 import com.vocablearn.ui.navigation.Route
 import com.vocablearn.ui.profile.ProfileScreen
 import com.vocablearn.ui.review.ReviewScreen
+import com.vocablearn.ui.rewards.RewardsScreen
 import com.vocablearn.ui.scan.ScanScreen
 import com.vocablearn.ui.wordisles.WordIslesScreen
 
@@ -57,7 +58,19 @@ fun NavGraph(
         composable(Route.Scan.path) { ScanScreen(userId = userId, contentPadding = contentPadding, onDone = { navController.popBackStack() }) }
         composable(Route.Backup.path) { BackupScreen(userId = userId, contentPadding = contentPadding) }
         composable(Route.Profile.path) {
-            ProfileScreen(userId = userId, contentPadding = contentPadding, onSignOut = onSignOut)
+            ProfileScreen(
+                userId = userId,
+                contentPadding = contentPadding,
+                onSignOut = onSignOut,
+                onOpenRewards = { navController.navigate(Route.Rewards.path) },
+            )
+        }
+        composable(Route.Rewards.path) {
+            RewardsScreen(
+                userId = userId,
+                contentPadding = contentPadding,
+                onBack = { navController.popBackStack() },
+            )
         }
         composable(Route.WordDetail.PATTERN) { backStackEntry ->
             val wordId = backStackEntry.arguments?.getString(Route.WordDetail.ARG)?.toLongOrNull() ?: return@composable

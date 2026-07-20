@@ -376,6 +376,8 @@ class RewardRepositoryTest {
         val equipped = mutableMapOf<Long, RewardEquippedFlairEntity>()
         private val balanceFlows = mutableMapOf<Long, MutableStateFlow<RewardStarBalanceEntity?>>()
         private val equippedFlows = mutableMapOf<Long, MutableStateFlow<RewardEquippedFlairEntity?>>()
+        private val boostFlows = mutableMapOf<Long, MutableStateFlow<List<RewardBoostInventoryEntity>>>()
+        private val ownedFlows = mutableMapOf<Long, MutableStateFlow<List<RewardOwnedFlairEntity>>>()
 
         override suspend fun balance(userId: Long): RewardStarBalanceEntity? = balances[userId]
 
@@ -398,8 +400,13 @@ class RewardRepositoryTest {
         override suspend fun boostInventory(userId: Long, boostType: String): RewardBoostInventoryEntity? =
             boosts[userId to boostType]
 
+        override fun observeBoostInventory(userId: Long): Flow<List<RewardBoostInventoryEntity>> =
+            boostFlows.getOrPut(userId) { MutableStateFlow(boosts.values.filter { it.userId == userId }) }
+
         override suspend fun upsertBoostInventory(inventory: RewardBoostInventoryEntity) {
             boosts[inventory.userId to inventory.boostType] = inventory
+            boostFlows.getOrPut(inventory.userId) { MutableStateFlow(emptyList()) }.value =
+                boosts.values.filter { it.userId == inventory.userId }
         }
 
         override suspend fun insertClaim(claim: RewardChestClaimEntity): Long =
@@ -408,10 +415,15 @@ class RewardRepositoryTest {
         override suspend fun ownedFlair(userId: Long, flairKey: String): RewardOwnedFlairEntity? =
             owned[userId to flairKey]
 
+        override fun observeOwnedFlair(userId: Long): Flow<List<RewardOwnedFlairEntity>> =
+            ownedFlows.getOrPut(userId) { MutableStateFlow(owned.values.filter { it.userId == userId }) }
+
         override suspend fun insertOwnedFlair(flair: RewardOwnedFlairEntity): Long {
             val key = flair.userId to flair.flairKey
             if (owned.containsKey(key)) return -1L
             owned[key] = flair
+            ownedFlows.getOrPut(flair.userId) { MutableStateFlow(emptyList()) }.value =
+                owned.values.filter { it.userId == flair.userId }
             return 1L
         }
 

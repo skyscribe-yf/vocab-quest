@@ -5,10 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.AchievementEntity
 import com.vocablearn.data.local.UserEntity
+import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.data.work.ReminderScheduler
 import com.vocablearn.domain.practice.PracticeStyle
+import com.vocablearn.domain.reward.FlairFrame
+import com.vocablearn.domain.reward.FlairTitle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,12 +33,15 @@ data class ProfileUiState(
     val practiceStyle: PracticeStyle = PracticeStyle.MIXED,
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = SettingsManager.DEFAULT_HOUR,
+    val equippedFrameEmoji: String? = null,
+    val equippedTitleLabel: String? = null,
 )
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val userRepo: UserRepository,
     private val reviewRepo: ReviewRepository,
+    private val rewardRepo: RewardRepository,
     private val settings: SettingsManager,
     private val scheduler: ReminderScheduler,
 ) : ViewModel() {
@@ -85,6 +91,20 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             settings.reminderHour.collect { hour ->
                 _state.value = _state.value.copy(reminderHour = hour)
+            }
+        }
+        viewModelScope.launch {
+            rewardRepo.observeEquipped(userId).collect { equipped ->
+                val frameEmoji = equipped?.frameKey?.let { key ->
+                    FlairFrame.entries.find { it.key == key }?.emoji
+                }
+                val titleLabel = equipped?.titleKey?.let { key ->
+                    FlairTitle.entries.find { it.key == key }?.label
+                }
+                _state.value = _state.value.copy(
+                    equippedFrameEmoji = frameEmoji,
+                    equippedTitleLabel = titleLabel,
+                )
             }
         }
     }
