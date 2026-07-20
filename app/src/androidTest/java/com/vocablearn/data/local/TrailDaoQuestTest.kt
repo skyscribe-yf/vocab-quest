@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.repository.QuestRepository
+import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.RoomTrailTransactionRunner
 import com.vocablearn.data.repository.UserRepository
@@ -166,6 +167,7 @@ class TrailDaoQuestTest {
     @Test
     fun keyedReceiptSettlementAwardsNonzeroXpAndSettlingFinalizationAwardsStarsOnce() = runBlocking {
         val settings = SettingsManager.from(ApplicationProvider.getApplicationContext())
+        val transactionRunner = RoomTrailTransactionRunner(database)
         val reviewRepository = ReviewRepository(
             progressDao = database.progressDao(),
             reviewLogDao = database.reviewLogDao(),
@@ -181,7 +183,12 @@ class TrailDaoQuestTest {
             ),
             database = database,
             sessionCompletionReceiptDao = database.sessionCompletionReceiptDao(),
-            transactionRunner = RoomTrailTransactionRunner(database),
+            transactionRunner = transactionRunner,
+            rewardRepo = RewardRepository(
+                rewardDao = database.rewardDao(),
+                transactionRunner = transactionRunner,
+                clock = Clock.systemUTC(),
+            ),
         )
         reviewRepository.finishSession(learnerId, allCorrect = true, completionKey = "stable-trail-key")
         reviewRepository.finishSession(learnerId, allCorrect = true, completionKey = "stable-trail-key")

@@ -168,9 +168,10 @@ internal fun normalizeSnapshotForRestore(
     } else {
         snapshot
     }
-    return if (ownershipNormalized.version == 2) {
-        ownershipNormalized.copy(
-            activeTrails = ownershipNormalized.activeTrails.map { trail ->
+    val rewardNormalized = normalizeRewardListsForVersion(ownershipNormalized)
+    return if (rewardNormalized.version == 2) {
+        rewardNormalized.copy(
+            activeTrails = rewardNormalized.activeTrails.map { trail ->
                 if (trail.sessionKey.isBlank()) {
                     trail.copy(sessionKey = legacyTrailSessionKey(trail))
                 } else {
@@ -179,8 +180,27 @@ internal fun normalizeSnapshotForRestore(
             },
         )
     } else {
-        ownershipNormalized
+        rewardNormalized
     }
+}
+
+/**
+ * Reward tables didn't exist before v6; force them empty on restore so a crafted pre-v6 payload
+ * can't smuggle in reward state that was never validated (or even schema-checked) for that version.
+ */
+internal fun normalizeRewardListsForVersion(
+    snapshot: BackupRepository.Snapshot,
+): BackupRepository.Snapshot = if (snapshot.version < 6) {
+    snapshot.copy(
+        rewardStarBalances = emptyList(),
+        rewardStarLedger = emptyList(),
+        rewardBoostInventory = emptyList(),
+        rewardOwnedFlair = emptyList(),
+        rewardEquippedFlair = emptyList(),
+        rewardChestClaims = emptyList(),
+    )
+} else {
+    snapshot
 }
 
 /** Validates backup relationships before full-replace restore can mutate the current database. */

@@ -92,6 +92,11 @@ class TrailRepositoryCompletionAndroidTest {
             database = database,
             sessionCompletionReceiptDao = database.sessionCompletionReceiptDao(),
             transactionRunner = transactionRunner,
+            rewardRepo = RewardRepository(
+                rewardDao = database.rewardDao(),
+                transactionRunner = transactionRunner,
+                clock = clock,
+            ),
         )
         trailRepository = TrailRepository(
             trailDao = database.trailDao(),

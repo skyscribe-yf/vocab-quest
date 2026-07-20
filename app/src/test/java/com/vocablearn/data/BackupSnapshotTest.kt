@@ -119,6 +119,52 @@ class BackupSnapshotTest {
     }
 
     @Test
+    fun versionFiveSnapshotWithCraftedRewardListsRestoresWithZeroBalance() {
+        val snapshot = BackupRepository.Snapshot(
+            version = 5,
+            exportedAt = 10L,
+            users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
+            decks = emptyList(),
+            words = emptyList(),
+            progress = emptyList(),
+            reviewLogs = emptyList(),
+            achievements = emptyList(),
+            rewardStarBalances = listOf(RewardStarBalanceEntity(userId = 7L, balance = 999)),
+            rewardBoostInventory = listOf(
+                RewardBoostInventoryEntity(userId = 7L, boostType = "XP_BOOST", count = 99),
+            ),
+        )
+
+        val normalized = normalizeSnapshotForRestore(snapshot)
+
+        assertTrue(normalized.rewardStarBalances.isEmpty())
+        assertTrue(normalized.rewardStarLedger.isEmpty())
+        assertTrue(normalized.rewardBoostInventory.isEmpty())
+        assertTrue(normalized.rewardOwnedFlair.isEmpty())
+        assertTrue(normalized.rewardEquippedFlair.isEmpty())
+        assertTrue(normalized.rewardChestClaims.isEmpty())
+    }
+
+    @Test
+    fun versionSixRewardListsAreUntouchedByNormalization() {
+        val snapshot = BackupRepository.Snapshot(
+            version = 6,
+            exportedAt = 10L,
+            users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
+            decks = emptyList(),
+            words = emptyList(),
+            progress = emptyList(),
+            reviewLogs = emptyList(),
+            achievements = emptyList(),
+            rewardStarBalances = listOf(RewardStarBalanceEntity(userId = 7L, balance = 40)),
+        )
+
+        val normalized = normalizeSnapshotForRestore(snapshot)
+
+        assertEquals(40, normalized.rewardStarBalances.single().balance)
+    }
+
+    @Test
     fun versionFourOwnershipFieldsAreNormalizedToShared() {
         val snapshot = BackupRepository.Snapshot(
             version = 4,
