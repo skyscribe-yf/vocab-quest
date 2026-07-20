@@ -103,7 +103,7 @@ fun LearnScreen(
                         speaker = speaker,
                         onChoice = viewModel::answerChoice,
                         onSubmitText = viewModel::answerText,
-                        enabled = !state.answering,
+                        enabled = !state.answering && !state.hintPending,
                         hintAvailable = state.hintAvailable,
                         hint = state.hintRevealed,
                         onUseHint = viewModel::useHint,
@@ -116,7 +116,12 @@ fun LearnScreen(
             ConfettiOverlay(onFinished = { showQuestConfetti = false })
         }
         if (state.xpBoostOfferPending) {
-            XpBoostOfferDialog(onUse = viewModel::useXpBoost, onDecline = viewModel::declineXpBoost)
+            XpBoostOfferDialog(
+                onUse = viewModel::useXpBoost,
+                onDecline = viewModel::declineXpBoost,
+                loading = state.xpBoostConsuming,
+                errorMessage = state.xpBoostError,
+            )
         }
         state.sessionChestLoot?.let { loot ->
             ChestLootDialog(loot = loot, onDismiss = viewModel::dismissSessionChest)

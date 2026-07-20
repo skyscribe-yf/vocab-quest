@@ -57,9 +57,12 @@ data class LearnUiState(
     val answering: Boolean = false,
     val finishing: Boolean = false,
     val xpBoostOfferPending: Boolean = false,
+    val xpBoostConsuming: Boolean = false,
+    val xpBoostError: String? = null,
     val xpBoostActive: Boolean = false,
     val hintAvailable: Boolean = false,
     val hintRevealed: String? = null,
+    val hintPending: Boolean = false,
     val sessionChestLoot: ChestLoot? = null,
 )
 
@@ -219,7 +222,8 @@ class LearnViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val result = reviewRepo.finishSession(session.userId, sessionAllCorrect, completionKey = key)
-                if (!isCurrent(session)) return@launch
+                // Claim the chest for the completing userId even if the learner has already
+                // switched profiles — only the *UI update* below is guarded by isCurrent.
                 val chestLoot = rewardRepo.openSessionChest(session.userId, key, answeredCount)
                 if (!isCurrent(session)) return@launch
                 val msg = buildString {
@@ -240,7 +244,7 @@ class LearnViewModel @Inject constructor(
                     finishing = false,
                     sessionChestLoot = chestLoot,
                 )
-                if (result.questComboMet && isCurrent(session)) {
+                if (result.questComboMet) {
                     questComboCelebrationChannel.trySend(session.userId)
                 }
             } catch (cancelled: CancellationException) {
@@ -263,17 +267,24 @@ class LearnViewModel @Inject constructor(
     /** Consumes one XP Boost and doubles XP on subsequent [submitReview] calls for this session. */
     fun useXpBoost() {
         val session = currentSession()
-        if (!isCurrent(session)) return
-        _state.value = _state.value.copy(xpBoostOfferPending = false)
+        if (!isCurrent(session) || _state.value.xpBoostConsuming) return
+        // Keep the offer (and its blocking dialog) up until consume resolves — clearing
+        // xpBoostOfferPending early would let a failed consume slip through unnoticed.
+        _state.value = _state.value.copy(xpBoostConsuming = true, xpBoostError = null)
         viewModelScope.launch {
             val consumed = rewardRepo.tryConsumeBoost(session.userId, BoostType.XP_BOOST)
-            if (!isCurrent(session) || !consumed) return@launch
-            _state.value = _state.value.copy(xpBoostActive = true)
+            if (!isCurrent(session)) return@launch
+            _state.value = if (consumed) {
+                _state.value.copy(xpBoostActive = true, xpBoostOfferPending = false, xpBoostConsuming = false)
+            } else {
+                _state.value.copy(xpBoostConsuming = false, xpBoostError = "Couldn't apply your boost. Try again?")
+            }
         }
     }
 
     fun declineXpBoost() {
-        _state.value = _state.value.copy(xpBoostOfferPending = false)
+        if (_state.value.xpBoostConsuming) return
+        _state.value = _state.value.copy(xpBoostOfferPending = false, xpBoostError = null)
     }
 
     /** Dismisses the session-chest loot dialog after the learner has seen it. */
@@ -291,19 +302,25 @@ class LearnViewModel @Inject constructor(
         val question = _state.value.question ?: return
         if (hintUsedForCurrentCard || hintTokensRemaining <= 0) return
         hintUsedForCurrentCard = true
+        val requestedWordId = question.wordId
+        _state.value = _state.value.copy(hintPending = true)
         viewModelScope.launch {
             val consumed = rewardRepo.tryConsumeBoost(session.userId, BoostType.HINT_TOKEN)
-            if (!isCurrent(session)) return@launch
-            if (!consumed) {
-                hintTokensRemaining = 0
-                _state.value = _state.value.copy(hintAvailable = false)
-                return@launch
+            if (consumed) hintTokensRemaining -= 1 else hintTokensRemaining = 0
+            // The learner may have advanced past this card while the token spend was in
+            // flight; showCard() already reset hintPending for the new card, so just drop
+            // the stale reveal instead of overwriting it.
+            val sameCard = isCurrent(session) && _state.value.question?.wordId == requestedWordId
+            if (!sameCard) return@launch
+            _state.value = if (consumed) {
+                _state.value.copy(
+                    hintRevealed = hintFor(question),
+                    hintAvailable = hintTokensRemaining > 0,
+                    hintPending = false,
+                )
+            } else {
+                _state.value.copy(hintAvailable = false, hintPending = false)
             }
-            hintTokensRemaining -= 1
-            _state.value = _state.value.copy(
-                hintRevealed = hintFor(question),
-                hintAvailable = hintTokensRemaining > 0,
-            )
         }
     }
 
