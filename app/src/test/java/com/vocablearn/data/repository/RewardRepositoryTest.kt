@@ -9,6 +9,7 @@ import com.vocablearn.data.local.RewardStarBalanceEntity
 import com.vocablearn.data.local.RewardStarLedgerEntity
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.FlairFrame
+import com.vocablearn.domain.reward.FlairTitle
 import com.vocablearn.domain.reward.RewardEconomy
 import com.vocablearn.domain.reward.StarSource
 import java.time.Clock
@@ -254,6 +255,66 @@ class RewardRepositoryTest {
 
         assertTrue(unequipped)
         assertNull(harness.dao.equippedFlair(USER_ID)?.frameKey)
+    }
+
+    @Test
+    fun equipFrameRejectsKeyOwnedAsTitle() = runTest {
+        val harness = harness()
+        harness.repository.grantStars(USER_ID, FlairTitle.WORD_SCOUT.priceStars, StarSource.REVIEW_CORRECT)
+        harness.repository.buyFlairTitle(USER_ID, FlairTitle.WORD_SCOUT)
+
+        val equipped = harness.repository.equipFrame(USER_ID, FlairTitle.WORD_SCOUT.key)
+
+        assertFalse(equipped)
+        assertNull(harness.dao.equippedFlair(USER_ID)?.frameKey)
+    }
+
+    @Test
+    fun equipTitleRejectsKeyOwnedAsFrame() = runTest {
+        val harness = harness()
+        harness.repository.grantStars(USER_ID, FlairFrame.BRONZE.priceStars, StarSource.REVIEW_CORRECT)
+        harness.repository.buyFlairFrame(USER_ID, FlairFrame.BRONZE)
+
+        val equipped = harness.repository.equipTitle(USER_ID, FlairFrame.BRONZE.key)
+
+        assertFalse(equipped)
+        assertNull(harness.dao.equippedFlair(USER_ID)?.titleKey)
+    }
+
+    @Test
+    fun grantStarsRejectsZeroOrNegativeDelta() = runTest {
+        val harness = harness()
+
+        val zero = harness.repository.grantStars(USER_ID, 0, StarSource.REVIEW_CORRECT)
+        val negative = harness.repository.grantStars(USER_ID, -5, StarSource.REVIEW_CORRECT)
+
+        assertFalse(zero)
+        assertFalse(negative)
+        assertEquals(0, harness.repository.balance(USER_ID))
+        assertEquals(0, harness.dao.ledger.size)
+    }
+
+    @Test
+    fun trySpendStarsRejectsZeroOrNegativeCost() = runTest {
+        val harness = harness()
+        harness.repository.grantStars(USER_ID, 10, StarSource.REVIEW_CORRECT)
+
+        val zero = harness.repository.trySpendStars(USER_ID, 0, StarSource.SHOP_SPEND)
+        val negative = harness.repository.trySpendStars(USER_ID, -5, StarSource.SHOP_SPEND)
+
+        assertFalse(zero)
+        assertFalse(negative)
+        assertEquals(10, harness.repository.balance(USER_ID))
+    }
+
+    @Test
+    fun addBoostRejectsZeroOrNegativeCount() = runTest {
+        val harness = harness()
+
+        harness.repository.addBoost(USER_ID, BoostType.HINT_TOKEN, 0)
+        harness.repository.addBoost(USER_ID, BoostType.HINT_TOKEN, -3)
+
+        assertEquals(0, harness.repository.boostCount(USER_ID, BoostType.HINT_TOKEN))
     }
 
     private fun harness(): Harness {

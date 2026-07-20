@@ -123,24 +123,20 @@ class RewardRepository @Inject constructor(
         buyFlairInTransaction(userId, title.key, title.priceStars, KIND_TITLE)
     }
 
-    /** No-op (returns false) if [frameKey] isn't owned; pass null to unequip. */
-    suspend fun equipFrame(userId: Long, frameKey: String?): Boolean {
-        if (frameKey != null && rewardDao.ownedFlair(userId, frameKey) == null) return false
-        return transactionRunner.inTransaction {
-            val current = rewardDao.equippedFlair(userId) ?: RewardEquippedFlairEntity(userId)
-            rewardDao.upsertEquippedFlair(current.copy(frameKey = frameKey))
-            true
-        }
+    /** No-op (returns false) if [frameKey] isn't owned with kind "frame"; pass null to unequip. */
+    suspend fun equipFrame(userId: Long, frameKey: String?): Boolean = transactionRunner.inTransaction {
+        if (frameKey != null && rewardDao.ownedFlair(userId, frameKey)?.kind != KIND_FRAME) return@inTransaction false
+        val current = rewardDao.equippedFlair(userId) ?: RewardEquippedFlairEntity(userId)
+        rewardDao.upsertEquippedFlair(current.copy(frameKey = frameKey))
+        true
     }
 
-    /** No-op (returns false) if [titleKey] isn't owned; pass null to unequip. */
-    suspend fun equipTitle(userId: Long, titleKey: String?): Boolean {
-        if (titleKey != null && rewardDao.ownedFlair(userId, titleKey) == null) return false
-        return transactionRunner.inTransaction {
-            val current = rewardDao.equippedFlair(userId) ?: RewardEquippedFlairEntity(userId)
-            rewardDao.upsertEquippedFlair(current.copy(titleKey = titleKey))
-            true
-        }
+    /** No-op (returns false) if [titleKey] isn't owned with kind "title"; pass null to unequip. */
+    suspend fun equipTitle(userId: Long, titleKey: String?): Boolean = transactionRunner.inTransaction {
+        if (titleKey != null && rewardDao.ownedFlair(userId, titleKey)?.kind != KIND_TITLE) return@inTransaction false
+        val current = rewardDao.equippedFlair(userId) ?: RewardEquippedFlairEntity(userId)
+        rewardDao.upsertEquippedFlair(current.copy(titleKey = titleKey))
+        true
     }
 
     fun observeEquipped(userId: Long): Flow<RewardEquippedFlairEntity?> = rewardDao.observeEquippedFlair(userId)
@@ -151,6 +147,7 @@ class RewardRepository @Inject constructor(
         source: StarSource,
         receiptKey: String?,
     ): Boolean {
+        if (delta <= 0) return false
         if (receiptKey != null && rewardDao.ledgerExists(userId, receiptKey)) return false
         val current = rewardDao.balance(userId) ?: RewardStarBalanceEntity(userId, 0)
         rewardDao.upsertBalance(current.copy(balance = current.balance + delta))
@@ -166,6 +163,7 @@ class RewardRepository @Inject constructor(
         source: StarSource,
         receiptKey: String? = null,
     ): Boolean {
+        if (cost <= 0) return false
         if (receiptKey != null && rewardDao.ledgerExists(userId, receiptKey)) return false
         val current = rewardDao.balance(userId) ?: RewardStarBalanceEntity(userId, 0)
         if (current.balance < cost) return false
@@ -177,6 +175,7 @@ class RewardRepository @Inject constructor(
     }
 
     private suspend fun addBoostInTransaction(userId: Long, type: BoostType, n: Int) {
+        if (n <= 0) return
         val current = rewardDao.boostInventory(userId, type.name) ?: RewardBoostInventoryEntity(userId, type.name, 0)
         rewardDao.upsertBoostInventory(current.copy(count = current.count + n))
     }
