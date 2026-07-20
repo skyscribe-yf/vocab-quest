@@ -156,6 +156,32 @@ class ReviewViewModelTest {
     }
 
     @Test
+    fun `start does not corrupt the new profile hint count when boostCount resumes late`() = runTest(dispatcher) {
+        val harness = reviewHarness(dueWords = listOf(word(1L, "alpha")))
+        val hintCountA = CompletableDeferred<Int>()
+        coEvery { harness.rewardRepo.boostCount(USER_ID, BoostType.XP_BOOST) } returns 0
+        coEvery { harness.rewardRepo.boostCount(USER_ID, BoostType.HINT_TOKEN) } coAnswers { hintCountA.await() }
+        coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.XP_BOOST) } returns 0
+        coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.HINT_TOKEN) } returns 1
+        coEvery { harness.reviewRepo.reviewQueue(OTHER_USER_ID, 30) } returns listOf(word(2L, "beta"))
+        coEvery { harness.wordRepo.distractorPool(OTHER_USER_ID, any(), any()) } returns
+            listOf(word(101L, "one"), word(102L, "two"), word(103L, "three")).map { it.toDistractorCard() }
+        coEvery { harness.settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
+
+        harness.viewModel.start(USER_ID)
+        runCurrent()
+
+        harness.viewModel.start(OTHER_USER_ID)
+        advanceUntilIdle()
+        assertTrue(harness.viewModel.state.value.hintAvailable)
+
+        hintCountA.complete(5)
+        advanceUntilIdle()
+
+        assertTrue(harness.viewModel.state.value.hintAvailable)
+    }
+
+    @Test
     fun `useHint does not corrupt the new profile hint count after switching profiles`() = runTest(dispatcher) {
         val harness = reviewHarness(dueWords = listOf(word(1L, "alpha")))
         coEvery { harness.rewardRepo.boostCount(USER_ID, BoostType.HINT_TOKEN) } returns 5

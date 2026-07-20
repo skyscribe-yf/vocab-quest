@@ -117,8 +117,9 @@ class LearnViewModel @Inject constructor(
                 return@launch
             }
             val xpBoostCount = rewardRepo.boostCount(userId, BoostType.XP_BOOST)
-            hintTokensRemaining = rewardRepo.boostCount(userId, BoostType.HINT_TOKEN)
+            val hintCount = rewardRepo.boostCount(userId, BoostType.HINT_TOKEN)
             if (!isCurrent(session)) return@launch
+            hintTokensRemaining = hintCount
             _state.value = _state.value.copy(xpBoostOfferPending = xpBoostCount > 0)
             showCard(0, session)
         }
