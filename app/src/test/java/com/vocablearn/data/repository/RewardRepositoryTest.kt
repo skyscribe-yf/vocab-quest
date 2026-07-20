@@ -282,6 +282,18 @@ class RewardRepositoryTest {
     }
 
     @Test
+    fun grantStarsRejectsDeltaThatWouldOverflowBalance() = runTest {
+        val harness = harness()
+        harness.repository.grantStars(USER_ID, 1, StarSource.REVIEW_CORRECT)
+
+        val granted = harness.repository.grantStars(USER_ID, Int.MAX_VALUE, StarSource.REVIEW_CORRECT)
+
+        assertFalse(granted)
+        assertEquals(1, harness.repository.balance(USER_ID))
+        assertEquals(1, harness.dao.ledger.size)
+    }
+
+    @Test
     fun grantStarsRejectsZeroOrNegativeDelta() = runTest {
         val harness = harness()
 

@@ -150,6 +150,7 @@ class RewardRepository @Inject constructor(
         if (delta <= 0) return false
         if (receiptKey != null && rewardDao.ledgerExists(userId, receiptKey)) return false
         val current = rewardDao.balance(userId) ?: RewardStarBalanceEntity(userId, 0)
+        if (current.balance > Int.MAX_VALUE - delta) return false
         rewardDao.upsertBalance(current.copy(balance = current.balance + delta))
         rewardDao.insertLedger(
             RewardStarLedgerEntity(userId = userId, delta = delta, source = source.name, receiptKey = receiptKey),
@@ -177,6 +178,7 @@ class RewardRepository @Inject constructor(
     private suspend fun addBoostInTransaction(userId: Long, type: BoostType, n: Int) {
         if (n <= 0) return
         val current = rewardDao.boostInventory(userId, type.name) ?: RewardBoostInventoryEntity(userId, type.name, 0)
+        if (current.count > Int.MAX_VALUE - n) return
         rewardDao.upsertBoostInventory(current.copy(count = current.count + n))
     }
 
