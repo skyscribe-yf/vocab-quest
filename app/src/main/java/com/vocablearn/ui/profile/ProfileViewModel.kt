@@ -13,6 +13,7 @@ import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.reward.FlairFrame
 import com.vocablearn.domain.reward.FlairTitle
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,62 +50,80 @@ class ProfileViewModel @Inject constructor(
     private val _state = MutableStateFlow(ProfileUiState(loading = true))
     val state: StateFlow<ProfileUiState> = _state.asStateFlow()
 
+    private var activeUserId: Long? = null
+    private var loadJob: Job? = null
+
+    /**
+     * Cancels any observers from a previously loaded user before starting new ones, so a
+     * still-emitting flow for the old user (including the equipped-flair observer) can never
+     * clobber the newly active user's state (see AGENTS.md #6, multi-user correctness).
+     */
     fun load(userId: Long) {
-        viewModelScope.launch {
-            userRepo.observeUser(userId).collect { user ->
-                _state.value = _state.value.copy(
-                    loading = false,
-                    user = user,
-                    learned = reviewRepo.learnedCount(userId),
-                    mastered = reviewRepo.masteredCount(userId),
-                    dueToday = reviewRepo.dueCount(userId),
-                    todayReviews = reviewRepo.todayReviews(userId),
-                    todayCorrect = reviewRepo.todayCorrect(userId),
-                )
-            }
-        }
-        viewModelScope.launch {
-            userRepo.observeAll().collect { all ->
-                _state.value = _state.value.copy(allUsers = all)
-            }
-        }
-        viewModelScope.launch {
-            reviewRepo.observeAchievements(userId).collect { achievements ->
-                _state.value = _state.value.copy(achievements = achievements)
-            }
-        }
-        viewModelScope.launch {
-            settings.dailyGoal(userId).collect { goal ->
-                _state.value = _state.value.copy(dailyGoal = goal)
-            }
-        }
-        viewModelScope.launch {
-            settings.practiceStyle(userId).collect { style ->
-                _state.value = _state.value.copy(practiceStyle = style)
-            }
-        }
-        viewModelScope.launch {
-            settings.reminderEnabled.collect { enabled ->
-                _state.value = _state.value.copy(reminderEnabled = enabled)
-            }
-        }
-        viewModelScope.launch {
-            settings.reminderHour.collect { hour ->
-                _state.value = _state.value.copy(reminderHour = hour)
-            }
-        }
-        viewModelScope.launch {
-            rewardRepo.observeEquipped(userId).collect { equipped ->
-                val frameEmoji = equipped?.frameKey?.let { key ->
-                    FlairFrame.entries.find { it.key == key }?.emoji
+        loadJob?.cancel()
+        activeUserId = userId
+        _state.value = ProfileUiState(loading = true)
+        loadJob = viewModelScope.launch {
+            launch {
+                userRepo.observeUser(userId).collect { user ->
+                    if (activeUserId != userId) return@collect
+                    _state.value = _state.value.copy(
+                        loading = false,
+                        user = user,
+                        learned = reviewRepo.learnedCount(userId),
+                        mastered = reviewRepo.masteredCount(userId),
+                        dueToday = reviewRepo.dueCount(userId),
+                        todayReviews = reviewRepo.todayReviews(userId),
+                        todayCorrect = reviewRepo.todayCorrect(userId),
+                    )
                 }
-                val titleLabel = equipped?.titleKey?.let { key ->
-                    FlairTitle.entries.find { it.key == key }?.label
+            }
+            launch {
+                userRepo.observeAll().collect { all ->
+                    _state.value = _state.value.copy(allUsers = all)
                 }
-                _state.value = _state.value.copy(
-                    equippedFrameEmoji = frameEmoji,
-                    equippedTitleLabel = titleLabel,
-                )
+            }
+            launch {
+                reviewRepo.observeAchievements(userId).collect { achievements ->
+                    if (activeUserId != userId) return@collect
+                    _state.value = _state.value.copy(achievements = achievements)
+                }
+            }
+            launch {
+                settings.dailyGoal(userId).collect { goal ->
+                    if (activeUserId != userId) return@collect
+                    _state.value = _state.value.copy(dailyGoal = goal)
+                }
+            }
+            launch {
+                settings.practiceStyle(userId).collect { style ->
+                    if (activeUserId != userId) return@collect
+                    _state.value = _state.value.copy(practiceStyle = style)
+                }
+            }
+            launch {
+                settings.reminderEnabled.collect { enabled ->
+                    _state.value = _state.value.copy(reminderEnabled = enabled)
+                }
+            }
+            launch {
+                settings.reminderHour.collect { hour ->
+                    _state.value = _state.value.copy(reminderHour = hour)
+                }
+            }
+            launch {
+                rewardRepo.observeEquipped(userId).collect { equipped ->
+                    if (activeUserId != userId) return@collect
+                    val frameEmoji = equipped?.frameKey?.let { key ->
+                        FlairFrame.entries.find { it.key == key }?.emoji
+                    }
+                    val titleLabel = equipped?.titleKey?.let { key ->
+                        FlairTitle.entries.find { it.key == key }?.label
+                    }
+                    _state.value = _state.value.copy(
+                        equippedFrameEmoji = frameEmoji,
+                        equippedTitleLabel = titleLabel,
+                    )
+                }
             }
         }
     }

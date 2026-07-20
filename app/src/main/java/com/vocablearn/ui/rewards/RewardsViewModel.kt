@@ -7,6 +7,7 @@ import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.FlairFrame
 import com.vocablearn.domain.reward.FlairTitle
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,28 +33,45 @@ class RewardsViewModel @Inject constructor(
     private val _state = MutableStateFlow(RewardsUiState())
     val state: StateFlow<RewardsUiState> = _state.asStateFlow()
 
+    private var activeUserId: Long? = null
+    private var loadJob: Job? = null
+
+    /**
+     * Cancels any observers from a previously loaded user before starting new ones, so a
+     * still-emitting flow for the old user can never clobber the newly active user's state
+     * (see AGENTS.md #6, multi-user correctness).
+     */
     fun load(userId: Long) {
-        viewModelScope.launch {
-            rewardRepo.observeBalance(userId).collect { balance ->
-                _state.value = _state.value.copy(loading = false, balance = balance)
+        loadJob?.cancel()
+        activeUserId = userId
+        _state.value = RewardsUiState()
+        loadJob = viewModelScope.launch {
+            launch {
+                rewardRepo.observeBalance(userId).collect { balance ->
+                    if (activeUserId != userId) return@collect
+                    _state.value = _state.value.copy(loading = false, balance = balance)
+                }
             }
-        }
-        viewModelScope.launch {
-            rewardRepo.observeBoostCounts(userId).collect { boosts ->
-                _state.value = _state.value.copy(boosts = boosts)
+            launch {
+                rewardRepo.observeBoostCounts(userId).collect { boosts ->
+                    if (activeUserId != userId) return@collect
+                    _state.value = _state.value.copy(boosts = boosts)
+                }
             }
-        }
-        viewModelScope.launch {
-            rewardRepo.observeOwnedFlairKeys(userId).collect { ownedKeys ->
-                _state.value = _state.value.copy(ownedKeys = ownedKeys)
+            launch {
+                rewardRepo.observeOwnedFlairKeys(userId).collect { ownedKeys ->
+                    if (activeUserId != userId) return@collect
+                    _state.value = _state.value.copy(ownedKeys = ownedKeys)
+                }
             }
-        }
-        viewModelScope.launch {
-            rewardRepo.observeEquipped(userId).collect { equipped ->
-                _state.value = _state.value.copy(
-                    equippedFrame = equipped?.frameKey,
-                    equippedTitle = equipped?.titleKey,
-                )
+            launch {
+                rewardRepo.observeEquipped(userId).collect { equipped ->
+                    if (activeUserId != userId) return@collect
+                    _state.value = _state.value.copy(
+                        equippedFrame = equipped?.frameKey,
+                        equippedTitle = equipped?.titleKey,
+                    )
+                }
             }
         }
     }

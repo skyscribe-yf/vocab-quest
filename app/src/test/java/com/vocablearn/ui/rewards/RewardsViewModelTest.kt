@@ -10,10 +10,12 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -121,6 +123,46 @@ class RewardsViewModelTest {
     }
 
     @Test
+    fun `switching users cancels the previous user's reward observers`() = runTest(dispatcher) {
+        val firstBalance = MutableSharedFlow<Int>()
+        val secondBalance = MutableSharedFlow<Int>()
+        val firstEquipped = MutableSharedFlow<RewardEquippedFlairEntity?>()
+        val secondEquipped = MutableSharedFlow<RewardEquippedFlairEntity?>()
+        val repository = mockk<RewardRepository>()
+        every { repository.observeBalance(FIRST_USER) } returns firstBalance
+        every { repository.observeBalance(SECOND_USER) } returns secondBalance
+        every { repository.observeBoostCounts(any()) } returns MutableStateFlow(emptyMap())
+        every { repository.observeOwnedFlairKeys(any()) } returns MutableStateFlow(emptySet())
+        every { repository.observeEquipped(FIRST_USER) } returns firstEquipped
+        every { repository.observeEquipped(SECOND_USER) } returns secondEquipped
+        val viewModel = RewardsViewModel(repository)
+
+        viewModel.load(FIRST_USER)
+        runCurrent()
+        firstBalance.emit(50)
+        firstEquipped.emit(RewardEquippedFlairEntity(FIRST_USER, frameKey = FlairFrame.BRONZE.key))
+        advanceUntilIdle()
+        assertEquals(50, viewModel.state.value.balance)
+        assertEquals(FlairFrame.BRONZE.key, viewModel.state.value.equippedFrame)
+
+        viewModel.load(SECOND_USER)
+        runCurrent()
+        secondBalance.emit(200)
+        secondEquipped.emit(RewardEquippedFlairEntity(SECOND_USER, frameKey = FlairFrame.GOLD.key))
+        advanceUntilIdle()
+        assertEquals(200, viewModel.state.value.balance)
+        assertEquals(FlairFrame.GOLD.key, viewModel.state.value.equippedFrame)
+
+        // Stale emissions for the first user must no longer reach the (now second-user) state.
+        firstBalance.emit(999)
+        firstEquipped.emit(RewardEquippedFlairEntity(FIRST_USER, frameKey = FlairFrame.SILVER.key))
+        advanceUntilIdle()
+
+        assertEquals(200, viewModel.state.value.balance)
+        assertEquals(FlairFrame.GOLD.key, viewModel.state.value.equippedFrame)
+    }
+
+    @Test
     fun `dismissMessage clears the message without touching other state`() = runTest(dispatcher) {
         val harness = harness(balance = 10)
         harness.viewModel.load(USER_ID)
@@ -155,5 +197,7 @@ class RewardsViewModelTest {
 
     private companion object {
         const val USER_ID = 7L
+        const val FIRST_USER = 7L
+        const val SECOND_USER = 8L
     }
 }
