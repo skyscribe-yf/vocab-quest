@@ -52,6 +52,9 @@ interface RewardDao {
     @Query("SELECT * FROM reward_equipped_flair WHERE userId = :userId")
     fun observeEquippedFlair(userId: Long): Flow<RewardEquippedFlairEntity?>
 
+    @Query("SELECT * FROM reward_equipped_flair WHERE userId = :userId")
+    suspend fun equippedFlair(userId: Long): RewardEquippedFlairEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertEquippedFlair(flair: RewardEquippedFlairEntity)
 }

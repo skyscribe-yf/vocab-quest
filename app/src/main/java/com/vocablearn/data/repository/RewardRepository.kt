@@ -1,0 +1,207 @@
+package com.vocablearn.data.repository
+
+import com.vocablearn.data.local.RewardBoostInventoryEntity
+import com.vocablearn.data.local.RewardChestClaimEntity
+import com.vocablearn.data.local.RewardDao
+import com.vocablearn.data.local.RewardEquippedFlairEntity
+import com.vocablearn.data.local.RewardOwnedFlairEntity
+import com.vocablearn.data.local.RewardStarBalanceEntity
+import com.vocablearn.data.local.RewardStarLedgerEntity
+import com.vocablearn.domain.reward.BoostType
+import com.vocablearn.domain.reward.ChestLoot
+import com.vocablearn.domain.reward.FlairFrame
+import com.vocablearn.domain.reward.FlairTitle
+import com.vocablearn.domain.reward.RewardEconomy
+import com.vocablearn.domain.reward.StarSource
+import java.time.Clock
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.random.Random
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+/**
+ * Stars, boosts, chests, and cosmetic flair. All mutations that touch more than one table
+ * (balance + ledger, claim + loot) run inside [transactionRunner] so a crash mid-grant can't
+ * split the receipt from its effect.
+ */
+@Singleton
+class RewardRepository @Inject constructor(
+    private val rewardDao: RewardDao,
+    private val transactionRunner: TrailTransactionRunner,
+    private val clock: Clock,
+) {
+
+    suspend fun balance(userId: Long): Int = rewardDao.balance(userId)?.balance ?: 0
+
+    fun observeBalance(userId: Long): Flow<Int> =
+        rewardDao.observeBalance(userId).map { it?.balance ?: 0 }
+
+    suspend fun grantStars(
+        userId: Long,
+        delta: Int,
+        source: StarSource,
+        receiptKey: String? = null,
+    ): Boolean = transactionRunner.inTransaction {
+        grantStarsInTransaction(userId, delta, source, receiptKey)
+    }
+
+    suspend fun trySpendStars(
+        userId: Long,
+        cost: Int,
+        source: StarSource,
+        receiptKey: String? = null,
+    ): Boolean = transactionRunner.inTransaction {
+        trySpendStarsInTransaction(userId, cost, source, receiptKey)
+    }
+
+    suspend fun boostCount(userId: Long, type: BoostType): Int =
+        rewardDao.boostInventory(userId, type.name)?.count ?: 0
+
+    suspend fun addBoost(userId: Long, type: BoostType, n: Int = 1) {
+        transactionRunner.inTransaction { addBoostInTransaction(userId, type, n) }
+    }
+
+    suspend fun tryConsumeBoost(userId: Long, type: BoostType): Boolean = transactionRunner.inTransaction {
+        val current = rewardDao.boostInventory(userId, type.name) ?: return@inTransaction false
+        if (current.count <= 0) return@inTransaction false
+        rewardDao.upsertBoostInventory(current.copy(count = current.count - 1))
+        true
+    }
+
+    fun dailyChestClaimKey(epochDay: Int) = "daily:$epochDay"
+
+    fun sessionChestClaimKey(sessionKey: String) = "session-chest:$sessionKey"
+
+    suspend fun openDailyChest(
+        userId: Long,
+        epochDay: Int = currentEpochDay(),
+    ): ChestLoot? = transactionRunner.inTransaction {
+        val key = dailyChestClaimKey(epochDay)
+        if (rewardDao.insertClaim(RewardChestClaimEntity(userId, key)) == -1L) return@inTransaction null
+        val loot = RewardEconomy.rollDailyChest(Random.Default)
+        applyLoot(userId, loot, StarSource.DAILY_CHEST, receiptKey = "loot:$key")
+        loot
+    }
+
+    /**
+     * Always claims once per [sessionKey] (idempotent). On a miss the caller still gets a
+     * consolation prize so the chest-opening UI never shows up empty-handed.
+     */
+    suspend fun openSessionChest(
+        userId: Long,
+        sessionKey: String,
+        answerCount: Int,
+        random: Random = Random.Default,
+    ): ChestLoot? {
+        if (answerCount < RewardEconomy.SESSION_CHEST_MIN_ANSWERS) return null
+        return transactionRunner.inTransaction {
+            val key = sessionChestClaimKey(sessionKey)
+            if (rewardDao.insertClaim(RewardChestClaimEntity(userId, key)) == -1L) return@inTransaction null
+            val loot = if (random.nextInt(100) < RewardEconomy.SESSION_CHEST_CHANCE_PERCENT) {
+                RewardEconomy.rollSessionChest(random)
+            } else {
+                ChestLoot(stars = RewardEconomy.starsForSessionBonus())
+            }
+            applyLoot(userId, loot, StarSource.SESSION_CHEST, receiptKey = "loot:$key")
+            loot
+        }
+    }
+
+    suspend fun buyBoostPack(userId: Long, type: BoostType): Boolean = transactionRunner.inTransaction {
+        val price = RewardEconomy.boostPackPrice(type)
+        if (!trySpendStarsInTransaction(userId, price, StarSource.SHOP_BUY_BOOST)) return@inTransaction false
+        addBoostInTransaction(userId, type, 1)
+        true
+    }
+
+    suspend fun buyFlairFrame(userId: Long, frame: FlairFrame): Boolean = transactionRunner.inTransaction {
+        buyFlairInTransaction(userId, frame.key, frame.priceStars, KIND_FRAME)
+    }
+
+    suspend fun buyFlairTitle(userId: Long, title: FlairTitle): Boolean = transactionRunner.inTransaction {
+        buyFlairInTransaction(userId, title.key, title.priceStars, KIND_TITLE)
+    }
+
+    /** No-op (returns false) if [frameKey] isn't owned; pass null to unequip. */
+    suspend fun equipFrame(userId: Long, frameKey: String?): Boolean {
+        if (frameKey != null && rewardDao.ownedFlair(userId, frameKey) == null) return false
+        return transactionRunner.inTransaction {
+            val current = rewardDao.equippedFlair(userId) ?: RewardEquippedFlairEntity(userId)
+            rewardDao.upsertEquippedFlair(current.copy(frameKey = frameKey))
+            true
+        }
+    }
+
+    /** No-op (returns false) if [titleKey] isn't owned; pass null to unequip. */
+    suspend fun equipTitle(userId: Long, titleKey: String?): Boolean {
+        if (titleKey != null && rewardDao.ownedFlair(userId, titleKey) == null) return false
+        return transactionRunner.inTransaction {
+            val current = rewardDao.equippedFlair(userId) ?: RewardEquippedFlairEntity(userId)
+            rewardDao.upsertEquippedFlair(current.copy(titleKey = titleKey))
+            true
+        }
+    }
+
+    fun observeEquipped(userId: Long): Flow<RewardEquippedFlairEntity?> = rewardDao.observeEquippedFlair(userId)
+
+    private suspend fun grantStarsInTransaction(
+        userId: Long,
+        delta: Int,
+        source: StarSource,
+        receiptKey: String?,
+    ): Boolean {
+        if (receiptKey != null && rewardDao.ledgerExists(userId, receiptKey)) return false
+        val current = rewardDao.balance(userId) ?: RewardStarBalanceEntity(userId, 0)
+        rewardDao.upsertBalance(current.copy(balance = current.balance + delta))
+        rewardDao.insertLedger(
+            RewardStarLedgerEntity(userId = userId, delta = delta, source = source.name, receiptKey = receiptKey),
+        )
+        return true
+    }
+
+    private suspend fun trySpendStarsInTransaction(
+        userId: Long,
+        cost: Int,
+        source: StarSource,
+        receiptKey: String? = null,
+    ): Boolean {
+        if (receiptKey != null && rewardDao.ledgerExists(userId, receiptKey)) return false
+        val current = rewardDao.balance(userId) ?: RewardStarBalanceEntity(userId, 0)
+        if (current.balance < cost) return false
+        rewardDao.upsertBalance(current.copy(balance = current.balance - cost))
+        rewardDao.insertLedger(
+            RewardStarLedgerEntity(userId = userId, delta = -cost, source = source.name, receiptKey = receiptKey),
+        )
+        return true
+    }
+
+    private suspend fun addBoostInTransaction(userId: Long, type: BoostType, n: Int) {
+        val current = rewardDao.boostInventory(userId, type.name) ?: RewardBoostInventoryEntity(userId, type.name, 0)
+        rewardDao.upsertBoostInventory(current.copy(count = current.count + n))
+    }
+
+    private suspend fun buyFlairInTransaction(userId: Long, key: String, price: Int, kind: String): Boolean {
+        if (rewardDao.ownedFlair(userId, key) != null) return true
+        if (!trySpendStarsInTransaction(userId, price, StarSource.SHOP_SPEND)) return false
+        rewardDao.insertOwnedFlair(RewardOwnedFlairEntity(userId, key, kind))
+        return true
+    }
+
+    private suspend fun applyLoot(userId: Long, loot: ChestLoot, source: StarSource, receiptKey: String) {
+        if (loot.stars != 0) {
+            grantStarsInTransaction(userId, loot.stars, source, receiptKey)
+        }
+        loot.boost?.let { addBoostInTransaction(userId, it, 1) }
+        loot.frameKey?.let { rewardDao.insertOwnedFlair(RewardOwnedFlairEntity(userId, it, KIND_FRAME)) }
+        loot.titleKey?.let { rewardDao.insertOwnedFlair(RewardOwnedFlairEntity(userId, it, KIND_TITLE)) }
+    }
+
+    private fun currentEpochDay(): Int = (clock.millis() / DAY_MS).toInt()
+
+    private companion object {
+        const val DAY_MS = 86_400_000L
+        const val KIND_FRAME = "frame"
+        const val KIND_TITLE = "title"
+    }
+}
