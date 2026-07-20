@@ -57,4 +57,22 @@ interface RewardDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertEquippedFlair(flair: RewardEquippedFlairEntity)
+
+    @Query("DELETE FROM reward_star_balances")
+    suspend fun deleteAllBalances()
+
+    @Query("DELETE FROM reward_star_ledger")
+    suspend fun deleteAllLedgerEntries()
+
+    @Query("DELETE FROM reward_boost_inventory")
+    suspend fun deleteAllBoostInventory()
+
+    @Query("DELETE FROM reward_owned_flair")
+    suspend fun deleteAllOwnedFlair()
+
+    @Query("DELETE FROM reward_equipped_flair")
+    suspend fun deleteAllEquippedFlair()
+
+    @Query("DELETE FROM reward_chest_claims")
+    suspend fun deleteAllChestClaims()
 }

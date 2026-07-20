@@ -17,6 +17,13 @@ import com.vocablearn.data.local.WordEntity
 import com.vocablearn.data.local.AchievementDao
 import com.vocablearn.data.local.DeckDao
 import com.vocablearn.data.local.ProgressDao
+import com.vocablearn.data.local.RewardBoostInventoryEntity
+import com.vocablearn.data.local.RewardChestClaimEntity
+import com.vocablearn.data.local.RewardDao
+import com.vocablearn.data.local.RewardEquippedFlairEntity
+import com.vocablearn.data.local.RewardOwnedFlairEntity
+import com.vocablearn.data.local.RewardStarBalanceEntity
+import com.vocablearn.data.local.RewardStarLedgerEntity
 import com.vocablearn.data.local.ReviewLogDao
 import com.vocablearn.data.local.UserDao
 import com.vocablearn.data.local.WordDao
@@ -27,6 +34,7 @@ import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.Xp
 import com.vocablearn.domain.practice.PracticeQuestion
 import com.vocablearn.domain.practice.PracticeQuestionValidator
+import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.wordisles.WordIsland
 import com.vocablearn.domain.wordisles.WordIsles
 import kotlinx.serialization.Serializable
@@ -51,6 +59,7 @@ class BackupRepository @Inject constructor(
     private val reviewLogDao: ReviewLogDao,
     private val achievementDao: AchievementDao,
     private val trailDao: TrailDao,
+    private val rewardDao: RewardDao,
     private val backupDao: BackupDao,
     private val database: VocabDatabase,
 ) {
@@ -58,7 +67,7 @@ class BackupRepository @Inject constructor(
 
     @Serializable
     data class Snapshot(
-        val version: Int = 5,
+        val version: Int = 6,
         val exportedAt: Long,
         val users: List<UserEntity>,
         val decks: List<DeckEntity>,
@@ -70,6 +79,12 @@ class BackupRepository @Inject constructor(
         val activeTrails: List<ActiveTrailEntity> = emptyList(),
         val activeTrailSteps: List<ActiveTrailStepEntity> = emptyList(),
         val completionReceipts: List<SessionCompletionReceiptEntity> = emptyList(),
+        val rewardStarBalances: List<RewardStarBalanceEntity> = emptyList(),
+        val rewardStarLedger: List<RewardStarLedgerEntity> = emptyList(),
+        val rewardBoostInventory: List<RewardBoostInventoryEntity> = emptyList(),
+        val rewardOwnedFlair: List<RewardOwnedFlairEntity> = emptyList(),
+        val rewardEquippedFlair: List<RewardEquippedFlairEntity> = emptyList(),
+        val rewardChestClaims: List<RewardChestClaimEntity> = emptyList(),
     )
 
     suspend fun export(): String {
@@ -86,6 +101,12 @@ class BackupRepository @Inject constructor(
             activeTrails = snapshot.activeTrails,
             activeTrailSteps = snapshot.activeTrailSteps,
             completionReceipts = snapshot.completionReceipts,
+            rewardStarBalances = snapshot.rewardStarBalances,
+            rewardStarLedger = snapshot.rewardStarLedger,
+            rewardBoostInventory = snapshot.rewardBoostInventory,
+            rewardOwnedFlair = snapshot.rewardOwnedFlair,
+            rewardEquippedFlair = snapshot.rewardEquippedFlair,
+            rewardChestClaims = snapshot.rewardChestClaims,
         )
         return json.encodeToString(Snapshot.serializer(), snap)
     }
@@ -100,6 +121,12 @@ class BackupRepository @Inject constructor(
             trailDao.deleteAllSessions()
             database.sessionCompletionReceiptDao().deleteAll()
             trailDao.deleteAllIslandProgress()
+            rewardDao.deleteAllChestClaims()
+            rewardDao.deleteAllEquippedFlair()
+            rewardDao.deleteAllOwnedFlair()
+            rewardDao.deleteAllBoostInventory()
+            rewardDao.deleteAllLedgerEntries()
+            rewardDao.deleteAllBalances()
             achievementDao.deleteAll()
             reviewLogDao.deleteAll()
             progressDao.deleteAll()
@@ -117,6 +144,12 @@ class BackupRepository @Inject constructor(
             snap.activeTrails.forEach { trailDao.insertSession(it) }
             trailDao.insertSteps(snap.activeTrailSteps)
             snap.completionReceipts.forEach { database.sessionCompletionReceiptDao().insert(it) }
+            snap.rewardStarBalances.forEach { rewardDao.upsertBalance(it) }
+            snap.rewardStarLedger.forEach { rewardDao.insertLedger(it) }
+            snap.rewardBoostInventory.forEach { rewardDao.upsertBoostInventory(it) }
+            snap.rewardOwnedFlair.forEach { rewardDao.insertOwnedFlair(it) }
+            snap.rewardEquippedFlair.forEach { rewardDao.upsertEquippedFlair(it) }
+            snap.rewardChestClaims.forEach { rewardDao.insertClaim(it) }
         }
         return "Restored ${snap.users.size} users, ${snap.words.size} words, ${snap.progress.size} progress rows."
     }
@@ -155,10 +188,12 @@ internal object BackupSnapshotValidator {
     private const val QUESTION_PHASE = "QUESTION"
     private const val FEEDBACK_PHASE = "FEEDBACK"
     private const val SETTLING_PHASE = "SETTLING"
+    private const val KIND_FRAME = "frame"
+    private const val KIND_TITLE = "title"
     private val strictJson = Json { ignoreUnknownKeys = false }
 
     fun validate(snapshot: BackupRepository.Snapshot) {
-        require(snapshot.version in 1..5) { "Unsupported backup version ${snapshot.version}" }
+        require(snapshot.version in 1..6) { "Unsupported backup version ${snapshot.version}" }
         val userIds = snapshot.users.map { it.id }.toSet()
         require(userIds.size == snapshot.users.size) { "Backup contains duplicate user ids" }
         val deckIds = snapshot.decks.map { it.id }.toSet()
@@ -239,6 +274,9 @@ internal object BackupSnapshotValidator {
         require(achievementKeys.toSet().size == achievementKeys.size) { "Backup contains duplicate achievements" }
         snapshot.achievements.forEach { achievement ->
             require(achievement.userId in userIds) { "Achievement references an unknown user" }
+        }
+        if (snapshot.version >= 6) {
+            validateRewardState(snapshot, userIds)
         }
         snapshot.reviewLogs.forEach { log ->
             require(log.userId in userIds) { "Review log references an unknown user" }
@@ -325,6 +363,66 @@ internal object BackupSnapshotValidator {
                 "Completion receipt badge is invalid"
             }
             validateCrossStoreReceipt(receipt)
+        }
+    }
+
+    private fun validateRewardState(snapshot: BackupRepository.Snapshot, userIds: Set<Long>) {
+        val balanceUserIds = snapshot.rewardStarBalances.map { it.userId }
+        require(balanceUserIds.toSet().size == balanceUserIds.size) { "Backup contains duplicate star balances" }
+        snapshot.rewardStarBalances.forEach { balance ->
+            require(balance.userId in userIds) { "Star balance references an unknown user" }
+            require(balance.balance >= 0) { "Star balance must be nonnegative" }
+        }
+
+        val receiptedLedgerKeys = snapshot.rewardStarLedger
+            .filter { it.receiptKey != null }
+            .map { it.userId to it.receiptKey }
+        require(receiptedLedgerKeys.toSet().size == receiptedLedgerKeys.size) {
+            "Backup contains duplicate star ledger receipts"
+        }
+        snapshot.rewardStarLedger.forEach { entry ->
+            require(entry.userId in userIds) { "Star ledger entry references an unknown user" }
+        }
+
+        val boostTypes = BoostType.entries.map { it.name }.toSet()
+        val boostKeys = snapshot.rewardBoostInventory.map { it.userId to it.boostType }
+        require(boostKeys.toSet().size == boostKeys.size) { "Backup contains duplicate boost inventory rows" }
+        snapshot.rewardBoostInventory.forEach { inventory ->
+            require(inventory.userId in userIds) { "Boost inventory references an unknown user" }
+            require(inventory.boostType in boostTypes) { "Boost inventory has an unknown boost type" }
+            require(inventory.count >= 0) { "Boost inventory count must be nonnegative" }
+        }
+
+        val flairKeys = snapshot.rewardOwnedFlair.map { it.userId to it.flairKey }
+        require(flairKeys.toSet().size == flairKeys.size) { "Backup contains duplicate owned flair rows" }
+        snapshot.rewardOwnedFlair.forEach { flair ->
+            require(flair.userId in userIds) { "Owned flair references an unknown user" }
+            require(flair.kind == KIND_FRAME || flair.kind == KIND_TITLE) { "Owned flair has an unknown kind" }
+        }
+        val ownedFlairKeysByUser = snapshot.rewardOwnedFlair
+            .groupBy({ it.userId }, { it.flairKey })
+            .mapValues { (_, keys) -> keys.toSet() }
+
+        val equippedUserIds = snapshot.rewardEquippedFlair.map { it.userId }
+        require(equippedUserIds.toSet().size == equippedUserIds.size) {
+            "Backup contains duplicate equipped flair rows"
+        }
+        snapshot.rewardEquippedFlair.forEach { equipped ->
+            require(equipped.userId in userIds) { "Equipped flair references an unknown user" }
+            val owned = ownedFlairKeysByUser[equipped.userId].orEmpty()
+            require(equipped.frameKey == null || equipped.frameKey in owned) {
+                "Equipped frame is not owned by that learner"
+            }
+            require(equipped.titleKey == null || equipped.titleKey in owned) {
+                "Equipped title is not owned by that learner"
+            }
+        }
+
+        val claimKeys = snapshot.rewardChestClaims.map { it.userId to it.claimKey }
+        require(claimKeys.toSet().size == claimKeys.size) { "Backup contains duplicate chest claims" }
+        snapshot.rewardChestClaims.forEach { claim ->
+            require(claim.userId in userIds) { "Chest claim references an unknown user" }
+            require(claim.claimKey.isNotBlank()) { "Chest claim key is missing" }
         }
     }
 

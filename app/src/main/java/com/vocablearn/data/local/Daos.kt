@@ -629,6 +629,12 @@ data class BackupSnapshotData(
     val activeTrails: List<ActiveTrailEntity>,
     val activeTrailSteps: List<ActiveTrailStepEntity>,
     val completionReceipts: List<SessionCompletionReceiptEntity>,
+    val rewardStarBalances: List<RewardStarBalanceEntity>,
+    val rewardStarLedger: List<RewardStarLedgerEntity>,
+    val rewardBoostInventory: List<RewardBoostInventoryEntity>,
+    val rewardOwnedFlair: List<RewardOwnedFlairEntity>,
+    val rewardEquippedFlair: List<RewardEquippedFlairEntity>,
+    val rewardChestClaims: List<RewardChestClaimEntity>,
 )
 
 @Dao
@@ -663,6 +669,24 @@ interface BackupDao {
     @Query("SELECT * FROM session_completion_receipts ORDER BY userId ASC, sessionKey ASC")
     suspend fun completionReceipts(): List<SessionCompletionReceiptEntity>
 
+    @Query("SELECT * FROM reward_star_balances ORDER BY userId ASC")
+    suspend fun rewardStarBalances(): List<RewardStarBalanceEntity>
+
+    @Query("SELECT * FROM reward_star_ledger ORDER BY id ASC")
+    suspend fun rewardStarLedger(): List<RewardStarLedgerEntity>
+
+    @Query("SELECT * FROM reward_boost_inventory ORDER BY userId ASC, boostType ASC")
+    suspend fun rewardBoostInventory(): List<RewardBoostInventoryEntity>
+
+    @Query("SELECT * FROM reward_owned_flair ORDER BY userId ASC, flairKey ASC")
+    suspend fun rewardOwnedFlair(): List<RewardOwnedFlairEntity>
+
+    @Query("SELECT * FROM reward_equipped_flair ORDER BY userId ASC")
+    suspend fun rewardEquippedFlair(): List<RewardEquippedFlairEntity>
+
+    @Query("SELECT * FROM reward_chest_claims ORDER BY userId ASC, claimKey ASC")
+    suspend fun rewardChestClaims(): List<RewardChestClaimEntity>
+
     @Transaction
     suspend fun exportSnapshot(): BackupSnapshotData = BackupSnapshotData(
         users = users(),
@@ -675,5 +699,11 @@ interface BackupDao {
         activeTrails = activeTrails(),
         activeTrailSteps = activeTrailSteps(),
         completionReceipts = completionReceipts(),
+        rewardStarBalances = rewardStarBalances(),
+        rewardStarLedger = rewardStarLedger(),
+        rewardBoostInventory = rewardBoostInventory(),
+        rewardOwnedFlair = rewardOwnedFlair(),
+        rewardEquippedFlair = rewardEquippedFlair(),
+        rewardChestClaims = rewardChestClaims(),
     )
 }

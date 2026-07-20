@@ -424,6 +424,30 @@ class RewardRepositoryTest {
             equipped[flair.userId] = flair
             equippedFlows.getOrPut(flair.userId) { MutableStateFlow(null) }.value = flair
         }
+
+        override suspend fun deleteAllBalances() {
+            balances.clear()
+        }
+
+        override suspend fun deleteAllLedgerEntries() {
+            ledger.clear()
+        }
+
+        override suspend fun deleteAllBoostInventory() {
+            boosts.clear()
+        }
+
+        override suspend fun deleteAllOwnedFlair() {
+            owned.clear()
+        }
+
+        override suspend fun deleteAllEquippedFlair() {
+            equipped.clear()
+        }
+
+        override suspend fun deleteAllChestClaims() {
+            claims.clear()
+        }
     }
 
     private companion object {

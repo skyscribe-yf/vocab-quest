@@ -4,6 +4,11 @@ import com.vocablearn.data.local.ActiveTrailEntity
 import com.vocablearn.data.local.ActiveTrailStepEntity
 import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.local.IslandProgressEntity
+import com.vocablearn.data.local.RewardBoostInventoryEntity
+import com.vocablearn.data.local.RewardChestClaimEntity
+import com.vocablearn.data.local.RewardEquippedFlairEntity
+import com.vocablearn.data.local.RewardOwnedFlairEntity
+import com.vocablearn.data.local.RewardStarBalanceEntity
 import com.vocablearn.data.local.SessionCompletionReceiptEntity
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.local.UserWordProgressEntity
@@ -60,9 +65,64 @@ class BackupSnapshotValidatorTest {
 
     @Test
     fun rejectsUnsupportedFutureSnapshotVersion() {
-        val snapshot = snapshot(version = 6)
+        val snapshot = snapshot(version = 7)
 
         assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsStarBalanceForUnknownUserAtVersionSix() {
+        val snapshot = snapshot(version = 6).copy(
+            rewardStarBalances = listOf(RewardStarBalanceEntity(userId = 99L, balance = 10)),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsUnknownBoostTypeAtVersionSix() {
+        val snapshot = snapshot(version = 6).copy(
+            rewardBoostInventory = listOf(
+                RewardBoostInventoryEntity(userId = USER_ID, boostType = "NOT_A_BOOST", count = 1),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsEquippedFrameNotOwnedByThatLearnerAtVersionSix() {
+        val snapshot = snapshot(version = 6).copy(
+            rewardEquippedFlair = listOf(RewardEquippedFlairEntity(userId = USER_ID, frameKey = "frame_gold")),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rewardValidationIsSkippedBelowVersionSix() {
+        val snapshot = snapshot(version = 5).copy(
+            rewardStarBalances = listOf(RewardStarBalanceEntity(userId = 99L, balance = 10)),
+        )
+
+        BackupSnapshotValidator.validate(snapshot)
+    }
+
+    @Test
+    fun acceptsValidRewardStateAtVersionSix() {
+        val snapshot = snapshot(version = 6).copy(
+            rewardStarBalances = listOf(RewardStarBalanceEntity(userId = USER_ID, balance = 40)),
+            rewardBoostInventory = listOf(
+                RewardBoostInventoryEntity(userId = USER_ID, boostType = "HINT_TOKEN", count = 3),
+            ),
+            rewardOwnedFlair = listOf(
+                RewardOwnedFlairEntity(userId = USER_ID, flairKey = "frame_gold", kind = "frame"),
+            ),
+            rewardEquippedFlair = listOf(RewardEquippedFlairEntity(userId = USER_ID, frameKey = "frame_gold")),
+            rewardChestClaims = listOf(RewardChestClaimEntity(userId = USER_ID, claimKey = "daily:2026-07-20")),
+        )
+
+        BackupSnapshotValidator.validate(snapshot)
     }
 
     @Test

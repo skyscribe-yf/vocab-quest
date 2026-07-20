@@ -2,6 +2,8 @@ package com.vocablearn.data.backup
 
 import com.vocablearn.data.local.ActiveTrailEntity
 import com.vocablearn.data.local.DeckEntity
+import com.vocablearn.data.local.RewardBoostInventoryEntity
+import com.vocablearn.data.local.RewardStarBalanceEntity
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.local.WordEntity
 import kotlinx.serialization.decodeFromString
@@ -25,7 +27,7 @@ class BackupSnapshotTest {
         assertTrue(restored.activeTrailSteps.isEmpty())
         assertTrue(restored.completionReceipts.isEmpty())
         assertEquals(
-            5,
+            6,
             BackupRepository.Snapshot(
                 exportedAt = 10L,
                 users = emptyList(),
@@ -36,6 +38,58 @@ class BackupSnapshotTest {
                 achievements = emptyList(),
             ).version,
         )
+    }
+
+    @Test
+    fun versionFiveSnapshotDecodesWithEmptyRewardState() {
+        val v5Json =
+            """{"version":5,"exportedAt":10,"users":[],"decks":[],"words":[],"progress":[],"reviewLogs":[],"achievements":[]}"""
+
+        val restored = Json.decodeFromString<BackupRepository.Snapshot>(v5Json)
+
+        assertEquals(5, restored.version)
+        assertTrue(restored.rewardStarBalances.isEmpty())
+        assertTrue(restored.rewardStarLedger.isEmpty())
+        assertTrue(restored.rewardBoostInventory.isEmpty())
+        assertTrue(restored.rewardOwnedFlair.isEmpty())
+        assertTrue(restored.rewardEquippedFlair.isEmpty())
+        assertTrue(restored.rewardChestClaims.isEmpty())
+        assertEquals(
+            6,
+            BackupRepository.Snapshot(
+                exportedAt = 10L,
+                users = emptyList(),
+                decks = emptyList(),
+                words = emptyList(),
+                progress = emptyList(),
+                reviewLogs = emptyList(),
+                achievements = emptyList(),
+            ).version,
+        )
+    }
+
+    @Test
+    fun versionSixSnapshotRoundTripsStarBalanceAndBoostInventory() {
+        val snapshot = BackupRepository.Snapshot(
+            exportedAt = 10L,
+            users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
+            decks = emptyList(),
+            words = emptyList(),
+            progress = emptyList(),
+            reviewLogs = emptyList(),
+            achievements = emptyList(),
+            rewardStarBalances = listOf(RewardStarBalanceEntity(userId = 7L, balance = 40)),
+            rewardBoostInventory = listOf(
+                RewardBoostInventoryEntity(userId = 7L, boostType = "XP_BOOST", count = 2),
+            ),
+        )
+
+        val encoded = Json.encodeToString(BackupRepository.Snapshot.serializer(), snapshot)
+        val decoded = Json.decodeFromString<BackupRepository.Snapshot>(encoded)
+
+        assertEquals(6, decoded.version)
+        assertEquals(40, decoded.rewardStarBalances.single().balance)
+        assertEquals(2, decoded.rewardBoostInventory.single().count)
     }
 
     @Test
