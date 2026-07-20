@@ -306,12 +306,9 @@ class LearnViewModel @Inject constructor(
         _state.value = _state.value.copy(hintPending = true)
         viewModelScope.launch {
             val consumed = rewardRepo.tryConsumeBoost(session.userId, BoostType.HINT_TOKEN)
+            if (!isCurrent(session)) return@launch
+            if (_state.value.question?.wordId != requestedWordId) return@launch
             if (consumed) hintTokensRemaining -= 1 else hintTokensRemaining = 0
-            // The learner may have advanced past this card while the token spend was in
-            // flight; showCard() already reset hintPending for the new card, so just drop
-            // the stale reveal instead of overwriting it.
-            val sameCard = isCurrent(session) && _state.value.question?.wordId == requestedWordId
-            if (!sameCard) return@launch
             _state.value = if (consumed) {
                 _state.value.copy(
                     hintRevealed = hintFor(question),

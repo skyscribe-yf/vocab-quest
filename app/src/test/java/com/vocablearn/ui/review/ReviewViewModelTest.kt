@@ -155,6 +155,36 @@ class ReviewViewModelTest {
         assertFalse(harness.viewModel.state.value.hintPending)
     }
 
+    @Test
+    fun `useHint does not corrupt the new profile hint count after switching profiles`() = runTest(dispatcher) {
+        val harness = reviewHarness(dueWords = listOf(word(1L, "alpha")))
+        coEvery { harness.rewardRepo.boostCount(USER_ID, BoostType.HINT_TOKEN) } returns 5
+        coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.XP_BOOST) } returns 0
+        coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.HINT_TOKEN) } returns 1
+        coEvery { harness.reviewRepo.reviewQueue(OTHER_USER_ID, 30) } returns listOf(word(2L, "beta"))
+        coEvery { harness.wordRepo.distractorPool(OTHER_USER_ID, any(), any()) } returns
+            listOf(word(101L, "one"), word(102L, "two"), word(103L, "three")).map { it.toDistractorCard() }
+        coEvery { harness.settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
+        val consume = CompletableDeferred<Boolean>()
+        coEvery { harness.rewardRepo.tryConsumeBoost(USER_ID, BoostType.HINT_TOKEN) } coAnswers { consume.await() }
+
+        harness.viewModel.start(USER_ID)
+        advanceUntilIdle()
+        harness.viewModel.useHint()
+        runCurrent()
+
+        harness.viewModel.start(OTHER_USER_ID)
+        advanceUntilIdle()
+        assertTrue(harness.viewModel.state.value.hintAvailable)
+
+        consume.complete(true)
+        advanceUntilIdle()
+
+        assertTrue(harness.viewModel.state.value.hintAvailable)
+        assertNull(harness.viewModel.state.value.hintRevealed)
+        assertFalse(harness.viewModel.state.value.hintPending)
+    }
+
     private fun reviewHarness(dueWords: List<WordWithProgress>): ReviewHarness {
         val reviewRepo = mockk<ReviewRepository>()
         val wordRepo = mockk<WordRepository>()
