@@ -12,14 +12,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,8 +40,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vocablearn.domain.practice.InputKind
+import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.practice.PracticeQuestion
 import com.vocablearn.ui.components.WordSpeaker
+import com.vocablearn.ui.theme.RewardPalette
 
 @Composable
 fun PracticeQuestionView(
@@ -48,6 +53,9 @@ fun PracticeQuestionView(
     onSubmitText: (String) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    hintAvailable: Boolean = false,
+    hint: String? = null,
+    onUseHint: () -> Unit = {},
 ) {
     LaunchedEffect(question.wordId, question.mode) {
         question.audioWord?.let { speaker.speak(it) }
@@ -58,9 +66,30 @@ fun PracticeQuestionView(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         PromptCard(question = question, speaker = speaker)
+        if (hint == null && hintAvailable) {
+            OutlinedButton(
+                onClick = onUseHint,
+                enabled = enabled,
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = "Use a hint" },
+            ) {
+                Icon(Icons.Filled.Lightbulb, contentDescription = null, tint = RewardPalette.gold)
+                Spacer(Modifier.width(8.dp))
+                Text("Hint")
+            }
+        } else if (hint != null && question.inputKind == InputKind.TEXT) {
+            val suffix = if (question.mode == PracticeMode.TYPED_RECALL) "…" else ""
+            Text(
+                "💡 Hint: $hint$suffix",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         when (question.inputKind) {
             InputKind.CHOICE -> {
                 question.options.forEach { option ->
+                    val isHintedAnswer = hint != null && option == hint
                     Button(
                         onClick = { onChoice(option) },
                         enabled = enabled,
@@ -68,6 +97,7 @@ fun PracticeQuestionView(
                             .fillMaxWidth()
                             .heightIn(min = 56.dp),
                         shape = RoundedCornerShape(16.dp),
+                        border = if (isHintedAnswer) BorderStroke(2.dp, RewardPalette.gold) else null,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = MaterialTheme.colorScheme.onSurface,

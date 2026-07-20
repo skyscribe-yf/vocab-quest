@@ -44,6 +44,14 @@ interface RewardDao {
     suspend fun insertClaim(claim: RewardChestClaimEntity): Long
 
     @Query(
+        """SELECT EXISTS(
+             SELECT 1 FROM reward_chest_claims
+             WHERE userId = :userId AND claimKey = :key
+           )""",
+    )
+    suspend fun claimExists(userId: Long, key: String): Boolean
+
+    @Query(
         """SELECT * FROM reward_owned_flair
            WHERE userId = :userId AND flairKey = :flairKey""",
     )

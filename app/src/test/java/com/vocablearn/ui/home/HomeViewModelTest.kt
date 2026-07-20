@@ -5,6 +5,7 @@ import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.repository.QuestRepository
 import com.vocablearn.data.repository.QuestSnapshot
 import com.vocablearn.data.repository.ReviewRepository
+import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.data.repository.WordRepository
 import com.vocablearn.domain.NextStep
@@ -12,7 +13,9 @@ import com.vocablearn.domain.quest.DailyQuest
 import com.vocablearn.domain.quest.QuestProgress
 import com.vocablearn.domain.quest.QuestRefreshSchedule
 import com.vocablearn.domain.quest.QuestType
+import com.vocablearn.domain.reward.ChestLoot
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import java.time.Clock
@@ -22,6 +25,7 @@ import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -29,6 +33,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -94,12 +99,79 @@ class HomeViewModelTest {
         assertEquals(epochDay, harness.viewModel.state.value.questEpochDay)
     }
 
+    @Test
+    fun `load exposes daily chest availability from repository`() = runTest(dispatcher) {
+        val clock = MutableClock(Instant.parse("2026-07-12T12:00:00Z"))
+        val harness = homeHarness(clock)
+        coEvery { harness.questRepository.todayQuestSnapshot(USER_ID) } returns QuestSnapshot(1, emptyList())
+        coEvery { harness.rewardRepository.isDailyChestClaimed(USER_ID, any()) } returns true
+
+        harness.viewModel.load(USER_ID)
+        advanceUntilIdle()
+
+        assertFalse(harness.viewModel.state.value.dailyChestAvailable)
+    }
+
+    @Test
+    fun `load marks daily chest available when not yet claimed`() = runTest(dispatcher) {
+        val clock = MutableClock(Instant.parse("2026-07-12T12:00:00Z"))
+        val harness = homeHarness(clock)
+        coEvery { harness.questRepository.todayQuestSnapshot(USER_ID) } returns QuestSnapshot(1, emptyList())
+        coEvery { harness.rewardRepository.isDailyChestClaimed(USER_ID, any()) } returns false
+
+        harness.viewModel.load(USER_ID)
+        advanceUntilIdle()
+
+        assertTrue(harness.viewModel.state.value.dailyChestAvailable)
+    }
+
+    @Test
+    fun `openDailyChest grants loot, flips availability, and emits chestLoot`() = runTest(dispatcher) {
+        val clock = MutableClock(Instant.parse("2026-07-12T12:00:00Z"))
+        val harness = homeHarness(clock)
+        coEvery { harness.questRepository.todayQuestSnapshot(USER_ID) } returns QuestSnapshot(1, emptyList())
+        coEvery { harness.rewardRepository.isDailyChestClaimed(USER_ID, any()) } returns false
+        val loot = ChestLoot(stars = 5)
+        coEvery { harness.rewardRepository.openDailyChest(USER_ID, any()) } returns loot
+
+        harness.viewModel.load(USER_ID)
+        advanceUntilIdle()
+
+        val emitted = mutableListOf<ChestLoot>()
+        val job = launch { harness.viewModel.chestLoot.collect { emitted.add(it) } }
+        harness.viewModel.openDailyChest(USER_ID)
+        advanceUntilIdle()
+        job.cancel()
+
+        assertEquals(listOf(loot), emitted)
+        assertFalse(harness.viewModel.state.value.dailyChestAvailable)
+    }
+
+    @Test
+    fun `openDailyChest for a non-active user is a no-op`() = runTest(dispatcher) {
+        val clock = MutableClock(Instant.parse("2026-07-12T12:00:00Z"))
+        val harness = homeHarness(clock)
+        coEvery { harness.questRepository.todayQuestSnapshot(USER_ID) } returns QuestSnapshot(1, emptyList())
+        coEvery { harness.rewardRepository.isDailyChestClaimed(USER_ID, any()) } returns false
+
+        harness.viewModel.load(USER_ID)
+        advanceUntilIdle()
+
+        harness.viewModel.openDailyChest(OTHER_USER_ID)
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { harness.rewardRepository.openDailyChest(OTHER_USER_ID, any()) }
+    }
+
     private fun homeHarness(clock: Clock): HomeHarness {
         val userRepository = mockk<UserRepository>()
         val reviewRepository = mockk<ReviewRepository>()
         val wordRepository = mockk<WordRepository>()
         val settings = mockk<SettingsManager>()
         val questRepository = mockk<QuestRepository>()
+        // relaxed: isDailyChestClaimed/openDailyChest default their epochDay param via a
+        // private currentEpochDay() call that mockk intercepts too; relaxed avoids stubbing it.
+        val rewardRepository = mockk<RewardRepository>(relaxed = true)
 
         every { userRepository.observeUser(USER_ID) } returns flowOf(user)
         coEvery { wordRepository.totalWords(USER_ID) } returns 10
@@ -111,15 +183,18 @@ class HomeViewModelTest {
         coEvery { reviewRepository.todayCorrect(USER_ID) } returns 0
         coEvery { reviewRepository.dueForecast(USER_ID, 14) } returns emptyList()
         coEvery { settings.dailyGoalNow(USER_ID) } returns SettingsManager.DEFAULT_GOAL
+        coEvery { rewardRepository.isDailyChestClaimed(USER_ID, any()) } returns false
 
         return HomeHarness(
             questRepository = questRepository,
+            rewardRepository = rewardRepository,
             viewModel = HomeViewModel(
                 userRepo = userRepository,
                 reviewRepo = reviewRepository,
                 wordRepo = wordRepository,
                 settings = settings,
                 questRepo = questRepository,
+                rewardRepo = rewardRepository,
                 clock = clock,
             ),
         )
@@ -127,6 +202,7 @@ class HomeViewModelTest {
 
     private data class HomeHarness(
         val questRepository: QuestRepository,
+        val rewardRepository: RewardRepository,
         val viewModel: HomeViewModel,
     )
 
@@ -140,6 +216,7 @@ class HomeViewModelTest {
 
     companion object {
         private const val USER_ID = 7L
+        private const val OTHER_USER_ID = 8L
 
         private val user = UserEntity(
             id = USER_ID,

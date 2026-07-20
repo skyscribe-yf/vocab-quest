@@ -81,6 +81,10 @@ class RewardRepository @Inject constructor(
 
     fun sessionChestClaimKey(sessionKey: String) = "session-chest:$sessionKey"
 
+    /** Cheap availability check for UI — does not open/claim the chest. */
+    suspend fun isDailyChestClaimed(userId: Long, epochDay: Int = currentEpochDay()): Boolean =
+        rewardDao.claimExists(userId, dailyChestClaimKey(epochDay))
+
     suspend fun openDailyChest(
         userId: Long,
         epochDay: Int = currentEpochDay(),

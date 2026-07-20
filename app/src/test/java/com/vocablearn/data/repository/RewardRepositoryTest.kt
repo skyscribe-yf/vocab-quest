@@ -412,6 +412,9 @@ class RewardRepositoryTest {
         override suspend fun insertClaim(claim: RewardChestClaimEntity): Long =
             if (claims.add(claim.userId to claim.claimKey)) 1L else -1L
 
+        override suspend fun claimExists(userId: Long, key: String): Boolean =
+            (userId to key) in claims
+
         override suspend fun ownedFlair(userId: Long, flairKey: String): RewardOwnedFlairEntity? =
             owned[userId to flairKey]
 

@@ -5,16 +5,22 @@ import androidx.lifecycle.viewModelScope
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.WordWithProgress
 import com.vocablearn.data.repository.ReviewRepository
+import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.WordRepository
 import com.vocablearn.data.repository.toCard
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.Xp
 import com.vocablearn.domain.practice.AnswerCheck
+import com.vocablearn.domain.practice.InputKind
 import com.vocablearn.domain.practice.PracticeGrading
+import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.practice.PracticeModeSelector
 import com.vocablearn.domain.practice.PracticeQuestion
 import com.vocablearn.domain.practice.PracticeQuestionFactory
+import com.vocablearn.domain.reward.BoostType
+import com.vocablearn.domain.reward.ChestLoot
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,6 +57,11 @@ data class ReviewUiState(
     val finishedMessage: String = "",
     val answering: Boolean = false,
     val finishing: Boolean = false,
+    val xpBoostOfferPending: Boolean = false,
+    val xpBoostActive: Boolean = false,
+    val hintAvailable: Boolean = false,
+    val hintRevealed: String? = null,
+    val sessionChestLoot: ChestLoot? = null,
 )
 
 /**
@@ -62,6 +73,7 @@ class ReviewViewModel @Inject constructor(
     private val reviewRepo: ReviewRepository,
     private val wordRepo: WordRepository,
     private val settings: SettingsManager,
+    private val rewardRepo: RewardRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ReviewUiState())
@@ -75,6 +87,9 @@ class ReviewViewModel @Inject constructor(
     private var allCorrect = true
     private var answerSubmitted = false
     private var finishRequested = false
+    private var sessionKey: String = ""
+    private var hintTokensRemaining = 0
+    private var hintUsedForCurrentCard = false
 
     fun start(userId: Long) {
         if (startedUserId == userId) return
@@ -82,11 +97,14 @@ class ReviewViewModel @Inject constructor(
         startedUserId = userId
         this.userId = userId
         val session = currentSession()
+        sessionKey = UUID.randomUUID().toString()
         drainQuestComboCelebrations()
         queue.clear()
         allCorrect = true
         answerSubmitted = false
         finishRequested = false
+        hintTokensRemaining = 0
+        hintUsedForCurrentCard = false
         _state.value = ReviewUiState()
         viewModelScope.launch {
             val loaded = reviewRepo.reviewQueue(userId, 30)
@@ -96,6 +114,10 @@ class ReviewViewModel @Inject constructor(
                 _state.value = ReviewUiState(loading = false, phase = ReviewPhase.DONE, finishedMessage = "Nothing due right now — you're all caught up! 🎉")
                 return@launch
             }
+            val xpBoostCount = rewardRepo.boostCount(userId, BoostType.XP_BOOST)
+            hintTokensRemaining = rewardRepo.boostCount(userId, BoostType.HINT_TOKEN)
+            if (!isCurrent(session)) return@launch
+            _state.value = _state.value.copy(xpBoostOfferPending = xpBoostCount > 0)
             show(0, session)
         }
     }
@@ -111,6 +133,7 @@ class ReviewViewModel @Inject constructor(
         if (!isCurrent(session)) return
         val question = PracticeQuestionFactory.build(card.toCard(), pool, mode)
         answerSubmitted = false
+        hintUsedForCurrentCard = false
         _state.value = _state.value.copy(
             loading = false,
             phase = ReviewPhase.QUESTION,
@@ -118,6 +141,8 @@ class ReviewViewModel @Inject constructor(
             total = queue.size,
             question = question,
             answering = false,
+            hintAvailable = hintTokensRemaining > 0,
+            hintRevealed = null,
         )
     }
 
@@ -144,7 +169,7 @@ class ReviewViewModel @Inject constructor(
         if (grade == ReviewGrade.AGAIN) allCorrect = false
         viewModelScope.launch {
             try {
-                val result = reviewRepo.submitReview(session.userId, card, grade)
+                val result = reviewRepo.submitReview(session.userId, card, grade, xpBoostActive = _state.value.xpBoostActive)
                 if (!isCurrent(session)) return@launch
                 _state.value = _state.value.copy(
                     phase = ReviewPhase.GRADED,
@@ -187,9 +212,13 @@ class ReviewViewModel @Inject constructor(
     }
 
     private fun finishAll(session: ReviewSession, sessionAllCorrect: Boolean) {
+        val answeredCount = queue.size
+        val key = sessionKey
         viewModelScope.launch {
             try {
-                val result = reviewRepo.finishSession(session.userId, sessionAllCorrect)
+                val result = reviewRepo.finishSession(session.userId, sessionAllCorrect, completionKey = key)
+                if (!isCurrent(session)) return@launch
+                val chestLoot = rewardRepo.openSessionChest(session.userId, key, answeredCount)
                 if (!isCurrent(session)) return@launch
                 val msg = buildString {
                     append("Review done! ⭐ ${_state.value.xpThisSession + result.bonusXp} XP earned.")
@@ -207,6 +236,7 @@ class ReviewViewModel @Inject constructor(
                     sessionBonus = result.bonusXp,
                     finishedMessage = msg,
                     finishing = false,
+                    sessionChestLoot = chestLoot,
                 )
                 if (result.questComboMet && isCurrent(session)) {
                     questComboCelebrationChannel.trySend(session.userId)
@@ -226,6 +256,60 @@ class ReviewViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    /** Consumes one XP Boost and doubles XP on subsequent [submitReview] calls for this session. */
+    fun useXpBoost() {
+        val session = currentSession()
+        if (!isCurrent(session)) return
+        _state.value = _state.value.copy(xpBoostOfferPending = false)
+        viewModelScope.launch {
+            val consumed = rewardRepo.tryConsumeBoost(session.userId, BoostType.XP_BOOST)
+            if (!isCurrent(session) || !consumed) return@launch
+            _state.value = _state.value.copy(xpBoostActive = true)
+        }
+    }
+
+    fun declineXpBoost() {
+        _state.value = _state.value.copy(xpBoostOfferPending = false)
+    }
+
+    /** Dismisses the session-chest loot dialog after the learner has seen it. */
+    fun dismissSessionChest() {
+        _state.value = _state.value.copy(sessionChestLoot = null)
+    }
+
+    /**
+     * Consumes one Hint Token and reveals a hint for the current question. Never grades the
+     * answer — the learner must still tap/type it themselves.
+     */
+    fun useHint() {
+        val session = currentSession()
+        if (!isCurrent(session)) return
+        val question = _state.value.question ?: return
+        if (hintUsedForCurrentCard || hintTokensRemaining <= 0) return
+        hintUsedForCurrentCard = true
+        viewModelScope.launch {
+            val consumed = rewardRepo.tryConsumeBoost(session.userId, BoostType.HINT_TOKEN)
+            if (!isCurrent(session)) return@launch
+            if (!consumed) {
+                hintTokensRemaining = 0
+                _state.value = _state.value.copy(hintAvailable = false)
+                return@launch
+            }
+            hintTokensRemaining -= 1
+            _state.value = _state.value.copy(
+                hintRevealed = questionHintFor(question),
+                hintAvailable = hintTokensRemaining > 0,
+            )
+        }
+    }
+
+    /** MC/cloze reveal the full answer; typed recall only gets the first letter (ponytail). */
+    private fun questionHintFor(question: PracticeQuestion): String = when {
+        question.inputKind == InputKind.CHOICE -> question.answer
+        question.mode == PracticeMode.TYPED_RECALL -> question.answer.take(1)
+        else -> question.answer
     }
 
     private fun currentSession(): ReviewSession = ReviewSession(

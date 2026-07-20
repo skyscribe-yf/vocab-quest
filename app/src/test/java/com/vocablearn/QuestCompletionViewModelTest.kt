@@ -6,6 +6,7 @@ import com.vocablearn.data.local.UserWordProgressEntity
 import com.vocablearn.data.local.WordWithProgress
 import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.ReviewResult
+import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.SessionResult
 import com.vocablearn.data.repository.WordRepository
 import com.vocablearn.domain.Badge
@@ -72,7 +73,7 @@ class QuestCompletionViewModelTest {
         assertFalse(harness.viewModel.state.value.finishing)
         assertEquals(REVIEW_MESSAGE, harness.viewModel.state.value.finishedMessage)
         assertEquals(BONUS_XP, harness.viewModel.state.value.sessionBonus)
-        coVerify(exactly = 1) { harness.repository.finishSession(USER_ID, true) }
+        coVerify(exactly = 1) { harness.repository.finishSession(USER_ID, true, any()) }
 
         harness.viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -100,7 +101,7 @@ class QuestCompletionViewModelTest {
         assertFalse(harness.viewModel.state.value.finishing)
         assertEquals(LEARN_MESSAGE, harness.viewModel.state.value.finishedMessage)
         assertEquals(BONUS_XP, harness.viewModel.state.value.sessionBonus)
-        coVerify(exactly = 1) { harness.repository.finishSession(USER_ID, true) }
+        coVerify(exactly = 1) { harness.repository.finishSession(USER_ID, true, any()) }
 
         harness.viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -268,7 +269,7 @@ class QuestCompletionViewModelTest {
         assertEquals(ReviewPhase.DONE, harness.viewModel.state.value.phase)
         assertFalse(harness.viewModel.state.value.finishing)
         assertEquals(FINISH_FAILURE_MESSAGE, harness.viewModel.state.value.finishedMessage)
-        coVerify(exactly = 1) { harness.repository.finishSession(USER_ID, true) }
+        coVerify(exactly = 1) { harness.repository.finishSession(USER_ID, true, any()) }
     }
 
     @Test
@@ -283,7 +284,7 @@ class QuestCompletionViewModelTest {
         assertEquals(LearnPhase.DONE, harness.viewModel.state.value.phase)
         assertFalse(harness.viewModel.state.value.finishing)
         assertEquals(FINISH_FAILURE_MESSAGE, harness.viewModel.state.value.finishedMessage)
-        coVerify(exactly = 1) { harness.repository.finishSession(USER_ID, true) }
+        coVerify(exactly = 1) { harness.repository.finishSession(USER_ID, true, any()) }
     }
 
     @Test
@@ -308,7 +309,7 @@ class QuestCompletionViewModelTest {
 
         assertEquals(ReviewPhase.DONE, harness.viewModel.state.value.phase)
         assertEquals(REVIEW_MESSAGE, harness.viewModel.state.value.finishedMessage)
-        coVerify(exactly = 2) { harness.repository.finishSession(USER_ID, true) }
+        coVerify(exactly = 2) { harness.repository.finishSession(USER_ID, true, any()) }
     }
 
     @Test
@@ -333,7 +334,7 @@ class QuestCompletionViewModelTest {
 
         assertEquals(LearnPhase.DONE, harness.viewModel.state.value.phase)
         assertEquals(LEARN_MESSAGE, harness.viewModel.state.value.finishedMessage)
-        coVerify(exactly = 2) { harness.repository.finishSession(USER_ID, true) }
+        coVerify(exactly = 2) { harness.repository.finishSession(USER_ID, true, any()) }
     }
 
     @Test
@@ -353,7 +354,7 @@ class QuestCompletionViewModelTest {
         advanceUntilIdle()
 
         coVerify(exactly = 1) { harness.repository.reviewQueue(OTHER_USER_ID, 30) }
-        coVerify(exactly = 1) { harness.repository.finishSession(OTHER_USER_ID, true) }
+        coVerify(exactly = 1) { harness.repository.finishSession(OTHER_USER_ID, true, any()) }
     }
 
     @Test
@@ -373,7 +374,7 @@ class QuestCompletionViewModelTest {
         advanceUntilIdle()
 
         coVerify(exactly = 1) { harness.repository.newQueue(OTHER_USER_ID, 10) }
-        coVerify(exactly = 1) { harness.repository.finishSession(OTHER_USER_ID, true) }
+        coVerify(exactly = 1) { harness.repository.finishSession(OTHER_USER_ID, true, any()) }
     }
 
     private fun reviewHarness(
@@ -383,6 +384,7 @@ class QuestCompletionViewModelTest {
         val reviewRepository = mockk<ReviewRepository>()
         val wordRepository = mockk<WordRepository>()
         val settings = mockk<SettingsManager>()
+        val rewardRepository = mockk<RewardRepository>()
         coEvery { reviewRepository.reviewQueue(USER_ID, 30) } returns listOf(word)
         coEvery { reviewRepository.reviewQueue(OTHER_USER_ID, 30) } returns listOf(word)
         coEvery { reviewRepository.submitReview(USER_ID, word, ReviewGrade.GOOD) } coAnswers {
@@ -391,17 +393,22 @@ class QuestCompletionViewModelTest {
         coEvery { reviewRepository.submitReview(OTHER_USER_ID, word, ReviewGrade.GOOD) } coAnswers {
             submitResult()
         }
-        coEvery { reviewRepository.finishSession(USER_ID, true) } coAnswers { finishResult() }
-        coEvery { reviewRepository.finishSession(OTHER_USER_ID, true) } coAnswers { finishResult() }
+        coEvery { reviewRepository.finishSession(USER_ID, true, any()) } coAnswers { finishResult() }
+        coEvery { reviewRepository.finishSession(OTHER_USER_ID, true, any()) } coAnswers { finishResult() }
         coEvery { settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
         coEvery { settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
         coEvery { wordRepository.distractorPool(any(), WORD_ID, 40) } returns emptyList()
+        coEvery { rewardRepository.boostCount(any(), any()) } returns 0
+        coEvery { rewardRepository.tryConsumeBoost(any(), any()) } returns true
+        coEvery { rewardRepository.openSessionChest(any(), any(), any()) } returns null
         return ReviewHarness(
             repository = reviewRepository,
+            rewardRepository = rewardRepository,
             viewModel = ReviewViewModel(
                 reviewRepo = reviewRepository,
                 wordRepo = wordRepository,
                 settings = settings,
+                rewardRepo = rewardRepository,
             ),
         )
     }
@@ -413,6 +420,7 @@ class QuestCompletionViewModelTest {
         val reviewRepository = mockk<ReviewRepository>()
         val wordRepository = mockk<WordRepository>()
         val settings = mockk<SettingsManager>()
+        val rewardRepository = mockk<RewardRepository>()
         coEvery { reviewRepository.newQueue(USER_ID, 10) } returns listOf(word)
         coEvery { reviewRepository.newQueue(OTHER_USER_ID, 10) } returns listOf(word)
         coEvery { reviewRepository.submitReview(USER_ID, word, ReviewGrade.GOOD) } coAnswers {
@@ -421,17 +429,22 @@ class QuestCompletionViewModelTest {
         coEvery { reviewRepository.submitReview(OTHER_USER_ID, word, ReviewGrade.GOOD) } coAnswers {
             submitResult()
         }
-        coEvery { reviewRepository.finishSession(USER_ID, true) } coAnswers { finishResult() }
-        coEvery { reviewRepository.finishSession(OTHER_USER_ID, true) } coAnswers { finishResult() }
+        coEvery { reviewRepository.finishSession(USER_ID, true, any()) } coAnswers { finishResult() }
+        coEvery { reviewRepository.finishSession(OTHER_USER_ID, true, any()) } coAnswers { finishResult() }
         coEvery { settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
         coEvery { settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
         coEvery { wordRepository.distractorPool(any(), WORD_ID, 40) } returns emptyList()
+        coEvery { rewardRepository.boostCount(any(), any()) } returns 0
+        coEvery { rewardRepository.tryConsumeBoost(any(), any()) } returns true
+        coEvery { rewardRepository.openSessionChest(any(), any(), any()) } returns null
         return LearnHarness(
             repository = reviewRepository,
+            rewardRepository = rewardRepository,
             viewModel = LearnViewModel(
                 reviewRepo = reviewRepository,
                 wordRepo = wordRepository,
                 settings = settings,
+                rewardRepo = rewardRepository,
             ),
         )
     }
@@ -472,11 +485,13 @@ class QuestCompletionViewModelTest {
 
     private data class ReviewHarness(
         val repository: ReviewRepository,
+        val rewardRepository: RewardRepository,
         val viewModel: ReviewViewModel,
     )
 
     private data class LearnHarness(
         val repository: ReviewRepository,
+        val rewardRepository: RewardRepository,
         val viewModel: LearnViewModel,
     )
 

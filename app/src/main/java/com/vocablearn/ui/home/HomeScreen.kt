@@ -56,8 +56,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.vocablearn.R
 import com.vocablearn.domain.Badge
 import com.vocablearn.domain.NextStep
+import com.vocablearn.domain.reward.ChestLoot
 import com.vocablearn.ui.components.BadgeUnlockScreen
+import com.vocablearn.ui.components.ChestLootDialog
 import com.vocablearn.ui.components.ConfettiOverlay
+import com.vocablearn.ui.components.DailyChestCard
 import com.vocablearn.ui.components.DailyGoalRing
 import com.vocablearn.ui.components.QuestCard
 import com.vocablearn.ui.components.StreakFlame
@@ -95,6 +98,7 @@ fun HomeScreen(
     var showConfetti by remember { mutableStateOf(false) }
     var levelUpLevel by remember { mutableStateOf(0) }
     var unlockedBadge by remember { mutableStateOf<Badge?>(null) }
+    var chestLoot by remember { mutableStateOf<ChestLoot?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.levelUp.collectLatest { level ->
@@ -105,6 +109,11 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         viewModel.badgeUnlocked.collectLatest { badge ->
             unlockedBadge = badge
+        }
+    }
+    LaunchedEffect(Unit) {
+        viewModel.chestLoot.collectLatest { loot ->
+            chestLoot = loot
         }
     }
 
@@ -132,6 +141,12 @@ fun HomeScreen(
         if (next != null) {
             item {
                 NextStepCard(next = next, onLearn = onLearn, onReview = onReview, onExplore = onExplore)
+            }
+        }
+
+        if (state.dailyChestAvailable) {
+            item {
+                DailyChestCard(onOpen = { viewModel.openDailyChest(userId) })
             }
         }
 
@@ -201,6 +216,10 @@ fun HomeScreen(
 
     unlockedBadge?.let { badge ->
         BadgeUnlockScreen(badge = badge, onDismiss = { unlockedBadge = null })
+    }
+
+    chestLoot?.let { loot ->
+        ChestLootDialog(loot = loot, onDismiss = { chestLoot = null })
     }
     } // Box close
 }

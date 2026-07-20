@@ -7,12 +7,14 @@ import com.vocablearn.data.local.DayCount
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.repository.QuestRepository
 import com.vocablearn.data.repository.ReviewRepository
+import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.data.repository.WordRepository
 import com.vocablearn.domain.Badge
 import com.vocablearn.domain.NextStep
 import com.vocablearn.domain.quest.QuestProgress
 import com.vocablearn.domain.quest.QuestRefreshSchedule
+import com.vocablearn.domain.reward.ChestLoot
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.ZoneId
@@ -44,6 +46,7 @@ data class HomeUiState(
     val quests: List<QuestProgress> = emptyList(),
     val questEpochDay: Int? = null,
     val questsUnavailable: Boolean = false,
+    val dailyChestAvailable: Boolean = false,
 )
 
 @HiltViewModel
@@ -53,6 +56,7 @@ class HomeViewModel @Inject constructor(
     private val wordRepo: WordRepository,
     private val settings: SettingsManager,
     private val questRepo: QuestRepository,
+    private val rewardRepo: RewardRepository,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -64,6 +68,9 @@ class HomeViewModel @Inject constructor(
 
     private val _levelUp = MutableSharedFlow<Int>()
     val levelUp: SharedFlow<Int> = _levelUp.asSharedFlow()
+
+    private val _chestLoot = MutableSharedFlow<ChestLoot>()
+    val chestLoot: SharedFlow<ChestLoot> = _chestLoot.asSharedFlow()
 
     private var lastLevel = 0
     private var activeUserId: Long? = null
@@ -120,6 +127,8 @@ class HomeViewModel @Inject constructor(
                         emptyList()
                     }
                 }
+                val dailyChestAvailable = !rewardRepo.isDailyChestClaimed(userId)
+                if (activeUserId != userId) return@collect
                 val loadedState = HomeUiState(
                     loading = false,
                     user = user,
@@ -136,10 +145,22 @@ class HomeViewModel @Inject constructor(
                     quests = quests,
                     questEpochDay = questEpochDay,
                     questsUnavailable = questsUnavailable,
+                    dailyChestAvailable = dailyChestAvailable,
                 )
                 if (activeUserId != userId) return@collect
                 _state.value = loadedState
             }
+        }
+    }
+
+    /** Opens the daily chest if not already claimed today; emits [chestLoot] for the dialog/confetti. */
+    fun openDailyChest(userId: Long) {
+        if (activeUserId != userId) return
+        viewModelScope.launch {
+            val loot = rewardRepo.openDailyChest(userId) ?: return@launch
+            if (activeUserId != userId) return@launch
+            _state.update { it.copy(dailyChestAvailable = false) }
+            _chestLoot.emit(loot)
         }
     }
 }

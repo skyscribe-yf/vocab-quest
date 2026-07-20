@@ -46,9 +46,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.vocablearn.domain.reward.ChestLoot
+import com.vocablearn.ui.components.ChestLootDialog
 import com.vocablearn.ui.components.ConfettiOverlay
 import com.vocablearn.ui.components.WordSpeaker
 import com.vocablearn.ui.components.practice.PracticeQuestionView
+import com.vocablearn.ui.components.practice.XpBoostOfferDialog
 import com.vocablearn.ui.theme.RewardPalette
 
 @Composable
@@ -101,6 +104,9 @@ fun LearnScreen(
                         onChoice = viewModel::answerChoice,
                         onSubmitText = viewModel::answerText,
                         enabled = !state.answering,
+                        hintAvailable = state.hintAvailable,
+                        hint = state.hintRevealed,
+                        onUseHint = viewModel::useHint,
                     )
                 }
                 LearnPhase.RESULT -> ResultView(state, viewModel::next)
@@ -108,6 +114,12 @@ fun LearnScreen(
         }
         if (showQuestConfetti) {
             ConfettiOverlay(onFinished = { showQuestConfetti = false })
+        }
+        if (state.xpBoostOfferPending) {
+            XpBoostOfferDialog(onUse = viewModel::useXpBoost, onDecline = viewModel::declineXpBoost)
+        }
+        state.sessionChestLoot?.let { loot ->
+            ChestLootDialog(loot = loot, onDismiss = viewModel::dismissSessionChest)
         }
     }
 }
