@@ -110,8 +110,13 @@ class RewardRepository @Inject constructor(
 
     suspend fun buyBoostPack(userId: Long, type: BoostType): Boolean = transactionRunner.inTransaction {
         val price = RewardEconomy.boostPackPrice(type)
+        val balance = rewardDao.balance(userId) ?: RewardStarBalanceEntity(userId, 0)
+        if (balance.balance < price) return@inTransaction false
+        val boost = rewardDao.boostInventory(userId, type.name)
+            ?: RewardBoostInventoryEntity(userId, type.name, 0)
+        if (boost.count > Int.MAX_VALUE - 1) return@inTransaction false
         if (!trySpendStarsInTransaction(userId, price, StarSource.SHOP_BUY_BOOST)) return@inTransaction false
-        addBoostInTransaction(userId, type, 1)
+        if (!addBoostInTransaction(userId, type, 1)) return@inTransaction false
         true
     }
 
@@ -175,11 +180,12 @@ class RewardRepository @Inject constructor(
         return true
     }
 
-    private suspend fun addBoostInTransaction(userId: Long, type: BoostType, n: Int) {
-        if (n <= 0) return
+    private suspend fun addBoostInTransaction(userId: Long, type: BoostType, n: Int): Boolean {
+        if (n <= 0) return false
         val current = rewardDao.boostInventory(userId, type.name) ?: RewardBoostInventoryEntity(userId, type.name, 0)
-        if (current.count > Int.MAX_VALUE - n) return
+        if (current.count > Int.MAX_VALUE - n) return false
         rewardDao.upsertBoostInventory(current.copy(count = current.count + n))
+        return true
     }
 
     private suspend fun buyFlairInTransaction(userId: Long, key: String, price: Int, kind: String): Boolean {

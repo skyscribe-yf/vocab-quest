@@ -329,6 +329,22 @@ class RewardRepositoryTest {
         assertEquals(0, harness.repository.boostCount(USER_ID, BoostType.HINT_TOKEN))
     }
 
+    @Test
+    fun buyBoostPackFailsWhenInventoryAtMaxWithoutDebitingStars() = runTest {
+        val harness = harness()
+        val price = RewardEconomy.boostPackPrice(BoostType.HINT_TOKEN)
+        harness.repository.grantStars(USER_ID, price, StarSource.REVIEW_CORRECT)
+        harness.dao.upsertBoostInventory(
+            RewardBoostInventoryEntity(USER_ID, BoostType.HINT_TOKEN.name, Int.MAX_VALUE),
+        )
+
+        val bought = harness.repository.buyBoostPack(USER_ID, BoostType.HINT_TOKEN)
+
+        assertFalse(bought)
+        assertEquals(price, harness.repository.balance(USER_ID))
+        assertEquals(Int.MAX_VALUE, harness.repository.boostCount(USER_ID, BoostType.HINT_TOKEN))
+    }
+
     private fun harness(): Harness {
         val dao = FakeRewardDao()
         val repository = RewardRepository(
