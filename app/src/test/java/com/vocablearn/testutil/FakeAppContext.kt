@@ -87,6 +87,11 @@ fun fakeAppContext(): Context {
         R.string.boost_hint to "Hint Token",
         R.string.boost_streak_shield to "Streak Shield",
         R.string.err_family_load to "Couldn't load family progress.",
+        R.string.theme_sunrise to "Sunrise",
+        R.string.theme_lagoon to "Lagoon",
+        R.string.theme_ember to "Ember",
+        R.string.theme_look to "Look",
+        R.string.theme_locked_earn to "Earn %1\$d Word Isles stars",
         R.string.wi_finishing to "Finishing your adventure…",
         R.string.wi_trying_finish_rewards to "Trying to finish your rewards…",
         R.string.wi_recover_tap_try to

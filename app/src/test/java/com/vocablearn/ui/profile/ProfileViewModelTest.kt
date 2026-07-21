@@ -5,9 +5,12 @@ import com.vocablearn.data.local.RewardEquippedFlairEntity
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.ReviewRepository
+import com.vocablearn.data.repository.ThemeRepository
+import com.vocablearn.data.repository.ThemeUiState
 import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.data.work.ReminderScheduler
 import com.vocablearn.domain.reward.FlairFrame
+import com.vocablearn.domain.theme.AppThemeId
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -47,10 +50,13 @@ class ProfileViewModelTest {
             val secondUserFlow = MutableSharedFlow<UserEntity?>()
             val firstEquipped = MutableSharedFlow<RewardEquippedFlairEntity?>()
             val secondEquipped = MutableSharedFlow<RewardEquippedFlairEntity?>()
+            val firstTheme = MutableSharedFlow<ThemeUiState>()
+            val secondTheme = MutableSharedFlow<ThemeUiState>()
 
             val userRepo = mockk<UserRepository>()
             val reviewRepo = mockk<ReviewRepository>()
             val rewardRepo = mockk<RewardRepository>()
+            val themeRepo = mockk<ThemeRepository>()
             val settings = mockk<SettingsManager>()
             val scheduler = mockk<ReminderScheduler>()
 
@@ -65,18 +71,29 @@ class ProfileViewModelTest {
             every { settings.reminderHour } returns MutableStateFlow(SettingsManager.DEFAULT_HOUR)
             every { rewardRepo.observeEquipped(FIRST_USER) } returns firstEquipped
             every { rewardRepo.observeEquipped(SECOND_USER) } returns secondEquipped
+            every { themeRepo.observeThemeState(FIRST_USER) } returns firstTheme
+            every { themeRepo.observeThemeState(SECOND_USER) } returns secondTheme
             coEvery { reviewRepo.learnedCount(any()) } returns 0
             coEvery { reviewRepo.masteredCount(any()) } returns 0
             coEvery { reviewRepo.dueCount(any()) } returns 0
             coEvery { reviewRepo.todayReviews(any()) } returns 0
             coEvery { reviewRepo.todayCorrect(any()) } returns 0
 
-            val viewModel = ProfileViewModel(userRepo, reviewRepo, rewardRepo, settings, scheduler, mockk(relaxed = true))
+            val viewModel = ProfileViewModel(
+                userRepo,
+                reviewRepo,
+                rewardRepo,
+                themeRepo,
+                settings,
+                scheduler,
+                mockk(relaxed = true),
+            )
 
             viewModel.load(FIRST_USER)
             runCurrent()
             firstUserFlow.emit(UserEntity(id = FIRST_USER, name = "Ann", avatarSeed = "a"))
             firstEquipped.emit(RewardEquippedFlairEntity(FIRST_USER, frameKey = FlairFrame.BRONZE.key))
+            firstTheme.emit(ThemeUiState(equipped = AppThemeId.SUNRISE, totalWordIslesStars = 0))
             advanceUntilIdle()
             assertEquals("Ann", viewModel.state.value.user?.name)
             assertEquals(FlairFrame.BRONZE.emoji, viewModel.state.value.equippedFrameEmoji)
@@ -85,17 +102,26 @@ class ProfileViewModelTest {
             runCurrent()
             secondUserFlow.emit(UserEntity(id = SECOND_USER, name = "Bo", avatarSeed = "b"))
             secondEquipped.emit(RewardEquippedFlairEntity(SECOND_USER, frameKey = FlairFrame.GOLD.key))
+            secondTheme.emit(
+                ThemeUiState(
+                    equipped = AppThemeId.LAGOON,
+                    totalWordIslesStars = 3,
+                    unlocked = listOf(AppThemeId.SUNRISE, AppThemeId.LAGOON),
+                ),
+            )
             advanceUntilIdle()
             assertEquals("Bo", viewModel.state.value.user?.name)
             assertEquals(FlairFrame.GOLD.emoji, viewModel.state.value.equippedFrameEmoji)
+            assertEquals(AppThemeId.LAGOON, viewModel.state.value.equippedTheme)
 
-            // Stale emissions for the first user must no longer reach the (now second-user) state.
             firstUserFlow.emit(UserEntity(id = FIRST_USER, name = "Stale Ann", avatarSeed = "a"))
             firstEquipped.emit(RewardEquippedFlairEntity(FIRST_USER, frameKey = FlairFrame.SILVER.key))
+            firstTheme.emit(ThemeUiState(equipped = AppThemeId.EMBER, totalWordIslesStars = 99))
             advanceUntilIdle()
 
             assertEquals("Bo", viewModel.state.value.user?.name)
             assertEquals(FlairFrame.GOLD.emoji, viewModel.state.value.equippedFrameEmoji)
+            assertEquals(AppThemeId.LAGOON, viewModel.state.value.equippedTheme)
         }
 
     private companion object {

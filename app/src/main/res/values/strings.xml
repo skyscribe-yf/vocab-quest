@@ -394,4 +394,12 @@
     <string name="wi_recover_tap_try">We can recover this completed trail. Tap Try again to finish it.</string>
     <string name="family_active_days_one">%1$d active day</string>
     <string name="family_active_days_other">%1$d active days</string>
+    <string name="theme_look">Look</string>
+    <string name="theme_sunrise">Sunrise</string>
+    <string name="theme_lagoon">Lagoon</string>
+    <string name="theme_ember">Ember</string>
+    <string name="theme_locked_earn">Earn %1$d Word Isles stars</string>
+    <string name="cd_theme_equip">Equip %1$s look</string>
+    <string name="cd_theme_equipped">%1$s look equipped</string>
+    <string name="cd_theme_locked">%1$s locked. Earn %2$d Word Isles stars</string>
 </resources>

@@ -23,8 +23,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         RewardOwnedFlairEntity::class,
         RewardEquippedFlairEntity::class,
         RewardChestClaimEntity::class,
+        UserThemePrefsEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class VocabDatabase : RoomDatabase() {
@@ -38,6 +39,7 @@ abstract class VocabDatabase : RoomDatabase() {
     abstract fun backupDao(): BackupDao
     abstract fun sessionCompletionReceiptDao(): SessionCompletionReceiptDao
     abstract fun rewardDao(): RewardDao
+    abstract fun themeDao(): ThemeDao
 
     companion object {
         const val NAME = "vocab_quest.db"
@@ -220,6 +222,19 @@ abstract class VocabDatabase : RoomDatabase() {
                         `claimKey` TEXT NOT NULL,
                         `createdAt` INTEGER NOT NULL,
                         PRIMARY KEY(`userId`, `claimKey`),
+                        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )""".trimIndent(),
+                )
+            }
+        }
+
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `user_theme_prefs` (
+                        `userId` INTEGER NOT NULL,
+                        `themeKey` TEXT NOT NULL,
+                        PRIMARY KEY(`userId`),
                         FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
                     )""".trimIndent(),
                 )

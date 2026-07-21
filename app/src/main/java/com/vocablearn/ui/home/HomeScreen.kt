@@ -68,6 +68,7 @@ import com.vocablearn.ui.components.StatCard
 import com.vocablearn.ui.components.XpBar
 import com.vocablearn.ui.i18n.detailText
 import com.vocablearn.ui.i18n.titleText
+import com.vocablearn.ui.theme.LocalAppThemePalette
 import com.vocablearn.ui.theme.RewardPalette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -129,15 +130,25 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {
+            val accent = LocalAppThemePalette.current.accent
             Column(modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(R.string.home_hi, user?.name ?: ""),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
+                        color = accent,
                     )
                     if (user != null) StreakFlame(user.streakDays)
                 }
+                Spacer(Modifier.height(8.dp))
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(accent.copy(alpha = 0.35f)),
+                )
                 Spacer(Modifier.height(12.dp))
                 XpBar(user?.totalXp ?: 0L, Modifier.fillMaxWidth())
             }

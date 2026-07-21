@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
@@ -21,6 +23,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.vocablearn.ui.i18n.labelText
 import com.vocablearn.ui.navigation.TopDestination
+import com.vocablearn.ui.theme.LocalAppThemePalette
 
 /**
  * Adaptive shell. Phones get a bottom NavigationBar; tablets/expanded widths get a side
@@ -38,6 +41,7 @@ fun AdaptiveScaffold(
     val currentRoute = backStack?.destination?.route
     val dests = TopDestination.entries
     val showRail = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded
+    val accent = LocalAppThemePalette.current.accent
 
     if (showRail) {
         Scaffold(modifier = Modifier.fillMaxSize()) { padding ->
@@ -50,6 +54,11 @@ fun AdaptiveScaffold(
                             onClick = { onNavigate(dest) },
                             icon = { Icon(dest.icon, contentDescription = label) },
                             label = { Text(label) },
+                            colors = NavigationRailItemDefaults.colors(
+                                selectedIconColor = accent,
+                                selectedTextColor = accent,
+                                indicatorColor = accent.copy(alpha = 0.18f),
+                            ),
                         )
                     }
                 }
@@ -68,6 +77,11 @@ fun AdaptiveScaffold(
                             onClick = { onNavigate(dest) },
                             icon = { Icon(dest.icon, contentDescription = label) },
                             label = { Text(label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = accent,
+                                selectedTextColor = accent,
+                                indicatorColor = accent.copy(alpha = 0.18f),
+                            ),
                         )
                     }
                 }

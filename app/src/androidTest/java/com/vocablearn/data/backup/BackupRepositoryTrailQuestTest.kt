@@ -50,6 +50,7 @@ class BackupRepositoryTrailQuestTest {
             achievementDao = database.achievementDao(),
             trailDao = database.trailDao(),
             rewardDao = database.rewardDao(),
+            themeDao = database.themeDao(),
             backupDao = database.backupDao(),
             database = database,
         )
@@ -264,7 +265,7 @@ class BackupRepositoryTrailQuestTest {
             WordEntity(text = "sentinel-future", definition = "Must survive a future format"),
         )
         val future = BackupRepository.Snapshot(
-            version = 7,
+            version = 8,
             exportedAt = 2L,
             users = listOf(UserEntity(id = userId, name = "Replacement", avatarSeed = "replacement")),
             decks = emptyList(),
