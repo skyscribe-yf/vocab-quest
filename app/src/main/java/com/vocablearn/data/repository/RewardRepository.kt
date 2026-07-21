@@ -7,6 +7,7 @@ import com.vocablearn.data.local.RewardEquippedFlairEntity
 import com.vocablearn.data.local.RewardOwnedFlairEntity
 import com.vocablearn.data.local.RewardStarBalanceEntity
 import com.vocablearn.data.local.RewardStarLedgerEntity
+import com.vocablearn.domain.quest.QuestDay
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.ChestLoot
 import com.vocablearn.domain.reward.FlairFrame
@@ -97,8 +98,10 @@ class RewardRepository @Inject constructor(
     }
 
     /**
-     * Always claims once per [sessionKey] (idempotent). On a miss the caller still gets a
-     * consolation prize so the chest-opening UI never shows up empty-handed.
+     * Claims once per [sessionKey] (idempotent) regardless of outcome, so a chance miss can
+     * never be retried by calling again with the same key. Returns `null` when the session is
+     * too short, the key was already claimed, or the chance roll misses — the caller (Learn /
+     * Review) only shows the chest UI when the result is non-null.
      */
     suspend fun openSessionChest(
         userId: Long,
@@ -110,11 +113,8 @@ class RewardRepository @Inject constructor(
         return transactionRunner.inTransaction {
             val key = sessionChestClaimKey(sessionKey)
             if (rewardDao.insertClaim(RewardChestClaimEntity(userId, key)) == -1L) return@inTransaction null
-            val loot = if (random.nextInt(100) < RewardEconomy.SESSION_CHEST_CHANCE_PERCENT) {
-                RewardEconomy.rollSessionChest(random)
-            } else {
-                ChestLoot(stars = RewardEconomy.starsForSessionBonus())
-            }
+            if (random.nextInt(100) >= RewardEconomy.SESSION_CHEST_CHANCE_PERCENT) return@inTransaction null
+            val loot = RewardEconomy.rollSessionChest(random)
             applyLoot(userId, loot, StarSource.SESSION_CHEST, receiptKey = "loot:$key")
             loot
         }
@@ -219,10 +219,10 @@ class RewardRepository @Inject constructor(
         loot.titleKey?.let { rewardDao.insertOwnedFlair(RewardOwnedFlairEntity(userId, it, KIND_TITLE)) }
     }
 
-    private fun currentEpochDay(): Int = (clock.millis() / DAY_MS).toInt()
+    /** Local calendar day, matching [com.vocablearn.domain.quest.QuestRefreshSchedule]'s epoch day. */
+    private fun currentEpochDay(): Int = QuestDay.from(clock).epochDay
 
     private companion object {
-        const val DAY_MS = 86_400_000L
         const val KIND_FRAME = "frame"
         const val KIND_TITLE = "title"
     }

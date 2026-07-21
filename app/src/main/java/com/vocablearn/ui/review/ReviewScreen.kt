@@ -102,6 +102,9 @@ fun ReviewScreen(
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(state.lastGrade?.label ?: "", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                         Text("+${state.lastXp} XP", style = MaterialTheme.typography.titleMedium, color = RewardPalette.gold)
+                        if (state.lastStars > 0) {
+                            Text("+${state.lastStars} ⭐", style = MaterialTheme.typography.titleMedium, color = RewardPalette.gold)
+                        }
                         Text(state.lastHint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (!state.lastCorrect && state.correctAnswer.isNotBlank()) {
                             Text(

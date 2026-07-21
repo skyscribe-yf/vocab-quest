@@ -47,6 +47,7 @@ data class HomeUiState(
     val questEpochDay: Int? = null,
     val questsUnavailable: Boolean = false,
     val dailyChestAvailable: Boolean = false,
+    val dailyChestEpochDay: Int? = null,
 )
 
 @HiltViewModel
@@ -106,6 +107,9 @@ class HomeViewModel @Inject constructor(
                 val total = wordRepo.totalWords(userId)
                 val next = reviewRepo.recommendNext(userId, total)
                 val previousState = _state.value
+                // Same local-day computation quests use, shared with the daily chest below so
+                // both features agree on what "today" means (see RewardRepository.currentEpochDay).
+                val today = QuestRefreshSchedule.epochDay(clock.instant(), ZoneId.systemDefault())
                 var questEpochDay: Int? = null
                 var questsUnavailable = false
                 val quests = try {
@@ -116,18 +120,14 @@ class HomeViewModel @Inject constructor(
                     throw error
                 } catch (_: Exception) {
                     questsUnavailable = true
-                    val currentEpochDay = QuestRefreshSchedule.epochDay(
-                        clock.instant(),
-                        ZoneId.systemDefault(),
-                    )
-                    if (previousState.questEpochDay == currentEpochDay) {
+                    if (previousState.questEpochDay == today) {
                         questEpochDay = previousState.questEpochDay
                         previousState.quests
                     } else {
                         emptyList()
                     }
                 }
-                val dailyChestAvailable = !rewardRepo.isDailyChestClaimed(userId)
+                val dailyChestAvailable = !rewardRepo.isDailyChestClaimed(userId, today)
                 if (activeUserId != userId) return@collect
                 val loadedState = HomeUiState(
                     loading = false,
@@ -146,6 +146,7 @@ class HomeViewModel @Inject constructor(
                     questEpochDay = questEpochDay,
                     questsUnavailable = questsUnavailable,
                     dailyChestAvailable = dailyChestAvailable,
+                    dailyChestEpochDay = today,
                 )
                 if (activeUserId != userId) return@collect
                 _state.value = loadedState
@@ -156,8 +157,11 @@ class HomeViewModel @Inject constructor(
     /** Opens the daily chest if not already claimed today; emits [chestLoot] for the dialog/confetti. */
     fun openDailyChest(userId: Long) {
         if (activeUserId != userId) return
+        // Reuse the local day computed by the last load() so the open matches what the
+        // availability check saw, even if real time crosses midnight in between.
+        val epochDay = _state.value.dailyChestEpochDay ?: return
         viewModelScope.launch {
-            val loot = rewardRepo.openDailyChest(userId) ?: return@launch
+            val loot = rewardRepo.openDailyChest(userId, epochDay) ?: return@launch
             if (activeUserId != userId) return@launch
             _state.update { it.copy(dailyChestAvailable = false) }
             _chestLoot.emit(loot)

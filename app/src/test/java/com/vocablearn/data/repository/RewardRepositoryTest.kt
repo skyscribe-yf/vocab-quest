@@ -7,6 +7,7 @@ import com.vocablearn.data.local.RewardEquippedFlairEntity
 import com.vocablearn.data.local.RewardOwnedFlairEntity
 import com.vocablearn.data.local.RewardStarBalanceEntity
 import com.vocablearn.data.local.RewardStarLedgerEntity
+import com.vocablearn.domain.quest.QuestDay
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.FlairFrame
 import com.vocablearn.domain.reward.FlairTitle
@@ -14,6 +15,7 @@ import com.vocablearn.domain.reward.RewardEconomy
 import com.vocablearn.domain.reward.StarSource
 import java.time.Clock
 import java.time.Instant
+import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlin.random.Random
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -119,6 +121,16 @@ class RewardRepositoryTest {
     }
 
     @Test
+    fun dailyChestDefaultEpochDayUsesLocalCalendarDayLikeQuests() = runTest {
+        val harness = harness()
+        val expectedEpochDay = QuestDay.from(Instant.ofEpochMilli(NOW), ZoneId.systemDefault()).epochDay
+
+        harness.repository.openDailyChest(USER_ID)
+
+        assertTrue(harness.repository.isDailyChestClaimed(USER_ID, expectedEpochDay))
+    }
+
+    @Test
     fun sessionChestRequiresMinimumAnswerCount() = runTest {
         val harness = harness()
 
@@ -137,18 +149,19 @@ class RewardRepositoryTest {
     @Test
     fun sessionChestIsIdempotentPerSessionKey() = runTest {
         val harness = harness()
+        val alwaysHit = fixedRandom(0)
 
         val first = harness.repository.openSessionChest(
             USER_ID,
             sessionKey = "session-1",
             answerCount = RewardEconomy.SESSION_CHEST_MIN_ANSWERS,
-            random = Random(1),
+            random = alwaysHit,
         )
         val duplicate = harness.repository.openSessionChest(
             USER_ID,
             sessionKey = "session-1",
             answerCount = RewardEconomy.SESSION_CHEST_MIN_ANSWERS,
-            random = Random(1),
+            random = alwaysHit,
         )
 
         assertNotNull(first)
@@ -156,7 +169,7 @@ class RewardRepositoryTest {
     }
 
     @Test
-    fun sessionChestGrantsConsolationStarsWhenChanceFails() = runTest {
+    fun sessionChestReturnsNullAndGrantsNothingWhenChanceFails() = runTest {
         val harness = harness()
         val alwaysMiss = fixedRandom(RewardEconomy.SESSION_CHEST_CHANCE_PERCENT)
 
@@ -167,9 +180,34 @@ class RewardRepositoryTest {
             random = alwaysMiss,
         )
 
-        assertNotNull(loot)
-        assertEquals(RewardEconomy.starsForSessionBonus(), loot!!.stars)
-        assertTrue(loot.stars > 0)
+        assertNull(loot)
+        assertEquals(0, harness.repository.balance(USER_ID))
+    }
+
+    @Test
+    fun sessionChestMissStillRecordsClaimSoItCannotBeRerolled() = runTest {
+        val harness = harness()
+        val alwaysMiss = fixedRandom(RewardEconomy.SESSION_CHEST_CHANCE_PERCENT)
+        val alwaysHit = fixedRandom(0)
+
+        val missed = harness.repository.openSessionChest(
+            USER_ID,
+            sessionKey = "session-1",
+            answerCount = RewardEconomy.SESSION_CHEST_MIN_ANSWERS,
+            random = alwaysMiss,
+        )
+        // Retrying the same session key with a roll that would otherwise hit must still be
+        // blocked by the claim already recorded on the miss.
+        val retried = harness.repository.openSessionChest(
+            USER_ID,
+            sessionKey = "session-1",
+            answerCount = RewardEconomy.SESSION_CHEST_MIN_ANSWERS,
+            random = alwaysHit,
+        )
+
+        assertNull(missed)
+        assertNull(retried)
+        assertEquals(0, harness.repository.balance(USER_ID))
     }
 
     @Test

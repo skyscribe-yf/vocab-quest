@@ -153,7 +153,12 @@ private fun IntroCard(text: String, phonetic: String, pos: String, definition: S
 
 @Composable
 private fun ResultView(state: LearnUiState, onNext: () -> Unit) {
-    val (emoji, msg, color) = if (state.correct) Triple("🎉", "Correct! +${state.xpThisSession} XP this session", RewardPalette.grass) else Triple("💪", "Not yet — we'll see it again soon.", RewardPalette.coral)
+    val (emoji, msg, color) = if (state.correct) {
+        val starsBit = if (state.lastStars > 0) " · +${state.lastStars} ⭐" else ""
+        Triple("🎉", "Correct! +${state.xpThisSession} XP this session$starsBit", RewardPalette.grass)
+    } else {
+        Triple("💪", "Not yet — we'll see it again soon.", RewardPalette.coral)
+    }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         AnimatedVisibility(state.phase == LearnPhase.RESULT, enter = scaleIn() + fadeIn()) {
             Box(Modifier.clip(RoundedCornerShape(28.dp)).background(Brush.verticalGradient(listOf(color, MaterialTheme.colorScheme.background))).padding(28.dp), contentAlignment = Alignment.Center) {

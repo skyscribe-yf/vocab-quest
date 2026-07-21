@@ -15,6 +15,7 @@ import com.vocablearn.domain.Xp
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.quest.DailyQuest
 import com.vocablearn.domain.quest.QuestType
+import com.vocablearn.domain.reward.RewardEconomy
 import com.vocablearn.ui.learn.LearnPhase
 import com.vocablearn.ui.learn.LearnViewModel
 import com.vocablearn.ui.review.ReviewPhase
@@ -558,13 +559,17 @@ class QuestCompletionViewModelTest {
             "⚔️ Quest done: Get 3 answers right! +${Xp.QUEST_COMPLETE} XP",
             "🏆 All quests complete! +${Xp.QUEST_COMBO} XP",
         ).joinToString("\n")
+        private val SESSION_STARS =
+            RewardEconomy.starsForCorrectAnswer() + RewardEconomy.starsForSessionBonus()
         private val REVIEW_MESSAGE = listOf(
             "Review done! ⭐ ${ANSWER_XP + BONUS_XP} XP earned.",
+            "⭐ $SESSION_STARS Stars earned",
             "🏆 Badge unlocked: ${Badge.PERFECT_DAY.label}!",
             QUEST_LINES,
         ).joinToString("\n")
         private val LEARN_MESSAGE = listOf(
             "Session complete! ⭐ ${ANSWER_XP + BONUS_XP} XP earned.",
+            "⭐ $SESSION_STARS Stars earned",
             "🏆 Badge: ${Badge.PERFECT_DAY.label}!",
             QUEST_LINES,
         ).joinToString("\n")

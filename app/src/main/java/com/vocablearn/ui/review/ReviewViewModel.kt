@@ -19,6 +19,7 @@ import com.vocablearn.domain.practice.PracticeQuestion
 import com.vocablearn.domain.practice.PracticeQuestionFactory
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.ChestLoot
+import com.vocablearn.domain.reward.RewardEconomy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -51,8 +52,10 @@ data class ReviewUiState(
     val lastCorrect: Boolean = false,
     val correctAnswer: String = "",
     val lastXp: Long = 0,
+    val lastStars: Int = 0,
     val lastHint: String = "",
     val xpThisSession: Long = 0,
+    val sessionStars: Int = 0,
     val sessionBonus: Long = 0,
     val finishedMessage: String = "",
     val answering: Boolean = false,
@@ -176,14 +179,17 @@ class ReviewViewModel @Inject constructor(
             try {
                 val result = reviewRepo.submitReview(session.userId, card, grade, xpBoostActive = _state.value.xpBoostActive)
                 if (!isCurrent(session)) return@launch
+                val starsEarned = if (correct) RewardEconomy.starsForCorrectAnswer() else 0
                 _state.value = _state.value.copy(
                     phase = ReviewPhase.GRADED,
                     lastGrade = grade,
                     lastCorrect = correct,
                     correctAnswer = answer,
                     lastXp = result.xpEarned,
+                    lastStars = starsEarned,
                     lastHint = hintFor(grade, card),
                     xpThisSession = _state.value.xpThisSession + result.xpEarned,
+                    sessionStars = _state.value.sessionStars + starsEarned,
                     answering = false,
                 )
             } catch (cancelled: CancellationException) {
@@ -226,8 +232,11 @@ class ReviewViewModel @Inject constructor(
                 // switched profiles — only the *UI update* below is guarded by isCurrent.
                 val chestLoot = rewardRepo.openSessionChest(session.userId, key, answeredCount)
                 if (!isCurrent(session)) return@launch
+                // finishSession(completionKey = key) always grants the session-bonus stars.
+                val finalStars = _state.value.sessionStars + RewardEconomy.starsForSessionBonus()
                 val msg = buildString {
                     append("Review done! ⭐ ${_state.value.xpThisSession + result.bonusXp} XP earned.")
+                    append("\n⭐ $finalStars Stars earned")
                     result.unlockedBadge?.let { append("\n🏆 Badge unlocked: ${it.label}!") }
                     if (result.dailyGoalMet) append("\n🎯 Daily goal complete! +${Xp.DAILY_GOAL_BONUS} XP")
                     result.completedQuests.forEach { quest ->
@@ -240,6 +249,7 @@ class ReviewViewModel @Inject constructor(
                 _state.value = _state.value.copy(
                     phase = ReviewPhase.DONE,
                     sessionBonus = result.bonusXp,
+                    sessionStars = finalStars,
                     finishedMessage = msg,
                     finishing = false,
                     sessionChestLoot = chestLoot,

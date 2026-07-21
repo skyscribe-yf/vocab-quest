@@ -19,6 +19,7 @@ import com.vocablearn.domain.practice.PracticeQuestionFactory
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.ChestLoot
+import com.vocablearn.domain.reward.RewardEconomy
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -52,6 +53,8 @@ data class LearnUiState(
     val correctAnswer: String = "",
     val xpThisSession: Long = 0,
     val correctCount: Int = 0,
+    val lastStars: Int = 0,
+    val sessionStars: Int = 0,
     val sessionBonus: Long = 0,
     val finishedMessage: String = "",
     val answering: Boolean = false,
@@ -179,12 +182,15 @@ class LearnViewModel @Inject constructor(
             try {
                 val result = reviewRepo.submitReview(session.userId, card, grade, xpBoostActive = _state.value.xpBoostActive)
                 if (!isCurrent(session)) return@launch
+                val starsEarned = if (correct) RewardEconomy.starsForCorrectAnswer() else 0
                 _state.value = _state.value.copy(
                     phase = LearnPhase.RESULT,
                     correct = correct,
                     correctAnswer = answer,
                     xpThisSession = _state.value.xpThisSession + result.xpEarned,
                     correctCount = _state.value.correctCount + if (correct) 1 else 0,
+                    lastStars = starsEarned,
+                    sessionStars = _state.value.sessionStars + starsEarned,
                     answering = false,
                 )
             } catch (cancelled: CancellationException) {
@@ -227,8 +233,11 @@ class LearnViewModel @Inject constructor(
                 // switched profiles — only the *UI update* below is guarded by isCurrent.
                 val chestLoot = rewardRepo.openSessionChest(session.userId, key, answeredCount)
                 if (!isCurrent(session)) return@launch
+                // finishSession(completionKey = key) always grants the session-bonus stars.
+                val finalStars = _state.value.sessionStars + RewardEconomy.starsForSessionBonus()
                 val msg = buildString {
                     append("Session complete! ⭐ ${_state.value.xpThisSession + result.bonusXp} XP earned.")
+                    append("\n⭐ $finalStars Stars earned")
                     result.unlockedBadge?.let { append("\n🏆 Badge: ${it.label}!") }
                     if (result.dailyGoalMet) append("\n🎯 Daily goal complete! +${Xp.DAILY_GOAL_BONUS} XP")
                     result.completedQuests.forEach { quest ->
@@ -241,6 +250,7 @@ class LearnViewModel @Inject constructor(
                 _state.value = _state.value.copy(
                     phase = LearnPhase.DONE,
                     sessionBonus = result.bonusXp,
+                    sessionStars = finalStars,
                     finishedMessage = msg,
                     finishing = false,
                     sessionChestLoot = chestLoot,
