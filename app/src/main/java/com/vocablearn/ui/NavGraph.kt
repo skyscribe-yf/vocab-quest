@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.vocablearn.ui.backup.BackupScreen
 import com.vocablearn.ui.explore.ExploreScreen
+import com.vocablearn.ui.familyprogress.FamilyProgressScreen
 import com.vocablearn.ui.home.HomeScreen
 import com.vocablearn.ui.learn.LearnScreen
 import com.vocablearn.ui.navigation.Route
@@ -63,11 +64,18 @@ fun NavGraph(
                 contentPadding = contentPadding,
                 onSignOut = onSignOut,
                 onOpenRewards = { navController.navigate(Route.Rewards.path) },
+                onFamilyProgress = { navController.navigate(Route.FamilyProgress.path) },
             )
         }
         composable(Route.Rewards.path) {
             RewardsScreen(
                 userId = userId,
+                contentPadding = contentPadding,
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Route.FamilyProgress.path) {
+            FamilyProgressScreen(
                 contentPadding = contentPadding,
                 onBack = { navController.popBackStack() },
             )

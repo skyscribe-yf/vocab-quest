@@ -1,0 +1,56 @@
+package com.vocablearn.ui.profile
+
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.vocablearn.data.local.UserEntity
+import com.vocablearn.ui.theme.VocabQuestTheme
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProfileScreenTest {
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun familyProgressActionInvokesNavigation() {
+        val state = MutableStateFlow(
+            ProfileUiState(
+                loading = false,
+                user = UserEntity(id = USER_ID, name = "Ada", avatarSeed = "fox"),
+            ),
+        )
+        val viewModel = mockk<ProfileViewModel>(relaxed = true)
+        every { viewModel.state } returns state
+        var familyProgressCalls = 0
+
+        composeRule.setContent {
+            VocabQuestTheme {
+                ProfileScreen(
+                    userId = USER_ID,
+                    contentPadding = PaddingValues(),
+                    onSignOut = {},
+                    onFamilyProgress = { familyProgressCalls += 1 },
+                    viewModel = viewModel,
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Open family progress").performClick()
+        composeRule.runOnIdle { assertEquals(1, familyProgressCalls) }
+    }
+
+    private companion object {
+        const val USER_ID = 7L
+    }
+}

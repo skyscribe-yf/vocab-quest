@@ -13,6 +13,7 @@ interface UserDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(user: UserEntity): Long
     @Update suspend fun update(user: UserEntity)
     @Query("SELECT * FROM users ORDER BY createdAt ASC") fun observeAll(): Flow<List<UserEntity>>
+    @Query("SELECT * FROM users ORDER BY createdAt ASC") suspend fun allNow(): List<UserEntity>
     @Query("SELECT * FROM users WHERE id = :id") suspend fun byId(id: Long): UserEntity?
     @Query("SELECT * FROM users WHERE id = :id") fun observeById(id: Long): Flow<UserEntity?>
     @Query("DELETE FROM users WHERE id = :id") suspend fun delete(id: Long)
@@ -344,6 +345,21 @@ interface ReviewLogDao {
     ): Int
 
     @Query("SELECT * FROM review_log WHERE userId = :userId ORDER BY reviewedAt DESC LIMIT :limit") suspend fun recent(userId: Long, limit: Int): List<ReviewLogEntity>
+
+    /** Inclusive start / exclusive end window for a learner's review events. */
+    @Query(
+        """SELECT * FROM review_log
+           WHERE userId = :userId
+             AND reviewedAt >= :startInclusive
+             AND reviewedAt < :endExclusive
+           ORDER BY reviewedAt ASC, id ASC"""
+    )
+    suspend fun between(
+        userId: Long,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): List<ReviewLogEntity>
+
     @Query("DELETE FROM review_log") suspend fun deleteAll()
 }
 
