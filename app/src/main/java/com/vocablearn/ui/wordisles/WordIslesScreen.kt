@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -33,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocablearn.R
 import com.vocablearn.data.repository.SessionResult
 import com.vocablearn.data.repository.TrailPhase
 import com.vocablearn.data.repository.TrailSession
@@ -53,6 +54,10 @@ import com.vocablearn.domain.wordisles.WordIsland
 import com.vocablearn.domain.wordisles.WordIsles
 import com.vocablearn.ui.components.WordSpeaker
 import com.vocablearn.ui.components.practice.PracticeQuestionView
+import com.vocablearn.ui.i18n.displayNameText
+import com.vocablearn.ui.i18n.labelText
+import com.vocablearn.ui.i18n.landmarkLabelText
+import com.vocablearn.ui.i18n.titleText
 import com.vocablearn.ui.theme.RewardPalette
 import com.vocablearn.ui.theme.VocabQuestTheme
 
@@ -137,7 +142,7 @@ private fun LoadingView(modifier: Modifier = Modifier) {
     ) {
         CircularProgressIndicator()
         Spacer(Modifier.height(16.dp))
-        Text("Drawing your island map…", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.wi_loading_map), style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -162,19 +167,19 @@ private fun WordIslesMap(
         item {
             Column {
                 Text(
-                    text = "Word Isles",
+                    text = stringResource(R.string.wi_title),
                     modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "Sail through word adventures and restore each island.",
+                    text = stringResource(R.string.wi_blurb),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "⭐ ${state.totalStars} stars collected",
+                    text = stringResource(R.string.wi_stars_collected, state.totalStars),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
@@ -216,9 +221,16 @@ private fun ResumeTrailCard(
     onAbandon: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val islandName = WordIsland.entries.firstOrNull { it.id == trail.islandId }?.displayName
-        ?: "your island"
+    val island = WordIsland.entries.firstOrNull { it.id == trail.islandId }
+    val islandName = island?.displayNameText() ?: stringResource(R.string.wi_your_island_fallback)
     val questionNumber = trail.currentPosition + 1
+    val resumeCd = stringResource(
+        R.string.cd_resume_trail,
+        islandName,
+        questionNumber,
+        WordIsles.TRAIL_QUESTION_COUNT,
+    )
+    val abandonCd = stringResource(R.string.cd_abandon_trail)
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
@@ -228,31 +240,41 @@ private fun ResumeTrailCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "Your trail is waiting",
+                text = stringResource(R.string.wi_trail_waiting),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
-            Text("$islandName · Question $questionNumber of ${WordIsles.TRAIL_QUESTION_COUNT}")
+            Text(
+                stringResource(
+                    R.string.wi_island_question,
+                    islandName,
+                    questionNumber,
+                    WordIsles.TRAIL_QUESTION_COUNT,
+                ),
+            )
             Button(
                 onClick = onResume,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .semantics {
-                        contentDescription =
-                            "Resume $islandName, question $questionNumber of ${WordIsles.TRAIL_QUESTION_COUNT}"
-                    },
+                    .semantics { contentDescription = resumeCd },
             ) {
-                Text("Resume · $questionNumber of ${WordIsles.TRAIL_QUESTION_COUNT}")
+                Text(
+                    stringResource(
+                        R.string.wi_resume,
+                        questionNumber,
+                        WordIsles.TRAIL_QUESTION_COUNT,
+                    ),
+                )
             }
             OutlinedButton(
                 onClick = onAbandon,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .semantics { contentDescription = "Abandon the current Word Isles trail" },
+                    .semantics { contentDescription = abandonCd },
             ) {
-                Text("Abandon trail")
+                Text(stringResource(R.string.wi_abandon_trail))
             }
         }
     }
@@ -269,13 +291,29 @@ private fun IslandCard(
     modifier: Modifier = Modifier,
 ) {
     val restored = WordIsles.restoredLandmarks(island.island, island.stars)
+    val restoredLabels = restored.map { landmarkLabelText(it) }
     val unlockRemaining = (island.island.unlockAtTotalStars - totalStars).coerceAtLeast(0)
+    val displayName = island.island.displayNameText()
     val status = if (isStarting) {
-        "Getting your adventure ready."
+        stringResource(R.string.wi_getting_ready)
     } else if (isAvailable) {
-        "${island.stars} local stars. ${restored.size} of ${island.island.landmarkLabels.size} landmarks restored."
+        stringResource(
+            R.string.wi_status_local_stars,
+            island.stars,
+            restored.size,
+            island.island.landmarkLabels.size,
+        )
     } else {
-        "Locked. Earn $unlockRemaining more stars to unlock."
+        stringResource(R.string.wi_locked_earn, unlockRemaining)
+    }
+    val cardCd = if (isAvailable) {
+        if (isStarting) {
+            stringResource(R.string.cd_getting_island_ready, displayName)
+        } else {
+            stringResource(R.string.cd_start_island, displayName)
+        }
+    } else {
+        stringResource(R.string.cd_island_locked, displayName)
     }
     Card(
         onClick = onClick,
@@ -284,15 +322,7 @@ private fun IslandCard(
             .fillMaxWidth()
             .heightIn(min = 112.dp)
             .semantics(mergeDescendants = true) {
-                contentDescription = if (isAvailable) {
-                    if (isStarting) {
-                        "Getting ${island.island.displayName} ready"
-                    } else {
-                        "Start ${island.island.displayName}"
-                    }
-                } else {
-                    "${island.island.displayName} is locked"
-                }
+                contentDescription = cardCd
                 stateDescription = status
             },
         colors = CardDefaults.cardColors(
@@ -313,30 +343,35 @@ private fun IslandCard(
                 fontSize = 36.sp,
             )
             Text(
-                text = island.island.displayName,
+                text = displayName,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
             if (isAvailable) {
                 Text(
-                    text = "⭐ ${island.stars} local stars · ${restored.size} / ${island.island.landmarkLabels.size} landmarks",
+                    text = stringResource(
+                        R.string.wi_local_stars_landmarks,
+                        island.stars,
+                        restored.size,
+                        island.island.landmarkLabels.size,
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     text = if (isStarting) {
-                        "Getting your adventure ready…"
+                        stringResource(R.string.wi_getting_ready_ellipsis)
                     } else if (restored.isEmpty()) {
-                        "Start a trail to restore your first landmark."
+                        stringResource(R.string.wi_start_first_landmark)
                     } else {
-                        "Restored: ${restored.joinToString()}"
+                        stringResource(R.string.wi_restored_list, restoredLabels.joinToString())
                     },
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
             } else {
                 Text(
-                    text = "Locked · earn $unlockRemaining more stars",
+                    text = stringResource(R.string.wi_locked_earn_short, unlockRemaining),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -355,8 +390,8 @@ private fun QuestionView(
 ) {
     val trail = state.activeTrail ?: return
     val question = state.question ?: return
-    val islandName = WordIsland.entries.firstOrNull { it.id == trail.islandId }?.displayName
-        ?: "Word Isles"
+    val island = WordIsland.entries.firstOrNull { it.id == trail.islandId }
+    val islandName = island?.displayNameText() ?: stringResource(R.string.wi_title)
     val questionNumber = trail.currentPosition + 1
     WordIslesScrollColumn(
         modifier = modifier,
@@ -369,7 +404,11 @@ private fun QuestionView(
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = "Question $questionNumber of ${WordIsles.TRAIL_QUESTION_COUNT}",
+            text = stringResource(
+                R.string.wi_question_of,
+                questionNumber,
+                WordIsles.TRAIL_QUESTION_COUNT,
+            ),
             style = MaterialTheme.typography.labelLarge,
         )
         LinearProgressIndicator(
@@ -403,26 +442,35 @@ private fun FeedbackView(
     } else {
         MaterialTheme.colorScheme.onSurface
     }
+    val nextCd = when {
+        state.advancing -> stringResource(R.string.cd_loading_next)
+        isFinalQuestion -> stringResource(R.string.cd_finish_trail)
+        else -> stringResource(R.string.cd_go_next_question)
+    }
     WordIslesScrollColumn(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = if (feedback.correct) "Correct!" else "Try again!",
+            text = if (feedback.correct) {
+                stringResource(R.string.wi_correct)
+            } else {
+                stringResource(R.string.wi_try_again_feedback)
+            },
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             color = color,
         )
         Text(
-            text = "+${feedback.xpEarned} XP",
+            text = stringResource(R.string.xp_plus, feedback.xpEarned),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
         )
         if (!feedback.correct) {
             Text(
-                text = "Answer: ${state.question?.answer.orEmpty()}",
+                text = stringResource(R.string.answer_prefix, state.question?.answer.orEmpty()),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyLarge,
             )
@@ -433,21 +481,13 @@ private fun FeedbackView(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .semantics {
-                    contentDescription = if (state.advancing) {
-                        "Loading the next question"
-                    } else if (isFinalQuestion) {
-                        "Finish Word Isles trail"
-                    } else {
-                        "Go to the next question"
-                    }
-                },
+                .semantics { contentDescription = nextCd },
         ) {
             Text(
                 when {
-                    state.advancing -> "Loading next question…"
-                    isFinalQuestion -> "Finish"
-                    else -> "Next"
+                    state.advancing -> stringResource(R.string.wi_loading_next)
+                    isFinalQuestion -> stringResource(R.string.wi_finish)
+                    else -> stringResource(R.string.wi_next)
                 },
             )
         }
@@ -461,6 +501,8 @@ private fun SettlingView(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val tryFinishCd = stringResource(R.string.cd_try_finish_rewards)
+    val recovering = stringResource(R.string.wi_recovering)
     WordIslesScrollColumn(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -469,13 +511,13 @@ private fun SettlingView(
         CircularProgressIndicator()
         Spacer(Modifier.height(16.dp))
         Text(
-            text = "Finishing your adventure…",
+            text = stringResource(R.string.wi_finishing),
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = message.ifBlank { "This completed trail is being recovered." },
+            text = message.ifBlank { recovering },
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -485,9 +527,9 @@ private fun SettlingView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .semantics { contentDescription = "Try finishing your Word Isles rewards again" },
+                    .semantics { contentDescription = tryFinishCd },
             ) {
-                Text("Try again")
+                Text(stringResource(R.string.wi_try_again))
             }
         }
     }
@@ -500,6 +542,8 @@ private fun ResultsView(
     modifier: Modifier = Modifier,
 ) {
     val session = state.sessionResult
+    val landmarks = state.newlyRestoredLandmarks.map { landmarkLabelText(it) }
+    val backHome = stringResource(R.string.back_home)
     WordIslesScrollColumn(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -507,24 +551,27 @@ private fun ResultsView(
     ) {
         Text("🏆", modifier = Modifier.clearAndSetSemantics {}, fontSize = 72.sp)
         Text(
-            text = "Trail complete!",
+            text = stringResource(R.string.wi_trail_complete),
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = "You earned ${state.resultStars} star${if (state.resultStars == 1) "" else "s"}.",
+            text = stringResource(
+                if (state.resultStars == 1) R.string.wi_earned_stars_one else R.string.wi_earned_stars_other,
+                state.resultStars,
+            ),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            text = "Trail XP: +${state.resultTrailXp}",
+            text = stringResource(R.string.wi_trail_xp, state.resultTrailXp),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary,
         )
-        if (state.newlyRestoredLandmarks.isNotEmpty()) {
+        if (landmarks.isNotEmpty()) {
             Text(
-                text = "Landmarks restored: ${state.newlyRestoredLandmarks.joinToString()}",
+                text = stringResource(R.string.wi_landmarks_restored, landmarks.joinToString()),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyLarge,
             )
@@ -535,9 +582,9 @@ private fun ResultsView(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .semantics { contentDescription = "Back home" },
+                .semantics { contentDescription = backHome },
         ) {
-            Text("Back home")
+            Text(backHome)
         }
     }
 }
@@ -552,11 +599,21 @@ private fun SessionRewards(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (session.bonusXp > 0) Text("Session bonus: +${session.bonusXp} XP")
-        session.unlockedBadge?.let { Text("Badge unlocked: ${it.label}") }
-        if (session.dailyGoalMet) Text("Daily goal complete!")
-        session.completedQuests.forEach { quest -> Text("Quest complete: ${quest.title}") }
-        if (session.questComboMet) Text("All quests complete!")
+        if (session.bonusXp > 0) {
+            Text(stringResource(R.string.wi_session_bonus, session.bonusXp))
+        }
+        session.unlockedBadge?.let { badge ->
+            Text(stringResource(R.string.wi_badge_unlocked, badge.labelText()))
+        }
+        if (session.dailyGoalMet) {
+            Text(stringResource(R.string.wi_daily_goal_complete))
+        }
+        session.completedQuests.forEach { quest ->
+            Text(stringResource(R.string.wi_quest_complete, quest.titleText()))
+        }
+        if (session.questComboMet) {
+            Text(stringResource(R.string.wi_all_quests_complete))
+        }
     }
 }
 
@@ -569,17 +626,16 @@ private fun UnavailableView(
     modifier: Modifier = Modifier,
 ) {
     val message = when (reason) {
-        TrailUnavailableReason.LOCKED_ISLAND ->
-            "This island is still locked. Earn more stars, then come back to sail here."
-
-        TrailUnavailableReason.NOT_ENOUGH_CARDS ->
-            "You need 5 word cards for this adventure. Learn or add more words, then try again."
-
+        TrailUnavailableReason.LOCKED_ISLAND -> stringResource(R.string.wi_locked_msg)
+        TrailUnavailableReason.NOT_ENOUGH_CARDS -> stringResource(R.string.wi_need_5_cards)
         TrailUnavailableReason.UNKNOWN_ISLAND,
         TrailUnavailableReason.INVALID_TRAIL,
         null,
-        -> "This trail needs a fresh start. Please head home and try again."
+        -> stringResource(R.string.wi_fresh_start)
     }
+    val learnCd = stringResource(R.string.cd_learn_more_words)
+    val reviewCd = stringResource(R.string.cd_review_saved_words)
+    val backHome = stringResource(R.string.back_home)
     WordIslesScrollColumn(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -587,7 +643,7 @@ private fun UnavailableView(
     ) {
         Text("🗺️", modifier = Modifier.clearAndSetSemantics {}, fontSize = 64.sp)
         Text(
-            text = "Adventure paused",
+            text = stringResource(R.string.wi_adventure_paused),
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
@@ -605,9 +661,9 @@ private fun UnavailableView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .semantics { contentDescription = "Learn more words" },
+                    .semantics { contentDescription = learnCd },
             ) {
-                Text("Learn words")
+                Text(stringResource(R.string.learn_words))
             }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(
@@ -615,9 +671,9 @@ private fun UnavailableView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .semantics { contentDescription = "Review saved words" },
+                    .semantics { contentDescription = reviewCd },
             ) {
-                Text("Review words")
+                Text(stringResource(R.string.review_words))
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -626,9 +682,9 @@ private fun UnavailableView(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .semantics { contentDescription = "Back home" },
+                .semantics { contentDescription = backHome },
         ) {
-            Text("Back home")
+            Text(backHome)
         }
     }
 }
@@ -641,30 +697,22 @@ private fun ErrorView(
     modifier: Modifier = Modifier,
 ) {
     val message = when (error) {
-        WordIslesError.MAP_LOAD ->
-            "Your island map needs a moment. Check it again, or head home and come back soon."
-
-        WordIslesError.TRAIL_CREATION ->
-            "We could not get that adventure ready. Check your trail again before trying another island."
-
-        WordIslesError.ABANDON ->
-            "We could not leave that trail just yet. Check your trail again to see where you are."
-
-        WordIslesError.ADVANCE ->
-            "We could not move to the next card. Check your trail again to continue safely."
-
-        WordIslesError.ANSWER ->
-            "We need to check whether your answer was saved before you continue."
-
-        null -> "We need to check your trail before you continue."
+        WordIslesError.MAP_LOAD -> stringResource(R.string.wi_err_map)
+        WordIslesError.TRAIL_CREATION -> stringResource(R.string.wi_err_start)
+        WordIslesError.ABANDON -> stringResource(R.string.wi_err_abandon)
+        WordIslesError.ADVANCE -> stringResource(R.string.wi_err_advance)
+        WordIslesError.ANSWER -> stringResource(R.string.wi_err_answer)
+        null -> stringResource(R.string.wi_err_generic)
     }
+    val checkTrailCd = stringResource(R.string.cd_check_trail)
+    val backHome = stringResource(R.string.back_home)
     WordIslesScrollColumn(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "Adventure needs a check",
+            text = stringResource(R.string.wi_needs_check),
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
@@ -681,18 +729,18 @@ private fun ErrorView(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .semantics { contentDescription = "Check my Word Isles trail again" },
+                .semantics { contentDescription = checkTrailCd },
         ) {
-            Text("Check my trail")
+            Text(stringResource(R.string.wi_check_trail))
         }
         OutlinedButton(
             onClick = onBackHome,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .semantics { contentDescription = "Back home" },
+                .semantics { contentDescription = backHome },
         ) {
-            Text("Back home")
+            Text(backHome)
         }
     }
 }
@@ -722,19 +770,27 @@ private fun AbandonConfirmation(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val confirmCd = stringResource(R.string.cd_confirm_abandon)
+    val keepCd = stringResource(R.string.cd_keep_trail)
     AlertDialog(
         onDismissRequest = { if (!abandoning) onDismiss() },
-        title = { Text("Leave this trail?") },
-        text = { Text("Your answered cards stay saved, but this unfinished trail will be removed.") },
+        title = { Text(stringResource(R.string.wi_leave_title)) },
+        text = { Text(stringResource(R.string.wi_leave_body)) },
         confirmButton = {
             Button(
                 onClick = onConfirm,
                 enabled = !abandoning,
                 modifier = Modifier
                     .heightIn(min = 48.dp)
-                    .semantics { contentDescription = "Confirm abandon trail" },
+                    .semantics { contentDescription = confirmCd },
             ) {
-                Text(if (abandoning) "Leaving trail…" else "Abandon")
+                Text(
+                    if (abandoning) {
+                        stringResource(R.string.wi_leaving)
+                    } else {
+                        stringResource(R.string.wi_abandon)
+                    },
+                )
             }
         },
         dismissButton = {
@@ -743,9 +799,9 @@ private fun AbandonConfirmation(
                 enabled = !abandoning,
                 modifier = Modifier
                     .heightIn(min = 48.dp)
-                    .semantics { contentDescription = "Keep current trail" },
+                    .semantics { contentDescription = keepCd },
             ) {
-                Text("Keep trail")
+                Text(stringResource(R.string.wi_keep_trail))
             }
         },
     )

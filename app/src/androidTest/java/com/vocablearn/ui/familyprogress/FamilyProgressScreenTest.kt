@@ -8,11 +8,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.vocablearn.R
 import com.vocablearn.data.repository.DailyActivity
 import com.vocablearn.data.repository.FamilyProgressSnapshot
 import com.vocablearn.data.repository.LearnerWeeklyProgress
 import com.vocablearn.ui.theme.VocabQuestTheme
-import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -26,21 +26,19 @@ class FamilyProgressScreenTest {
 
     @Test
     fun emptyStateShowsAddLearnerMessage() {
-        val state = MutableStateFlow(
-            FamilyProgressUiState(
-                loading = false,
-                snapshot = FamilyProgressSnapshot(
-                    weekStartEpochDay = 100,
-                    weekEndEpochDay = 106,
-                    learners = emptyList(),
-                ),
+        val state = FamilyProgressUiState(
+            loading = false,
+            snapshot = FamilyProgressSnapshot(
+                weekStartEpochDay = 100,
+                weekEndEpochDay = 106,
+                learners = emptyList(),
             ),
         )
 
         composeRule.setContent {
             VocabQuestTheme {
                 FamilyProgressContent(
-                    state = state.value,
+                    state = state,
                     contentPadding = PaddingValues(),
                     onBack = {},
                     onRetry = {},
@@ -48,8 +46,9 @@ class FamilyProgressScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Add a learner to see family progress").assertIsDisplayed()
-        composeRule.onNodeWithText("Family progress").assertIsDisplayed()
+        val activity = composeRule.activity
+        composeRule.onNodeWithText(activity.getString(R.string.family_empty_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(activity.getString(R.string.family_progress)).assertIsDisplayed()
     }
 
     @Test
@@ -90,21 +89,26 @@ class FamilyProgressScreenTest {
             }
         }
 
+        val activity = composeRule.activity
         composeRule.onNodeWithText("Ada").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Sun: 4 reviews, 75 percent correct")
-            .assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Mon: no reviews").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(
+            activity.getString(R.string.a11y_day_reviews, "Sun", 4, 75),
+        ).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(
+            activity.getString(R.string.a11y_day_no_reviews, "Mon"),
+        ).assertIsDisplayed()
     }
 
     @Test
     fun retryActionInvokesCallback() {
         var retries = 0
+        val error = composeRule.activity.getString(R.string.err_family_load)
         composeRule.setContent {
             VocabQuestTheme {
                 FamilyProgressContent(
                     state = FamilyProgressUiState(
                         loading = false,
-                        error = "Couldn't load family progress.",
+                        error = error,
                     ),
                     contentPadding = PaddingValues(),
                     onBack = {},
@@ -113,7 +117,8 @@ class FamilyProgressScreenTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("Retry loading family progress").performClick()
+        val retryCd = composeRule.activity.getString(R.string.cd_retry_family)
+        composeRule.onNodeWithContentDescription(retryCd).performClick()
         composeRule.runOnIdle { assertEquals(1, retries) }
     }
 }

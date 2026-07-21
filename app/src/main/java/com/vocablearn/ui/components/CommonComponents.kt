@@ -26,8 +26,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.vocablearn.R
 import com.vocablearn.domain.DailyGoal
 import com.vocablearn.ui.theme.RewardPalette
 
@@ -40,7 +42,12 @@ fun XpPill(amount: Long, modifier: Modifier = Modifier) {
             .background(Brush.horizontalGradient(listOf(RewardPalette.gold, RewardPalette.coral)))
             .padding(horizontal = 14.dp, vertical = 6.dp),
     ) {
-        Text("⭐ $amount XP", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+        Text(
+            stringResource(R.string.xp_pill, amount),
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.labelLarge,
+        )
     }
 }
 
@@ -74,8 +81,16 @@ fun XpBar(totalXp: Long, modifier: Modifier = Modifier) {
     val fraction by animateFloatAsState(targetValue = intoLevel / 100f, animationSpec = tween(600), label = "xp")
     Column(modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Level $level", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("$intoLevel / 100 XP", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.level_n, level),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                stringResource(R.string.xp_into_level, intoLevel),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Spacer(Modifier.height(6.dp))
         LinearProgressIndicator(
@@ -97,7 +112,15 @@ fun StreakFlame(days: Int, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("🔥", style = MaterialTheme.typography.titleMedium)
-        Text(" $days day${if (days == 1) "" else "s"}", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+        Text(
+            " " + stringResource(
+                if (days == 1) R.string.streak_days_one else R.string.streak_days_other,
+                days,
+            ),
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.labelLarge,
+        )
     }
 }
 
@@ -140,7 +163,11 @@ fun DailyGoalRing(done: Int, target: Int, modifier: Modifier = Modifier) {
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(if (progress.met) "✅" else "🎯", style = MaterialTheme.typography.titleMedium)
-            Text("$done / $target", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(R.string.quest_progress, done, target),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }

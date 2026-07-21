@@ -10,6 +10,7 @@ import com.vocablearn.data.repository.WordRepository
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.practice.WordCard
 import com.vocablearn.domain.reward.BoostType
+import com.vocablearn.testutil.fakeAppContext
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -229,7 +230,7 @@ class ReviewViewModelTest {
             SessionResult(bonusXp = 0L, unlockedBadge = null)
         coEvery { rewardRepo.openSessionChest(any(), any(), any()) } returns null
 
-        val viewModel = ReviewViewModel(reviewRepo, wordRepo, settings, rewardRepo)
+        val viewModel = ReviewViewModel(reviewRepo, wordRepo, settings, rewardRepo, fakeAppContext())
         return ReviewHarness(reviewRepo, wordRepo, settings, rewardRepo, viewModel)
     }
 

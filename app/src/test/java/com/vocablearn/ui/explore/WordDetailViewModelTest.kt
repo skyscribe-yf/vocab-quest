@@ -4,6 +4,7 @@ import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.local.WordEntity
 import com.vocablearn.data.repository.CustomWordWriteOutcome
 import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.testutil.fakeAppContext
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -49,7 +50,7 @@ class WordDetailViewModelTest {
         coEvery {
             repository.updateCustomWord(USER_ID, WORD_ID, DECK_ID, any())
         } returns CustomWordWriteOutcome.Updated("comet", WORD_ID)
-        val viewModel = WordDetailViewModel(repository)
+        val viewModel = WordDetailViewModel(repository, fakeAppContext())
 
         viewModel.load(USER_ID, WORD_ID)
         advanceUntilIdle()
@@ -73,7 +74,7 @@ class WordDetailViewModelTest {
             repository.observeWord(USER_ID, WORD_ID)
         } returns flowOf(customWord().copy(ownerUserId = null))
         coEvery { repository.ownedDecks(USER_ID) } returns emptyList()
-        val viewModel = WordDetailViewModel(repository)
+        val viewModel = WordDetailViewModel(repository, fakeAppContext())
 
         viewModel.load(USER_ID, WORD_ID)
         advanceUntilIdle()
@@ -94,7 +95,7 @@ class WordDetailViewModelTest {
         io.mockk.every { repository.observeWord(USER_ID, WORD_ID) } returns firstWords
         io.mockk.every { repository.observeWord(8L, WORD_ID) } returns secondWords
         coEvery { repository.ownedDecks(any()) } returns emptyList()
-        val viewModel = WordDetailViewModel(repository)
+        val viewModel = WordDetailViewModel(repository, fakeAppContext())
 
         viewModel.load(USER_ID, WORD_ID)
         runCurrent()
@@ -125,7 +126,7 @@ class WordDetailViewModelTest {
         coEvery { repository.deleteCustomWord(USER_ID, WORD_ID) } coAnswers {
             deletion.await()
         }
-        val viewModel = WordDetailViewModel(repository)
+        val viewModel = WordDetailViewModel(repository, fakeAppContext())
 
         viewModel.load(USER_ID, WORD_ID)
         advanceUntilIdle()

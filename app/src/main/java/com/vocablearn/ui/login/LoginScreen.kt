@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocablearn.R
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.ui.RootViewModel
@@ -72,27 +74,48 @@ fun LoginScreen(
         ) {
             Text("🦊", fontSize = 72.sp)
             Spacer(Modifier.height(8.dp))
-            Text("Vocab Quest", style = MaterialTheme.typography.displaySmall, color = Color.White, fontWeight = FontWeight.Bold)
-            Text("Learn words. Earn stars. Build your streak.", color = Color.White.copy(alpha = 0.9f), textAlign = TextAlign.Center)
+            Text(
+                stringResource(R.string.app_name),
+                style = MaterialTheme.typography.displaySmall,
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                stringResource(R.string.login_tagline),
+                color = Color.White.copy(alpha = 0.9f),
+                textAlign = TextAlign.Center,
+            )
             Spacer(Modifier.height(28.dp))
 
             if (users.isNotEmpty()) {
-                Text("Who's learning today?", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text(
+                    stringResource(R.string.login_whos_learning),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color.White,
+                )
                 Spacer(Modifier.height(12.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     users.forEach { user -> UserAvatar(user) { loginViewModel.signIn(user, rootViewModel) } }
                 }
                 Spacer(Modifier.height(24.dp))
-                Text("— or add a new learner —", color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelMedium)
+                Text(
+                    stringResource(R.string.login_or_add),
+                    color = Color.White.copy(alpha = 0.8f),
+                    style = MaterialTheme.typography.labelMedium,
+                )
             } else {
-                Text("Add your first learner to begin!", color = Color.White, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.login_first_learner),
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium,
+                )
             }
             Spacer(Modifier.height(16.dp))
 
             OutlinedTextField(
                 value = newName,
                 onValueChange = { newName = it },
-                label = { Text("Learner name", color = Color.White) },
+                label = { Text(stringResource(R.string.login_learner_name), color = Color.White) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
@@ -102,7 +125,9 @@ fun LoginScreen(
                 onClick = { loginViewModel.createUser(newName, rootViewModel) },
                 enabled = newName.isNotBlank(),
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Start the Quest ✨", fontWeight = FontWeight.Bold) }
+            ) {
+                Text(stringResource(R.string.login_start), fontWeight = FontWeight.Bold)
+            }
         }
     }
 }

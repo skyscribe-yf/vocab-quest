@@ -4,6 +4,7 @@ import com.vocablearn.data.repository.DailyActivity
 import com.vocablearn.data.repository.FamilyProgressRepository
 import com.vocablearn.data.repository.FamilyProgressSnapshot
 import com.vocablearn.data.repository.LearnerWeeklyProgress
+import com.vocablearn.testutil.fakeAppContext
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -42,7 +43,7 @@ class FamilyProgressViewModelTest {
         val snapshot = sampleSnapshot()
         coEvery { repository.snapshot() } returns snapshot
 
-        val viewModel = FamilyProgressViewModel(repository)
+        val viewModel = FamilyProgressViewModel(repository, fakeAppContext())
         advanceUntilIdle()
 
         assertFalse(viewModel.state.value.loading)
@@ -55,7 +56,7 @@ class FamilyProgressViewModelTest {
         val repository = mockk<FamilyProgressRepository>()
         coEvery { repository.snapshot() } throws IllegalStateException("boom")
 
-        val viewModel = FamilyProgressViewModel(repository)
+        val viewModel = FamilyProgressViewModel(repository, fakeAppContext())
         advanceUntilIdle()
 
         assertFalse(viewModel.state.value.loading)

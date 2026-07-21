@@ -43,11 +43,13 @@ class ReminderWorker @AssistedInject constructor(
         val remaining = (target - done).coerceAtLeast(1)
         val user = userRepo.get(userId)
         val body = if (user != null && user.streakDays > 0 && user.lastStreakDay < UserRepository.todayEpochDay()) {
-            "Keep your ${user.streakDays}-day streak alive! \uD83D\uDD25"
+            applicationContext.getString(R.string.notif_body_streak, user.streakDays)
+        } else if (remaining == 1) {
+            applicationContext.getString(R.string.notif_body_goal_one, remaining)
         } else {
-            "$remaining ${if (remaining == 1) "word" else "words"} to go to hit today's goal."
+            applicationContext.getString(R.string.notif_body_goal_other, remaining)
         }
-        notify("Time to practice! \uD83E\uDD8A", body)
+        notify(applicationContext.getString(R.string.notif_title), body)
         return Result.success()
     }
 
@@ -60,6 +62,7 @@ class ReminderWorker @AssistedInject constructor(
 
         val intent = Intent(applicationContext, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra(MainActivity.EXTRA_OPEN_DESTINATION, MainActivity.DEST_REVIEW)
         val pending = PendingIntent.getActivity(
             applicationContext,
             0,
@@ -67,12 +70,11 @@ class ReminderWorker @AssistedInject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(applicationContext, ReminderScheduler.CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_reminder)
             .setContentTitle(title)
             .setContentText(text)
             .setAutoCancel(true)
             .setContentIntent(pending)
-            // ponytail: swap to a dedicated monochrome status-bar icon for better visual polish.
             .build()
         NotificationManagerCompat.from(applicationContext).notify(ReminderScheduler.NOTIFICATION_ID, notification)
     }

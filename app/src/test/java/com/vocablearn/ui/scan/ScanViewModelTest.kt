@@ -3,6 +3,7 @@ package com.vocablearn.ui.scan
 import com.vocablearn.data.repository.CustomWordWriteOutcome
 import com.vocablearn.data.repository.CustomWordsSaveResult
 import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.testutil.fakeAppContext
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -38,7 +39,7 @@ class ScanViewModelTest {
     @Test
     fun `selected OCR words require definitions before save`() = runTest(dispatcher) {
         val repository = mockk<WordRepository>()
-        val viewModel = ScanViewModel(repository)
+        val viewModel = ScanViewModel(repository, fakeAppContext())
         viewModel.addDetected("Comet")
         viewModel.toggleSelected("Comet")
 
@@ -61,14 +62,14 @@ class ScanViewModelTest {
                 userId = USER_ID,
                 drafts = any(),
                 existingDeckId = null,
-                newDeckName = "",
+                newDeckName = "My Scans",
                 source = "scan",
             )
         } returns CustomWordsSaveResult(
             deckId = 4L,
             outcomes = listOf(CustomWordWriteOutcome.Created("comet", 8L, 4L)),
         )
-        val viewModel = ScanViewModel(repository)
+        val viewModel = ScanViewModel(repository, fakeAppContext())
         viewModel.addDetected("Comet")
         viewModel.toggleSelected("Comet")
         viewModel.reviewSelected()
@@ -93,7 +94,7 @@ class ScanViewModelTest {
                 ownerUserId = OTHER_USER_ID,
             ),
         )
-        val viewModel = ScanViewModel(repository)
+        val viewModel = ScanViewModel(repository, fakeAppContext())
         viewModel.addDetected("Comet")
         viewModel.toggleSelected("Comet")
         viewModel.reviewSelected()

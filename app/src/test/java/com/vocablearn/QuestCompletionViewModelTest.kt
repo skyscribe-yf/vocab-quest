@@ -20,6 +20,7 @@ import com.vocablearn.ui.learn.LearnPhase
 import com.vocablearn.ui.learn.LearnViewModel
 import com.vocablearn.ui.review.ReviewPhase
 import com.vocablearn.ui.review.ReviewViewModel
+import com.vocablearn.testutil.fakeAppContext
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -410,6 +411,7 @@ class QuestCompletionViewModelTest {
                 wordRepo = wordRepository,
                 settings = settings,
                 rewardRepo = rewardRepository,
+                appContext = fakeAppContext(),
             ),
         )
     }
@@ -446,6 +448,7 @@ class QuestCompletionViewModelTest {
                 wordRepo = wordRepository,
                 settings = settings,
                 rewardRepo = rewardRepository,
+                appContext = fakeAppContext(),
             ),
         )
     }

@@ -1,13 +1,17 @@
 package com.vocablearn.ui.explore
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vocablearn.R
 import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.local.WordEntity
 import com.vocablearn.data.repository.CustomWordDraft
 import com.vocablearn.data.repository.CustomWordWriteOutcome
 import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.ui.i18n.customWordInvalidMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +37,7 @@ data class WordDetailUiState(
 @HiltViewModel
 class WordDetailViewModel @Inject constructor(
     private val wordRepo: WordRepository,
+    @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(WordDetailUiState())
@@ -115,11 +120,11 @@ class WordDetailViewModel @Inject constructor(
         val deckId = current.selectedDeckId
         if (!current.canEdit || word.ownerUserId != userId) return
         if (draft.definition.isBlank()) {
-            _state.update { it.copy(error = "Definition is required") }
+            _state.update { it.copy(error = appContext.getString(R.string.err_definition_required)) }
             return
         }
         if (deckId == null) {
-            _state.update { it.copy(error = "Choose a deck") }
+            _state.update { it.copy(error = appContext.getString(R.string.err_choose_deck)) }
             return
         }
         mutationJob?.cancel()
@@ -135,19 +140,33 @@ class WordDetailViewModel @Inject constructor(
                         draft = null,
                         selectedDeckId = null,
                         saving = false,
-                        message = "Word updated",
+                        message = appContext.getString(R.string.msg_word_updated),
                     )
                 }
                 is CustomWordWriteOutcome.Reused -> _state.update {
-                    it.copy(saving = false, error = "That word is already in your library")
+                    it.copy(
+                        saving = false,
+                        error = appContext.getString(R.string.err_word_already_library),
+                    )
                 }
                 is CustomWordWriteOutcome.Invalid -> _state.update {
-                    it.copy(saving = false, error = outcome.reason)
+                    it.copy(
+                        saving = false,
+                        error = appContext.customWordInvalidMessage(outcome.reason),
+                    )
                 }
                 is CustomWordWriteOutcome.Forbidden -> _state.update {
-                    it.copy(saving = false, error = "This shared word is read-only")
+                    it.copy(
+                        saving = false,
+                        error = appContext.getString(R.string.err_shared_readonly),
+                    )
                 }
-                else -> _state.update { it.copy(saving = false, error = "Could not update word") }
+                else -> _state.update {
+                    it.copy(
+                        saving = false,
+                        error = appContext.getString(R.string.err_could_not_update),
+                    )
+                }
             }
         }
     }
@@ -163,10 +182,17 @@ class WordDetailViewModel @Inject constructor(
             if (!isCurrent(generation, userId, word.id)) return@launch
             when (outcome) {
                 is CustomWordWriteOutcome.Deleted -> _state.update {
-                    it.copy(saving = false, deleted = true, message = "Word deleted")
+                    it.copy(
+                        saving = false,
+                        deleted = true,
+                        message = appContext.getString(R.string.msg_word_deleted),
+                    )
                 }
                 else -> _state.update {
-                    it.copy(saving = false, error = "Could not delete this word")
+                    it.copy(
+                        saving = false,
+                        error = appContext.getString(R.string.err_could_not_delete),
+                    )
                 }
             }
         }

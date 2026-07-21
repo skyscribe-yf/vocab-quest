@@ -7,7 +7,9 @@ import com.vocablearn.data.local.VocabDatabase
 import com.vocablearn.data.local.WordDao
 import com.vocablearn.data.local.WordEntity
 import com.vocablearn.data.local.WordWithProgress
+import com.vocablearn.domain.WordOfTheDay
 import com.vocablearn.domain.practice.WordCard
+import java.time.LocalDate
 import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -52,8 +54,25 @@ sealed interface CustomWordWriteOutcome {
 
     data class Invalid(
         override val text: String,
-        val reason: String,
+        val reason: CustomWordInvalidReason,
     ) : CustomWordWriteOutcome
+}
+
+/** Stable codes for custom-word validation/write failures (UI maps to R.string). */
+enum class CustomWordInvalidReason {
+    WORD_REQUIRED,
+    DEFINITION_REQUIRED,
+    DIFFICULTY_RANGE,
+    WORD_INVALID,
+    COULD_NOT_CREATE_DECK,
+    COULD_NOT_SAVE_WORD,
+}
+
+/** Stable codes for custom-deck write failures (UI maps to R.string when surfaced). */
+enum class CustomDeckInvalidReason {
+    NAME_REQUIRED,
+    NAME_EXISTS,
+    NOT_EMPTY,
 }
 
 data class CustomWordsSaveResult(
@@ -65,7 +84,7 @@ sealed interface CustomDeckWriteOutcome {
     data class Updated(val deckId: Long, val name: String) : CustomDeckWriteOutcome
     data class Deleted(val deckId: Long) : CustomDeckWriteOutcome
     data object Forbidden : CustomDeckWriteOutcome
-    data class Invalid(val reason: String) : CustomDeckWriteOutcome
+    data class Invalid(val reason: CustomDeckInvalidReason) : CustomDeckWriteOutcome
 }
 
 @Singleton
@@ -88,8 +107,12 @@ class WordRepository @Inject constructor(
             .filter { it.id != excludeId }
             .map { it.toCard() }
 
-    suspend fun wordOfTheDay(userId: Long): WordEntity? =
-        wordDao.wordOfTheDayVisible(userId, 1_000_003L) // ponytail: prime keeps ORDER BY stable-ish
+    suspend fun wordOfTheDay(userId: Long, epochDay: Int = LocalDate.now().toEpochDay().toInt()): WordEntity? {
+        val count = wordDao.countVisible(userId)
+        if (count <= 0) return null
+        val offset = WordOfTheDay.index(epochDay = epochDay, userId = userId, count = count)
+        return wordDao.visibleWordAtOffset(userId, offset)
+    }
     suspend fun totalWords(userId: Long): Int = wordDao.countVisible(userId)
     suspend fun totalSharedWords(): Int = wordDao.countShared()
 
@@ -162,7 +185,12 @@ class WordRepository @Inject constructor(
                 }
                 val targetDeck = deck
                 if (targetDeck == null) {
-                    add(CustomWordWriteOutcome.Invalid(draft.text, "Could not create a deck"))
+                    add(
+                        CustomWordWriteOutcome.Invalid(
+                            draft.text,
+                            CustomWordInvalidReason.COULD_NOT_CREATE_DECK,
+                        ),
+                    )
                     return@forEach
                 }
                 val wordId = wordDao.insert(
@@ -179,7 +207,12 @@ class WordRepository @Inject constructor(
                     if (existing != null) {
                         add(CustomWordWriteOutcome.Reused(draft.text, existing.id))
                     } else {
-                        add(CustomWordWriteOutcome.Invalid(draft.text, "Could not save this word"))
+                        add(
+                            CustomWordWriteOutcome.Invalid(
+                                draft.text,
+                                CustomWordInvalidReason.COULD_NOT_SAVE_WORD,
+                            ),
+                        )
                     }
                 }
             }
@@ -241,13 +274,11 @@ class WordRepository @Inject constructor(
             ?: return@withTransaction CustomDeckWriteOutcome.Forbidden
         val normalizedName = name.trim()
         if (normalizedName.isBlank()) {
-            return@withTransaction CustomDeckWriteOutcome.Invalid("Deck name is required")
+            return@withTransaction CustomDeckWriteOutcome.Invalid(CustomDeckInvalidReason.NAME_REQUIRED)
         }
         val duplicate = deckDao.ownedByName(userId, normalizedName)
         if (duplicate != null && duplicate.id != deckId) {
-            return@withTransaction CustomDeckWriteOutcome.Invalid(
-                "A deck with that name already exists",
-            )
+            return@withTransaction CustomDeckWriteOutcome.Invalid(CustomDeckInvalidReason.NAME_EXISTS)
         }
         deckDao.update(deck.copy(name = normalizedName))
         CustomDeckWriteOutcome.Updated(deckId, normalizedName)
@@ -261,9 +292,7 @@ class WordRepository @Inject constructor(
             return@withTransaction CustomDeckWriteOutcome.Forbidden
         }
         if (deckDao.wordCount(deckId) > 0) {
-            return@withTransaction CustomDeckWriteOutcome.Invalid(
-                "Move or delete the words in this deck first",
-            )
+            return@withTransaction CustomDeckWriteOutcome.Invalid(CustomDeckInvalidReason.NOT_EMPTY)
         }
         if (deckDao.deleteOwned(userId, deckId) == 1) {
             CustomDeckWriteOutcome.Deleted(deckId)
@@ -280,11 +309,11 @@ class WordRepository @Inject constructor(
     }
 }
 
-private fun CustomWordDraft.validationError(): String = when {
-    text.trim().isBlank() -> "Word is required"
-    definition.trim().isBlank() -> "Definition is required"
-    difficulty !in 1..5 -> "Difficulty must be from 1 to 5"
-    else -> "Word is invalid"
+private fun CustomWordDraft.validationError(): CustomWordInvalidReason = when {
+    text.trim().isBlank() -> CustomWordInvalidReason.WORD_REQUIRED
+    definition.trim().isBlank() -> CustomWordInvalidReason.DEFINITION_REQUIRED
+    difficulty !in 1..5 -> CustomWordInvalidReason.DIFFICULTY_RANGE
+    else -> CustomWordInvalidReason.WORD_INVALID
 }
 
 private fun CustomWordDraft.normalizedOrNull(): CustomWordDraft? {

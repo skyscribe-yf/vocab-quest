@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vocablearn.R
 import com.vocablearn.data.csv.CsvImporter
 import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.repository.CustomWordDraft
@@ -11,6 +12,7 @@ import com.vocablearn.data.repository.CustomWordWriteOutcome
 import com.vocablearn.data.repository.CustomWordsSaveResult
 import com.vocablearn.data.repository.WordRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -49,6 +51,7 @@ data class ScanUiState(
 @HiltViewModel
 class ScanViewModel @Inject constructor(
     private val wordRepo: WordRepository,
+    @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ScanUiState())
@@ -152,7 +155,9 @@ class ScanViewModel @Inject constructor(
         val current = _state.value
         if (current.drafts.isEmpty()) return
         if (current.drafts.any { it.definition.isBlank() }) {
-            _state.value = current.copy(error = "Add a definition for every word")
+            _state.value = current.copy(
+                error = appContext.getString(R.string.err_add_definition_every),
+            )
             return
         }
         writeJob?.cancel()
@@ -162,7 +167,9 @@ class ScanViewModel @Inject constructor(
                 userId = userId,
                 drafts = current.drafts,
                 existingDeckId = current.selectedDeckId,
-                newDeckName = current.newDeckName,
+                newDeckName = current.newDeckName.ifBlank {
+                    appContext.getString(R.string.default_scan_deck)
+                },
                 source = "scan",
             )
             if (activeUserId != null && activeUserId != userId) return@launch
@@ -174,7 +181,10 @@ class ScanViewModel @Inject constructor(
                 selectedWords = emptySet(),
                 drafts = emptyList(),
                 selectedDeckId = result.deckId,
-                resultMessage = result.summary("Saved"),
+                resultMessage = result.summary(
+                    appContext,
+                    verbRes = R.string.save_summary,
+                ),
                 csvResultMessage = null,
             )
         }
@@ -193,13 +203,16 @@ class ScanViewModel @Inject constructor(
         writeJob?.cancel()
         writeJob = viewModelScope.launch(Dispatchers.IO) {
             try {
-                val deckName = "Imported ${SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())}"
+                val deckName = appContext.getString(
+                    R.string.imported_deck_name,
+                    SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date()),
+                )
                 val result = context.contentResolver.openInputStream(uri)
                     ?.bufferedReader()
                     ?.use { reader ->
                         CsvImporter.parse(reader, deckId = 0L, source = "csv")
                     }
-                    ?: throw IllegalStateException("Cannot open file")
+                    ?: throw IllegalStateException(appContext.getString(R.string.err_cannot_open_file))
                 if (result.words.isNotEmpty()) {
                     val saved = wordRepo.saveCustomWords(
                         userId = userId,
@@ -219,36 +232,60 @@ class ScanViewModel @Inject constructor(
                         source = "csv",
                     )
                     if (activeUserId != null && activeUserId != userId) return@launch
+                    val base = saved.summary(appContext, verbRes = R.string.import_summary)
+                    val into = appContext.getString(R.string.import_into_deck, deckName)
+                    val skipped = if (result.skipped > 0) {
+                        " " + appContext.getString(R.string.csv_rows_skipped, result.skipped)
+                    } else {
+                        ""
+                    }
                     _state.value = _state.value.copy(
-                        csvResultMessage = saved.summary("Imported") +
-                            " into \"$deckName\"" +
-                            if (result.skipped > 0) " (${result.skipped} CSV rows skipped)" else "",
+                        csvResultMessage = "$base $into$skipped",
                         error = null,
                     )
                 } else {
                     _state.value = _state.value.copy(
                         csvResultMessage = null,
-                        error = result.errors.joinToString("; ").ifEmpty { "No words found in file" },
+                        error = result.errors.map { appContext.localizeCsvError(it) }
+                            .joinToString("; ")
+                            .ifEmpty { appContext.getString(R.string.err_no_words_in_file) },
                     )
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.value = _state.value.copy(error = "Import failed: ${e.message}")
+                _state.value = _state.value.copy(
+                    error = appContext.getString(R.string.err_import_failed, e.message.orEmpty()),
+                )
             }
         }
     }
 }
 
-private fun CustomWordsSaveResult.summary(verb: String): String {
+private fun Context.localizeCsvError(raw: String): String = when {
+    raw == "Empty file" -> getString(R.string.csv_err_empty_file)
+    raw.startsWith("Missing required column: ") -> getString(
+        R.string.csv_err_missing_column,
+        raw.removePrefix("Missing required column: "),
+    )
+    else -> raw
+}
+
+private fun CustomWordsSaveResult.summary(context: Context, verbRes: Int): String {
     val created = outcomes.count { it is CustomWordWriteOutcome.Created }
     val reused = outcomes.count { it is CustomWordWriteOutcome.Reused }
     val invalid = outcomes.count {
         it is CustomWordWriteOutcome.Invalid || it is CustomWordWriteOutcome.Forbidden
     }
     return buildString {
-        append("$verb $created word${if (created == 1) "" else "s"}")
-        if (reused > 0) append(" · $reused already available")
-        if (invalid > 0) append(" · $invalid skipped")
+        append(context.getString(verbRes, created))
+        if (reused > 0) {
+            append(" ")
+            append(context.getString(R.string.save_summary_reused, reused))
+        }
+        if (invalid > 0) {
+            append(" ")
+            append(context.getString(R.string.save_summary_skipped, invalid))
+        }
     }
 }

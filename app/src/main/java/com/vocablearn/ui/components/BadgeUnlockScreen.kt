@@ -25,11 +25,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vocablearn.R
 import com.vocablearn.domain.Badge
+import com.vocablearn.ui.i18n.descriptionText
+import com.vocablearn.ui.i18n.labelText
 import kotlinx.coroutines.delay
 
 /** Full-screen overlay shown when a badge is unlocked. Auto-dismisses after 3s or on tap. */
@@ -69,15 +73,34 @@ fun BadgeUnlockScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("🏆", fontSize = 64.sp)
                     Spacer(Modifier.height(16.dp))
-                    Text("Badge Unlocked!", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    Text(
+                        stringResource(R.string.badge_unlocked_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                    )
                     Spacer(Modifier.height(8.dp))
                     Text(badge.emoji, fontSize = 48.sp)
                     Spacer(Modifier.height(4.dp))
-                    Text(badge.label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    Text(
+                        badge.labelText(),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                    )
                     Spacer(Modifier.height(4.dp))
-                    Text(badge.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                    Text(
+                        badge.descriptionText(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
                     Spacer(Modifier.height(16.dp))
-                    Text("Tap to continue", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        stringResource(R.string.tap_to_continue),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }

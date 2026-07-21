@@ -71,7 +71,7 @@ class ProfileViewModelTest {
             coEvery { reviewRepo.todayReviews(any()) } returns 0
             coEvery { reviewRepo.todayCorrect(any()) } returns 0
 
-            val viewModel = ProfileViewModel(userRepo, reviewRepo, rewardRepo, settings, scheduler)
+            val viewModel = ProfileViewModel(userRepo, reviewRepo, rewardRepo, settings, scheduler, mockk(relaxed = true))
 
             viewModel.load(FIRST_USER)
             runCurrent()

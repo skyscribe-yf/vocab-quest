@@ -20,11 +20,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocablearn.R
 import com.vocablearn.ui.theme.RewardPalette
 
 @Composable
@@ -55,12 +57,12 @@ fun BackupScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                "Backup & Restore",
+                stringResource(R.string.backup_title),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                "Export your vocabulary data to a file, or restore from a previous backup.",
+                stringResource(R.string.backup_blurb),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -71,10 +73,11 @@ fun BackupScreen(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = RewardPalette.sky),
             ) {
-                Text("Export backup", color = androidx.compose.ui.graphics.Color.White)
+                Text(stringResource(R.string.export_backup), color = androidx.compose.ui.graphics.Color.White)
             }
 
             if (state.lastExportFile != null) {
+                val shareChooserTitle = stringResource(R.string.share_backup_chooser)
                 Button(
                     onClick = {
                         val uri = FileProvider.getUriForFile(
@@ -87,12 +90,12 @@ fun BackupScreen(
                             putExtra(Intent.EXTRA_STREAM, uri)
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
-                        context.startActivity(Intent.createChooser(shareIntent, "Share backup file"))
+                        context.startActivity(Intent.createChooser(shareIntent, shareChooserTitle))
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = RewardPalette.grass),
                 ) {
-                    Text("Share file", color = androidx.compose.ui.graphics.Color.White)
+                    Text(stringResource(R.string.share_file), color = androidx.compose.ui.graphics.Color.White)
                 }
             }
 
@@ -104,7 +107,7 @@ fun BackupScreen(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = RewardPalette.grape),
             ) {
-                Text("Restore from file", color = androidx.compose.ui.graphics.Color.White)
+                Text(stringResource(R.string.restore_from_file), color = androidx.compose.ui.graphics.Color.White)
             }
 
             if (state.message.isNotEmpty()) {
@@ -120,7 +123,7 @@ fun BackupScreen(
             }
 
             Text(
-                "⚠️ Restore replaces all current data.",
+                stringResource(R.string.restore_warning),
                 style = MaterialTheme.typography.labelMedium,
                 color = RewardPalette.coral,
             )

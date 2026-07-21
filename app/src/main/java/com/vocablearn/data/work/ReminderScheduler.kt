@@ -23,10 +23,10 @@ class ReminderScheduler @Inject constructor(
             mgr.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ID,
-                    "Daily reminders",
+                    context.getString(com.vocablearn.R.string.notif_channel_name),
                     NotificationManager.IMPORTANCE_DEFAULT,
                 ).apply {
-                    description = "A nudge to hit your daily practice goal."
+                    description = context.getString(com.vocablearn.R.string.notif_channel_desc)
                 },
             )
         }

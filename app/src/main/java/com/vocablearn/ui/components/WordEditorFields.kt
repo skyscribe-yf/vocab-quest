@@ -9,10 +9,12 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
+import com.vocablearn.R
 import com.vocablearn.data.repository.CustomWordDraft
 
 @Composable
@@ -29,7 +31,7 @@ fun WordEditorFields(
         OutlinedTextField(
             value = draft.text,
             onValueChange = { onDraftChange(draft.copy(text = it)) },
-            label = { Text("Word *") },
+            label = { Text(stringResource(R.string.word_editor_word)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
@@ -40,10 +42,10 @@ fun WordEditorFields(
         OutlinedTextField(
             value = draft.definition,
             onValueChange = { onDraftChange(draft.copy(definition = it)) },
-            label = { Text("Definition *") },
+            label = { Text(stringResource(R.string.word_editor_definition)) },
             isError = showDefinitionError && draft.definition.isBlank(),
             supportingText = if (showDefinitionError && draft.definition.isBlank()) {
-                { Text("Add a meaning before saving") }
+                { Text(stringResource(R.string.word_editor_definition_error)) }
             } else {
                 null
             },
@@ -54,21 +56,21 @@ fun WordEditorFields(
         OutlinedTextField(
             value = draft.phonetic,
             onValueChange = { onDraftChange(draft.copy(phonetic = it)) },
-            label = { Text("Pronunciation (optional)") },
+            label = { Text(stringResource(R.string.word_editor_pronunciation)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
             value = draft.partOfSpeech,
             onValueChange = { onDraftChange(draft.copy(partOfSpeech = it)) },
-            label = { Text("Part of speech (optional)") },
+            label = { Text(stringResource(R.string.word_editor_pos)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
             value = draft.example,
             onValueChange = { onDraftChange(draft.copy(example = it)) },
-            label = { Text("Example sentence (optional)") },
+            label = { Text(stringResource(R.string.word_editor_example)) },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             minLines = 2,
             modifier = Modifier.fillMaxWidth(),
@@ -76,14 +78,14 @@ fun WordEditorFields(
         OutlinedTextField(
             value = draft.exampleTranslation,
             onValueChange = { onDraftChange(draft.copy(exampleTranslation = it)) },
-            label = { Text("Example translation (optional)") },
+            label = { Text(stringResource(R.string.word_editor_example_tr)) },
             minLines = 2,
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
             value = draft.tags,
             onValueChange = { onDraftChange(draft.copy(tags = it)) },
-            label = { Text("Tags, separated by commas (optional)") },
+            label = { Text(stringResource(R.string.word_editor_tags)) },
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 keyboardType = KeyboardType.Text,
@@ -92,7 +94,7 @@ fun WordEditorFields(
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
-            text = "Difficulty: ${draft.difficulty}",
+            text = stringResource(R.string.word_editor_difficulty, draft.difficulty),
             style = MaterialTheme.typography.labelLarge,
         )
         Slider(

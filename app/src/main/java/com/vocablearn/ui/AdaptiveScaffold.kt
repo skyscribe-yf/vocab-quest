@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.vocablearn.ui.i18n.labelText
 import com.vocablearn.ui.navigation.TopDestination
 
 /**
@@ -43,11 +44,12 @@ fun AdaptiveScaffold(
             Row(Modifier.fillMaxSize().padding(padding)) {
                 NavigationRail {
                     dests.forEach { dest ->
+                        val label = dest.labelText()
                         NavigationRailItem(
                             selected = currentRoute == dest.route,
                             onClick = { onNavigate(dest) },
-                            icon = { Icon(dest.icon, contentDescription = dest.label) },
-                            label = { Text(dest.label) },
+                            icon = { Icon(dest.icon, contentDescription = label) },
+                            label = { Text(label) },
                         )
                     }
                 }
@@ -60,11 +62,12 @@ fun AdaptiveScaffold(
             bottomBar = {
                 NavigationBar {
                     dests.forEach { dest ->
+                        val label = dest.labelText()
                         NavigationBarItem(
                             selected = currentRoute == dest.route,
                             onClick = { onNavigate(dest) },
-                            icon = { Icon(dest.icon, contentDescription = dest.label) },
-                            label = { Text(dest.label) },
+                            icon = { Icon(dest.icon, contentDescription = label) },
+                            label = { Text(label) },
                         )
                     }
                 }

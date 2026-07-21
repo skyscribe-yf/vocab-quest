@@ -12,6 +12,7 @@ import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.ChestLoot
+import com.vocablearn.testutil.fakeAppContext
 import com.vocablearn.ui.learn.LearnViewModel
 import com.vocablearn.ui.review.ReviewViewModel
 import io.mockk.coEvery
@@ -276,6 +277,7 @@ class RewardLoopSessionTest {
                 wordRepo = wordRepository,
                 settings = settings,
                 rewardRepo = rewardRepository,
+                appContext = fakeAppContext(),
             ),
         )
     }
@@ -310,6 +312,7 @@ class RewardLoopSessionTest {
                 wordRepo = wordRepository,
                 settings = settings,
                 rewardRepo = rewardRepository,
+                appContext = fakeAppContext(),
             ),
         )
     }

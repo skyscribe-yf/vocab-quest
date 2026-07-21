@@ -1,10 +1,13 @@
 package com.vocablearn.ui.familyprogress
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vocablearn.R
 import com.vocablearn.data.repository.FamilyProgressRepository
 import com.vocablearn.data.repository.FamilyProgressSnapshot
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +24,7 @@ data class FamilyProgressUiState(
 @HiltViewModel
 class FamilyProgressViewModel @Inject constructor(
     private val familyProgressRepository: FamilyProgressRepository,
+    @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(FamilyProgressUiState())
@@ -44,7 +48,7 @@ class FamilyProgressViewModel @Inject constructor(
                 _state.update {
                     it.copy(
                         loading = false,
-                        error = "Couldn't load family progress.",
+                        error = appContext.getString(R.string.err_family_load),
                     )
                 }
             }

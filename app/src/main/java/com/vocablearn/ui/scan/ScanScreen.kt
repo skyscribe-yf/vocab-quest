@@ -53,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -68,6 +69,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import com.vocablearn.R
 import com.vocablearn.ui.components.WordEditorFields
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -120,7 +122,7 @@ fun ScanScreen(
             when (state.phase) {
                 ScanPhase.CAPTURE -> {
                     Text(
-                        "Scan Words",
+                        stringResource(R.string.scan_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() },
@@ -153,14 +155,14 @@ fun ScanScreen(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 Spacer(Modifier.height(8.dp))
-                                Text("Camera permission needed")
+                                Text(stringResource(R.string.scan_camera_permission))
                                 Spacer(Modifier.height(8.dp))
                                 OutlinedButton(
                                     onClick = {
                                         permissionLauncher.launch(Manifest.permission.CAMERA)
                                     },
                                 ) {
-                                    Text("Grant permission")
+                                    Text(stringResource(R.string.scan_grant_permission))
                                 }
                             }
                         }
@@ -169,7 +171,7 @@ fun ScanScreen(
                     if (state.detectedWords.isNotEmpty()) {
                         Spacer(Modifier.height(16.dp))
                         Text(
-                            "Choose words to keep",
+                            stringResource(R.string.scan_choose_words),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.semantics { heading() },
@@ -194,15 +196,24 @@ fun ScanScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
-                                "Review ${state.selectedWords.size} selected " +
-                                    "word${if (state.selectedWords.size == 1) "" else "s"}",
+                                if (state.selectedWords.size == 1) {
+                                    stringResource(
+                                        R.string.scan_review_selected_one,
+                                        state.selectedWords.size,
+                                    )
+                                } else {
+                                    stringResource(
+                                        R.string.scan_review_selected_other,
+                                        state.selectedWords.size,
+                                    )
+                                },
                             )
                         }
                     }
 
                     Spacer(Modifier.height(24.dp))
                     Text(
-                        "Import CSV",
+                        stringResource(R.string.scan_import_csv),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() },
@@ -220,11 +231,11 @@ fun ScanScreen(
                         ),
                     ) {
                         Icon(Icons.AutoMirrored.Filled.InsertDriveFile, contentDescription = null)
-                        Text("  Pick CSV file", fontWeight = FontWeight.Bold)
+                        Text("  " + stringResource(R.string.scan_pick_csv), fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "CSV needs word and definition columns. Imported cards stay private to this learner.",
+                        stringResource(R.string.scan_csv_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -245,7 +256,7 @@ fun ScanScreen(
                     }
                     Spacer(Modifier.height(24.dp))
                     OutlinedButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
-                        Text("Done")
+                        Text(stringResource(R.string.done))
                     }
                 }
 
@@ -253,13 +264,13 @@ fun ScanScreen(
                 ScanPhase.SAVING,
                 -> {
                     Text(
-                        "Finish your cards",
+                        stringResource(R.string.scan_finish_cards),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        "Add a meaning for every word, then choose where to keep them.",
+                        stringResource(R.string.scan_finish_blurb),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -280,7 +291,7 @@ fun ScanScreen(
                     }
 
                     Text(
-                        "Choose a deck",
+                        stringResource(R.string.scan_choose_deck),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() },
@@ -304,8 +315,8 @@ fun ScanScreen(
                     OutlinedTextField(
                         value = state.newDeckName,
                         onValueChange = viewModel::updateNewDeckName,
-                        label = { Text("New deck name (optional)") },
-                        supportingText = { Text("Leave blank to use My Scans") },
+                        label = { Text(stringResource(R.string.scan_new_deck_label)) },
+                        supportingText = { Text(stringResource(R.string.scan_new_deck_support)) },
                         singleLine = true,
                         enabled = !state.loading,
                         modifier = Modifier.fillMaxWidth(),
@@ -324,7 +335,7 @@ fun ScanScreen(
                             enabled = !state.loading,
                             modifier = Modifier.weight(1f),
                         ) {
-                            Text("Back")
+                            Text(stringResource(R.string.back))
                         }
                         Button(
                             onClick = { viewModel.saveDrafts(userId) },
@@ -334,7 +345,7 @@ fun ScanScreen(
                             if (state.loading) {
                                 CircularProgressIndicator()
                             } else {
-                                Text("Save cards")
+                                Text(stringResource(R.string.save_cards))
                             }
                         }
                     }
@@ -342,7 +353,7 @@ fun ScanScreen(
 
                 ScanPhase.RESULT -> {
                     Text(
-                        "Cards ready",
+                        stringResource(R.string.cards_ready),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() },
@@ -367,11 +378,11 @@ fun ScanScreen(
                         onClick = viewModel::resetAfterResult,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Scan more")
+                        Text(stringResource(R.string.scan_more))
                     }
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
-                        Text("Done")
+                        Text(stringResource(R.string.done))
                     }
                 }
             }

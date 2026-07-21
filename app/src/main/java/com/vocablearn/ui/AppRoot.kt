@@ -5,14 +5,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
+import com.vocablearn.MainActivity
 import com.vocablearn.ui.navigation.Route
-import com.vocablearn.ui.navigation.TopDestination
 
 /**
  * The single composition root. If no learner is signed in, shows the login/user-picker screen;
@@ -21,6 +21,8 @@ import com.vocablearn.ui.navigation.TopDestination
 @Composable
 fun AppRoot(
     windowSizeClass: WindowSizeClass,
+    pendingOpenDestination: String? = null,
+    onPendingOpenConsumed: () -> Unit = {},
     rootViewModel: RootViewModel = hiltViewModel(),
 ) {
     val currentUserId by rootViewModel.currentUserId.collectAsStateWithLifecycle(null)
@@ -29,17 +31,30 @@ fun AppRoot(
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         when (currentUserId) {
             null -> com.vocablearn.ui.login.LoginScreen()
-            else -> AdaptiveScaffold(
-                windowSizeClass = windowSizeClass,
-                navController = navController,
-                onNavigate = { dest -> rootViewModel.navigateTop(navController, dest) },
-            ) { padding ->
-                NavGraph(
+            else -> {
+                // Consume deep-link only while the signed-in NavHost is composed.
+                LaunchedEffect(pendingOpenDestination) {
+                    if (pendingOpenDestination == MainActivity.DEST_REVIEW) {
+                        navController.navigate(Route.Review.path) {
+                            launchSingleTop = true
+                        }
+                    }
+                    if (pendingOpenDestination != null) {
+                        onPendingOpenConsumed()
+                    }
+                }
+                AdaptiveScaffold(
+                    windowSizeClass = windowSizeClass,
                     navController = navController,
-                    userId = currentUserId!!,
-                    contentPadding = padding,
-                    onSignOut = { rootViewModel.signOut() },
-                )
+                    onNavigate = { dest -> rootViewModel.navigateTop(navController, dest) },
+                ) { padding ->
+                    NavGraph(
+                        navController = navController,
+                        userId = currentUserId!!,
+                        contentPadding = padding,
+                        onSignOut = { rootViewModel.signOut() },
+                    )
+                }
             }
         }
     }

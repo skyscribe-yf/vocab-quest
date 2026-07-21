@@ -1,5 +1,6 @@
 package com.vocablearn.ui.profile
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vocablearn.data.SettingsManager
@@ -12,7 +13,9 @@ import com.vocablearn.data.work.ReminderScheduler
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.reward.FlairFrame
 import com.vocablearn.domain.reward.FlairTitle
+import com.vocablearn.ui.i18n.flairTitleLabel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,6 +48,7 @@ class ProfileViewModel @Inject constructor(
     private val rewardRepo: RewardRepository,
     private val settings: SettingsManager,
     private val scheduler: ReminderScheduler,
+    @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileUiState(loading = true))
@@ -117,7 +121,7 @@ class ProfileViewModel @Inject constructor(
                         FlairFrame.entries.find { it.key == key }?.emoji
                     }
                     val titleLabel = equipped?.titleKey?.let { key ->
-                        FlairTitle.entries.find { it.key == key }?.label
+                        FlairTitle.entries.find { it.key == key }?.let { appContext.flairTitleLabel(it) }
                     }
                     _state.value = _state.value.copy(
                         equippedFrameEmoji = frameEmoji,

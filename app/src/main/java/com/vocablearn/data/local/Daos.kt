@@ -169,12 +169,14 @@ interface WordDao {
     /** A deterministic "word of the day" so every device picks the same one on a given day. */
     @Query("SELECT * FROM words ORDER BY ((id * 2654435761) % :prime) LIMIT 1")
     suspend fun wordOfTheDay(prime: Long): WordEntity?
+
     @Query(
         """SELECT * FROM words
            WHERE ownerUserId IS NULL OR ownerUserId = :userId
-           ORDER BY ((id * 2654435761) % :prime) LIMIT 1"""
+           ORDER BY id ASC
+           LIMIT 1 OFFSET :offset""",
     )
-    suspend fun wordOfTheDayVisible(userId: Long, prime: Long): WordEntity?
+    suspend fun visibleWordAtOffset(userId: Long, offset: Int): WordEntity?
 }
 
 @Dao

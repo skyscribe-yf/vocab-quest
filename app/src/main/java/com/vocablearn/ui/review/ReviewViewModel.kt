@@ -1,7 +1,9 @@
 package com.vocablearn.ui.review
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vocablearn.R
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.WordWithProgress
 import com.vocablearn.data.repository.ReviewRepository
@@ -20,7 +22,10 @@ import com.vocablearn.domain.practice.PracticeQuestionFactory
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.ChestLoot
 import com.vocablearn.domain.reward.RewardEconomy
+import com.vocablearn.ui.i18n.badgeLabel
+import com.vocablearn.ui.i18n.questTitle
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -33,9 +38,6 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 enum class ReviewPhase { QUESTION, GRADED, DONE }
-
-private const val FINISH_FAILURE_MESSAGE =
-    "Session ended, but bonus saving failed. Please go back home."
 
 private data class ReviewSession(
     val userId: Long,
@@ -80,6 +82,7 @@ class ReviewViewModel @Inject constructor(
     private val wordRepo: WordRepository,
     private val settings: SettingsManager,
     private val rewardRepo: RewardRepository,
+    @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ReviewUiState())
@@ -117,7 +120,11 @@ class ReviewViewModel @Inject constructor(
             if (!isCurrent(session)) return@launch
             queue.addAll(loaded)
             if (queue.isEmpty()) {
-                _state.value = ReviewUiState(loading = false, phase = ReviewPhase.DONE, finishedMessage = "Nothing due right now — you're all caught up! 🎉")
+                _state.value = ReviewUiState(
+                    loading = false,
+                    phase = ReviewPhase.DONE,
+                    finishedMessage = appContext.getString(R.string.review_empty),
+                )
                 return@launch
             }
             val xpBoostCount = rewardRepo.boostCount(userId, BoostType.XP_BOOST)
@@ -235,15 +242,40 @@ class ReviewViewModel @Inject constructor(
                 // finishSession(completionKey = key) always grants the session-bonus stars.
                 val finalStars = _state.value.sessionStars + RewardEconomy.starsForSessionBonus()
                 val msg = buildString {
-                    append("Review done! ⭐ ${_state.value.xpThisSession + result.bonusXp} XP earned.")
-                    append("\n⭐ $finalStars Stars earned")
-                    result.unlockedBadge?.let { append("\n🏆 Badge unlocked: ${it.label}!") }
-                    if (result.dailyGoalMet) append("\n🎯 Daily goal complete! +${Xp.DAILY_GOAL_BONUS} XP")
+                    append(
+                        appContext.getString(
+                            R.string.review_done,
+                            _state.value.xpThisSession + result.bonusXp,
+                        ),
+                    )
+                    append('\n')
+                    append(appContext.getString(R.string.session_stars_earned, finalStars))
+                    result.unlockedBadge?.let { badge ->
+                        append('\n')
+                        append(
+                            appContext.getString(
+                                R.string.session_badge_unlocked,
+                                appContext.badgeLabel(badge),
+                            ),
+                        )
+                    }
+                    if (result.dailyGoalMet) {
+                        append('\n')
+                        append(appContext.getString(R.string.session_daily_goal, Xp.DAILY_GOAL_BONUS))
+                    }
                     result.completedQuests.forEach { quest ->
-                        append("\n⚔️ Quest done: ${quest.title}! +${quest.xpReward} XP")
+                        append('\n')
+                        append(
+                            appContext.getString(
+                                R.string.session_quest_done,
+                                appContext.questTitle(quest),
+                                quest.xpReward,
+                            ),
+                        )
                     }
                     if (result.questComboMet) {
-                        append("\n🏆 All quests complete! +${Xp.QUEST_COMBO} XP")
+                        append('\n')
+                        append(appContext.getString(R.string.session_all_quests, Xp.QUEST_COMBO))
                     }
                 }
                 _state.value = _state.value.copy(
@@ -267,7 +299,7 @@ class ReviewViewModel @Inject constructor(
                 if (!isCurrent(session)) return@launch
                 _state.value = _state.value.copy(
                     phase = ReviewPhase.DONE,
-                    finishedMessage = FINISH_FAILURE_MESSAGE,
+                    finishedMessage = appContext.getString(R.string.session_bonus_save_failed),
                     finishing = false,
                 )
             }
@@ -287,7 +319,10 @@ class ReviewViewModel @Inject constructor(
             _state.value = if (consumed) {
                 _state.value.copy(xpBoostActive = true, xpBoostOfferPending = false, xpBoostConsuming = false)
             } else {
-                _state.value.copy(xpBoostConsuming = false, xpBoostError = "Couldn't apply your boost. Try again?")
+                _state.value.copy(
+                    xpBoostConsuming = false,
+                    xpBoostError = appContext.getString(R.string.boost_apply_failed),
+                )
             }
         }
     }
@@ -353,9 +388,13 @@ class ReviewViewModel @Inject constructor(
     }
 
     private fun hintFor(grade: ReviewGrade, card: WordWithProgress): String = when (grade) {
-        ReviewGrade.AGAIN -> "See it again in a moment"
-        ReviewGrade.HARD -> "Back in ~1 day"
-        ReviewGrade.GOOD -> if (card.intervalDays == 0) "Back tomorrow" else "Back in ~${card.intervalDays} days"
-        ReviewGrade.EASY -> "Spaced out — nice work!"
+        ReviewGrade.AGAIN -> appContext.getString(R.string.review_hint_again)
+        ReviewGrade.HARD -> appContext.getString(R.string.review_hint_hard)
+        ReviewGrade.GOOD -> if (card.intervalDays == 0) {
+            appContext.getString(R.string.review_hint_good_tomorrow)
+        } else {
+            appContext.getString(R.string.review_hint_good_days, card.intervalDays)
+        }
+        ReviewGrade.EASY -> appContext.getString(R.string.review_hint_easy)
     }
 }

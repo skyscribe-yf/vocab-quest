@@ -31,6 +31,7 @@ import com.vocablearn.R
 import com.vocablearn.domain.quest.DailyQuest
 import com.vocablearn.domain.quest.QuestProgress
 import com.vocablearn.domain.quest.QuestType
+import com.vocablearn.ui.i18n.titleText
 import com.vocablearn.ui.theme.RewardPalette
 import com.vocablearn.ui.theme.VocabQuestTheme
 
@@ -98,7 +99,7 @@ private fun QuestRow(progress: QuestProgress) {
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(
-                text = progress.quest.title,
+                text = progress.quest.titleText(),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,

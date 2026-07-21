@@ -1,12 +1,17 @@
 package com.vocablearn.ui.rewards
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vocablearn.R
 import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.FlairFrame
 import com.vocablearn.domain.reward.FlairTitle
+import com.vocablearn.ui.i18n.flairFrameLabel
+import com.vocablearn.ui.i18n.flairTitleLabel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +33,7 @@ data class RewardsUiState(
 @HiltViewModel
 class RewardsViewModel @Inject constructor(
     private val rewardRepo: RewardRepository,
+    @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(RewardsUiState())
@@ -79,21 +85,33 @@ class RewardsViewModel @Inject constructor(
     fun buyBoost(userId: Long, type: BoostType) = viewModelScope.launch {
         val bought = rewardRepo.buyBoostPack(userId, type)
         _state.value = _state.value.copy(
-            message = if (bought) "Boost pack added!" else "Not enough Stars for that boost yet.",
+            message = if (bought) {
+                appContext.getString(R.string.msg_boost_bought)
+            } else {
+                appContext.getString(R.string.msg_not_enough_boost)
+            },
         )
     }
 
     fun buyFrame(userId: Long, frame: FlairFrame) = viewModelScope.launch {
         val bought = rewardRepo.buyFlairFrame(userId, frame)
         _state.value = _state.value.copy(
-            message = if (bought) "${frame.label} unlocked!" else "Not enough Stars for that frame yet.",
+            message = if (bought) {
+                appContext.getString(R.string.msg_flair_unlocked, appContext.flairFrameLabel(frame))
+            } else {
+                appContext.getString(R.string.msg_not_enough_frame)
+            },
         )
     }
 
     fun buyTitle(userId: Long, title: FlairTitle) = viewModelScope.launch {
         val bought = rewardRepo.buyFlairTitle(userId, title)
         _state.value = _state.value.copy(
-            message = if (bought) "${title.label} unlocked!" else "Not enough Stars for that title yet.",
+            message = if (bought) {
+                appContext.getString(R.string.msg_flair_unlocked, appContext.flairTitleLabel(title))
+            } else {
+                appContext.getString(R.string.msg_not_enough_title)
+            },
         )
     }
 

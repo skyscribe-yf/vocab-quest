@@ -20,6 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vocablearn.domain.Badge
+import com.vocablearn.ui.i18n.descriptionText
+import com.vocablearn.ui.i18n.labelText
 import com.vocablearn.ui.theme.RewardPalette
 
 /** A single badge display card — used in Profile grid and unlock overlay. */
@@ -53,7 +55,7 @@ fun BadgeCard(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                if (unlocked) badge.label else badge.description,
+                if (unlocked) badge.labelText() else badge.descriptionText(),
                 style = MaterialTheme.typography.labelSmall,
                 textAlign = TextAlign.Center,
                 color = if (unlocked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,

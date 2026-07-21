@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocablearn.R
 import com.vocablearn.data.repository.DailyActivity
 import com.vocablearn.data.repository.LearnerWeeklyProgress
 import com.vocablearn.data.repository.UserRepository
@@ -80,6 +82,7 @@ fun FamilyProgressContent(
             }
         }
         state.error != null && state.snapshot == null -> {
+            val retryCd = stringResource(R.string.cd_retry_family)
             Column(
                 modifier = modifier
                     .fillMaxSize()
@@ -98,20 +101,21 @@ fun FamilyProgressContent(
                     onClick = onRetry,
                     modifier = Modifier
                         .heightIn(min = 48.dp)
-                        .semantics { contentDescription = "Retry loading family progress" },
+                        .semantics { contentDescription = retryCd },
                 ) {
-                    Text("Retry")
+                    Text(stringResource(R.string.retry))
                 }
                 OutlinedButton(
                     onClick = onBack,
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
-                    Text("Back")
+                    Text(stringResource(R.string.back))
                 }
             }
         }
         else -> {
             val learners = state.snapshot?.learners.orEmpty()
+            val backToProfileCd = stringResource(R.string.cd_back_to_profile)
             LazyColumn(
                 modifier = modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
@@ -130,13 +134,13 @@ fun FamilyProgressContent(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "Family progress",
+                            text = stringResource(R.string.family_progress),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.semantics { heading() },
                         )
                         Text(
-                            text = "Last 7 days of practice for every learner on this device.",
+                            text = stringResource(R.string.family_progress_blurb),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -144,9 +148,9 @@ fun FamilyProgressContent(
                             onClick = onBack,
                             modifier = Modifier
                                 .heightIn(min = 48.dp)
-                                .semantics { contentDescription = "Back to profile" },
+                                .semantics { contentDescription = backToProfileCd },
                         ) {
-                            Text("Back")
+                            Text(stringResource(R.string.back))
                         }
                     }
                 }
@@ -154,8 +158,8 @@ fun FamilyProgressContent(
                 if (learners.isEmpty()) {
                     item {
                         EmptyState(
-                            title = "Add a learner to see family progress",
-                            subtitle = "Create a profile, then practice to fill this week.",
+                            title = stringResource(R.string.family_empty_title),
+                            subtitle = stringResource(R.string.family_empty_subtitle),
                             modifier = Modifier
                                 .widthIn(max = 720.dp)
                                 .fillMaxWidth(),
@@ -181,9 +185,10 @@ private fun LearnerWeeklyCard(
     learner: LearnerWeeklyProgress,
     modifier: Modifier = Modifier,
 ) {
+    val cardDescription = learnerCardDescription(learner)
     Card(
         modifier = modifier.semantics {
-            contentDescription = learnerCardDescription(learner)
+            contentDescription = cardDescription
         },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
@@ -219,7 +224,7 @@ private fun LearnerWeeklyCard(
             }
 
             Text(
-                text = "This week",
+                text = stringResource(R.string.this_week),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.semantics { heading() },
@@ -229,19 +234,19 @@ private fun LearnerWeeklyCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 StatCard(
-                    label = "Reviews",
+                    label = stringResource(R.string.label_reviews),
                     value = learner.reviewCount.toString(),
                     accent = RewardPalette.coral,
                     modifier = Modifier.weight(1f),
                 )
                 StatCard(
-                    label = "Accuracy",
+                    label = stringResource(R.string.label_accuracy),
                     value = learner.accuracyPercent?.let { "$it%" } ?: "—",
                     accent = RewardPalette.sky,
                     modifier = Modifier.weight(1f),
                 )
                 StatCard(
-                    label = "New words",
+                    label = stringResource(R.string.label_new_words),
                     value = learner.newWords.toString(),
                     accent = RewardPalette.grape,
                     modifier = Modifier.weight(1f),
@@ -249,13 +254,17 @@ private fun LearnerWeeklyCard(
             }
             if (!learner.hasReviews) {
                 Text(
-                    text = "No reviews yet this week — a short practice session will light this up.",
+                    text = stringResource(R.string.no_reviews_this_week),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
                 Text(
-                    text = "${learner.activeDays} active day${if (learner.activeDays == 1) "" else "s"}",
+                    text = if (learner.activeDays == 1) {
+                        stringResource(R.string.family_active_days_one, learner.activeDays)
+                    } else {
+                        stringResource(R.string.family_active_days_other, learner.activeDays)
+                    },
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -264,7 +273,7 @@ private fun LearnerWeeklyCard(
             WeeklyActivityStrip(days = learner.days)
 
             Text(
-                text = "Right now",
+                text = stringResource(R.string.right_now),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.semantics { heading() },
@@ -274,19 +283,19 @@ private fun LearnerWeeklyCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 StatCard(
-                    label = "Learned",
+                    label = stringResource(R.string.stat_learned),
                     value = learner.learned.toString(),
                     accent = RewardPalette.sky,
                     modifier = Modifier.weight(1f),
                 )
                 StatCard(
-                    label = "Mastered",
+                    label = stringResource(R.string.stat_mastered),
                     value = learner.mastered.toString(),
                     accent = RewardPalette.grass,
                     modifier = Modifier.weight(1f),
                 )
                 StatCard(
-                    label = "Due now",
+                    label = stringResource(R.string.stat_due_now),
                     value = learner.dueNow.toString(),
                     accent = RewardPalette.coral,
                     modifier = Modifier.weight(1f),
@@ -306,11 +315,12 @@ private fun WeeklyActivityStrip(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         days.forEach { day ->
+            val activityDescription = dayActivityDescription(day)
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .semantics {
-                        contentDescription = dayActivityDescription(day)
+                        contentDescription = activityDescription
                     },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -346,16 +356,20 @@ private fun WeeklyActivityStrip(
     }
 }
 
+@Composable
 internal fun dayActivityDescription(day: DailyActivity): String {
     val accuracy = day.accuracyPercent
     return if (accuracy == null) {
-        "${day.dayLabel}: no reviews"
+        stringResource(R.string.a11y_day_no_reviews, day.dayLabel)
     } else {
-        "${day.dayLabel}: ${day.reviewCount} reviews, $accuracy percent correct"
+        stringResource(R.string.a11y_day_reviews, day.dayLabel, day.reviewCount, accuracy)
     }
 }
 
+@Composable
 internal fun learnerCardDescription(learner: LearnerWeeklyProgress): String {
-    val accuracy = learner.accuracyPercent?.let { "$it percent accuracy" } ?: "no reviews yet"
-    return "${learner.name}: ${learner.reviewCount} reviews this week, $accuracy"
+    val accuracy = learner.accuracyPercent?.let {
+        stringResource(R.string.a11y_percent_accuracy, it)
+    } ?: stringResource(R.string.a11y_no_reviews_yet)
+    return stringResource(R.string.a11y_learner_card, learner.name, learner.reviewCount, accuracy)
 }

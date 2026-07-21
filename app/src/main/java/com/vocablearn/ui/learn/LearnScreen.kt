@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,7 +47,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.vocablearn.domain.reward.ChestLoot
+import com.vocablearn.R
 import com.vocablearn.ui.components.ChestLootDialog
 import com.vocablearn.ui.components.ConfettiOverlay
 import com.vocablearn.ui.components.WordSpeaker
@@ -78,7 +79,7 @@ fun LearnScreen(
 
     Box(Modifier.fillMaxSize().padding(contentPadding).padding(20.dp)) {
         if (state.loading) {
-            Text("Loading your quest…", Modifier.align(Alignment.Center))
+            Text(stringResource(R.string.learn_loading), Modifier.align(Alignment.Center))
             return@Box
         }
         Column(
@@ -91,7 +92,10 @@ fun LearnScreen(
                     modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50)),
                     color = RewardPalette.gold,
                 )
-                Text("Word ${state.index + 1} of ${state.total}", style = MaterialTheme.typography.labelMedium)
+                Text(
+                    stringResource(R.string.learn_word_of, state.index + 1, state.total),
+                    style = MaterialTheme.typography.labelMedium,
+                )
             }
 
             when (state.phase) {
@@ -145,7 +149,7 @@ private fun IntroCard(text: String, phonetic: String, pos: String, definition: S
             }
             Spacer(Modifier.height(4.dp))
             Button(onClick = onStartQuiz, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = RewardPalette.grape)) {
-                Text("Got it — quiz me! 🎯", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.learn_quiz_me), color = Color.White, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -154,10 +158,18 @@ private fun IntroCard(text: String, phonetic: String, pos: String, definition: S
 @Composable
 private fun ResultView(state: LearnUiState, onNext: () -> Unit) {
     val (emoji, msg, color) = if (state.correct) {
-        val starsBit = if (state.lastStars > 0) " · +${state.lastStars} ⭐" else ""
-        Triple("🎉", "Correct! +${state.xpThisSession} XP this session$starsBit", RewardPalette.grass)
+        Triple(
+            "🎉",
+            stringResource(R.string.learn_correct, state.xpThisSession) +
+                if (state.lastStars > 0) {
+                    " " + stringResource(R.string.learn_correct_stars, state.lastStars)
+                } else {
+                    ""
+                },
+            RewardPalette.grass,
+        )
     } else {
-        Triple("💪", "Not yet — we'll see it again soon.", RewardPalette.coral)
+        Triple("💪", stringResource(R.string.learn_incorrect), RewardPalette.coral)
     }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         AnimatedVisibility(state.phase == LearnPhase.RESULT, enter = scaleIn() + fadeIn()) {
@@ -169,7 +181,7 @@ private fun ResultView(state: LearnUiState, onNext: () -> Unit) {
                     if (!state.correct && state.correctAnswer.isNotBlank()) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "Answer: ${state.correctAnswer}",
+                            text = stringResource(R.string.answer_prefix, state.correctAnswer),
                             style = MaterialTheme.typography.bodyLarge,
                             textAlign = TextAlign.Center,
                         )
@@ -180,7 +192,7 @@ private fun ResultView(state: LearnUiState, onNext: () -> Unit) {
                         enabled = !state.finishing,
                         colors = ButtonDefaults.buttonColors(containerColor = color),
                     ) {
-                        Text("Next →", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.next_arrow), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -199,8 +211,16 @@ private fun DoneView(state: LearnUiState, onDone: () -> Unit) {
     ) {
         Text("🏆", fontSize = 80.sp)
         Text(state.finishedMessage, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        if (state.sessionBonus > 0) Text("Bonus: +${state.sessionBonus} XP 🌟", style = MaterialTheme.typography.titleMedium, color = RewardPalette.gold)
+        if (state.sessionBonus > 0) {
+            Text(
+                stringResource(R.string.bonus_xp, state.sessionBonus),
+                style = MaterialTheme.typography.titleMedium,
+                color = RewardPalette.gold,
+            )
+        }
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onDone, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("Back home", color = Color.White, fontWeight = FontWeight.Bold) }
+        Button(onClick = onDone, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
+            Text(stringResource(R.string.back_home), color = Color.White, fontWeight = FontWeight.Bold)
+        }
     }
 }

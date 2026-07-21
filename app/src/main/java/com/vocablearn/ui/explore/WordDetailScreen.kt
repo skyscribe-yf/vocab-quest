@@ -1,6 +1,5 @@
 package com.vocablearn.ui.explore
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -42,6 +41,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocablearn.R
 import com.vocablearn.ui.components.WordEditorFields
 import com.vocablearn.ui.components.WordSpeaker
 
@@ -76,8 +77,8 @@ fun WordDetailScreen(
     if (showDeleteConfirmation) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirmation = false },
-            title = { Text("Delete this word?") },
-            text = { Text("Its learning progress will also be removed for this learner.") },
+            title = { Text(stringResource(R.string.delete_word_title)) },
+            text = { Text(stringResource(R.string.delete_word_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -85,12 +86,12 @@ fun WordDetailScreen(
                         viewModel.deleteWord(userId)
                     },
                 ) {
-                    Text("Delete word", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.delete_word_confirm), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirmation = false }) {
-                    Text("Keep word")
+                    Text(stringResource(R.string.keep_word))
                 }
             },
         )
@@ -102,16 +103,16 @@ fun WordDetailScreen(
             .padding(contentPadding),
     ) {
         TopAppBar(
-            title = { Text("Word detail") },
+            title = { Text(stringResource(R.string.word_detail_title)) },
             navigationIcon = {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                 }
             },
             actions = {
                 if (state.canEdit && !state.editing) {
                     IconButton(onClick = viewModel::beginEdit) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Edit custom word")
+                        Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.cd_edit_custom_word))
                     }
                 }
             },
@@ -120,9 +121,9 @@ fun WordDetailScreen(
         val word = state.word
         if (word == null) {
             if (state.loading) {
-                Text("Loading…", Modifier.padding(20.dp))
+                Text(stringResource(R.string.loading_ellipsis), Modifier.padding(20.dp))
             } else {
-                Text("Word not found", Modifier.padding(20.dp))
+                Text(stringResource(R.string.word_not_found), Modifier.padding(20.dp))
             }
             return@Column
         }
@@ -139,7 +140,7 @@ fun WordDetailScreen(
                 val draft = state.draft
                 if (draft != null) {
                     Text(
-                        "Edit your word",
+                        stringResource(R.string.edit_your_word),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() },
@@ -151,7 +152,7 @@ fun WordDetailScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
-                        "Deck",
+                        stringResource(R.string.deck),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() },
@@ -186,14 +187,20 @@ fun WordDetailScreen(
                             enabled = !state.saving,
                             modifier = Modifier.weight(1f),
                         ) {
-                            Text("Cancel")
+                            Text(stringResource(R.string.cancel))
                         }
                         Button(
                             onClick = { viewModel.saveEdit(userId) },
                             enabled = !state.saving,
                             modifier = Modifier.weight(1f),
                         ) {
-                            Text(if (state.saving) "Saving…" else "Save")
+                            Text(
+                                if (state.saving) {
+                                    stringResource(R.string.saving)
+                                } else {
+                                    stringResource(R.string.save)
+                                },
+                            )
                         }
                     }
                     OutlinedButton(
@@ -202,7 +209,10 @@ fun WordDetailScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(Icons.Filled.Delete, contentDescription = null)
-                        Text("  Delete this word", color = MaterialTheme.colorScheme.error)
+                        Text(
+                            "  " + stringResource(R.string.delete_this_word),
+                            color = MaterialTheme.colorScheme.error,
+                        )
                     }
                 }
                 return@Column
@@ -218,7 +228,7 @@ fun WordDetailScreen(
                 IconButton(onClick = { speaker.speak(word.text) }) {
                     Icon(
                         Icons.AutoMirrored.Filled.VolumeUp,
-                        contentDescription = "Play pronunciation",
+                        contentDescription = stringResource(R.string.play_pronunciation),
                     )
                 }
             }
@@ -226,14 +236,18 @@ fun WordDetailScreen(
             if (state.canEdit) {
                 AssistChip(
                     onClick = viewModel::beginEdit,
-                    label = { Text("Your custom word") },
+                    label = { Text(stringResource(R.string.your_custom_word)) },
                     leadingIcon = {
                         Icon(Icons.Filled.Edit, contentDescription = null)
                     },
                 )
             } else {
                 Text(
-                    if (word.builtInWord()) "Built-in word" else "Shared legacy word",
+                    if (word.builtInWord()) {
+                        stringResource(R.string.built_in_word)
+                    } else {
+                        stringResource(R.string.shared_legacy_word)
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -251,7 +265,11 @@ fun WordDetailScreen(
 
             if (word.example.isNotBlank()) {
                 Spacer(Modifier.height(4.dp))
-                Text("Example", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(R.string.example),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text("\"${word.example}\"", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (word.exampleTranslation.isNotBlank()) {
                     Text(word.exampleTranslation, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -268,7 +286,12 @@ fun WordDetailScreen(
             }
 
             Spacer(Modifier.height(4.dp))
-            Text("Difficulty: ${"★".repeat(word.difficulty.coerceIn(1, 5))}${"☆".repeat(5 - word.difficulty.coerceIn(1, 5))}", style = MaterialTheme.typography.bodyLarge)
+            val stars = "★".repeat(word.difficulty.coerceIn(1, 5)) +
+                "☆".repeat(5 - word.difficulty.coerceIn(1, 5))
+            Text(
+                stringResource(R.string.difficulty_stars, stars),
+                style = MaterialTheme.typography.bodyLarge,
+            )
             state.message?.let { message ->
                 Text(
                     message,

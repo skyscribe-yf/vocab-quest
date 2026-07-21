@@ -19,11 +19,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vocablearn.R
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.ChestLoot
+import com.vocablearn.ui.i18n.labelText
 import com.vocablearn.ui.theme.RewardPalette
 
 /** Home-screen banner offering today's unclaimed daily chest. */
@@ -43,16 +46,20 @@ fun DailyChestCard(
             Text("🎁", fontSize = 40.sp)
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text("Daily Chest", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    "Open today's chest for Stars and boosts!",
+                    stringResource(R.string.daily_chest_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    stringResource(R.string.daily_chest_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.width(8.dp))
             Button(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Open", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.open), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -70,27 +77,41 @@ fun ChestLootDialog(
         AlertDialog(
             onDismissRequest = onDismiss,
             confirmButton = {
-                Button(onClick = onDismiss) { Text("Nice! 🎉", fontWeight = FontWeight.Bold) }
+                Button(onClick = onDismiss) {
+                    Text(stringResource(R.string.chest_nice), fontWeight = FontWeight.Bold)
+                }
             },
             title = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     Text("🎁", fontSize = 56.sp)
-                    Text("Chest opened!", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.chest_opened), fontWeight = FontWeight.Bold)
                 }
             },
             text = {
                 Column {
                     if (loot.stars > 0) {
-                        Text("⭐ +${loot.stars} Stars", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(R.string.chest_stars, loot.stars),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
                     }
                     loot.boost?.let { boost ->
-                        Text("${chestBoostEmoji(boost)} +1 ${chestBoostLabel(boost)}", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "${chestBoostEmoji(boost)} ${stringResource(R.string.chest_boost_plus, boost.labelText())}",
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
                     }
                     loot.frameKey?.let {
-                        Text("🖼️ New frame unlocked!", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(R.string.chest_new_frame),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
                     }
                     loot.titleKey?.let {
-                        Text("🏷️ New title unlocked!", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(R.string.chest_new_title),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
                     }
                 }
             },
@@ -102,10 +123,4 @@ private fun chestBoostEmoji(type: BoostType): String = when (type) {
     BoostType.XP_BOOST -> "⚡"
     BoostType.HINT_TOKEN -> "💡"
     BoostType.STREAK_SHIELD -> "🛡️"
-}
-
-private fun chestBoostLabel(type: BoostType): String = when (type) {
-    BoostType.XP_BOOST -> "XP Boost"
-    BoostType.HINT_TOKEN -> "Hint Token"
-    BoostType.STREAK_SHIELD -> "Streak Shield"
 }

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.vocablearn.R
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.ui.theme.VocabQuestTheme
 import io.mockk.every
@@ -40,13 +41,15 @@ class ProfileScreenTest {
                     userId = USER_ID,
                     contentPadding = PaddingValues(),
                     onSignOut = {},
+                    onOpenRewards = {},
                     onFamilyProgress = { familyProgressCalls += 1 },
                     viewModel = viewModel,
                 )
             }
         }
 
-        composeRule.onNodeWithContentDescription("Open family progress").performClick()
+        val openFamily = composeRule.activity.getString(R.string.cd_open_family_progress)
+        composeRule.onNodeWithContentDescription(openFamily).performClick()
         composeRule.runOnIdle { assertEquals(1, familyProgressCalls) }
     }
 

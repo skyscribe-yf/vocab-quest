@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,11 +39,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.vocablearn.R
 import com.vocablearn.ui.components.ChestLootDialog
 import com.vocablearn.ui.components.ConfettiOverlay
 import com.vocablearn.ui.components.WordSpeaker
 import com.vocablearn.ui.components.practice.PracticeQuestionView
 import com.vocablearn.ui.components.practice.XpBoostOfferDialog
+import com.vocablearn.ui.i18n.labelText
 import com.vocablearn.ui.theme.RewardPalette
 
 @Composable
@@ -69,7 +72,7 @@ fun ReviewScreen(
 
     Box(Modifier.fillMaxSize().padding(contentPadding).padding(20.dp)) {
         if (state.loading) {
-            Text("Loading your review…", Modifier.align(Alignment.Center))
+            Text(stringResource(R.string.review_loading), Modifier.align(Alignment.Center))
             return@Box
         }
         Column(
@@ -82,7 +85,10 @@ fun ReviewScreen(
                     modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50)),
                     color = RewardPalette.gold,
                 )
-                Text("Card ${state.index + 1} of ${state.total}", style = MaterialTheme.typography.labelMedium)
+                Text(
+                    stringResource(R.string.review_card_of, state.index + 1, state.total),
+                    style = MaterialTheme.typography.labelMedium,
+                )
             }
 
             when (state.phase) {
@@ -100,15 +106,27 @@ fun ReviewScreen(
                 }
                 ReviewPhase.GRADED -> {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(state.lastGrade?.label ?: "", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text("+${state.lastXp} XP", style = MaterialTheme.typography.titleMedium, color = RewardPalette.gold)
+                        Text(
+                            state.lastGrade?.labelText() ?: "",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            stringResource(R.string.xp_plus, state.lastXp),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = RewardPalette.gold,
+                        )
                         if (state.lastStars > 0) {
-                            Text("+${state.lastStars} ⭐", style = MaterialTheme.typography.titleMedium, color = RewardPalette.gold)
+                            Text(
+                                stringResource(R.string.stars_plus, state.lastStars),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = RewardPalette.gold,
+                            )
                         }
                         Text(state.lastHint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (!state.lastCorrect && state.correctAnswer.isNotBlank()) {
                             Text(
-                                "Answer: ${state.correctAnswer}",
+                                stringResource(R.string.answer_prefix, state.correctAnswer),
                                 style = MaterialTheme.typography.bodyLarge,
                                 textAlign = TextAlign.Center,
                             )
@@ -119,7 +137,7 @@ fun ReviewScreen(
                             enabled = !state.finishing,
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         ) {
-                            Text("Next →", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.next_arrow), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -133,10 +151,20 @@ fun ReviewScreen(
                     ) {
                         Text("🏆", fontSize = 80.sp)
                         Text(state.finishedMessage, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                        if (state.sessionBonus > 0) Text("Bonus: +${state.sessionBonus} XP 🌟", style = MaterialTheme.typography.titleMedium, color = RewardPalette.gold)
+                        if (state.sessionBonus > 0) {
+                            Text(
+                                stringResource(R.string.bonus_xp, state.sessionBonus),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = RewardPalette.gold,
+                            )
+                        }
                         Spacer(Modifier.height(16.dp))
                         Button(onClick = onDone, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                            Text("Back home", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold)
+                            Text(
+                                stringResource(R.string.back_home),
+                                color = androidx.compose.ui.graphics.Color.White,
+                                fontWeight = FontWeight.Bold,
+                            )
                         }
                     }
                 }

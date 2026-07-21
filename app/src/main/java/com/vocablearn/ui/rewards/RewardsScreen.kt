@@ -31,16 +31,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocablearn.R
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.FlairFrame
 import com.vocablearn.domain.reward.FlairTitle
 import com.vocablearn.domain.reward.RewardEconomy
+import com.vocablearn.ui.i18n.labelText
 import com.vocablearn.ui.theme.RewardPalette
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,10 +60,13 @@ fun RewardsScreen(
 
     Column(modifier = modifier.fillMaxSize().padding(contentPadding)) {
         TopAppBar(
-            title = { Text("Rewards Shop") },
+            title = { Text(stringResource(R.string.rewards_shop)) },
             navigationIcon = {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.cd_back),
+                    )
                 }
             },
         )
@@ -81,7 +87,7 @@ fun RewardsScreen(
 
                 BalanceSection(state.balance)
 
-                Section("Boost packs") {
+                Section(stringResource(R.string.section_boost_packs)) {
                     BoostType.entries.forEach { type ->
                         BoostCard(
                             type = type,
@@ -92,7 +98,7 @@ fun RewardsScreen(
                     }
                 }
 
-                Section("Frames") {
+                Section(stringResource(R.string.section_frames)) {
                     FlairFrame.entries.forEach { frame ->
                         FrameCard(
                             frame = frame,
@@ -108,7 +114,7 @@ fun RewardsScreen(
                     }
                 }
 
-                Section("Titles") {
+                Section(stringResource(R.string.section_titles)) {
                     FlairTitle.entries.forEach { title ->
                         TitleCard(
                             title = title,
@@ -155,13 +161,13 @@ private fun BalanceSection(balance: Int) {
         ) {
             Text("⭐", style = MaterialTheme.typography.displayMedium)
             Text(
-                "$balance Stars",
+                stringResource(R.string.stars_balance, balance),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = RewardPalette.gold,
             )
             Text(
-                "Earn Stars by reviewing words",
+                stringResource(R.string.earn_stars_hint),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -181,7 +187,7 @@ private fun MessageBanner(message: String, onDismiss: () -> Unit) {
         ) {
             Text(message, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
             IconButton(onClick = onDismiss) {
-                Icon(Icons.Filled.Close, contentDescription = "Dismiss")
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cd_dismiss))
             }
         }
     }
@@ -190,30 +196,29 @@ private fun MessageBanner(message: String, onDismiss: () -> Unit) {
 @Composable
 private fun BoostCard(type: BoostType, owned: Int, balance: Int, onBuy: () -> Unit) {
     val price = RewardEconomy.boostPackPrice(type)
-    val (emoji, label) = boostDisplay(type)
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(emoji, style = MaterialTheme.typography.headlineMedium)
+            Text(boostEmoji(type), style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(type.labelText(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    "Doesn't change how words are scheduled.",
+                    stringResource(R.string.boost_schedule_note),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    "Owned: $owned",
+                    stringResource(R.string.owned_count, owned),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.width(8.dp))
             Button(onClick = onBuy, enabled = balance >= price) {
-                Text("⭐ $price")
+                Text(stringResource(R.string.price_stars, price))
             }
         }
     }
@@ -230,7 +235,7 @@ private fun FrameCard(
 ) {
     FlairCard(
         emoji = frame.emoji,
-        label = frame.label,
+        label = frame.labelText(),
         price = frame.priceStars,
         owned = owned,
         equipped = equipped,
@@ -251,7 +256,7 @@ private fun TitleCard(
 ) {
     FlairCard(
         emoji = "🏷️",
-        label = title.label,
+        label = title.labelText(),
         price = title.priceStars,
         owned = owned,
         equipped = equipped,
@@ -288,7 +293,7 @@ private fun FlairCard(
                 Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 if (equipped) {
                     Text(
-                        "Equipped",
+                        stringResource(R.string.equipped),
                         style = MaterialTheme.typography.labelMedium,
                         color = RewardPalette.grass,
                         fontWeight = FontWeight.Bold,
@@ -298,19 +303,25 @@ private fun FlairCard(
             Spacer(Modifier.width(8.dp))
             if (owned) {
                 OutlinedButton(onClick = onEquip) {
-                    Text(if (equipped) "Unequip" else "Equip")
+                    Text(
+                        if (equipped) {
+                            stringResource(R.string.unequip)
+                        } else {
+                            stringResource(R.string.equip)
+                        },
+                    )
                 }
             } else {
                 Button(onClick = onBuy, enabled = balance >= price) {
-                    Text("⭐ $price")
+                    Text(stringResource(R.string.price_stars, price))
                 }
             }
         }
     }
 }
 
-private fun boostDisplay(type: BoostType): Pair<String, String> = when (type) {
-    BoostType.XP_BOOST -> "⚡" to "XP Boost"
-    BoostType.HINT_TOKEN -> "💡" to "Hint Token"
-    BoostType.STREAK_SHIELD -> "🛡️" to "Streak Shield"
+private fun boostEmoji(type: BoostType): String = when (type) {
+    BoostType.XP_BOOST -> "⚡"
+    BoostType.HINT_TOKEN -> "💡"
+    BoostType.STREAK_SHIELD -> "🛡️"
 }

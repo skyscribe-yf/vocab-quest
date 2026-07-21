@@ -5,6 +5,7 @@ import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.FlairFrame
 import com.vocablearn.domain.reward.FlairTitle
+import com.vocablearn.testutil.fakeAppContext
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -90,7 +91,7 @@ class RewardsViewModelTest {
         harness.viewModel.buyFrame(USER_ID, FlairFrame.GOLD)
         advanceUntilIdle()
 
-        assertEquals("${FlairFrame.GOLD.label} unlocked!", harness.viewModel.state.value.message)
+        assertEquals("Gold Frame unlocked!", harness.viewModel.state.value.message)
     }
 
     @Test
@@ -135,7 +136,7 @@ class RewardsViewModelTest {
         every { repository.observeOwnedFlairKeys(any()) } returns MutableStateFlow(emptySet())
         every { repository.observeEquipped(FIRST_USER) } returns firstEquipped
         every { repository.observeEquipped(SECOND_USER) } returns secondEquipped
-        val viewModel = RewardsViewModel(repository)
+        val viewModel = RewardsViewModel(repository, fakeAppContext())
 
         viewModel.load(FIRST_USER)
         runCurrent()
@@ -190,7 +191,7 @@ class RewardsViewModelTest {
         every { repository.observeOwnedFlairKeys(USER_ID) } returns MutableStateFlow(ownedKeys)
         every { repository.observeEquipped(USER_ID) } returns MutableStateFlow(equipped)
 
-        return Harness(repository, RewardsViewModel(repository))
+        return Harness(repository, RewardsViewModel(repository, fakeAppContext()))
     }
 
     private data class Harness(val repository: RewardRepository, val viewModel: RewardsViewModel)

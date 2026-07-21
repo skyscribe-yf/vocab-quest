@@ -33,11 +33,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocablearn.R
 import com.vocablearn.ui.components.EmptyState
 import com.vocablearn.ui.theme.RewardPalette
 
@@ -66,7 +68,7 @@ fun ExploreScreen(
                 OutlinedTextField(
                     value = state.query,
                     onValueChange = viewModel::setQuery,
-                    label = { Text("Search words…") },
+                    label = { Text(stringResource(R.string.explore_search)) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(28.dp),
                     singleLine = true,
@@ -78,10 +80,18 @@ fun ExploreScreen(
         if (state.decksWithProgress.isNotEmpty()) {
             item {
                 Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
-                    Text("Decks", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        stringResource(R.string.explore_decks),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = state.selectedDeckId == null, onClick = { viewModel.selectDeck(null) }, label = { Text("All") })
+                        FilterChip(
+                            selected = state.selectedDeckId == null,
+                            onClick = { viewModel.selectDeck(null) },
+                            label = { Text(stringResource(R.string.explore_all)) },
+                        )
                     }
                     Spacer(Modifier.height(8.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -111,7 +121,11 @@ fun ExploreScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                 ) {
                     Column(Modifier.padding(20.dp)) {
-                        Text("🌟 Word of the day", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(
+                            stringResource(R.string.explore_wotd),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
                         Spacer(Modifier.height(8.dp))
                         Text(wotd.text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         if (wotd.phonetic.isNotBlank()) Text(wotd.phonetic, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -130,13 +144,17 @@ fun ExploreScreen(
                 shape = RoundedCornerShape(20.dp),
             ) {
                 Icon(Icons.Filled.CameraAlt, contentDescription = null, tint = Color.White)
-                Text("  Scan new words", color = Color.White, fontWeight = FontWeight.Bold)
+                Text("  " + stringResource(R.string.explore_scan), color = Color.White, fontWeight = FontWeight.Bold)
             }
         }
 
         if (state.searchResults.isEmpty() && !state.loading) {
             item {
-                EmptyState("No words found", "Try a different search or add new words", Modifier.widthIn(max = 720.dp))
+                EmptyState(
+                    stringResource(R.string.explore_empty_title),
+                    stringResource(R.string.explore_empty_subtitle),
+                    Modifier.widthIn(max = 720.dp),
+                )
             }
         } else {
             items(state.searchResults, key = { it.id }) { word ->
@@ -182,7 +200,11 @@ private fun DeckCard(
         Column(Modifier.padding(12.dp)) {
             Text(deck.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(4.dp))
-            Text("$wordCount words", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.deck_word_count, wordCount),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Spacer(Modifier.height(6.dp))
             LinearProgressIndicator(
                 progress = { progress.coerceIn(0f, 1f) },

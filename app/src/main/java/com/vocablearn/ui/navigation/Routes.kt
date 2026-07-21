@@ -33,12 +33,11 @@ sealed interface Route {
 
 enum class TopDestination(
     val route: String,
-    val label: String,
     val icon: ImageVector,
 ) {
-    HOME("home", "Home", Icons.Filled.Home),
-    REVIEW("review", "Review", Icons.Filled.Queue),
-    EXPLORE("explore", "Explore", Icons.Filled.Explore),
-    BACKUP("backup", "Backup", Icons.Filled.SettingsBackupRestore),
-    PROFILE("profile", "Me", Icons.Filled.Person),
+    HOME("home", Icons.Filled.Home),
+    REVIEW("review", Icons.Filled.Queue),
+    EXPLORE("explore", Icons.Filled.Explore),
+    BACKUP("backup", Icons.Filled.SettingsBackupRestore),
+    PROFILE("profile", Icons.Filled.Person),
 }

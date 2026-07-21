@@ -87,6 +87,12 @@ class BackupRepository @Inject constructor(
         val rewardChestClaims: List<RewardChestClaimEntity> = emptyList(),
     )
 
+    data class RestoreSummary(
+        val userCount: Int,
+        val wordCount: Int,
+        val progressCount: Int,
+    )
+
     suspend fun export(): String {
         val snapshot = backupDao.exportSnapshot()
         val snap = Snapshot(
@@ -111,8 +117,8 @@ class BackupRepository @Inject constructor(
         return json.encodeToString(Snapshot.serializer(), snap)
     }
 
-    /** Replace the current DB with the snapshot. Returns a short summary string. */
-    suspend fun restore(jsonText: String): String {
+    /** Replace the current DB with the snapshot. Returns counts for a localized summary. */
+    suspend fun restore(jsonText: String): RestoreSummary {
         val snap = normalizeSnapshotForRestore(json.decodeFromString(Snapshot.serializer(), jsonText))
         BackupSnapshotValidator.validate(snap)
         database.withTransaction {
@@ -151,7 +157,11 @@ class BackupRepository @Inject constructor(
             snap.rewardEquippedFlair.forEach { rewardDao.upsertEquippedFlair(it) }
             snap.rewardChestClaims.forEach { rewardDao.insertClaim(it) }
         }
-        return "Restored ${snap.users.size} users, ${snap.words.size} words, ${snap.progress.size} progress rows."
+        return RestoreSummary(
+            userCount = snap.users.size,
+            wordCount = snap.words.size,
+            progressCount = snap.progress.size,
+        )
     }
 
 }

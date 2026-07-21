@@ -33,16 +33,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.vocablearn.R
 import com.vocablearn.domain.practice.InputKind
 import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.practice.PracticeQuestion
 import com.vocablearn.ui.components.WordSpeaker
+import com.vocablearn.ui.i18n.instructionText
 import com.vocablearn.ui.theme.RewardPalette
 
 @Composable
@@ -61,6 +64,7 @@ fun PracticeQuestionView(
         question.audioWord?.let { speaker.speak(it) }
     }
 
+    val useHintCd = stringResource(R.string.cd_use_hint)
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -72,16 +76,16 @@ fun PracticeQuestionView(
                 enabled = enabled,
                 modifier = Modifier
                     .heightIn(min = 48.dp)
-                    .semantics { contentDescription = "Use a hint" },
+                    .semantics { contentDescription = useHintCd },
             ) {
                 Icon(Icons.Filled.Lightbulb, contentDescription = null, tint = RewardPalette.gold)
                 Spacer(Modifier.width(8.dp))
-                Text("Hint")
+                Text(stringResource(R.string.hint))
             }
         } else if (hint != null && question.inputKind == InputKind.TEXT) {
             val suffix = if (question.mode == PracticeMode.TYPED_RECALL) "…" else ""
             Text(
-                "💡 Hint: $hint$suffix",
+                stringResource(R.string.hint_revealed, "$hint$suffix"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -130,7 +134,7 @@ private fun PromptCard(question: PracticeQuestion, speaker: WordSpeaker) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = question.instruction,
+                text = question.mode.instructionText(),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
@@ -165,18 +169,19 @@ internal fun PronunciationButton(
     onPlayPronunciation: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val playPronunciation = stringResource(R.string.play_pronunciation)
     Button(
         onClick = onPlayPronunciation,
         modifier = modifier
             .heightIn(min = 48.dp)
-            .semantics { contentDescription = "Play pronunciation" },
+            .semantics { contentDescription = playPronunciation },
     ) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.VolumeUp,
             contentDescription = null,
         )
         Spacer(Modifier.width(8.dp))
-        Text("Play pronunciation")
+        Text(playPronunciation)
     }
 }
 
@@ -200,7 +205,7 @@ private fun TextAnswer(
             enabled = enabled,
             modifier = Modifier.weight(1f),
             singleLine = true,
-            label = { Text("Your answer") },
+            label = { Text(stringResource(R.string.your_answer)) },
             keyboardOptions = KeyboardOptions(
                 imeAction = ImeAction.Done,
                 autoCorrectEnabled = false,
@@ -222,7 +227,7 @@ private fun TextAnswer(
             enabled = enabled,
             modifier = Modifier.heightIn(min = 56.dp),
         ) {
-            Text("Check", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.check), fontWeight = FontWeight.Bold)
         }
     }
 }

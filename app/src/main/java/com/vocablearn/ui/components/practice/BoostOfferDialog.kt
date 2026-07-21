@@ -9,8 +9,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.vocablearn.R
 
 /** Shown once at the start of a Learn/Review session when the learner has an unused XP Boost. */
 @Composable
@@ -22,10 +24,10 @@ fun XpBoostOfferDialog(
 ) {
     AlertDialog(
         onDismissRequest = { if (!loading) onDecline() },
-        title = { Text("⚡ Use an XP Boost?") },
+        title = { Text(stringResource(R.string.boost_offer_title)) },
         text = {
             Column {
-                Text("Double your XP for this whole session!")
+                Text(stringResource(R.string.boost_offer_body))
                 if (errorMessage != null) {
                     Spacer(Modifier.height(8.dp))
                     Text(errorMessage, color = MaterialTheme.colorScheme.error)
@@ -33,10 +35,14 @@ fun XpBoostOfferDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onUse, enabled = !loading) { Text("Yes, boost me!", fontWeight = FontWeight.Bold) }
+            TextButton(onClick = onUse, enabled = !loading) {
+                Text(stringResource(R.string.boost_offer_yes), fontWeight = FontWeight.Bold)
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDecline, enabled = !loading) { Text("No thanks") }
+            TextButton(onClick = onDecline, enabled = !loading) {
+                Text(stringResource(R.string.boost_offer_no))
+            }
         },
     )
 }

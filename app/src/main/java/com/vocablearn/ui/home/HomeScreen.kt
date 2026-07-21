@@ -66,6 +66,8 @@ import com.vocablearn.ui.components.QuestCard
 import com.vocablearn.ui.components.StreakFlame
 import com.vocablearn.ui.components.StatCard
 import com.vocablearn.ui.components.XpBar
+import com.vocablearn.ui.i18n.detailText
+import com.vocablearn.ui.i18n.titleText
 import com.vocablearn.ui.theme.RewardPalette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -129,7 +131,11 @@ fun HomeScreen(
         item {
             Column(modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Hi ${user?.name ?: ""}!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        stringResource(R.string.home_hi, user?.name ?: ""),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
                     if (user != null) StreakFlame(user.streakDays)
                 }
                 Spacer(Modifier.height(12.dp))
@@ -166,9 +172,9 @@ fun HomeScreen(
 
         item {
             Row(Modifier.fillMaxWidth().widthIn(max = 720.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard("Due now", state.dueToday.toString(), RewardPalette.coral, Modifier.weight(1f))
-                StatCard("Learned", state.learned.toString(), RewardPalette.sky, Modifier.weight(1f))
-                StatCard("Mastered", state.mastered.toString(), RewardPalette.grass, Modifier.weight(1f))
+                StatCard(stringResource(R.string.stat_due_now), state.dueToday.toString(), RewardPalette.coral, Modifier.weight(1f))
+                StatCard(stringResource(R.string.stat_learned), state.learned.toString(), RewardPalette.sky, Modifier.weight(1f))
+                StatCard(stringResource(R.string.stat_mastered), state.mastered.toString(), RewardPalette.grass, Modifier.weight(1f))
             }
         }
 
@@ -180,13 +186,17 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("Today", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.home_today), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         DailyGoalRing(done = state.dailyDone, target = state.dailyGoal)
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text("${state.todayCorrect} / ${state.todayReviews} reviews correct today")
+                    Text(stringResource(R.string.home_reviews_correct, state.todayCorrect, state.todayReviews))
                     Spacer(Modifier.height(8.dp))
-                    Text("Upcoming reviews (forgetting curve forecast)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        stringResource(R.string.home_forecast_title),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Spacer(Modifier.height(8.dp))
                     ForecastBars(forecast = state.forecast)
                 }
@@ -195,9 +205,9 @@ fun HomeScreen(
 
         item {
             Row(Modifier.fillMaxWidth().widthIn(max = 720.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                QuickAction("Learn", Icons.Filled.MenuBook, RewardPalette.sky, onLearn, Modifier.weight(1f))
-                QuickAction("Review", Icons.Filled.Repeat, RewardPalette.coral, onReview, Modifier.weight(1f))
-                QuickAction("Explore", Icons.Filled.Explore, RewardPalette.grape, onExplore, Modifier.weight(1f))
+                QuickAction(stringResource(R.string.quick_learn), Icons.Filled.MenuBook, RewardPalette.sky, onLearn, Modifier.weight(1f))
+                QuickAction(stringResource(R.string.quick_review), Icons.Filled.Repeat, RewardPalette.coral, onReview, Modifier.weight(1f))
+                QuickAction(stringResource(R.string.quick_explore), Icons.Filled.Explore, RewardPalette.grape, onExplore, Modifier.weight(1f))
             }
         }
 
@@ -210,7 +220,12 @@ fun HomeScreen(
     if (showConfetti) {
         ConfettiOverlay(onFinished = { showConfetti = false })
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("Level $levelUpLevel! 🎉", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(
+                stringResource(R.string.home_level_up, levelUpLevel),
+                fontSize = 48.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+            )
         }
     }
 
@@ -240,22 +255,23 @@ private fun WordIslesLaunchCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "Word Isles",
+                text = stringResource(R.string.home_word_isles_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "Set sail on five-question word adventures and earn stars.",
+                text = stringResource(R.string.home_word_isles_blurb),
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
+            val openIslesCd = stringResource(R.string.cd_open_word_isles)
             Button(
                 onClick = onLaunch,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .semantics { contentDescription = "Open Word Isles adventures" },
+                    .semantics { contentDescription = openIslesCd },
             ) {
-                Text("Explore Word Isles", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.home_word_isles_cta), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -315,11 +331,29 @@ private fun NextStepCard(next: NextStep, onLearn: () -> Unit, onReview: () -> Un
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Color.White)
                 Spacer(Modifier.height(0.dp))
-                Text("  Recommended next", color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.labelLarge)
+                Text(
+                    "  ${stringResource(R.string.home_recommended_next)}",
+                    color = Color.White.copy(alpha = 0.9f),
+                    style = MaterialTheme.typography.labelLarge,
+                )
             }
             Spacer(Modifier.height(8.dp))
-            Text(next.title, color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(next.detail, color = Color.White.copy(alpha = 0.95f), style = MaterialTheme.typography.bodyMedium)
+            val caughtUpHint = if (next.action == NextStep.Action.ALL_CAUGHT_UP) {
+                next.detail.removePrefix("Next review ").substringBefore('.').trim()
+            } else {
+                null
+            }
+            Text(
+                next.titleText(),
+                color = Color.White,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                next.detailText(caughtUpHint),
+                color = Color.White.copy(alpha = 0.95f),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }
@@ -344,7 +378,7 @@ private fun QuickAction(label: String, icon: ImageVector, color: Color, onClick:
 @Composable
 private fun ForecastBars(forecast: List<com.vocablearn.data.local.DayCount>) {
     if (forecast.isEmpty()) {
-        Text("Nothing due soon — you're ahead of the curve! 🎉", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.home_forecast_empty), style = MaterialTheme.typography.bodyMedium)
         return
     }
     val maxCount = forecast.maxOf { it.cnt }.coerceAtLeast(1)
@@ -352,7 +386,11 @@ private fun ForecastBars(forecast: List<com.vocablearn.data.local.DayCount>) {
         forecast.take(7).forEach { dc ->
             val daysAway = dc.dayBucket - (System.currentTimeMillis() / 86_400_000L).toInt()
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text("+" + daysAway + "d", modifier = Modifier.widthIn(max = 44.dp), style = MaterialTheme.typography.labelSmall)
+                Text(
+                    stringResource(R.string.home_forecast_day, daysAway),
+                    modifier = Modifier.widthIn(max = 44.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                )
                 Box(
                     Modifier
                         .height(14.dp)

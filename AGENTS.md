@@ -96,8 +96,6 @@ live in `app/src/main/assets/`.
 - No password auth — profiles are shared-device, by design (not a security boundary).
 - Goal-aware review reminders are scheduled through `ReminderScheduler`; timing remains inexact
   because WorkManager periodic requests may drift.
-- `WordRepository.wordOfTheDay` uses a prime multiplier to keep `ORDER BY` stable-ish
-  (`// ponytail:`) — replace with a deterministic daily pick if reproducibility matters.
 - Mode-weighted XP for production modes is intentionally deferred; all practice modes map to
   existing `ReviewGrade` and current `Xp.forGrade` values (`// ponytail:` upgrade path).
 - Unit tests cover domain, repository, and ViewModel logic; instrumentation tests cover Room
