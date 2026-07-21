@@ -54,12 +54,39 @@ class PracticeQuestionViewTest {
         }
     }
 
-    private fun typedQuestion(wordId: Long, answer: String) = PracticeQuestion(
+    @Test
+    fun hearThenSpellShowsReplayAndDefinition() {
+        val speaker = WordSpeaker(composeRule.activity)
+        try {
+            composeRule.setContent {
+                VocabQuestTheme {
+                    PracticeQuestionView(
+                        question = typedQuestion(wordId = 1L, answer = "cat", prompt = "a small pet"),
+                        speaker = speaker,
+                        onChoice = {},
+                        onSubmitText = {},
+                    )
+                }
+            }
+
+            composeRule.onNodeWithText("Play pronunciation").assertExists()
+            composeRule.onNodeWithText("a small pet").assertExists()
+        } finally {
+            speaker.shutdown()
+        }
+    }
+
+    private fun typedQuestion(
+        wordId: Long,
+        answer: String,
+        prompt: String = "Prompt $wordId",
+    ) = PracticeQuestion(
         mode = PracticeMode.TYPED_RECALL,
         wordId = wordId,
         inputKind = InputKind.TEXT,
-        instruction = "Type the answer",
-        promptText = "Prompt $wordId",
+        instruction = "Listen and type the word",
+        promptText = prompt,
         answer = answer,
+        audioWord = answer,
     )
 }

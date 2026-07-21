@@ -58,7 +58,7 @@
     <string name="practice_instr_meaning">What does this word mean?</string>
     <string name="practice_instr_listen">Listen and choose the meaning</string>
     <string name="practice_instr_which_word">Which word means this?</string>
-    <string name="practice_instr_type">Type the word</string>
+    <string name="practice_instr_type">Listen and type the word</string>
     <string name="practice_instr_cloze">Fill in the missing word</string>
     <string name="grade_again">Again</string>
     <string name="grade_hard">Hard</string>

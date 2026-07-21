@@ -8,10 +8,12 @@ object PracticeQuestionValidator {
         if (question.mode != PracticeMode.LISTENING && question.promptText.isBlank()) return false
         if (question.inputKind != expectedInputKind(question.mode)) return false
         if (!hasValidOptions(question)) return false
-        return if (question.mode == PracticeMode.LISTENING) {
-            !question.audioWord.isNullOrBlank()
-        } else {
-            question.audioWord == null
+        return when (question.mode) {
+            PracticeMode.LISTENING,
+            PracticeMode.TYPED_RECALL,
+            -> !question.audioWord.isNullOrBlank()
+
+            else -> question.audioWord == null
         }
     }
 

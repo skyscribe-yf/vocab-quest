@@ -29,6 +29,9 @@ class PracticeQuestionValidatorTest {
         assertFalse(PracticeQuestionValidator.isValid(textQuestion().copy(options = listOf("A meaning"))))
         assertFalse(PracticeQuestionValidator.isValid(listeningQuestion().copy(audioWord = "")))
         assertFalse(PracticeQuestionValidator.isValid(choiceQuestion().copy(audioWord = "word")))
+        assertFalse(PracticeQuestionValidator.isValid(textQuestion().copy(audioWord = null)))
+        assertFalse(PracticeQuestionValidator.isValid(textQuestion().copy(audioWord = "")))
+        assertFalse(PracticeQuestionValidator.isValid(textQuestion().copy(promptText = " ")))
     }
 
     @Test
@@ -38,7 +41,6 @@ class PracticeQuestionValidatorTest {
                 choiceQuestion().copy(instruction = " ", promptText = " "),
             ),
         )
-        assertFalse(PracticeQuestionValidator.isValid(textQuestion().copy(promptText = " ")))
         assertFalse(PracticeQuestionValidator.isValid(listeningQuestion().copy(instruction = " ")))
     }
 
@@ -59,6 +61,7 @@ class PracticeQuestionValidatorTest {
         instruction = "Type",
         promptText = "A meaning",
         answer = "word",
+        audioWord = "word",
     )
 
     private fun listeningQuestion() = PracticeQuestion(

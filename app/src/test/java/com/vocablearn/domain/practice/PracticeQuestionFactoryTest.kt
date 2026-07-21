@@ -45,12 +45,15 @@ class PracticeQuestionFactoryTest {
     }
 
     @Test
-    fun typedRecallIsTextQuestionWhoseAnswerIsTheWord() {
+    fun typedRecallIsHearThenSpellWithDefinitionAndAudio() {
         val q = PracticeQuestionFactory.build(target, pool, PracticeMode.TYPED_RECALL, Random(0))
         assertEquals(InputKind.TEXT, q.inputKind)
         assertEquals(target.text, q.answer)
+        assertEquals(target.text, q.audioWord)
         assertTrue(q.options.isEmpty())
-        assertTrue(q.promptText.contains("examine in detail"))
+        assertEquals(target.definition, q.promptText)
+        assertEquals(target.partOfSpeech, q.subPrompt)
+        assertFalse(q.subPrompt.contains(target.phonetic))
     }
 
     @Test
@@ -69,6 +72,8 @@ class PracticeQuestionFactoryTest {
         val q = PracticeQuestionFactory.build(noExampleWord, pool, PracticeMode.CLOZE, Random(0))
         assertEquals(PracticeMode.TYPED_RECALL, q.mode)
         assertEquals(noExampleWord.text, q.answer)
+        assertEquals(noExampleWord.text, q.audioWord)
+        assertEquals(noExampleWord.definition, q.promptText)
     }
 
     @Test

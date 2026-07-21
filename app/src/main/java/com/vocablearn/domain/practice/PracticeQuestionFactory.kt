@@ -75,15 +75,16 @@ object PracticeQuestionFactory {
     }
 
     private fun typedRecall(target: WordCard): PracticeQuestion {
-        val subPrompt = listOf(target.partOfSpeech, target.phonetic).filter { it.isNotBlank() }.joinToString("  ")
+        // ponytail: hear-then-spell hides phonetic (leaks spelling); re-add behind a setting if needed.
         return PracticeQuestion(
             mode = PracticeMode.TYPED_RECALL,
             wordId = target.id,
             inputKind = InputKind.TEXT,
-            instruction = "Type the word",
+            instruction = "Listen and type the word",
             promptText = target.definition,
             answer = target.text,
-            subPrompt = subPrompt,
+            audioWord = target.text,
+            subPrompt = target.partOfSpeech,
         )
     }
 

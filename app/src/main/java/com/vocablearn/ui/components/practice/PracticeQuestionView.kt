@@ -143,7 +143,11 @@ private fun PromptCard(question: PracticeQuestion, speaker: WordSpeaker) {
                 PronunciationButton(
                     onPlayPronunciation = { speaker.speak(audioWord) },
                 )
-            } ?: run {
+            }
+            if (question.promptText.isNotBlank()) {
+                if (question.audioWord != null) {
+                    Spacer(Modifier.height(8.dp))
+                }
                 Text(
                     text = question.promptText,
                     style = MaterialTheme.typography.headlineSmall,
