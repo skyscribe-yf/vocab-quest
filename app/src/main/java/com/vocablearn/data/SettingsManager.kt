@@ -44,6 +44,7 @@ class SettingsManager(
 ) {
     private val reminderEnabledKey = booleanPreferencesKey("reminder_enabled")
     private val reminderHourKey = intPreferencesKey("reminder_hour")
+    private val settingsGuideWantedKey = booleanPreferencesKey("settings_guide_wanted")
     private fun goalKey(userId: Long) = intPreferencesKey("goal_$userId")
     private fun legacyGoalBonusDayKey(userId: Long) = intPreferencesKey("goal_bonus_day_$userId")
     private fun legacyGoalBonusOwnerKey(userId: Long) = stringPreferencesKey("goal_bonus_owner_$userId")
@@ -67,6 +68,9 @@ class SettingsManager(
 
     val reminderEnabled: Flow<Boolean> = settingsStore.data.map { it[reminderEnabledKey] ?: false }
     val reminderHour: Flow<Int> = settingsStore.data.map { it[reminderHourKey] ?: DEFAULT_HOUR }
+    /** When true, Profile shows the settings beginners' guide (default on for first visit). */
+    val settingsGuideWanted: Flow<Boolean> =
+        settingsStore.data.map { it[settingsGuideWantedKey] ?: true }
 
     fun dailyGoal(userId: Long): Flow<Int> = settingsStore.data.map { it[goalKey(userId)] ?: DEFAULT_GOAL }
     fun practiceStyle(userId: Long): Flow<PracticeStyle> = settingsStore.data.map { it.toPracticeStyle(userId) }
@@ -92,6 +96,10 @@ class SettingsManager(
 
     suspend fun setReminderHour(hour: Int) {
         settingsStore.edit { it[reminderHourKey] = hour }
+    }
+
+    suspend fun setSettingsGuideWanted(wanted: Boolean) {
+        settingsStore.edit { it[settingsGuideWantedKey] = wanted }
     }
 
     /** Returns true and stamps today if the goal bonus has NOT yet been awarded today. */

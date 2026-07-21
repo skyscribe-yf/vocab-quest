@@ -53,6 +53,35 @@ class ProfileScreenTest {
         composeRule.runOnIdle { assertEquals(1, familyProgressCalls) }
     }
 
+    @Test
+    fun beginnersGuideOverlayShowsWhenWanted() {
+        val state = MutableStateFlow(
+            ProfileUiState(
+                loading = false,
+                user = UserEntity(id = USER_ID, name = "Ada", avatarSeed = "fox"),
+                settingsGuideWanted = true,
+            ),
+        )
+        val viewModel = mockk<ProfileViewModel>(relaxed = true)
+        every { viewModel.state } returns state
+
+        composeRule.setContent {
+            VocabQuestTheme {
+                ProfileScreen(
+                    userId = USER_ID,
+                    contentPadding = PaddingValues(),
+                    onSignOut = {},
+                    onOpenRewards = {},
+                    onFamilyProgress = {},
+                    viewModel = viewModel,
+                )
+            }
+        }
+
+        val overlay = composeRule.activity.getString(R.string.cd_settings_guide_overlay)
+        composeRule.onNodeWithContentDescription(overlay).assertExists()
+    }
+
     private companion object {
         const val USER_ID = 7L
     }

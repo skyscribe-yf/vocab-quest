@@ -9,6 +9,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -111,6 +112,28 @@ class SettingsManagerTest {
                 RewardClaimOutcome.OWNED,
                 manager.claimQuestForSession(USER_ID, 0, "trail-a", FIRST_DAY),
             )
+        } finally {
+            scope.cancel()
+            Files.deleteIfExists(directory.resolve("settings.preferences_pb"))
+            Files.deleteIfExists(directory)
+        }
+    }
+
+    @Test
+    fun settingsGuideWantedDefaultsTrueAndCanBeReenabled() = runTest {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val directory = Files.createTempDirectory("settings-guide-test")
+        val store = PreferenceDataStoreFactory.create(scope = scope) {
+            directory.resolve("settings.preferences_pb").toFile()
+        }
+        val manager = SettingsManager(store)
+
+        try {
+            assertTrue(manager.settingsGuideWanted.first())
+            manager.setSettingsGuideWanted(false)
+            assertFalse(manager.settingsGuideWanted.first())
+            manager.setSettingsGuideWanted(true)
+            assertTrue(manager.settingsGuideWanted.first())
         } finally {
             scope.cancel()
             Files.deleteIfExists(directory.resolve("settings.preferences_pb"))

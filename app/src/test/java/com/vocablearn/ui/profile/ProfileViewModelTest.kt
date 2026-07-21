@@ -69,6 +69,7 @@ class ProfileViewModelTest {
                 MutableStateFlow(com.vocablearn.domain.practice.PracticeStyle.MIXED)
             every { settings.reminderEnabled } returns MutableStateFlow(false)
             every { settings.reminderHour } returns MutableStateFlow(SettingsManager.DEFAULT_HOUR)
+            every { settings.settingsGuideWanted } returns MutableStateFlow(false)
             every { rewardRepo.observeEquipped(FIRST_USER) } returns firstEquipped
             every { rewardRepo.observeEquipped(SECOND_USER) } returns secondEquipped
             every { themeRepo.observeThemeState(FIRST_USER) } returns firstTheme

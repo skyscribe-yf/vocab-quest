@@ -40,6 +40,7 @@ data class ProfileUiState(
     val practiceStyle: PracticeStyle = PracticeStyle.MIXED,
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = SettingsManager.DEFAULT_HOUR,
+    val settingsGuideWanted: Boolean = true,
     val equippedFrameEmoji: String? = null,
     val equippedTitleLabel: String? = null,
     val equippedTheme: AppThemeId = AppThemeId.SUNRISE,
@@ -122,6 +123,11 @@ class ProfileViewModel @Inject constructor(
                 }
             }
             launch {
+                settings.settingsGuideWanted.collect { wanted ->
+                    _state.value = _state.value.copy(settingsGuideWanted = wanted)
+                }
+            }
+            launch {
                 rewardRepo.observeEquipped(userId).collect { equipped ->
                     if (activeUserId != userId) return@collect
                     val frameEmoji = equipped?.frameKey?.let { key ->
@@ -165,6 +171,10 @@ class ProfileViewModel @Inject constructor(
     fun setReminderHour(hour: Int, enabled: Boolean) = viewModelScope.launch {
         settings.setReminderHour(hour)
         if (enabled) scheduler.schedule(hour)
+    }
+
+    fun setSettingsGuideWanted(wanted: Boolean) = viewModelScope.launch {
+        settings.setSettingsGuideWanted(wanted)
     }
 
     fun equipTheme(userId: Long, themeId: AppThemeId) = viewModelScope.launch {
