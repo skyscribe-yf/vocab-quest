@@ -98,5 +98,7 @@ live in `app/src/main/assets/`.
   because WorkManager periodic requests may drift.
 - Mode-weighted XP for production modes is intentionally deferred; all practice modes map to
   existing `ReviewGrade` and current `Xp.forGrade` values (`// ponytail:` upgrade path).
+- Word Isles map uses Compose shapes + emoji/glyph landmark slots; illustrated atlas art is a
+  future upgrade (`// ponytail:`). Light themes tint Isles + Home/nav accents only.
 - Unit tests cover domain, repository, and ViewModel logic; instrumentation tests cover Room
   migrations, DAO behavior, backup/restore, and key Compose flows. Screenshot tests are future work.

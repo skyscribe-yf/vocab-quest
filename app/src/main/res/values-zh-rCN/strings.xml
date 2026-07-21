@@ -394,4 +394,12 @@
     <string name="wi_recover_tap_try">可以恢复这条已完成的航线。点「再试一次」完成它。</string>
     <string name="family_active_days_one">%1$d 个活跃日</string>
     <string name="family_active_days_other">%1$d 个活跃日</string>
+    <string name="theme_look">外观</string>
+    <string name="theme_sunrise">日出</string>
+    <string name="theme_lagoon">潟湖</string>
+    <string name="theme_ember">余烬</string>
+    <string name="theme_locked_earn">再赚 %1$d 颗单词岛屿星星</string>
+    <string name="cd_theme_equip">启用%1$s外观</string>
+    <string name="cd_theme_equipped">已启用%1$s外观</string>
+    <string name="cd_theme_locked">%1$s未解锁。再赚 %2$d 颗单词岛屿星星</string>
 </resources>

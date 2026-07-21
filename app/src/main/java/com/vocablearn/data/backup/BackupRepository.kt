@@ -25,7 +25,9 @@ import com.vocablearn.data.local.RewardOwnedFlairEntity
 import com.vocablearn.data.local.RewardStarBalanceEntity
 import com.vocablearn.data.local.RewardStarLedgerEntity
 import com.vocablearn.data.local.ReviewLogDao
+import com.vocablearn.data.local.ThemeDao
 import com.vocablearn.data.local.UserDao
+import com.vocablearn.data.local.UserThemePrefsEntity
 import com.vocablearn.data.local.WordDao
 import com.vocablearn.data.repository.CrossStoreClaimPlan
 import com.vocablearn.data.repository.CrossStoreSessionReward
@@ -35,6 +37,7 @@ import com.vocablearn.domain.Xp
 import com.vocablearn.domain.practice.PracticeQuestion
 import com.vocablearn.domain.practice.PracticeQuestionValidator
 import com.vocablearn.domain.reward.BoostType
+import com.vocablearn.domain.theme.AppThemeCatalog
 import com.vocablearn.domain.wordisles.WordIsland
 import com.vocablearn.domain.wordisles.WordIsles
 import kotlinx.serialization.Serializable
@@ -60,6 +63,7 @@ class BackupRepository @Inject constructor(
     private val achievementDao: AchievementDao,
     private val trailDao: TrailDao,
     private val rewardDao: RewardDao,
+    private val themeDao: ThemeDao,
     private val backupDao: BackupDao,
     private val database: VocabDatabase,
 ) {
@@ -67,7 +71,7 @@ class BackupRepository @Inject constructor(
 
     @Serializable
     data class Snapshot(
-        val version: Int = 6,
+        val version: Int = 7,
         val exportedAt: Long,
         val users: List<UserEntity>,
         val decks: List<DeckEntity>,
@@ -85,6 +89,7 @@ class BackupRepository @Inject constructor(
         val rewardOwnedFlair: List<RewardOwnedFlairEntity> = emptyList(),
         val rewardEquippedFlair: List<RewardEquippedFlairEntity> = emptyList(),
         val rewardChestClaims: List<RewardChestClaimEntity> = emptyList(),
+        val userThemePrefs: List<UserThemePrefsEntity> = emptyList(),
     )
 
     data class RestoreSummary(
@@ -113,6 +118,7 @@ class BackupRepository @Inject constructor(
             rewardOwnedFlair = snapshot.rewardOwnedFlair,
             rewardEquippedFlair = snapshot.rewardEquippedFlair,
             rewardChestClaims = snapshot.rewardChestClaims,
+            userThemePrefs = snapshot.userThemePrefs,
         )
         return json.encodeToString(Snapshot.serializer(), snap)
     }
@@ -127,6 +133,7 @@ class BackupRepository @Inject constructor(
             trailDao.deleteAllSessions()
             database.sessionCompletionReceiptDao().deleteAll()
             trailDao.deleteAllIslandProgress()
+            themeDao.deleteAll()
             rewardDao.deleteAllChestClaims()
             rewardDao.deleteAllEquippedFlair()
             rewardDao.deleteAllOwnedFlair()
@@ -156,6 +163,7 @@ class BackupRepository @Inject constructor(
             snap.rewardOwnedFlair.forEach { rewardDao.insertOwnedFlair(it) }
             snap.rewardEquippedFlair.forEach { rewardDao.upsertEquippedFlair(it) }
             snap.rewardChestClaims.forEach { rewardDao.insertClaim(it) }
+            snap.userThemePrefs.forEach { themeDao.upsert(it) }
         }
         return RestoreSummary(
             userCount = snap.users.size,
@@ -179,18 +187,20 @@ internal fun normalizeSnapshotForRestore(
         snapshot
     }
     val rewardNormalized = normalizeRewardListsForVersion(ownershipNormalized)
-    return if (rewardNormalized.version == 2) {
-        rewardNormalized.copy(
-            activeTrails = rewardNormalized.activeTrails.map { trail ->
-                if (trail.sessionKey.isBlank()) {
-                    trail.copy(sessionKey = legacyTrailSessionKey(trail))
-                } else {
-                    trail
-                }
-            },
-        )
-    } else {
-        rewardNormalized
+    return normalizeThemeListsForVersion(rewardNormalized).let { themeNormalized ->
+        if (themeNormalized.version == 2) {
+            themeNormalized.copy(
+                activeTrails = themeNormalized.activeTrails.map { trail ->
+                    if (trail.sessionKey.isBlank()) {
+                        trail.copy(sessionKey = legacyTrailSessionKey(trail))
+                    } else {
+                        trail
+                    }
+                },
+            )
+        } else {
+            themeNormalized
+        }
     }
 }
 
@@ -213,6 +223,25 @@ internal fun normalizeRewardListsForVersion(
     snapshot
 }
 
+/** Theme prefs didn't exist before v7; force empty so pre-v7 payloads can't smuggle theme rows. */
+internal fun normalizeThemeListsForVersion(
+    snapshot: BackupRepository.Snapshot,
+): BackupRepository.Snapshot = if (snapshot.version < 7) {
+    snapshot.copy(userThemePrefs = emptyList())
+} else {
+    snapshot.copy(
+        userThemePrefs = snapshot.userThemePrefs.map { prefs ->
+            val stars = snapshot.islandProgress
+                .filter { it.userId == prefs.userId }
+                .sumOf { it.totalStars.toLong() }
+                .coerceAtMost(Int.MAX_VALUE.toLong())
+                .toInt()
+            val resolved = AppThemeCatalog.resolveEquipped(prefs.themeKey, stars)
+            prefs.copy(themeKey = resolved.key)
+        },
+    )
+}
+
 /** Validates backup relationships before full-replace restore can mutate the current database. */
 internal object BackupSnapshotValidator {
     private const val QUESTION_PHASE = "QUESTION"
@@ -223,7 +252,7 @@ internal object BackupSnapshotValidator {
     private val strictJson = Json { ignoreUnknownKeys = false }
 
     fun validate(snapshot: BackupRepository.Snapshot) {
-        require(snapshot.version in 1..6) { "Unsupported backup version ${snapshot.version}" }
+        require(snapshot.version in 1..7) { "Unsupported backup version ${snapshot.version}" }
         val userIds = snapshot.users.map { it.id }.toSet()
         require(userIds.size == snapshot.users.size) { "Backup contains duplicate user ids" }
         val deckIds = snapshot.decks.map { it.id }.toSet()
@@ -455,6 +484,17 @@ internal object BackupSnapshotValidator {
         snapshot.rewardChestClaims.forEach { claim ->
             require(claim.userId in userIds) { "Chest claim references an unknown user" }
             require(claim.claimKey.isNotBlank()) { "Chest claim key is missing" }
+        }
+
+        if (snapshot.version >= 7) {
+            val themeUserIds = snapshot.userThemePrefs.map { it.userId }
+            require(themeUserIds.toSet().size == themeUserIds.size) {
+                "Backup contains duplicate theme prefs rows"
+            }
+            snapshot.userThemePrefs.forEach { prefs ->
+                require(prefs.userId in userIds) { "Theme prefs reference an unknown user" }
+                require(prefs.themeKey.isNotBlank()) { "Theme key is missing" }
+            }
         }
     }
 

@@ -47,13 +47,14 @@ class VocabDatabaseMigrationTest {
 
         helper.runMigrationsAndValidate(
             DATABASE_NAME,
-            6,
+            7,
             true,
             VocabDatabase.MIGRATION_1_2,
             VocabDatabase.MIGRATION_2_3,
             VocabDatabase.MIGRATION_3_4,
             VocabDatabase.MIGRATION_4_5,
             VocabDatabase.MIGRATION_5_6,
+            VocabDatabase.MIGRATION_6_7,
         ).use { database ->
             database.query("SELECT name, totalXp FROM users WHERE id = 7").use { cursor ->
                 assertTrue(cursor.moveToFirst())
@@ -83,6 +84,7 @@ class VocabDatabaseMigrationTest {
                 "reward_owned_flair",
                 "reward_equipped_flair",
                 "reward_chest_claims",
+                "user_theme_prefs",
             ).forEach { table ->
                 database.query("SELECT EXISTS(SELECT 1 FROM $table)").use { cursor ->
                     assertTrue(cursor.moveToFirst())
@@ -197,10 +199,34 @@ class VocabDatabaseMigrationTest {
         }
     }
 
+    @Test
+    fun migratesV6CreatesEmptyThemePrefsTable() {
+        helper.createDatabase(V6_DATABASE_NAME, 6).apply {
+            execSQL(
+                """INSERT INTO users (id, name, avatarSeed, createdAt, totalXp, streakDays, lastStreakDay)
+                   VALUES (12, 'Theme learner', 'seal', 10, 0, 0, 0)""",
+            )
+            close()
+        }
+
+        helper.runMigrationsAndValidate(
+            V6_DATABASE_NAME,
+            7,
+            true,
+            VocabDatabase.MIGRATION_6_7,
+        ).use { database ->
+            database.query("SELECT EXISTS(SELECT 1 FROM user_theme_prefs)").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertFalse(cursor.getInt(0) == 1)
+            }
+        }
+    }
+
     private companion object {
         const val DATABASE_NAME = "vocab-migration-test"
         const val V2_DATABASE_NAME = "vocab-v2-migration-test"
         const val V3_DATABASE_NAME = "vocab-v3-migration-test"
         const val V4_DATABASE_NAME = "vocab-v4-migration-test"
+        const val V6_DATABASE_NAME = "vocab-v6-migration-test"
     }
 }

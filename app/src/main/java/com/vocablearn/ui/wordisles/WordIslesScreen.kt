@@ -1,10 +1,12 @@
 package com.vocablearn.ui.wordisles
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,8 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
@@ -32,6 +36,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -56,8 +62,9 @@ import com.vocablearn.ui.components.WordSpeaker
 import com.vocablearn.ui.components.practice.PracticeQuestionView
 import com.vocablearn.ui.i18n.displayNameText
 import com.vocablearn.ui.i18n.labelText
-import com.vocablearn.ui.i18n.landmarkLabelText
+import com.vocablearn.ui.i18n.landmarkLabel
 import com.vocablearn.ui.i18n.titleText
+import com.vocablearn.ui.theme.LocalAppThemePalette
 import com.vocablearn.ui.theme.RewardPalette
 import com.vocablearn.ui.theme.VocabQuestTheme
 
@@ -156,6 +163,7 @@ private fun WordIslesMap(
     modifier: Modifier = Modifier,
 ) {
     val availableIslands = WordIsles.availableIslands(state.totalStars).toSet()
+    val palette = LocalAppThemePalette.current
     LazyColumn(
         modifier = modifier
             .widthIn(max = 720.dp)
@@ -171,6 +179,7 @@ private fun WordIslesMap(
                     modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
+                    color = palette.accent,
                 )
                 Text(
                     text = stringResource(R.string.wi_blurb),
@@ -181,7 +190,7 @@ private fun WordIslesMap(
                 Text(
                     text = stringResource(R.string.wi_stars_collected, state.totalStars),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = palette.accent,
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -197,20 +206,174 @@ private fun WordIslesMap(
             }
         }
 
-        items(
-            count = state.islands.size,
-            key = { index -> state.islands[index].island.id },
-        ) { index ->
-            val island = state.islands[index]
-            IslandCard(
-                island = island,
+        item {
+            WordIslesMapScene(
+                islands = state.islands,
+                availableIslands = availableIslands,
                 totalStars = state.totalStars,
-                isAvailable = island.island in availableIslands,
-                isStarting = startingIslandId == island.island.id,
+                startingIslandId = startingIslandId,
                 actionsEnabled = startingIslandId == null,
-                onClick = { onStartIsland(island.island) },
+                onStartIsland = onStartIsland,
             )
         }
+    }
+}
+
+@Composable
+private fun WordIslesMapScene(
+    islands: List<WordIslesIslandUiState>,
+    availableIslands: Set<WordIsland>,
+    totalStars: Int,
+    startingIslandId: String?,
+    actionsEnabled: Boolean,
+    onStartIsland: (WordIsland) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalAppThemePalette.current
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(palette.mapSkyTop, palette.mapSeaBottom),
+                ),
+            )
+            .padding(horizontal = 16.dp, vertical = 20.dp),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            islands.forEachIndexed { index, island ->
+                if (index > 0) {
+                    Box(
+                        Modifier
+                            .width(6.dp)
+                            .height(28.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(palette.path.copy(alpha = 0.85f)),
+                    )
+                }
+                IslandMapNode(
+                    island = island,
+                    totalStars = totalStars,
+                    isAvailable = island.island in availableIslands,
+                    isStarting = startingIslandId == island.island.id,
+                    actionsEnabled = actionsEnabled,
+                    onClick = { onStartIsland(island.island) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun IslandMapNode(
+    island: WordIslesIslandUiState,
+    totalStars: Int,
+    isAvailable: Boolean,
+    isStarting: Boolean,
+    actionsEnabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalAppThemePalette.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val restored = WordIsles.restoredLandmarks(island.island, island.stars)
+    val restoredLabels = restored.map { label -> context.landmarkLabel(label) }
+    val unlockRemaining = (island.island.unlockAtTotalStars - totalStars).coerceAtLeast(0)
+    val displayName = island.island.displayNameText()
+    val status = if (isStarting) {
+        stringResource(R.string.wi_getting_ready)
+    } else if (isAvailable) {
+        stringResource(
+            R.string.wi_status_local_stars,
+            island.stars,
+            restored.size,
+            island.island.landmarkLabels.size,
+        )
+    } else {
+        stringResource(R.string.wi_locked_earn, unlockRemaining)
+    }
+    val cardCd = if (isAvailable) {
+        if (isStarting) {
+            stringResource(R.string.cd_getting_island_ready, displayName)
+        } else {
+            stringResource(R.string.cd_start_island, displayName)
+        }
+    } else {
+        stringResource(R.string.cd_island_locked, displayName)
+    }
+    val fill = if (isAvailable) palette.islandFill else palette.islandLocked
+    val subtitle = when {
+        !isAvailable -> stringResource(R.string.wi_locked_earn_short, unlockRemaining)
+        isStarting -> stringResource(R.string.wi_getting_ready_ellipsis)
+        restored.isEmpty() -> stringResource(R.string.wi_start_first_landmark)
+        else -> stringResource(R.string.wi_restored_list, restoredLabels.joinToString())
+    }
+    Card(
+        onClick = onClick,
+        enabled = isAvailable && actionsEnabled,
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 120.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription = cardCd
+                stateDescription = status
+            },
+        colors = CardDefaults.cardColors(containerColor = fill),
+        shape = RoundedCornerShape(24.dp),
+    ) {
+        Text(
+            text = island.island.emoji,
+            modifier = Modifier
+                .padding(start = 16.dp, top = 16.dp)
+                .clearAndSetSemantics {},
+            fontSize = 40.sp,
+        )
+        Text(
+            text = displayName,
+            modifier = Modifier.padding(horizontal = 16.dp),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = palette.accent,
+        )
+        if (isAvailable) {
+            Text(
+                text = stringResource(
+                    R.string.wi_local_stars_landmarks,
+                    island.stars,
+                    restored.size,
+                    island.island.landmarkLabels.size,
+                ),
+                modifier = Modifier.padding(horizontal = 16.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            island.island.landmarkLabels.forEach { label ->
+                val lit = label in restored
+                // ponytail: emoji/glyph slots — swap for illustrated landmark painters later
+                Text(
+                    text = if (lit) "✦" else "✧",
+                    fontSize = 18.sp,
+                    color = if (lit) palette.landmarkLit else palette.landmarkGhost,
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
+            }
+        }
+        Text(
+            text = subtitle,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (isAvailable) palette.accent else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -275,106 +438,6 @@ private fun ResumeTrailCard(
                     .semantics { contentDescription = abandonCd },
             ) {
                 Text(stringResource(R.string.wi_abandon_trail))
-            }
-        }
-    }
-}
-
-@Composable
-private fun IslandCard(
-    island: WordIslesIslandUiState,
-    totalStars: Int,
-    isAvailable: Boolean,
-    isStarting: Boolean,
-    actionsEnabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val restored = WordIsles.restoredLandmarks(island.island, island.stars)
-    val restoredLabels = restored.map { landmarkLabelText(it) }
-    val unlockRemaining = (island.island.unlockAtTotalStars - totalStars).coerceAtLeast(0)
-    val displayName = island.island.displayNameText()
-    val status = if (isStarting) {
-        stringResource(R.string.wi_getting_ready)
-    } else if (isAvailable) {
-        stringResource(
-            R.string.wi_status_local_stars,
-            island.stars,
-            restored.size,
-            island.island.landmarkLabels.size,
-        )
-    } else {
-        stringResource(R.string.wi_locked_earn, unlockRemaining)
-    }
-    val cardCd = if (isAvailable) {
-        if (isStarting) {
-            stringResource(R.string.cd_getting_island_ready, displayName)
-        } else {
-            stringResource(R.string.cd_start_island, displayName)
-        }
-    } else {
-        stringResource(R.string.cd_island_locked, displayName)
-    }
-    Card(
-        onClick = onClick,
-        enabled = isAvailable && actionsEnabled,
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 112.dp)
-            .semantics(mergeDescendants = true) {
-                contentDescription = cardCd
-                stateDescription = status
-            },
-        colors = CardDefaults.cardColors(
-            containerColor = if (isAvailable) {
-                MaterialTheme.colorScheme.surface
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
-            },
-        ),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                text = island.island.emoji,
-                modifier = Modifier.clearAndSetSemantics {},
-                fontSize = 36.sp,
-            )
-            Text(
-                text = displayName,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
-            if (isAvailable) {
-                Text(
-                    text = stringResource(
-                        R.string.wi_local_stars_landmarks,
-                        island.stars,
-                        restored.size,
-                        island.island.landmarkLabels.size,
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = if (isStarting) {
-                        stringResource(R.string.wi_getting_ready_ellipsis)
-                    } else if (restored.isEmpty()) {
-                        stringResource(R.string.wi_start_first_landmark)
-                    } else {
-                        stringResource(R.string.wi_restored_list, restoredLabels.joinToString())
-                    },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.wi_locked_earn_short, unlockRemaining),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
     }
@@ -542,7 +605,8 @@ private fun ResultsView(
     modifier: Modifier = Modifier,
 ) {
     val session = state.sessionResult
-    val landmarks = state.newlyRestoredLandmarks.map { landmarkLabelText(it) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val landmarks = state.newlyRestoredLandmarks.map { label -> context.landmarkLabel(label) }
     val backHome = stringResource(R.string.back_home)
     WordIslesScrollColumn(
         modifier = modifier,

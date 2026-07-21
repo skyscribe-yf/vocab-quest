@@ -59,6 +59,8 @@ import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.domain.Badge
 import com.vocablearn.domain.practice.PracticeStyle
+import com.vocablearn.domain.theme.AppThemeCatalog
+import com.vocablearn.domain.theme.AppThemeId
 import com.vocablearn.ui.components.BadgeCard
 import com.vocablearn.ui.components.EmptyState
 import com.vocablearn.ui.components.StreakFlame
@@ -66,6 +68,7 @@ import com.vocablearn.ui.components.StatCard
 import com.vocablearn.ui.components.XpBar
 import com.vocablearn.ui.i18n.AppLanguage
 import com.vocablearn.ui.i18n.labelText
+import com.vocablearn.ui.theme.LocalAppThemePalette
 import com.vocablearn.ui.theme.RewardPalette
 
 
@@ -240,6 +243,52 @@ fun ProfileScreen(
                                 selected = state.practiceStyle == style,
                                 onClick = { viewModel.setPracticeStyle(userId, style) },
                                 label = { Text(style.labelText()) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Card(
+                Modifier.widthIn(max = 720.dp).fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        stringResource(R.string.theme_look),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = LocalAppThemePalette.current.accent,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppThemeId.entries.forEach { theme ->
+                            val unlocked = theme in state.unlockedThemes
+                            val selected = state.equippedTheme == theme
+                            val label = theme.labelText()
+                            val need = when (theme) {
+                                AppThemeId.SUNRISE -> 0
+                                AppThemeId.LAGOON -> AppThemeCatalog.LAGOON_AT
+                                AppThemeId.EMBER -> AppThemeCatalog.EMBER_AT
+                            }
+                            val remaining = (need - state.wordIslesStars).coerceAtLeast(0)
+                            val chipCd = when {
+                                !unlocked -> stringResource(R.string.cd_theme_locked, label, remaining)
+                                selected -> stringResource(R.string.cd_theme_equipped, label)
+                                else -> stringResource(R.string.cd_theme_equip, label)
+                            }
+                            FilterChip(
+                                selected = selected,
+                                enabled = unlocked,
+                                onClick = { viewModel.equipTheme(userId, theme) },
+                                label = {
+                                    Text(
+                                        if (unlocked) label
+                                        else stringResource(R.string.theme_locked_earn, remaining),
+                                    )
+                                },
+                                modifier = Modifier.semantics { contentDescription = chipCd },
                             )
                         }
                     }

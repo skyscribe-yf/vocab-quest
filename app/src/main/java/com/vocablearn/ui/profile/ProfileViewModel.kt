@@ -8,11 +8,14 @@ import com.vocablearn.data.local.AchievementEntity
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.ReviewRepository
+import com.vocablearn.data.repository.ThemeRepository
 import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.data.work.ReminderScheduler
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.reward.FlairFrame
 import com.vocablearn.domain.reward.FlairTitle
+import com.vocablearn.domain.theme.AppThemeCatalog
+import com.vocablearn.domain.theme.AppThemeId
 import com.vocablearn.ui.i18n.flairTitleLabel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -39,6 +42,9 @@ data class ProfileUiState(
     val reminderHour: Int = SettingsManager.DEFAULT_HOUR,
     val equippedFrameEmoji: String? = null,
     val equippedTitleLabel: String? = null,
+    val equippedTheme: AppThemeId = AppThemeId.SUNRISE,
+    val unlockedThemes: List<AppThemeId> = listOf(AppThemeId.SUNRISE),
+    val wordIslesStars: Int = 0,
 )
 
 @HiltViewModel
@@ -46,6 +52,7 @@ class ProfileViewModel @Inject constructor(
     private val userRepo: UserRepository,
     private val reviewRepo: ReviewRepository,
     private val rewardRepo: RewardRepository,
+    private val themeRepo: ThemeRepository,
     private val settings: SettingsManager,
     private val scheduler: ReminderScheduler,
     @ApplicationContext private val appContext: Context,
@@ -129,6 +136,16 @@ class ProfileViewModel @Inject constructor(
                     )
                 }
             }
+            launch {
+                themeRepo.observeThemeState(userId).collect { theme ->
+                    if (activeUserId != userId) return@collect
+                    _state.value = _state.value.copy(
+                        equippedTheme = theme.equipped,
+                        unlockedThemes = theme.unlocked,
+                        wordIslesStars = theme.totalWordIslesStars,
+                    )
+                }
+            }
         }
     }
 
@@ -148,5 +165,11 @@ class ProfileViewModel @Inject constructor(
     fun setReminderHour(hour: Int, enabled: Boolean) = viewModelScope.launch {
         settings.setReminderHour(hour)
         if (enabled) scheduler.schedule(hour)
+    }
+
+    fun equipTheme(userId: Long, themeId: AppThemeId) = viewModelScope.launch {
+        if (activeUserId != userId) return@launch
+        if (!AppThemeCatalog.isUnlocked(themeId, _state.value.wordIslesStars)) return@launch
+        themeRepo.equip(userId, themeId)
     }
 }

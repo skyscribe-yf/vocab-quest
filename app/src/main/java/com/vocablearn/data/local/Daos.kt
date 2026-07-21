@@ -586,6 +586,9 @@ interface TrailDao {
     @Query("SELECT * FROM island_progress WHERE userId = :userId ORDER BY islandId ASC")
     suspend fun islandProgressForUser(userId: Long): List<IslandProgressEntity>
 
+    @Query("SELECT * FROM island_progress WHERE userId = :userId ORDER BY islandId ASC")
+    fun observeIslandProgress(userId: Long): Flow<List<IslandProgressEntity>>
+
     /** Recovery-only cleanup for rows that cannot be produced by normal trail completion. */
     @Query(
         """DELETE FROM island_progress
@@ -653,6 +656,7 @@ data class BackupSnapshotData(
     val rewardOwnedFlair: List<RewardOwnedFlairEntity>,
     val rewardEquippedFlair: List<RewardEquippedFlairEntity>,
     val rewardChestClaims: List<RewardChestClaimEntity>,
+    val userThemePrefs: List<UserThemePrefsEntity>,
 )
 
 @Dao
@@ -705,6 +709,9 @@ interface BackupDao {
     @Query("SELECT * FROM reward_chest_claims ORDER BY userId ASC, claimKey ASC")
     suspend fun rewardChestClaims(): List<RewardChestClaimEntity>
 
+    @Query("SELECT * FROM user_theme_prefs ORDER BY userId ASC")
+    suspend fun userThemePrefs(): List<UserThemePrefsEntity>
+
     @Transaction
     suspend fun exportSnapshot(): BackupSnapshotData = BackupSnapshotData(
         users = users(),
@@ -723,5 +730,6 @@ interface BackupDao {
         rewardOwnedFlair = rewardOwnedFlair(),
         rewardEquippedFlair = rewardEquippedFlair(),
         rewardChestClaims = rewardChestClaims(),
+        userThemePrefs = userThemePrefs(),
     )
 }

@@ -5,6 +5,7 @@ import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.local.RewardBoostInventoryEntity
 import com.vocablearn.data.local.RewardStarBalanceEntity
 import com.vocablearn.data.local.UserEntity
+import com.vocablearn.data.local.UserThemePrefsEntity
 import com.vocablearn.data.local.WordEntity
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -27,7 +28,7 @@ class BackupSnapshotTest {
         assertTrue(restored.activeTrailSteps.isEmpty())
         assertTrue(restored.completionReceipts.isEmpty())
         assertEquals(
-            6,
+            7,
             BackupRepository.Snapshot(
                 exportedAt = 10L,
                 users = emptyList(),
@@ -55,7 +56,7 @@ class BackupSnapshotTest {
         assertTrue(restored.rewardEquippedFlair.isEmpty())
         assertTrue(restored.rewardChestClaims.isEmpty())
         assertEquals(
-            6,
+            7,
             BackupRepository.Snapshot(
                 exportedAt = 10L,
                 users = emptyList(),
@@ -71,6 +72,7 @@ class BackupSnapshotTest {
     @Test
     fun versionSixSnapshotRoundTripsStarBalanceAndBoostInventory() {
         val snapshot = BackupRepository.Snapshot(
+            version = 6,
             exportedAt = 10L,
             users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
             decks = emptyList(),
@@ -143,6 +145,49 @@ class BackupSnapshotTest {
         assertTrue(normalized.rewardOwnedFlair.isEmpty())
         assertTrue(normalized.rewardEquippedFlair.isEmpty())
         assertTrue(normalized.rewardChestClaims.isEmpty())
+    }
+
+    @Test
+    fun versionSixThemePrefsAreClearedByNormalization() {
+        val snapshot = BackupRepository.Snapshot(
+            version = 6,
+            exportedAt = 10L,
+            users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
+            decks = emptyList(),
+            words = emptyList(),
+            progress = emptyList(),
+            reviewLogs = emptyList(),
+            achievements = emptyList(),
+            userThemePrefs = listOf(
+                UserThemePrefsEntity(userId = 7L, themeKey = "ember"),
+            ),
+        )
+
+        val normalized = normalizeSnapshotForRestore(snapshot)
+
+        assertTrue(normalized.userThemePrefs.isEmpty())
+    }
+
+    @Test
+    fun versionSevenThemePrefsClampLockedKeys() {
+        val snapshot = BackupRepository.Snapshot(
+            version = 7,
+            exportedAt = 10L,
+            users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
+            decks = emptyList(),
+            words = emptyList(),
+            progress = emptyList(),
+            reviewLogs = emptyList(),
+            achievements = emptyList(),
+            islandProgress = emptyList(),
+            userThemePrefs = listOf(
+                UserThemePrefsEntity(userId = 7L, themeKey = "ember"),
+            ),
+        )
+
+        val normalized = normalizeSnapshotForRestore(snapshot)
+
+        assertEquals("sunrise", normalized.userThemePrefs.single().themeKey)
     }
 
     @Test

@@ -123,3 +123,21 @@ data class RewardChestClaimEntity(
     val claimKey: String,
     val createdAt: Long = System.currentTimeMillis(),
 )
+
+/** Per-learner equipped Word Isles / chrome theme (`AppThemeId.key`). */
+@Serializable
+@Entity(
+    tableName = "user_theme_prefs",
+    foreignKeys = [
+        ForeignKey(
+            entity = UserEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["userId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class UserThemePrefsEntity(
+    @PrimaryKey val userId: Long,
+    val themeKey: String = "sunrise",
+)

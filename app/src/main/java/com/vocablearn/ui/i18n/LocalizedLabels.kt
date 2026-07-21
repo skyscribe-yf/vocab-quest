@@ -15,6 +15,7 @@ import com.vocablearn.domain.quest.QuestType
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.FlairFrame
 import com.vocablearn.domain.reward.FlairTitle
+import com.vocablearn.domain.theme.AppThemeId
 import com.vocablearn.domain.wordisles.WordIsland
 import com.vocablearn.data.repository.CustomDeckInvalidReason
 import com.vocablearn.data.repository.CustomWordInvalidReason
@@ -86,6 +87,18 @@ fun FlairFrame.labelText(): String = stringResource(labelRes())
 
 @Composable
 fun FlairTitle.labelText(): String = stringResource(labelRes())
+
+@StringRes
+fun AppThemeId.labelRes(): Int = when (this) {
+    AppThemeId.SUNRISE -> R.string.theme_sunrise
+    AppThemeId.LAGOON -> R.string.theme_lagoon
+    AppThemeId.EMBER -> R.string.theme_ember
+}
+
+@Composable
+fun AppThemeId.labelText(): String = stringResource(labelRes())
+
+fun Context.themeLabel(theme: AppThemeId): String = getString(theme.labelRes())
 
 fun Context.flairLabelForKey(key: String?): String? {
     if (key.isNullOrBlank()) return null
