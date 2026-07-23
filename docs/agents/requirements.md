@@ -25,6 +25,7 @@ Shipped layers on top of those seven:
 - Family Progress (from Profile)
 - EN / zh-CN UI (`AppLanguage`, `values` + `values-zh-rCN`)
 - Light chrome themes unlocked by Isles stars (Sunrise / Lagoon / Ember)
+- Deeper practice: sentence listening, speak-with-mic (typed fallback), passage reading (Explore)
 
 ## Stack (do not bump casually)
 

@@ -7,8 +7,19 @@ import kotlin.random.Random
 
 class PracticeModeSelectorTest {
 
-    private val recognition = setOf(PracticeMode.MULTIPLE_CHOICE, PracticeMode.REVERSE_CHOICE)
-    private val production = setOf(PracticeMode.TYPED_RECALL, PracticeMode.CLOZE)
+    private val recognition = setOf(
+        PracticeMode.MULTIPLE_CHOICE,
+        PracticeMode.REVERSE_CHOICE,
+        PracticeMode.LISTENING,
+    )
+    private val production = setOf(
+        PracticeMode.TYPED_RECALL,
+        PracticeMode.CLOZE,
+        PracticeMode.SPEAK,
+        PracticeMode.LISTENING_CLOZE,
+        PracticeMode.LISTENING_MEANING,
+        PracticeMode.LISTENING,
+    )
 
     @Test
     fun explicitMultipleChoiceAlwaysReturnsMultipleChoice() {
@@ -76,7 +87,7 @@ class PracticeModeSelectorTest {
 
     @Test
     fun mixedStaysRecognitionBelowProductionThreshold() {
-        repeat(20) { seed ->
+        repeat(40) { seed ->
             val mode = PracticeModeSelector.select(
                 style = PracticeStyle.MIXED,
                 repetitions = 1,
@@ -88,29 +99,50 @@ class PracticeModeSelectorTest {
     }
 
     @Test
-    fun mixedEscalatesToProductionAtOrAboveThreshold() {
-        repeat(20) { seed ->
+    fun mixedEscalatesToAdvancedModesAtOrAboveThreshold() {
+        repeat(40) { seed ->
             val mode = PracticeModeSelector.select(
                 style = PracticeStyle.MIXED,
                 repetitions = PracticeModeSelector.PRODUCTION_REPS,
                 hasCloze = true,
                 rng = Random(seed.toLong()),
             )
-            assertTrue("$mode should be production", mode in production)
+            assertTrue("$mode should be production/listening/speak", mode in production)
         }
     }
 
     @Test
     fun mixedProductionNeverReturnsClozeWhenUnavailable() {
-        repeat(20) { seed ->
+        repeat(40) { seed ->
             val mode = PracticeModeSelector.select(
                 style = PracticeStyle.MIXED,
                 repetitions = 5,
                 hasCloze = false,
                 rng = Random(seed.toLong()),
             )
-            assertEquals(PracticeMode.TYPED_RECALL, mode)
+            assertTrue(
+                "$mode must not require cloze",
+                mode != PracticeMode.CLOZE &&
+                    mode != PracticeMode.LISTENING_CLOZE &&
+                    mode != PracticeMode.LISTENING_MEANING,
+            )
         }
+    }
+
+    @Test
+    fun mixedProductionIncludesSpeakAndListeningAcrossSeeds() {
+        val seen = mutableSetOf<PracticeMode>()
+        repeat(200) { seed ->
+            seen += PracticeModeSelector.select(
+                style = PracticeStyle.MIXED,
+                repetitions = 5,
+                hasCloze = true,
+                rng = Random(seed.toLong()),
+            )
+        }
+        assertTrue(PracticeMode.SPEAK in seen)
+        assertTrue(PracticeMode.LISTENING_CLOZE in seen || PracticeMode.LISTENING_MEANING in seen)
+        assertTrue(PracticeMode.TYPED_RECALL in seen || PracticeMode.CLOZE in seen)
     }
 
     @Test

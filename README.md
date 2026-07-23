@@ -12,9 +12,10 @@ restore everything to a single file.
 1. **Full-screen, adaptive UI** — edge-to-edge; phones get a bottom nav bar, tablets get a side
    navigation rail, driven by `WindowSizeClass`.
 2. **Gamified learning + rewards** — XP, levels, streaks, badges, celebration animations, and
-   adaptive practice modes (multiple choice, reverse choice, typed recall, cloze, listening)
-   that still grade through SM-2. Word Isles adds a three-island map with five-question adaptive
-   trails that can be resumed or abandoned while in progress.
+   adaptive practice modes (multiple choice, reverse choice, typed recall, cloze, listening,
+   sentence listening, speak) that still grade through SM-2. Explore also offers short
+   vocab-based **passage reading** with comprehension checks. Word Isles adds a three-island
+   map with five-question adaptive trails that can be resumed or abandoned while in progress.
 3. **Forgetting curve + "what next"** — an SM-2 spaced-repetition scheduler
    (`domain/Sm2.kt`) drives per-word due dates; the home dashboard recommends the next action
    (review due → learn new → explore) and shows a 14-day due-forecast chart.

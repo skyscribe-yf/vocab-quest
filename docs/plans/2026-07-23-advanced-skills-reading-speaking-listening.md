@@ -42,12 +42,10 @@ Update this table as phases complete. Do not start Phase N+1 until Phase N’s
 | 1 | Deeper listening | ✅ Done | Sentence TTS → cloze / meaning via LISTENING style |
 | 2 | Speech production | ✅ Done | SPEAK + mic + typed fallback |
 | 3 | Passage reading | ✅ Done | Seed passages + Explore entry; DataStore progress (A) |
-| 4 | Polish / MIXED / docs | 🟨 In progress | Default adaptive mix, README, status |
+| 4 | Polish / MIXED / docs | ✅ Done | MIXED includes listening + speak; product docs updated |
 
-> **ACTIVE GOAL (agent):** Implement phases 0→4 on branch
-> `feat/advanced-skills-reading-speaking-listening` until the progress table is all ✅.
-> After each phase’s Done criteria + verify commands pass, create one Conventional Commit
-> for that phase, then continue. Do not stop between phases unless blocked.
+> **ACTIVE GOAL (agent):** ✅ Complete — all phases verified and committed on
+> `feat/advanced-skills-reading-speaking-listening`.
 
 **Status legend:** ⬜ Not started · 🟨 In progress · ✅ Done · ⏸ Parked
 
