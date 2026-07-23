@@ -40,8 +40,8 @@ Update this table as phases complete. Do not start Phase N+1 until Phase N’s
 |-------|-------|--------|-------|
 | 0 | Shared foundations / docs | ✅ Done | Names locked; docs indexed; status ponytails |
 | 1 | Deeper listening | ✅ Done | Sentence TTS → cloze / meaning via LISTENING style |
-| 2 | Speech production | 🟨 In progress | Mic + ASR + fallback |
-| 3 | Passage reading | ⬜ Not started | Content + comprehension + optional schema |
+| 2 | Speech production | ✅ Done | SPEAK + mic + typed fallback |
+| 3 | Passage reading | 🟨 In progress | Content + comprehension + optional schema |
 | 4 | Polish / MIXED / docs | ⬜ Not started | Default adaptive mix, README, status |
 
 > **ACTIVE GOAL (agent):** Implement phases 0→4 on branch
@@ -132,13 +132,13 @@ Decision: MIXED keeps typed/cloze production in Phase 1; sentence listening ship
 - Modify: `app/src/test/java/com/vocablearn/domain/practice/PracticeQuestionFactoryTest.kt`
 - Modify: `app/src/test/java/com/vocablearn/domain/practice/PracticeQuestionValidatorTest.kt`
 
-- [ ] **Step 1:** Failing tests:
+- [x] **Step 1:** Failing tests:
   - `LISTENING_CLOZE` sets `audioWord` (or dedicated `audioText`) to the **full example**, blanked `promptText`, `answer` = target word
   - `LISTENING_MEANING` sets audio to example, empty/hidden prompt word, choice options = definitions
   - unsuitable example → factory falls back to word `LISTENING`
-- [ ] **Step 2:** Implement builders; reuse cloze whole-word blanking helper from existing `CLOZE`.
-- [ ] **Step 3:** Relax validator so sentence listening may carry longer `audioWord` / blanked prompt.
-- [ ] **Step 4:** Unit tests PASS.
+- [x] **Step 2:** Implement builders; reuse cloze whole-word blanking helper from existing `CLOZE`.
+- [x] **Step 3:** Relax validator so sentence listening may carry longer `audioWord` / blanked prompt.
+- [x] **Step 4:** Unit tests PASS.
 
 ### Task 1.3: UI + TTS wiring
 
@@ -148,12 +148,12 @@ Decision: MIXED keeps typed/cloze production in Phase 1; sentence listening ship
 - Modify: Learn / Review ViewModels + screens that build questions
 - Modify: `LocalizedLabels.kt`, both `strings.xml`
 
-- [ ] **Step 1:** Instruction copy EN+zh-CN (“Listen and fill the blank”, “Listen and choose the meaning”).
-- [ ] **Step 2:** Ensure auto-play + replay speak the **sentence** for new modes.
-- [ ] **Step 3:** Confirm grading still uses `AnswerCheck` / choice grading → `submitReview`.
-- [ ] **Step 4:** Manual smoke on emulator: Review a mature word with a good example.
-- [ ] **Step 5:** `./gradlew :app:assembleDebug`
-- [ ] **Step 6:** Mark Phase 1 ✅ in the progress table; update `docs/agents/status.md` if needed.
+- [x] **Step 1:** Instruction copy EN+zh-CN (“Listen and fill the blank”, “Listen and choose the meaning”).
+- [x] **Step 2:** Ensure auto-play + replay speak the **sentence** for new modes.
+- [x] **Step 3:** Confirm grading still uses `AnswerCheck` / choice grading → `submitReview`.
+- [x] **Step 4:** Manual smoke on emulator: Review a mature word with a good example.
+- [x] **Step 5:** `./gradlew :app:assembleDebug`
+- [x] **Step 6:** Mark Phase 1 ✅ in the progress table; update `docs/agents/status.md` if needed.
 
 ---
 
@@ -171,9 +171,9 @@ falls back without breaking sessions; domain matching tested; i18n complete.
 - Create: `app/src/main/java/com/vocablearn/domain/practice/SpeechMatch.kt` (or extend `AnswerCheck`)
 - Create: `app/src/test/java/com/vocablearn/domain/practice/SpeechMatchTest.kt`
 
-- [ ] **Step 1:** Failing tests for normalize + best-of-N hypotheses → EXACT / CLOSE / WRONG.
-- [ ] **Step 2:** Map matches through existing `PracticeGrading.gradeFor`.
-- [ ] **Step 3:** Unit tests PASS.
+- [x] **Step 1:** Failing tests for normalize + best-of-N hypotheses → EXACT / CLOSE / WRONG.
+- [x] **Step 2:** Map matches through existing `PracticeGrading.gradeFor`.
+- [x] **Step 3:** Unit tests PASS.
 
 ### Task 2.2: Practice mode + factory
 
@@ -181,11 +181,11 @@ falls back without breaking sessions; domain matching tested; i18n complete.
 - Modify: `PracticeMode.kt`, `PracticeModeSelector.kt` logic, factory, validator, tests
 - Modify: `PracticeStyle` if you add a lockable `SPEAK` / keep under `MIXED` only — decide and document here:
 
-> **Decision:** _______________________________________________
+> **Decision:** Lockable `PracticeStyle.SPEAK`; first exposure → MC; ASR missing → typed recall.
 
-- [ ] **Step 1:** Add `SPEAK` mode; first-exposure guard → recognition (never force speak on brand-new words).
-- [ ] **Step 2:** Factory builds definition prompt + expected `answer` = word text; no choice options.
-- [ ] **Step 3:** Unit tests PASS.
+- [x] **Step 1:** Add `SPEAK` mode; first-exposure guard → recognition (never force speak on brand-new words).
+- [x] **Step 2:** Factory builds definition prompt + expected `answer` = word text; no choice options.
+- [x] **Step 3:** Unit tests PASS.
 
 ### Task 2.3: Mic permission + recognizer UI
 
@@ -196,18 +196,18 @@ falls back without breaking sessions; domain matching tested; i18n complete.
 - Modify: Learn/Review ViewModels to accept transcript → grade
 - Modify: both `strings.xml`, `LocalizedLabels` if needed
 
-- [ ] **Step 1:** Declare permission; runtime request with clear child-friendly rationale string (EN+zh-CN).
-- [ ] **Step 2:** Wrap `SpeechRecognizer` / `RecognizerIntent`; surface listening / partial / final / error.
-- [ ] **Step 3:** On deny or `SpeechRecognizer.isRecognitionAvailable == false`, fall back to `TYPED_RECALL` for that card (or skip speak in selector) — session must continue.
-- [ ] **Step 4:** Accessibility: content descriptions for mic states; large touch target.
-- [ ] **Step 5:** Manual smoke: grant / deny / no-recognizer paths.
-- [ ] **Step 6:** `assembleDebug`; mark Phase 2 ✅.
+- [x] **Step 1:** Declare permission; runtime request with clear child-friendly rationale string (EN+zh-CN).
+- [x] **Step 2:** Wrap `SpeechRecognizer` / `RecognizerIntent`; surface listening / partial / final / error.
+- [x] **Step 3:** On deny or `SpeechRecognizer.isRecognitionAvailable == false`, fall back to `TYPED_RECALL` for that card (or skip speak in selector) — session must continue.
+- [x] **Step 4:** Accessibility: content descriptions for mic states; large touch target.
+- [x] **Step 5:** Manual smoke: grant / deny / no-recognizer paths.
+- [x] **Step 6:** `assembleDebug`; mark Phase 2 ✅.
 
 ### Task 2.4: Explicit non-goals check
 
-- [ ] Confirm no cloud ASR SDK added.
-- [ ] Confirm no sentence-level oral reading in this phase.
-- [ ] Add/adjust `// ponytail:` on fuzzy match / device variance.
+- [x] Confirm no cloud ASR SDK added.
+- [x] Confirm no sentence-level oral reading in this phase.
+- [x] Add/adjust `// ponytail:` on fuzzy match / device variance.
 
 ---
 

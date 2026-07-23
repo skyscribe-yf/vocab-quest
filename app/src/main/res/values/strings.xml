@@ -55,6 +55,7 @@
     <string name="practice_style_typing">Typing</string>
     <string name="practice_style_fill_blank">Fill-blank</string>
     <string name="practice_style_listening">Listening</string>
+    <string name="practice_style_speak">Speaking</string>
     <string name="practice_instr_meaning">What does this word mean?</string>
     <string name="practice_instr_listen">Listen and choose the meaning</string>
     <string name="practice_instr_listen_cloze">Listen and fill the blank</string>
@@ -62,6 +63,13 @@
     <string name="practice_instr_which_word">Which word means this?</string>
     <string name="practice_instr_type">Listen and type the word</string>
     <string name="practice_instr_cloze">Fill in the missing word</string>
+    <string name="practice_instr_speak">Say the word</string>
+    <string name="say_the_word">Say the word</string>
+    <string name="type_instead">Type instead</string>
+    <string name="speech_prompt">Say the English word</string>
+    <string name="speech_unavailable">Speech not available — type the word instead</string>
+    <string name="speech_permission_denied">Microphone needed — type the word instead</string>
+    <string name="cd_say_word">Say the word with the microphone</string>
     <string name="grade_again">Again</string>
     <string name="grade_hard">Hard</string>
     <string name="grade_good">Good</string>

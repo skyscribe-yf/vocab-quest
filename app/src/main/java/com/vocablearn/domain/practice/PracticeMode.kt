@@ -12,6 +12,7 @@ enum class PracticeMode {
     LISTENING,
     LISTENING_CLOZE,
     LISTENING_MEANING,
+    SPEAK,
 }
 
 @Serializable
@@ -21,6 +22,7 @@ enum class PracticeStyle {
     TYPED,
     CLOZE,
     LISTENING,
+    SPEAK,
 }
 
 object PracticeModeSelector {
@@ -38,6 +40,8 @@ object PracticeModeSelector {
         return when (style) {
             PracticeStyle.MULTIPLE_CHOICE -> PracticeMode.MULTIPLE_CHOICE
             PracticeStyle.LISTENING -> listeningMode(firstExposure, repetitions, hasCloze, rng)
+            PracticeStyle.SPEAK ->
+                if (firstExposure) PracticeMode.MULTIPLE_CHOICE else PracticeMode.SPEAK
             PracticeStyle.TYPED ->
                 if (firstExposure) PracticeMode.MULTIPLE_CHOICE else PracticeMode.TYPED_RECALL
             PracticeStyle.CLOZE ->
@@ -47,8 +51,7 @@ object PracticeModeSelector {
                 if (firstExposure || repetitions < PRODUCTION_REPS) {
                     if (rng.nextBoolean()) PracticeMode.MULTIPLE_CHOICE else PracticeMode.REVERSE_CHOICE
                 } else {
-                    // Phase 1: sentence listening is available via PracticeStyle.LISTENING.
-                    // Phase 4 folds LISTENING_CLOZE / LISTENING_MEANING into MIXED.
+                    // Phase 1–2: MIXED stays typed/cloze; Phase 4 folds listening + speak in.
                     if (hasCloze && rng.nextBoolean()) PracticeMode.CLOZE else PracticeMode.TYPED_RECALL
                 }
         }

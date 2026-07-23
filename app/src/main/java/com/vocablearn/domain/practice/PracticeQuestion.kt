@@ -13,7 +13,7 @@ data class WordCard(
 )
 
 @Serializable
-enum class InputKind { CHOICE, TEXT }
+enum class InputKind { CHOICE, TEXT, SPEECH }
 
 @Serializable
 data class PracticeQuestion(

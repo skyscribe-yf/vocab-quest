@@ -161,4 +161,24 @@ class PracticeModeSelectorTest {
             )
         }
     }
+
+    @Test
+    fun explicitSpeakIsRecognitionOnFirstExposureThenSpeak() {
+        assertEquals(
+            PracticeMode.MULTIPLE_CHOICE,
+            PracticeModeSelector.select(
+                style = PracticeStyle.SPEAK,
+                repetitions = 0,
+                hasCloze = true,
+            ),
+        )
+        assertEquals(
+            PracticeMode.SPEAK,
+            PracticeModeSelector.select(
+                style = PracticeStyle.SPEAK,
+                repetitions = 3,
+                hasCloze = false,
+            ),
+        )
+    }
 }

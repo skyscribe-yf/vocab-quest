@@ -13,6 +13,7 @@ object PracticeQuestionValidator {
             PracticeMode.LISTENING_CLOZE,
             PracticeMode.LISTENING_MEANING,
             PracticeMode.TYPED_RECALL,
+            PracticeMode.SPEAK,
             -> !question.audioWord.isNullOrBlank()
 
             else -> question.audioWord == null
@@ -34,6 +35,8 @@ object PracticeQuestionValidator {
             PracticeMode.CLOZE,
             PracticeMode.LISTENING_CLOZE,
             -> InputKind.TEXT
+
+            PracticeMode.SPEAK -> InputKind.SPEECH
         }
 
     private fun hasValidOptions(question: PracticeQuestion): Boolean =
@@ -46,6 +49,8 @@ object PracticeQuestionValidator {
                     question.answer in question.options
             }
 
-            InputKind.TEXT -> question.options.isEmpty()
+            InputKind.TEXT,
+            InputKind.SPEECH,
+            -> question.options.isEmpty()
         }
 }

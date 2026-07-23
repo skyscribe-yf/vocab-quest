@@ -126,6 +126,7 @@ fun PracticeStyle.labelRes(): Int = when (this) {
     PracticeStyle.TYPED -> R.string.practice_style_typing
     PracticeStyle.CLOZE -> R.string.practice_style_fill_blank
     PracticeStyle.LISTENING -> R.string.practice_style_listening
+    PracticeStyle.SPEAK -> R.string.practice_style_speak
 }
 
 @Composable
@@ -140,6 +141,7 @@ fun PracticeMode.instructionRes(): Int = when (this) {
     PracticeMode.REVERSE_CHOICE -> R.string.practice_instr_which_word
     PracticeMode.TYPED_RECALL -> R.string.practice_instr_type
     PracticeMode.CLOZE -> R.string.practice_instr_cloze
+    PracticeMode.SPEAK -> R.string.practice_instr_speak
 }
 
 @Composable

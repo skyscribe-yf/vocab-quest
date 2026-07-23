@@ -126,6 +126,17 @@ class PracticeQuestionFactoryTest {
     }
 
     @Test
+    fun speakPromptsDefinitionAndExpectsSpokenWord() {
+        val q = PracticeQuestionFactory.build(target, pool, PracticeMode.SPEAK, Random(0))
+        assertEquals(PracticeMode.SPEAK, q.mode)
+        assertEquals(InputKind.SPEECH, q.inputKind)
+        assertEquals(target.definition, q.promptText)
+        assertEquals(target.text, q.answer)
+        assertEquals(target.text, q.audioWord)
+        assertTrue(q.options.isEmpty())
+    }
+
+    @Test
     fun choiceDegradesGracefullyWithTinyDistractorPool() {
         val q = PracticeQuestionFactory.build(target, pool.take(1), PracticeMode.MULTIPLE_CHOICE, Random(0))
         assertTrue(target.definition in q.options)

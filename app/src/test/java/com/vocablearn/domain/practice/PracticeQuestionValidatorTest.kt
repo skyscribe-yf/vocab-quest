@@ -13,6 +13,7 @@ class PracticeQuestionValidatorTest {
         assertTrue(PracticeQuestionValidator.isValid(listeningQuestion()))
         assertTrue(PracticeQuestionValidator.isValid(listeningClozeQuestion()))
         assertTrue(PracticeQuestionValidator.isValid(listeningMeaningQuestion()))
+        assertTrue(PracticeQuestionValidator.isValid(speakQuestion()))
     }
 
     @Test
@@ -99,5 +100,15 @@ class PracticeQuestionValidatorTest {
         answer = "A meaning",
         options = listOf("A meaning", "Another meaning"),
         audioWord = "Scientists analyze the data carefully.",
+    )
+
+    private fun speakQuestion() = PracticeQuestion(
+        mode = PracticeMode.SPEAK,
+        wordId = 1L,
+        inputKind = InputKind.SPEECH,
+        instruction = "Say the word",
+        promptText = "A meaning",
+        answer = "word",
+        audioWord = "word",
     )
 }

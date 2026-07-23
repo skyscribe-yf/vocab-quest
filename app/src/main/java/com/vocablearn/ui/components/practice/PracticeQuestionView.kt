@@ -1,5 +1,10 @@
 package com.vocablearn.ui.components.practice
 
+import android.Manifest
+import android.app.Activity
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,6 +21,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -29,10 +35,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -40,10 +48,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.vocablearn.R
 import com.vocablearn.domain.practice.InputKind
 import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.practice.PracticeQuestion
+import com.vocablearn.ui.components.WordListener
 import com.vocablearn.ui.components.WordSpeaker
 import com.vocablearn.ui.i18n.instructionText
 import com.vocablearn.ui.theme.RewardPalette
@@ -59,6 +69,7 @@ fun PracticeQuestionView(
     hintAvailable: Boolean = false,
     hint: String? = null,
     onUseHint: () -> Unit = {},
+    onSpeech: (List<String>) -> Unit = {},
 ) {
     LaunchedEffect(question.wordId, question.mode) {
         question.audioWord?.let { speaker.speak(it) }
@@ -82,8 +93,14 @@ fun PracticeQuestionView(
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.hint))
             }
-        } else if (hint != null && question.inputKind == InputKind.TEXT) {
-            val suffix = if (question.mode == PracticeMode.TYPED_RECALL) "…" else ""
+        } else if (hint != null && question.inputKind != InputKind.CHOICE) {
+            val suffix = if (question.mode == PracticeMode.TYPED_RECALL ||
+                question.mode == PracticeMode.SPEAK
+            ) {
+                "…"
+            } else {
+                ""
+            }
             Text(
                 stringResource(R.string.hint_revealed, "$hint$suffix"),
                 style = MaterialTheme.typography.bodyMedium,
@@ -117,6 +134,15 @@ fun PracticeQuestionView(
                     question = question,
                     enabled = enabled,
                     onSubmit = onSubmitText,
+                )
+            }
+
+            InputKind.SPEECH -> {
+                SpeechAnswer(
+                    question = question,
+                    enabled = enabled,
+                    onSpeech = onSpeech,
+                    onSubmitText = onSubmitText,
                 )
             }
         }
@@ -186,6 +212,110 @@ internal fun PronunciationButton(
         )
         Spacer(Modifier.width(8.dp))
         Text(playPronunciation)
+    }
+}
+
+@Composable
+private fun SpeechAnswer(
+    question: PracticeQuestion,
+    enabled: Boolean,
+    onSpeech: (List<String>) -> Unit,
+    onSubmitText: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    var preferTyping by rememberSaveable(question.wordId, question.mode) { mutableStateOf(false) }
+    var statusMessage by remember { mutableStateOf<String?>(null) }
+    val recognitionAvailable = remember(context) { WordListener.isRecognitionAvailable(context) }
+    val speakPrompt = stringResource(R.string.speech_prompt)
+    val micCd = stringResource(R.string.cd_say_word)
+    val unavailableMsg = stringResource(R.string.speech_unavailable)
+    val deniedMsg = stringResource(R.string.speech_permission_denied)
+
+    val speechLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val transcripts = WordListener.transcripts(result.data)
+            if (transcripts.isEmpty()) {
+                statusMessage = unavailableMsg
+                preferTyping = true
+            } else {
+                statusMessage = null
+                onSpeech(transcripts)
+            }
+        } else {
+            preferTyping = true
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            speechLauncher.launch(WordListener.recognizeIntent(speakPrompt))
+        } else {
+            statusMessage = deniedMsg
+            preferTyping = true
+        }
+    }
+
+    fun startListening() {
+        if (!recognitionAvailable) {
+            statusMessage = unavailableMsg
+            preferTyping = true
+            return
+        }
+        val granted = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.RECORD_AUDIO,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            speechLauncher.launch(WordListener.recognizeIntent(speakPrompt))
+        } else {
+            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    if (preferTyping || !recognitionAvailable) {
+        statusMessage?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        TextAnswer(question = question, enabled = enabled, onSubmit = onSubmitText)
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = { if (enabled) startListening() },
+                enabled = enabled,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .semantics { contentDescription = micCd },
+            ) {
+                Icon(Icons.Filled.Mic, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.say_the_word), fontWeight = FontWeight.Bold)
+            }
+            OutlinedButton(
+                onClick = { preferTyping = true },
+                enabled = enabled,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.type_instead))
+            }
+            statusMessage?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 

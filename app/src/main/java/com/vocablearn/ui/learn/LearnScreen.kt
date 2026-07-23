@@ -107,6 +107,7 @@ fun LearnScreen(
                         speaker = speaker,
                         onChoice = viewModel::answerChoice,
                         onSubmitText = viewModel::answerText,
+                        onSpeech = viewModel::answerSpeech,
                         enabled = !state.answering && !state.hintPending,
                         hintAvailable = state.hintAvailable,
                         hint = state.hintRevealed,

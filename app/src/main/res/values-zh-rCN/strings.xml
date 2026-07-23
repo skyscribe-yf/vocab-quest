@@ -55,6 +55,7 @@
     <string name="practice_style_typing">拼写</string>
     <string name="practice_style_fill_blank">填空</string>
     <string name="practice_style_listening">听力</string>
+    <string name="practice_style_speak">口语</string>
     <string name="practice_instr_meaning">这个单词是什么意思？</string>
     <string name="practice_instr_listen">听发音并选择意思</string>
     <string name="practice_instr_listen_cloze">听句子并填空</string>
@@ -62,6 +63,13 @@
     <string name="practice_instr_which_word">哪个单词是这个意思？</string>
     <string name="practice_instr_type">听发音并拼写单词</string>
     <string name="practice_instr_cloze">填入缺失的单词</string>
+    <string name="practice_instr_speak">说出这个单词</string>
+    <string name="say_the_word">说出单词</string>
+    <string name="type_instead">改为拼写</string>
+    <string name="speech_prompt">请说出这个英文单词</string>
+    <string name="speech_unavailable">语音不可用 — 请改为拼写</string>
+    <string name="speech_permission_denied">需要麦克风 — 请改为拼写</string>
+    <string name="cd_say_word">用麦克风说出单词</string>
     <string name="grade_again">重来</string>
     <string name="grade_hard">困难</string>
     <string name="grade_good">不错</string>

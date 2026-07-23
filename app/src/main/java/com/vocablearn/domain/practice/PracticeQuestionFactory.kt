@@ -29,6 +29,7 @@ object PracticeQuestionFactory {
             PracticeMode.LISTENING -> choiceByDefinition(target, pool, rng, audio = true)
             PracticeMode.LISTENING_CLOZE -> listeningCloze(target)
             PracticeMode.LISTENING_MEANING -> listeningMeaning(target, pool, rng)
+            PracticeMode.SPEAK -> speak(target)
         }
     }
 
@@ -137,6 +138,17 @@ object PracticeQuestionFactory {
             audioWord = target.example,
         )
     }
+
+    private fun speak(target: WordCard): PracticeQuestion = PracticeQuestion(
+        mode = PracticeMode.SPEAK,
+        wordId = target.id,
+        inputKind = InputKind.SPEECH,
+        instruction = "Say the word",
+        promptText = target.definition,
+        answer = target.text,
+        audioWord = target.text,
+        subPrompt = target.partOfSpeech,
+    )
 
     internal fun clozeSentence(target: WordCard): String? {
         if (target.example.isBlank()) return null
