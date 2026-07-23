@@ -112,4 +112,53 @@ class PracticeModeSelectorTest {
             assertEquals(PracticeMode.TYPED_RECALL, mode)
         }
     }
+
+    @Test
+    fun explicitListeningStaysWordLevelBeforeProductionThreshold() {
+        assertEquals(
+            PracticeMode.LISTENING,
+            PracticeModeSelector.select(
+                style = PracticeStyle.LISTENING,
+                repetitions = 0,
+                hasCloze = true,
+            ),
+        )
+        assertEquals(
+            PracticeMode.LISTENING,
+            PracticeModeSelector.select(
+                style = PracticeStyle.LISTENING,
+                repetitions = 1,
+                hasCloze = true,
+            ),
+        )
+    }
+
+    @Test
+    fun explicitListeningEscalatesToSentenceModesWhenExampleSupportsCloze() {
+        val sentenceListening = setOf(PracticeMode.LISTENING_CLOZE, PracticeMode.LISTENING_MEANING)
+        repeat(20) { seed ->
+            val mode = PracticeModeSelector.select(
+                style = PracticeStyle.LISTENING,
+                repetitions = PracticeModeSelector.PRODUCTION_REPS,
+                hasCloze = true,
+                rng = Random(seed.toLong()),
+            )
+            assertTrue("$mode should be sentence listening", mode in sentenceListening)
+        }
+    }
+
+    @Test
+    fun explicitListeningFallsBackToWordListeningWithoutClozeExample() {
+        repeat(10) { seed ->
+            assertEquals(
+                PracticeMode.LISTENING,
+                PracticeModeSelector.select(
+                    style = PracticeStyle.LISTENING,
+                    repetitions = 5,
+                    hasCloze = false,
+                    rng = Random(seed.toLong()),
+                ),
+            )
+        }
+    }
 }

@@ -135,6 +135,8 @@ fun PracticeStyle.labelText(): String = stringResource(labelRes())
 fun PracticeMode.instructionRes(): Int = when (this) {
     PracticeMode.MULTIPLE_CHOICE -> R.string.practice_instr_meaning
     PracticeMode.LISTENING -> R.string.practice_instr_listen
+    PracticeMode.LISTENING_CLOZE -> R.string.practice_instr_listen_cloze
+    PracticeMode.LISTENING_MEANING -> R.string.practice_instr_listen_meaning
     PracticeMode.REVERSE_CHOICE -> R.string.practice_instr_which_word
     PracticeMode.TYPED_RECALL -> R.string.practice_instr_type
     PracticeMode.CLOZE -> R.string.practice_instr_cloze

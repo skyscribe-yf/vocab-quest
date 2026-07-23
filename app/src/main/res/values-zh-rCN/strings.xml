@@ -57,6 +57,8 @@
     <string name="practice_style_listening">听力</string>
     <string name="practice_instr_meaning">这个单词是什么意思？</string>
     <string name="practice_instr_listen">听发音并选择意思</string>
+    <string name="practice_instr_listen_cloze">听句子并填空</string>
+    <string name="practice_instr_listen_meaning">听句子并选择意思</string>
     <string name="practice_instr_which_word">哪个单词是这个意思？</string>
     <string name="practice_instr_type">听发音并拼写单词</string>
     <string name="practice_instr_cloze">填入缺失的单词</string>

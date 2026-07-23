@@ -10,6 +10,8 @@ enum class PracticeMode {
     TYPED_RECALL,
     CLOZE,
     LISTENING,
+    LISTENING_CLOZE,
+    LISTENING_MEANING,
 }
 
 @Serializable
@@ -35,7 +37,7 @@ object PracticeModeSelector {
         val firstExposure = repetitions <= 0
         return when (style) {
             PracticeStyle.MULTIPLE_CHOICE -> PracticeMode.MULTIPLE_CHOICE
-            PracticeStyle.LISTENING -> PracticeMode.LISTENING
+            PracticeStyle.LISTENING -> listeningMode(firstExposure, repetitions, hasCloze, rng)
             PracticeStyle.TYPED ->
                 if (firstExposure) PracticeMode.MULTIPLE_CHOICE else PracticeMode.TYPED_RECALL
             PracticeStyle.CLOZE ->
@@ -45,8 +47,26 @@ object PracticeModeSelector {
                 if (firstExposure || repetitions < PRODUCTION_REPS) {
                     if (rng.nextBoolean()) PracticeMode.MULTIPLE_CHOICE else PracticeMode.REVERSE_CHOICE
                 } else {
+                    // Phase 1: sentence listening is available via PracticeStyle.LISTENING.
+                    // Phase 4 folds LISTENING_CLOZE / LISTENING_MEANING into MIXED.
                     if (hasCloze && rng.nextBoolean()) PracticeMode.CLOZE else PracticeMode.TYPED_RECALL
                 }
+        }
+    }
+
+    private fun listeningMode(
+        firstExposure: Boolean,
+        repetitions: Int,
+        hasCloze: Boolean,
+        rng: Random,
+    ): PracticeMode {
+        if (firstExposure || repetitions < PRODUCTION_REPS || !hasCloze) {
+            return PracticeMode.LISTENING
+        }
+        return if (rng.nextBoolean()) {
+            PracticeMode.LISTENING_CLOZE
+        } else {
+            PracticeMode.LISTENING_MEANING
         }
     }
 }

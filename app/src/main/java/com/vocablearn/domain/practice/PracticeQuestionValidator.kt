@@ -5,11 +5,13 @@ object PracticeQuestionValidator {
     fun isValid(question: PracticeQuestion): Boolean {
         if (question.answer.isBlank()) return false
         if (question.instruction.isBlank()) return false
-        if (question.mode != PracticeMode.LISTENING && question.promptText.isBlank()) return false
+        if (!allowsBlankPrompt(question.mode) && question.promptText.isBlank()) return false
         if (question.inputKind != expectedInputKind(question.mode)) return false
         if (!hasValidOptions(question)) return false
         return when (question.mode) {
             PracticeMode.LISTENING,
+            PracticeMode.LISTENING_CLOZE,
+            PracticeMode.LISTENING_MEANING,
             PracticeMode.TYPED_RECALL,
             -> !question.audioWord.isNullOrBlank()
 
@@ -17,15 +19,20 @@ object PracticeQuestionValidator {
         }
     }
 
+    private fun allowsBlankPrompt(mode: PracticeMode): Boolean =
+        mode == PracticeMode.LISTENING || mode == PracticeMode.LISTENING_MEANING
+
     private fun expectedInputKind(mode: PracticeMode): InputKind =
         when (mode) {
             PracticeMode.MULTIPLE_CHOICE,
             PracticeMode.REVERSE_CHOICE,
             PracticeMode.LISTENING,
+            PracticeMode.LISTENING_MEANING,
             -> InputKind.CHOICE
 
             PracticeMode.TYPED_RECALL,
             PracticeMode.CLOZE,
+            PracticeMode.LISTENING_CLOZE,
             -> InputKind.TEXT
         }
 

@@ -39,8 +39,8 @@ Update this table as phases complete. Do not start Phase N+1 until Phase N’s
 | Phase | Skill | Status | Notes |
 |-------|-------|--------|-------|
 | 0 | Shared foundations / docs | ✅ Done | Names locked; docs indexed; status ponytails |
-| 1 | Deeper listening | 🟨 In progress | Sentence TTS → cloze / meaning |
-| 2 | Speech production | ⬜ Not started | Mic + ASR + fallback |
+| 1 | Deeper listening | ✅ Done | Sentence TTS → cloze / meaning via LISTENING style |
+| 2 | Speech production | 🟨 In progress | Mic + ASR + fallback |
 | 3 | Passage reading | ⬜ Not started | Content + comprehension + optional schema |
 | 4 | Polish / MIXED / docs | ⬜ Not started | Default adaptive mix, README, status |
 
@@ -111,15 +111,18 @@ Review-only) can surface them; unit tests green; EN+zh-CN strings; `assembleDebu
 - Modify: `app/src/main/java/com/vocablearn/domain/practice/PracticeMode.kt`
 - Modify: `app/src/test/java/com/vocablearn/domain/practice/PracticeModeSelectorTest.kt`
 
-- [ ] **Step 1:** Add failing tests for:
+- [x] **Step 1:** Add failing tests for:
   - first exposure never selects sentence listening
   - after `PRODUCTION_REPS`, `MIXED` *may* return `LISTENING_CLOZE` / `LISTENING_MEANING` when `hasCloze` / example present (decide probability; document)
   - explicit `PracticeStyle.LISTENING` can escalate word `LISTENING` → sentence modes when example supports it
   - fallback to word `LISTENING` when example unsuitable
-- [ ] **Step 2:** Run tests — expect FAIL.
-- [ ] **Step 3:** Implement enum values + selector rules (keep domain Android-free).
-- [ ] **Step 4:** Run tests — expect PASS.
-- [ ] **Step 5:** Commit when implementing (message focus: *why* sentence listening gated by mastery).
+- [x] **Step 2:** Run tests — expect FAIL.
+- [x] **Step 3:** Implement enum values + selector rules (keep domain Android-free).
+- [x] **Step 4:** Run tests — expect PASS.
+- [x] **Step 5:** Commit when implementing (message focus: *why* sentence listening gated by mastery).
+
+Decision: MIXED keeps typed/cloze production in Phase 1; sentence listening ships via
+`PracticeStyle.LISTENING` escalation (folded into MIXED in Phase 4).
 
 ### Task 1.2: Question factory + validator (TDD)
 

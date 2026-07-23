@@ -12,10 +12,14 @@ object PracticeQuestionFactory {
         mode: PracticeMode,
         rng: Random = Random,
     ): PracticeQuestion {
-        val effectiveMode = if (mode == PracticeMode.CLOZE && clozeSentence(target) == null) {
-            PracticeMode.TYPED_RECALL
-        } else {
-            mode
+        val effectiveMode = when {
+            mode == PracticeMode.CLOZE && clozeSentence(target) == null ->
+                PracticeMode.TYPED_RECALL
+            mode == PracticeMode.LISTENING_CLOZE && clozeSentence(target) == null ->
+                PracticeMode.LISTENING
+            mode == PracticeMode.LISTENING_MEANING && target.example.isBlank() ->
+                PracticeMode.LISTENING
+            else -> mode
         }
         return when (effectiveMode) {
             PracticeMode.MULTIPLE_CHOICE -> choiceByDefinition(target, pool, rng, audio = false)
@@ -23,6 +27,8 @@ object PracticeQuestionFactory {
             PracticeMode.TYPED_RECALL -> typedRecall(target)
             PracticeMode.CLOZE -> cloze(target)
             PracticeMode.LISTENING -> choiceByDefinition(target, pool, rng, audio = true)
+            PracticeMode.LISTENING_CLOZE -> listeningCloze(target)
+            PracticeMode.LISTENING_MEANING -> listeningMeaning(target, pool, rng)
         }
     }
 
@@ -47,6 +53,7 @@ object PracticeQuestionFactory {
             promptText = if (audio) "" else target.text,
             answer = target.definition,
             options = options,
+            // ponytail: sentence listening uses TTS only; no human audio packs yet.
             audioWord = if (audio) target.text else null,
         )
     }
@@ -97,7 +104,41 @@ object PracticeQuestionFactory {
         answer = target.text,
     )
 
-    private fun clozeSentence(target: WordCard): String? {
+    private fun listeningCloze(target: WordCard): PracticeQuestion = PracticeQuestion(
+        mode = PracticeMode.LISTENING_CLOZE,
+        wordId = target.id,
+        inputKind = InputKind.TEXT,
+        instruction = "Listen and fill the blank",
+        promptText = clozeSentence(target) ?: target.definition,
+        answer = target.text,
+        audioWord = target.example,
+    )
+
+    private fun listeningMeaning(
+        target: WordCard,
+        pool: List<WordCard>,
+        rng: Random,
+    ): PracticeQuestion {
+        val distractors = pool
+            .map { it.definition }
+            .filter { it.isNotBlank() && it != target.definition }
+            .distinct()
+            .shuffled(rng)
+            .take(CHOICE_OPTIONS - 1)
+        val options = (distractors + target.definition).shuffled(rng)
+        return PracticeQuestion(
+            mode = PracticeMode.LISTENING_MEANING,
+            wordId = target.id,
+            inputKind = InputKind.CHOICE,
+            instruction = "Listen to the sentence and choose the meaning",
+            promptText = "",
+            answer = target.definition,
+            options = options,
+            audioWord = target.example,
+        )
+    }
+
+    internal fun clozeSentence(target: WordCard): String? {
         if (target.example.isBlank()) return null
         val pattern = Regex("\\b${Regex.escape(target.text)}\\b", RegexOption.IGNORE_CASE)
         if (!pattern.containsMatchIn(target.example)) return null

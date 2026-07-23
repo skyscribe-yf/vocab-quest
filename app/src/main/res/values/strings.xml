@@ -57,6 +57,8 @@
     <string name="practice_style_listening">Listening</string>
     <string name="practice_instr_meaning">What does this word mean?</string>
     <string name="practice_instr_listen">Listen and choose the meaning</string>
+    <string name="practice_instr_listen_cloze">Listen and fill the blank</string>
+    <string name="practice_instr_listen_meaning">Listen to the sentence and choose the meaning</string>
     <string name="practice_instr_which_word">Which word means this?</string>
     <string name="practice_instr_type">Listen and type the word</string>
     <string name="practice_instr_cloze">Fill in the missing word</string>
