@@ -86,6 +86,57 @@ class PracticeQuestionFactoryTest {
     }
 
     @Test
+    fun listeningClozeSpeaksFullExampleAndBlanksTarget() {
+        val q = PracticeQuestionFactory.build(target, pool, PracticeMode.LISTENING_CLOZE, Random(0))
+        assertEquals(PracticeMode.LISTENING_CLOZE, q.mode)
+        assertEquals(InputKind.TEXT, q.inputKind)
+        assertEquals(target.example, q.audioWord)
+        assertEquals(target.text, q.answer)
+        assertTrue(q.promptText.contains(PracticeQuestionFactory.BLANK))
+        assertFalse(q.promptText.contains("analyze", ignoreCase = true))
+        assertTrue(q.options.isEmpty())
+    }
+
+    @Test
+    fun listeningClozeFallsBackToWordListeningWhenExampleLacksWord() {
+        val noExampleWord = target.copy(example = "They studied the results.")
+        val q = PracticeQuestionFactory.build(noExampleWord, pool, PracticeMode.LISTENING_CLOZE, Random(0))
+        assertEquals(PracticeMode.LISTENING, q.mode)
+        assertEquals(noExampleWord.text, q.audioWord)
+        assertTrue(noExampleWord.definition in q.options)
+    }
+
+    @Test
+    fun listeningMeaningSpeaksExampleAndOffersDefinitions() {
+        val q = PracticeQuestionFactory.build(target, pool, PracticeMode.LISTENING_MEANING, Random(0))
+        assertEquals(PracticeMode.LISTENING_MEANING, q.mode)
+        assertEquals(InputKind.CHOICE, q.inputKind)
+        assertEquals(target.example, q.audioWord)
+        assertEquals("", q.promptText)
+        assertEquals(target.definition, q.answer)
+        assertTrue(target.definition in q.options)
+    }
+
+    @Test
+    fun listeningMeaningFallsBackWhenExampleBlank() {
+        val blankExample = target.copy(example = "")
+        val q = PracticeQuestionFactory.build(blankExample, pool, PracticeMode.LISTENING_MEANING, Random(0))
+        assertEquals(PracticeMode.LISTENING, q.mode)
+        assertEquals(blankExample.text, q.audioWord)
+    }
+
+    @Test
+    fun speakPromptsDefinitionAndExpectsSpokenWord() {
+        val q = PracticeQuestionFactory.build(target, pool, PracticeMode.SPEAK, Random(0))
+        assertEquals(PracticeMode.SPEAK, q.mode)
+        assertEquals(InputKind.SPEECH, q.inputKind)
+        assertEquals(target.definition, q.promptText)
+        assertEquals(target.text, q.answer)
+        assertEquals(target.text, q.audioWord)
+        assertTrue(q.options.isEmpty())
+    }
+
+    @Test
     fun choiceDegradesGracefullyWithTinyDistractorPool() {
         val q = PracticeQuestionFactory.build(target, pool.take(1), PracticeMode.MULTIPLE_CHOICE, Random(0))
         assertTrue(target.definition in q.options)

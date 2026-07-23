@@ -61,6 +61,7 @@ class SettingsManager(
     private fun goalBonusOwnerKey(userId: Long, epochDay: Int) =
         stringPreferencesKey("settlement_goal_owner_${userId}_$epochDay")
     private fun practiceStyleKey(userId: Long) = stringPreferencesKey("practice_style_$userId")
+    private fun completedPassagesKey(userId: Long) = stringPreferencesKey("completed_passages_$userId")
     private fun legacyQuestClaimDayKey(userId: Long) = intPreferencesKey("quest_claim_day_$userId")
     private fun legacyQuestClaimMaskKey(userId: Long) = intPreferencesKey("quest_claim_mask_$userId")
     private fun legacyQuestClaimOwnerKey(userId: Long, slot: Int) =
@@ -110,6 +111,34 @@ class SettingsManager(
 
     suspend fun setSettingsGuideWanted(wanted: Boolean) {
         settingsStore.edit { it[settingsGuideWantedKey] = wanted }
+    }
+
+    fun completedPassageIds(userId: Long): Flow<Set<String>> =
+        settingsStore.data.map { prefs ->
+            prefs[completedPassagesKey(userId)]
+                ?.split(',')
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?.toSet()
+                ?: emptySet()
+        }
+
+    suspend fun completedPassageIdsNow(userId: Long): Set<String> =
+        completedPassageIds(userId).first()
+
+    suspend fun markPassageCompleted(userId: Long, passageId: String) {
+        if (passageId.isBlank()) return
+        settingsStore.edit { prefs ->
+            val key = completedPassagesKey(userId)
+            val existing = prefs[key]
+                ?.split(',')
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?.toMutableSet()
+                ?: mutableSetOf()
+            existing += passageId
+            prefs[key] = existing.sorted().joinToString(",")
+        }
     }
 
     /** Returns true and stamps today if the goal bonus has NOT yet been awarded today. */

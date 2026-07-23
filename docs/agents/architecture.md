@@ -21,7 +21,8 @@ Dependencies flow **inward**. `domain/` is pure Kotlin — **no Android imports*
 | `NextStepRecommender.kt` | Forgetting-curve "what next" |
 | `Badge.kt` | Badge enum + `fromKey` |
 | `DailyGoal.kt`, `WordOfTheDay.kt` | Goal helpers / WOTD stability |
-| `practice/` | Mode selection, question factory (typed recall = hear-then-spell), answer check, grade mapping |
+| `practice/` | Mode selection (MIXED includes listening + speak), question factory (typed recall = hear-then-spell; sentence listening), answer/speech match, grade mapping |
+| `reading/` | Seeded passages + reading question builder (cosmetic Isles unaffected) |
 | `reward/` | `RewardEconomy`, `BoostRules` / `BoostType`, `FlairCatalog` |
 | `wordisles/` | Island unlock + trail star rules (landmarks cosmetic) |
 | `quest/` | Daily quest lineup / refresh schedule |
@@ -32,16 +33,16 @@ Dependencies flow **inward**. `domain/` is pure Kotlin — **no Android imports*
 | Area | Responsibility |
 |------|----------------|
 | `local/` | `Entities.kt`, `RewardEntities.kt`, `Daos.kt`, `VocabDatabase.kt` (v7; `MIGRATION_1_2`…`MIGRATION_6_7`) |
-| `repository/` | `Word`, `Review`, `User`, `Reward`, `Theme`, `Trail`, `Quest`, `FamilyProgress` |
+| `repository/` | `Word`, `Review`, `User`, `Reward`, `Theme`, `Trail`, `Quest`, `FamilyProgress`, `Reading` |
 | `csv/`, `backup/`, `seed/` | Import, full-replace snapshot, seed data |
 | `SessionManager` | DataStore active user — do not cache in singletons |
-| `SettingsManager` | Per-user goals / practice style / quest settlement; device reminder prefs; settings beginners' guide flag |
+| `SettingsManager` | Per-user goals / practice style / quest settlement / completed passages; device reminder prefs; settings beginners' guide flag |
 | `work/` | `ReminderScheduler`, `ReminderWorker` |
 
 ## `ui/`
 
-- Feature folders: `home`, `learn`, `review`, `explore`, `scan`, `backup`, `profile`, `login`,
-  `wordisles`, `rewards`, `familyprogress`
+- Feature folders: `home`, `learn`, `review`, `explore`, `reading`, `scan`, `backup`, `profile`, `login`,
+  `wordisles`, `rewards`, `familyprogress`, `familyplay`
 - Shared: `components/` (+ `components/practice/`), `theme/`, `i18n/` (`AppLanguage`,
   `LocalizedLabels` — see [requirements.md § i18n](requirements.md#i18n))
 - Navigation: `navigation/Routes.kt` is the single source of truth for destinations + arg keys;
@@ -57,6 +58,6 @@ Hilt providers for the database (**all** migrations registered), DAOs, session, 
 ## Reuse map (prefer these over new utilities)
 
 `ui/components/`: `XpPill`, `StatCard`, `XpBar`, `StreakFlame`, `EmptyState`, `DailyGoalRing`,
-`QuestCard`, `DailyChestCard`, `BadgeCard`, `WordSpeaker`, `practice/PracticeQuestionView`.
+`QuestCard`, `DailyChestCard`, `BadgeCard`, `WordSpeaker`, `WordListener`, `practice/PracticeQuestionView`.
 
 Check repositories before inventing new data access paths.

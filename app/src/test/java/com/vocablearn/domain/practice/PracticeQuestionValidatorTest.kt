@@ -11,6 +11,9 @@ class PracticeQuestionValidatorTest {
         assertTrue(PracticeQuestionValidator.isValid(choiceQuestion()))
         assertTrue(PracticeQuestionValidator.isValid(textQuestion()))
         assertTrue(PracticeQuestionValidator.isValid(listeningQuestion()))
+        assertTrue(PracticeQuestionValidator.isValid(listeningClozeQuestion()))
+        assertTrue(PracticeQuestionValidator.isValid(listeningMeaningQuestion()))
+        assertTrue(PracticeQuestionValidator.isValid(speakQuestion()))
     }
 
     @Test
@@ -32,6 +35,8 @@ class PracticeQuestionValidatorTest {
         assertFalse(PracticeQuestionValidator.isValid(textQuestion().copy(audioWord = null)))
         assertFalse(PracticeQuestionValidator.isValid(textQuestion().copy(audioWord = "")))
         assertFalse(PracticeQuestionValidator.isValid(textQuestion().copy(promptText = " ")))
+        assertFalse(PracticeQuestionValidator.isValid(listeningClozeQuestion().copy(audioWord = null)))
+        assertFalse(PracticeQuestionValidator.isValid(listeningMeaningQuestion().copy(audioWord = "")))
     }
 
     @Test
@@ -42,6 +47,7 @@ class PracticeQuestionValidatorTest {
             ),
         )
         assertFalse(PracticeQuestionValidator.isValid(listeningQuestion().copy(instruction = " ")))
+        assertFalse(PracticeQuestionValidator.isValid(listeningClozeQuestion().copy(promptText = " ")))
     }
 
     private fun choiceQuestion() = PracticeQuestion(
@@ -72,6 +78,37 @@ class PracticeQuestionValidatorTest {
         promptText = "",
         answer = "A meaning",
         options = listOf("A meaning", "Another meaning"),
+        audioWord = "word",
+    )
+
+    private fun listeningClozeQuestion() = PracticeQuestion(
+        mode = PracticeMode.LISTENING_CLOZE,
+        wordId = 1L,
+        inputKind = InputKind.TEXT,
+        instruction = "Listen and fill",
+        promptText = "Scientists _____ the data carefully.",
+        answer = "analyze",
+        audioWord = "Scientists analyze the data carefully.",
+    )
+
+    private fun listeningMeaningQuestion() = PracticeQuestion(
+        mode = PracticeMode.LISTENING_MEANING,
+        wordId = 1L,
+        inputKind = InputKind.CHOICE,
+        instruction = "Listen to the sentence",
+        promptText = "",
+        answer = "A meaning",
+        options = listOf("A meaning", "Another meaning"),
+        audioWord = "Scientists analyze the data carefully.",
+    )
+
+    private fun speakQuestion() = PracticeQuestion(
+        mode = PracticeMode.SPEAK,
+        wordId = 1L,
+        inputKind = InputKind.SPEECH,
+        instruction = "Say the word",
+        promptText = "A meaning",
+        answer = "word",
         audioWord = "word",
     )
 }

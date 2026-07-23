@@ -19,9 +19,11 @@ import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.practice.PracticeModeSelector
 import com.vocablearn.domain.practice.PracticeQuestion
 import com.vocablearn.domain.practice.PracticeQuestionFactory
+import com.vocablearn.domain.practice.SpeechMatch
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.ChestLoot
 import com.vocablearn.domain.reward.RewardEconomy
+import com.vocablearn.ui.components.WordListener
 import com.vocablearn.ui.i18n.badgeLabel
 import com.vocablearn.ui.i18n.questTitle
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -142,7 +144,10 @@ class ReviewViewModel @Inject constructor(
         val style = settings.practiceStyleNow(session.userId)
         if (!isCurrent(session)) return
         val hasCloze = card.example.contains(card.text, ignoreCase = true)
-        val mode = PracticeModeSelector.select(style, card.repetitions, hasCloze)
+        var mode = PracticeModeSelector.select(style, card.repetitions, hasCloze)
+        if (mode == PracticeMode.SPEAK && !WordListener.isRecognitionAvailable(appContext)) {
+            mode = PracticeMode.TYPED_RECALL
+        }
         val pool = wordRepo.distractorPool(userId, card.wordId, 40)
         if (!isCurrent(session)) return
         val question = PracticeQuestionFactory.build(card.toCard(), pool, mode)
@@ -171,6 +176,13 @@ class ReviewViewModel @Inject constructor(
     fun answerText(text: String) {
         val question = _state.value.question ?: return
         val match = AnswerCheck.match(text, question.answer)
+        val grade = PracticeGrading.gradeFor(match)
+        gradeAnswer(match != AnswerCheck.Match.WRONG, grade, question.answer)
+    }
+
+    fun answerSpeech(hypotheses: List<String>) {
+        val question = _state.value.question ?: return
+        val match = SpeechMatch.match(hypotheses, question.answer)
         val grade = PracticeGrading.gradeFor(match)
         gradeAnswer(match != AnswerCheck.Match.WRONG, grade, question.answer)
     }
@@ -366,10 +378,11 @@ class ReviewViewModel @Inject constructor(
         }
     }
 
-    /** MC/cloze reveal the full answer; typed recall only gets the first letter (ponytail). */
+    /** MC/cloze reveal the full answer; typed/speak only gets the first letter (ponytail). */
     private fun questionHintFor(question: PracticeQuestion): String = when {
         question.inputKind == InputKind.CHOICE -> question.answer
-        question.mode == PracticeMode.TYPED_RECALL -> question.answer.take(1)
+        question.mode == PracticeMode.TYPED_RECALL || question.mode == PracticeMode.SPEAK ->
+            question.answer.take(1)
         else -> question.answer
     }
 

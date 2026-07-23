@@ -31,3 +31,6 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 | Explore learned count | Global learned count in places | Per-deck JOIN when needed |
 | Screenshot tests | None | Add golden / screenshot suite |
 | DataStore in backup | Not fully included | Complete DataStore-inclusive backup |
+| Sentence listening audio | TTS-only (no human audio packs) | Optional recorded clips later |
+| Speech recognition | On-device ASR; typed fallback when unavailable | Optional accent/phoneme coaching |
+| Passage reading content | Seed/template passages only (no LLM) | Authoring tools / more packs |

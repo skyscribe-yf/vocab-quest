@@ -101,6 +101,10 @@ class WordRepository @Inject constructor(
     fun observeWord(userId: Long, id: Long): Flow<WordEntity?> = wordDao.observeVisibleById(userId, id)
 
     suspend fun getWord(userId: Long, id: Long): WordEntity? = wordDao.visibleById(userId, id)
+    suspend fun findVisibleByText(userId: Long, text: String): WordEntity? =
+        wordDao.visibleByText(userId, text)
+    suspend fun wordWithProgress(userId: Long, wordId: Long): WordWithProgress? =
+        wordDao.wordWithProgress(userId, wordId)
     suspend fun search(userId: Long, query: String, limit: Int = 50): List<WordEntity> =
         wordDao.searchVisible(userId, query, limit)
     suspend fun distractorPool(userId: Long, excludeId: Long, limit: Int = 40): List<WordCard> =
