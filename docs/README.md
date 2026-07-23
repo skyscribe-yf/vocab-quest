@@ -30,6 +30,7 @@ are historical task checklists for the same topics.
 | Ship readiness (i18n, deep-link, WOTD) | [ship-readiness-design](specs/2026-07-21-ship-readiness-design.md) | [plan](plans/2026-07-21-ship-readiness.md) |
 | Local family P2P + personalized races | [local-family-p2p-design](specs/2026-07-23-local-family-p2p-design.md) | — |
 | Advanced skills (listening / speak / reading) | [advanced-skills-design](specs/2026-07-23-advanced-skills-reading-speaking-listening-design.md) | [plan](plans/2026-07-23-advanced-skills-reading-speaking-listening.md) |
+| English learning production readiness | [production-readiness-design](specs/2026-07-23-english-learning-production-readiness-design.md) | [plan](plans/2026-07-23-english-learning-production-readiness.md) |
 
 ## Layout
 

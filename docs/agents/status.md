@@ -5,8 +5,12 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 
 ## Current
 
+- **Active goal:** [English learning production readiness](../plans/2026-07-23-english-learning-production-readiness.md)
+  (content pack → pedagogy → backup v9 → GitHub ship → P2P soft-launch smoke). Spec:
+  [production-readiness-design](../specs/2026-07-23-english-learning-production-readiness-design.md).
 - Room schemas exported through **v7**; every future schema bump needs a real migration **and**
-  a matching backup snapshot bump + restore normalizer when tables change.
+  a matching backup snapshot bump + restore normalizer when tables change. Backup snapshot is
+  currently **v8** (P2P); production-readiness plan bumps settings-inclusive backup to **v9**.
 - Single `:app` module; multi-module split (`:core:*`, `:feature:*`) is future work.
 - No password auth — profiles are shared-device by design (not a security boundary).
 - Goal-aware review reminders via `ReminderScheduler` deep-link to Review; WorkManager periodic
