@@ -121,17 +121,26 @@ class WordRepository @Inject constructor(
     suspend fun totalWords(userId: Long): Int = wordDao.countVisible(userId)
     suspend fun totalSharedWords(): Int = wordDao.countShared()
 
-    internal suspend fun createSharedSeedDeck(
+    /**
+     * Returns the id of the shared built-in deck for [name], creating it on first run.
+     * Idempotent across app upgrades: an existing deck is matched by its stable syncId and
+     * reused rather than duplicated, so a partial or already-seeded install can safely top up.
+     */
+    internal suspend fun ensureSharedSeedDeck(
         name: String,
         description: String = "",
-    ): Long = deckDao.insert(
-        DeckEntity(
-            name = name,
-            description = description,
-            builtIn = true,
-            syncId = SyncIds.builtinDeck(name),
-        ),
-    )
+    ): Long {
+        val syncId = SyncIds.builtinDeck(name)
+        deckDao.bySyncId(syncId)?.let { return it.id }
+        return deckDao.insert(
+            DeckEntity(
+                name = name,
+                description = description,
+                builtIn = true,
+                syncId = syncId,
+            ),
+        )
+    }
 
     /** Seeds shared built-in words, skipping rows already present after a partial first launch. */
     internal suspend fun addSharedSeedWords(words: List<WordEntity>): Int {

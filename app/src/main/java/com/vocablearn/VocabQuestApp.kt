@@ -28,9 +28,10 @@ class VocabQuestApp : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
-        // Seed the starter library on first launch. Idempotent — no-ops once words exist.
+        // Seed the starter library on first launch, and top it up on later launches if the
+        // built-in corpus has grown since this install last ran. Idempotent either way.
         appScope.launch {
-            seedData.seedIfEmpty()
+            seedData.ensureSeedLibrary()
             reminderScheduler.ensureChannel()
             if (settings.reminderEnabledNow()) {
                 reminderScheduler.schedule(settings.reminderHourNow())

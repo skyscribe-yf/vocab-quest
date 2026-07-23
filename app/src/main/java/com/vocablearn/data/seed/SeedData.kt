@@ -8,20 +8,25 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Seeds a starter library the first time the app runs (or whenever it's empty). Curated to be
- * child-friendly: short definitions, vivid example sentences, and a few themed decks.
+ * Seeds a starter library the first time the app runs, and tops it up on every later launch.
+ * Curated to be child-friendly: short definitions, vivid example sentences, and a few themed
+ * decks.
  */
 @Singleton
 class SeedData @Inject constructor(private val wordRepo: WordRepository) {
 
-    suspend fun seedIfEmpty() {
-        if (wordRepo.totalSharedWords() > 0) return
-
-        val starter = wordRepo.createSharedSeedDeck("Academic Core", "Words from textbooks and academic writing.")
-        val animals = wordRepo.createSharedSeedDeck("Science & Tech", "Science, nature, and technology terms.")
-        val nature = wordRepo.createSharedSeedDeck("Daily Life", "Everyday English for conversation and writing.")
-        val emotions = wordRepo.createSharedSeedDeck("Emotions & Ideas", "Words for feelings, opinions, and abstract ideas.")
-        val exam = wordRepo.createSharedSeedDeck("Exam Boost", "Connectors and transitions for essays and tests.")
+    /**
+     * Ensures the shared starter library exists and is complete. Safe to call on every app
+     * start: a first launch creates the decks/words; a later launch whose corpus grew since
+     * the install's last run tops up only the shared words/decks still missing (matched by
+     * stable syncId), without touching existing rows or resetting any learner's progress.
+     */
+    suspend fun ensureSeedLibrary() {
+        val starter = wordRepo.ensureSharedSeedDeck("Academic Core", "Words from textbooks and academic writing.")
+        val animals = wordRepo.ensureSharedSeedDeck("Science & Tech", "Science, nature, and technology terms.")
+        val nature = wordRepo.ensureSharedSeedDeck("Daily Life", "Everyday English for conversation and writing.")
+        val emotions = wordRepo.ensureSharedSeedDeck("Emotions & Ideas", "Words for feelings, opinions, and abstract ideas.")
+        val exam = wordRepo.ensureSharedSeedDeck("Exam Boost", "Connectors and transitions for essays and tests.")
 
         wordRepo.addSharedSeedWords(AcademicCoreWords.map { it.copy(deckId = starter) })
         wordRepo.addSharedSeedWords(ScienceTechWords.map { it.copy(deckId = animals) })
