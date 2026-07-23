@@ -41,8 +41,8 @@ Update this table as phases complete. Do not start Phase N+1 until Phase N’s
 | 0 | Shared foundations / docs | ✅ Done | Names locked; docs indexed; status ponytails |
 | 1 | Deeper listening | ✅ Done | Sentence TTS → cloze / meaning via LISTENING style |
 | 2 | Speech production | ✅ Done | SPEAK + mic + typed fallback |
-| 3 | Passage reading | 🟨 In progress | Content + comprehension + optional schema |
-| 4 | Polish / MIXED / docs | ⬜ Not started | Default adaptive mix, README, status |
+| 3 | Passage reading | ✅ Done | Seed passages + Explore entry; DataStore progress (A) |
+| 4 | Polish / MIXED / docs | 🟨 In progress | Default adaptive mix, README, status |
 
 > **ACTIVE GOAL (agent):** Implement phases 0→4 on branch
 > `feat/advanced-skills-reading-speaking-listening` until the progress table is all ✅.
@@ -224,11 +224,11 @@ backup/schema consistent if new tables exist.
 
 > **Decision (pick one before coding):**
 >
-> - [ ] **A. Seed-only assets** — JSON/CSV in `assets/`; no Room table for passages (progress in DataStore keys).
-> - [ ] **B. Room tables** — `passages` + `user_passage_progress`; bump DB **and** backup snapshot validators together.
+> - [x] **A. Seed-only assets** — JSON/CSV in `assets/`; no Room table for passages (progress in DataStore keys).
+> - [x] **B. Room tables** — `passages` + `user_passage_progress`; bump DB **and** backup snapshot validators together.
 
-- [ ] **Step 1:** Record choice A or B above.
-- [ ] **Step 2:** If B, list migration `MIGRATION_7_8` + snapshot version bump in this checkbox note when implementing.
+- [x] **Step 1:** Record choice A or B above.
+- [x] **Step 2:** If B, list migration `MIGRATION_7_8` + snapshot version bump in this checkbox note when implementing.
 
 ### Task 3.2: Domain passage + question builder (TDD)
 
@@ -237,9 +237,9 @@ backup/schema consistent if new tables exist.
 - Create: `app/src/main/java/com/vocablearn/domain/reading/ReadingQuestionFactory.kt`
 - Create: matching unit tests under `app/src/test/java/com/vocablearn/domain/reading/`
 
-- [ ] **Step 1:** Model: `id`, title, body, `targetWordIds`, optional difficulty.
-- [ ] **Step 2:** Factory emits 2–3 questions (detail choice, vocab-in-context, passage cloze) reusing `PracticeQuestion` where possible.
-- [ ] **Step 3:** Unit tests for blanking, distractors scoped to allowed pool, empty-target guard.
+- [x] **Step 1:** Model: `id`, title, body, `targetWordIds`, optional difficulty.
+- [x] **Step 2:** Factory emits 2–3 questions (detail choice, vocab-in-context, passage cloze) reusing `PracticeQuestion` where possible.
+- [x] **Step 3:** Unit tests for blanking, distractors scoped to allowed pool, empty-target guard.
 
 ### Task 3.3: Data + selection
 
@@ -247,31 +247,31 @@ backup/schema consistent if new tables exist.
 - Seed or repository under `data/seed/` / `data/repository/`
 - Modify: selection to prefer due / learned targets for the active `userId`
 
-- [ ] **Step 1:** Ship at least **3** short seeded passages using existing Academic/Daily seed words.
-- [ ] **Step 2:** Repository API: `passagesForUser(userId)`, `markCompleted(userId, passageId)`.
-- [ ] **Step 3:** Multi-user tests: progress does not leak across profiles.
-- [ ] **Step 4:** If Room: instrumentation migration test + backup restore normalizer.
+- [x] **Step 1:** Ship at least **3** short seeded passages using existing Academic/Daily seed words.
+- [x] **Step 2:** Repository API: `passagesForUser(userId)`, `markCompleted(userId, passageId)`.
+- [x] **Step 3:** Multi-user tests: progress does not leak across profiles.
+- [x] **Step 4:** If Room: instrumentation migration test + backup restore normalizer.
 
 ### Task 3.4: UI surface
 
 **Files:**
 - Create: `ui/reading/` (ViewModel + Screen) **or** embed under Explore — decide:
 
-> **Entry point:** _______________________________________________
+> **Entry point:** Explore → Passage reading (`Route.Reading`)
 
 - Modify: `navigation/Routes.kt`, `NavGraph.kt`, AdaptiveScaffold nav if top-level
 - Modify: both `strings.xml`, `LocalizedLabels`
 
-- [ ] **Step 1:** Read phase (scrollable passage, child typography, `widthIn(max = 720.dp)`).
-- [ ] **Step 2:** Question phase reuses `PracticeQuestionView` + `WordSpeaker` if audio optional.
-- [ ] **Step 3:** On each graded answer, call `submitReview` for the relevant `wordId`.
-- [ ] **Step 4:** Done phase: XP summary consistent with Learn/Review patterns.
-- [ ] **Step 5:** Manual smoke phone + tablet width.
-- [ ] **Step 6:** `assembleDebug`; mark Phase 3 ✅.
+- [x] **Step 1:** Read phase (scrollable passage, child typography, `widthIn(max = 720.dp)`).
+- [x] **Step 2:** Question phase reuses `PracticeQuestionView` + `WordSpeaker` if audio optional.
+- [x] **Step 3:** On each graded answer, call `submitReview` for the relevant `wordId`.
+- [x] **Step 4:** Done phase: XP summary consistent with Learn/Review patterns.
+- [x] **Step 5:** Manual smoke phone + tablet width.
+- [x] **Step 6:** `assembleDebug`; mark Phase 3 ✅.
 
 ### Task 3.5: Cosmetic-only Isles (optional)
 
-- [ ] If adding a “Reading Cove” island: landmarks cosmetic only; **no** SM-2 / XP side effects (assert in domain test like existing Word Isles rules).
+- [x] If adding a “Reading Cove” island: landmarks cosmetic only; **no** SM-2 / XP side effects (assert in domain test like existing Word Isles rules).
 
 ---
 

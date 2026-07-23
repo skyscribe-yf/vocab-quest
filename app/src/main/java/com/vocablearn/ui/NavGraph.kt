@@ -56,6 +56,14 @@ fun NavGraph(
                 contentPadding = contentPadding,
                 onOpenWord = { id -> navController.navigate("word/$id") },
                 onScan = { navController.navigate(Route.Scan.path) },
+                onReading = { navController.navigate(Route.Reading.path) },
+            )
+        }
+        composable(Route.Reading.path) {
+            com.vocablearn.ui.reading.ReadingScreen(
+                userId = userId,
+                contentPadding = contentPadding,
+                onBack = { navController.popBackStack() },
             )
         }
         composable(Route.Scan.path) { ScanScreen(userId = userId, contentPadding = contentPadding, onDone = { navController.popBackStack() }) }

@@ -49,6 +49,7 @@ fun ExploreScreen(
     contentPadding: PaddingValues,
     onOpenWord: (Long) -> Unit,
     onScan: () -> Unit,
+    onReading: () -> Unit,
     viewModel: ExploreViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -133,6 +134,17 @@ fun ExploreScreen(
                         Text(wotd.definition, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
+            }
+        }
+
+        item {
+            Button(
+                onClick = onReading,
+                modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = RewardPalette.sky),
+                shape = RoundedCornerShape(20.dp),
+            ) {
+                Text(stringResource(R.string.explore_reading), color = Color.White, fontWeight = FontWeight.Bold)
             }
         }
 

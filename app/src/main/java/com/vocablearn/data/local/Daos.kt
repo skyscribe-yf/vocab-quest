@@ -153,6 +153,27 @@ interface WordDao {
     @Query("SELECT COUNT(*) FROM words WHERE deckId = :deckId") suspend fun countInDeck(deckId: Long): Int
     @Query("SELECT * FROM words WHERE text = :text LIMIT 1") suspend fun byText(text: String): WordEntity?
     @Query(
+        """SELECT * FROM words
+           WHERE LOWER(text) = LOWER(:text)
+             AND (ownerUserId IS NULL OR ownerUserId = :userId)
+           LIMIT 1"""
+    )
+    suspend fun visibleByText(userId: Long, text: String): WordEntity?
+
+    @Query(
+        """SELECT w.id AS wordId, w.text AS text, w.phonetic AS phonetic, w.partOfSpeech AS partOfSpeech,
+                  w.definition AS definition, w.example AS example, w.exampleTranslation AS exampleTranslation,
+                  w.difficulty AS difficulty, COALESCE(p.easeFactor, 2.5) AS easeFactor,
+                  COALESCE(p.intervalDays, 0) AS intervalDays, COALESCE(p.repetitions, 0) AS repetitions,
+                  COALESCE(p.state, 0) AS state, COALESCE(p.dueAt, 0) AS dueAt, COALESCE(p.lapses, 0) AS lapses
+           FROM words w
+           LEFT JOIN user_word_progress p ON p.wordId = w.id AND p.userId = :userId
+           WHERE w.id = :wordId
+             AND (w.ownerUserId IS NULL OR w.ownerUserId = :userId)"""
+    )
+    suspend fun wordWithProgress(userId: Long, wordId: Long): WordWithProgress?
+
+    @Query(
         """SELECT COUNT(*) FROM words
            WHERE ownerUserId IS NULL OR ownerUserId = :userId"""
     )
