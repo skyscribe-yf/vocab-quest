@@ -3,11 +3,13 @@ package com.vocablearn.data.repository
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.RewardClaimOutcome
 import com.vocablearn.data.local.AchievementDao
+import com.vocablearn.data.local.LearnerEventDao
 import com.vocablearn.data.local.ProgressDao
 import com.vocablearn.data.local.ReviewLogDao
 import com.vocablearn.data.local.SessionCompletionReceiptDao
 import com.vocablearn.data.local.SessionCompletionReceiptEntity
 import com.vocablearn.data.local.VocabDatabase
+import com.vocablearn.data.p2p.DeviceIdentityStore
 import com.vocablearn.domain.Xp
 import com.vocablearn.domain.reward.RewardEconomy
 import com.vocablearn.domain.reward.StarSource
@@ -74,6 +76,8 @@ class ReviewRepositoryCompletionReceiptTest {
             sessionCompletionReceiptDao = receiptDao,
             transactionRunner = ImmediateTransactionRunner,
             rewardRepo = rewardRepository,
+            learnerEventDao = mockk<LearnerEventDao>(relaxed = true),
+            identityStore = mockk<DeviceIdentityStore>(relaxed = true),
         )
 
         val first = repository.finishSession(USER_ID, allCorrect = false, completionKey = SESSION_KEY)
@@ -121,7 +125,7 @@ class ReviewRepositoryCompletionReceiptTest {
         coEvery {
             settings.claimGoalBonusForSession(USER_ID, SESSION_KEY, GOAL_DAY)
         } returns RewardClaimOutcome.OWNED
-        coEvery { userRepository.addXp(USER_ID, Xp.DAILY_GOAL_BONUS) } returns Unit
+        coEvery { userRepository.addXp(USER_ID, Xp.DAILY_GOAL_BONUS, any()) } returns Unit
         val repository = ReviewRepository(
             progressDao = mockk<ProgressDao>(),
             reviewLogDao = reviewLogDao,
@@ -133,6 +137,8 @@ class ReviewRepositoryCompletionReceiptTest {
             sessionCompletionReceiptDao = receiptDao,
             transactionRunner = ImmediateTransactionRunner,
             rewardRepo = mockk<RewardRepository>(),
+            learnerEventDao = mockk<LearnerEventDao>(relaxed = true),
+            identityStore = mockk<DeviceIdentityStore>(relaxed = true),
         )
 
         val recovered = repository.finishSession(USER_ID, allCorrect = false, completionKey = SESSION_KEY)
@@ -140,7 +146,7 @@ class ReviewRepositoryCompletionReceiptTest {
 
         assertEquals(Xp.DAILY_GOAL_BONUS, recovered.bonusXp)
         assertEquals(Xp.DAILY_GOAL_BONUS, retry.bonusXp)
-        coVerify(exactly = 1) { userRepository.addXp(USER_ID, Xp.DAILY_GOAL_BONUS) }
+        coVerify(exactly = 1) { userRepository.addXp(USER_ID, Xp.DAILY_GOAL_BONUS, any()) }
         coVerify(exactly = 1) {
             settings.claimGoalBonusForSession(USER_ID, SESSION_KEY, GOAL_DAY)
         }
@@ -199,6 +205,8 @@ class ReviewRepositoryCompletionReceiptTest {
             sessionCompletionReceiptDao = receiptDao,
             transactionRunner = ImmediateTransactionRunner,
             rewardRepo = mockk<RewardRepository>(),
+            learnerEventDao = mockk<LearnerEventDao>(relaxed = true),
+            identityStore = mockk<DeviceIdentityStore>(relaxed = true),
         )
 
         val result = repository.finishSession(USER_ID, allCorrect = false, completionKey = "trail-b")

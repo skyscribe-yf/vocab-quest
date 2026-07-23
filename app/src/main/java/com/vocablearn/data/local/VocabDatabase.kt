@@ -24,8 +24,14 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         RewardEquippedFlairEntity::class,
         RewardChestClaimEntity::class,
         UserThemePrefsEntity::class,
+        LearnerEventEntity::class,
+        LearnerSettingsEntity::class,
+        SyncTombstoneEntity::class,
+        RaceSummaryEntity::class,
+        FamilyMemberEntity::class,
+        DeviceMetaEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class VocabDatabase : RoomDatabase() {
@@ -40,6 +46,12 @@ abstract class VocabDatabase : RoomDatabase() {
     abstract fun sessionCompletionReceiptDao(): SessionCompletionReceiptDao
     abstract fun rewardDao(): RewardDao
     abstract fun themeDao(): ThemeDao
+    abstract fun learnerEventDao(): LearnerEventDao
+    abstract fun learnerSettingsDao(): LearnerSettingsDao
+    abstract fun syncTombstoneDao(): SyncTombstoneDao
+    abstract fun raceSummaryDao(): RaceSummaryDao
+    abstract fun familyMemberDao(): FamilyMemberDao
+    abstract fun deviceMetaDao(): DeviceMetaDao
 
     companion object {
         const val NAME = "vocab_quest.db"
@@ -237,6 +249,173 @@ abstract class VocabDatabase : RoomDatabase() {
                         PRIMARY KEY(`userId`),
                         FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
                     )""".trimIndent(),
+                )
+            }
+        }
+
+        /**
+         * Family P2P sync: stable syncIds, event ledgers, learner settings, tombstones,
+         * race summaries, and trusted family members.
+         */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `users` ADD COLUMN `syncId` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `users` ADD COLUMN `lamport` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `users` ADD COLUMN `syncDeviceId` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `decks` ADD COLUMN `syncId` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `decks` ADD COLUMN `lamport` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `decks` ADD COLUMN `syncDeviceId` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `words` ADD COLUMN `syncId` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `words` ADD COLUMN `lamport` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `words` ADD COLUMN `syncDeviceId` TEXT NOT NULL DEFAULT ''")
+
+                // Deterministic backfill before unique indexes.
+                db.execSQL(
+                    """UPDATE `users`
+                       SET `syncId` = 'user:' || `id`
+                       WHERE `syncId` = ''""",
+                )
+                db.execSQL(
+                    """UPDATE `decks`
+                       SET `syncId` = CASE
+                         WHEN `builtIn` = 1 THEN 'builtin:deck:' || lower(`name`)
+                         WHEN `ownerUserId` IS NULL THEN 'shared:deck:' || `id`
+                         ELSE 'deck:' || `id`
+                       END
+                       WHERE `syncId` = ''""",
+                )
+                db.execSQL(
+                    """UPDATE `words`
+                       SET `syncId` = CASE
+                         WHEN `ownerUserId` IS NULL THEN 'builtin:word:' || lower(`text`)
+                         ELSE 'word:' || `id`
+                       END
+                       WHERE `syncId` = ''""",
+                )
+
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_users_syncId` ON `users` (`syncId`)",
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_decks_syncId` ON `decks` (`syncId`)",
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_words_syncId` ON `words` (`syncId`)",
+                )
+
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `learner_events` (
+                        `eventId` TEXT NOT NULL,
+                        `userId` INTEGER NOT NULL,
+                        `kind` TEXT NOT NULL,
+                        `payloadJson` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        `deviceId` TEXT NOT NULL,
+                        `lamport` INTEGER NOT NULL,
+                        PRIMARY KEY(`eventId`),
+                        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )""".trimIndent(),
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_learner_events_userId` ON `learner_events` (`userId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_learner_events_kind` ON `learner_events` (`kind`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_learner_events_createdAt` ON `learner_events` (`createdAt`)")
+                db.execSQL(
+                    """CREATE INDEX IF NOT EXISTS `index_learner_events_userId_kind_createdAt`
+                       ON `learner_events` (`userId`, `kind`, `createdAt`)""".trimIndent(),
+                )
+
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `learner_settings` (
+                        `userId` INTEGER NOT NULL,
+                        `syncId` TEXT NOT NULL,
+                        `dailyGoal` INTEGER NOT NULL,
+                        `practiceStyle` TEXT NOT NULL,
+                        `questLineupJson` TEXT,
+                        `questHighWaterDay` INTEGER NOT NULL,
+                        `lamport` INTEGER NOT NULL,
+                        `deviceId` TEXT NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`userId`),
+                        FOREIGN KEY(`userId`) REFERENCES `users`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )""".trimIndent(),
+                )
+                db.execSQL(
+                    """INSERT OR IGNORE INTO `learner_settings`
+                       (`userId`, `syncId`, `dailyGoal`, `practiceStyle`, `questLineupJson`,
+                        `questHighWaterDay`, `lamport`, `deviceId`, `updatedAt`)
+                       SELECT `id`, 'settings:' || `id`, 10, 'MIXED', NULL, 0, 0, '', 0
+                       FROM `users`""",
+                )
+
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `sync_tombstones` (
+                        `syncId` TEXT NOT NULL,
+                        `kind` TEXT NOT NULL,
+                        `deletedAt` INTEGER NOT NULL,
+                        `deviceId` TEXT NOT NULL,
+                        `lamport` INTEGER NOT NULL,
+                        PRIMARY KEY(`syncId`)
+                    )""".trimIndent(),
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_sync_tombstones_kind` ON `sync_tombstones` (`kind`)")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_sync_tombstones_deletedAt` ON `sync_tombstones` (`deletedAt`)",
+                )
+
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `race_summaries` (
+                        `raceId` TEXT NOT NULL,
+                        `level` TEXT NOT NULL,
+                        `startedAt` INTEGER NOT NULL,
+                        `finishedAt` INTEGER NOT NULL,
+                        `standingsJson` TEXT NOT NULL,
+                        `deviceId` TEXT NOT NULL,
+                        `lamport` INTEGER NOT NULL,
+                        PRIMARY KEY(`raceId`)
+                    )""".trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_race_summaries_startedAt` ON `race_summaries` (`startedAt`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_race_summaries_finishedAt` ON `race_summaries` (`finishedAt`)",
+                )
+
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `family_members` (
+                        `deviceId` TEXT NOT NULL,
+                        `familyId` TEXT NOT NULL,
+                        `displayName` TEXT NOT NULL,
+                        `publicKeyPin` TEXT NOT NULL,
+                        `pairedAt` INTEGER NOT NULL,
+                        `lastSeenAt` INTEGER NOT NULL,
+                        `revoked` INTEGER NOT NULL,
+                        PRIMARY KEY(`deviceId`)
+                    )""".trimIndent(),
+                )
+
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `device_meta` (
+                        `key` TEXT NOT NULL,
+                        `value` TEXT NOT NULL,
+                        PRIMARY KEY(`key`)
+                    )""".trimIndent(),
+                )
+
+                // Baseline XP events so projections survive sync without inventing history.
+                db.execSQL(
+                    """INSERT INTO `learner_events`
+                       (`eventId`, `userId`, `kind`, `payloadJson`, `createdAt`, `deviceId`, `lamport`)
+                       SELECT
+                         'baseline:xp:' || `id`,
+                         `id`,
+                         'XP_EVENT',
+                         '{"delta":' || `totalXp` || ',"source":"baseline"}',
+                         `createdAt`,
+                         'local',
+                         1
+                       FROM `users`
+                       WHERE `totalXp` > 0""",
                 )
             }
         }

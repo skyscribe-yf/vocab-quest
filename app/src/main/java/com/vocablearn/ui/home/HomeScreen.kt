@@ -80,6 +80,7 @@ fun HomeScreen(
     onLearn: () -> Unit,
     onReview: () -> Unit,
     onWordIsles: () -> Unit,
+    onFamilyPlay: () -> Unit,
     onExplore: () -> Unit,
     onOpenWord: (Long) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
@@ -225,6 +226,10 @@ fun HomeScreen(
         item {
             WordIslesLaunchCard(onLaunch = onWordIsles)
         }
+
+        item {
+            FamilyPlayLaunchCard(onLaunch = onFamilyPlay)
+        }
     }
 
     // Overlays
@@ -248,6 +253,44 @@ fun HomeScreen(
         ChestLootDialog(loot = loot, onDismiss = { chestLoot = null })
     }
     } // Box close
+}
+
+@Composable
+private fun FamilyPlayLaunchCard(
+    onLaunch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .widthIn(max = 720.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.home_family_play_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = stringResource(R.string.home_family_play_blurb),
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            val openCd = stringResource(R.string.cd_open_family_play)
+            Button(
+                onClick = onLaunch,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = openCd },
+            ) {
+                Text(stringResource(R.string.home_family_play_cta), fontWeight = FontWeight.Bold)
+            }
+        }
+    }
 }
 
 @Composable

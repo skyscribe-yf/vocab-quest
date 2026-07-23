@@ -7,6 +7,7 @@ import com.vocablearn.data.local.VocabDatabase
 import com.vocablearn.data.local.WordDao
 import com.vocablearn.data.local.WordEntity
 import com.vocablearn.data.local.WordWithProgress
+import com.vocablearn.data.p2p.SyncIds
 import com.vocablearn.domain.WordOfTheDay
 import com.vocablearn.domain.practice.WordCard
 import java.time.LocalDate
@@ -124,6 +125,7 @@ class WordRepository @Inject constructor(
             name = name,
             description = description,
             builtIn = true,
+            syncId = SyncIds.builtinDeck(name),
         ),
     )
 
@@ -178,7 +180,11 @@ class WordRepository @Inject constructor(
                 if (deck == null) {
                     deck = deckDao.ownedByName(userId, deckName) ?: run {
                         val id = deckDao.insert(
-                            DeckEntity(name = deckName, ownerUserId = userId),
+                            DeckEntity(
+                                name = deckName,
+                                ownerUserId = userId,
+                                syncId = SyncIds.newUuid(),
+                            ),
                         )
                         deckDao.ownedById(userId, id)
                     }
@@ -246,6 +252,7 @@ class WordRepository @Inject constructor(
                 deckId = deckId,
                 ownerUserId = userId,
                 source = existing.source,
+                syncId = existing.syncId.ifBlank { SyncIds.newUuid() },
             ),
         )
         CustomWordWriteOutcome.Updated(normalized.text, wordId)
@@ -338,6 +345,7 @@ private fun CustomWordDraft.toEntity(
     deckId: Long,
     ownerUserId: Long,
     source: String,
+    syncId: String = SyncIds.newUuid(),
 ): WordEntity = WordEntity(
     id = id,
     text = text,
@@ -351,6 +359,7 @@ private fun CustomWordDraft.toEntity(
     deckId = deckId,
     source = source,
     ownerUserId = ownerUserId,
+    syncId = syncId,
 )
 
 fun WordEntity.toCard(): WordCard = WordCard(

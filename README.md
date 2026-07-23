@@ -64,11 +64,14 @@ Install on a device/emulator:
 Required columns: `word`, `definition`. Optional: `phonetic`, `pos`, `example`,
 `exampleTranslation`, `tags`, `difficulty` (1–5). See `app/src/main/assets/sample_words.csv`.
 
-## Skills
+## Skills & agent docs
 
 Android agent skills are vendored under `.agents/skills/` (copied from the Mind Shield project)
 and cover Compose, Material 3, adaptive layouts, Room, Hilt, CameraX/ML Kit, accessibility, and
 more. Load the relevant `SKILL.md` before touching each area.
+
+Agent prompts live under `docs/agents/`; design specs / plans under `docs/specs/` and
+`docs/plans/`. Start from `AGENTS.md` or the topic index in `docs/README.md`.
 
 ## Status
 

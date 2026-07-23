@@ -2,6 +2,7 @@ package com.vocablearn.data.seed
 
 import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.local.WordEntity
+import com.vocablearn.data.p2p.SyncIds
 import com.vocablearn.data.repository.WordRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -30,7 +31,18 @@ class SeedData @Inject constructor(private val wordRepo: WordRepository) {
     }
 
     private val w: (String, String, String, String, String, String, Int, String) -> WordEntity = { text, phon, pos, def, ex, exTr, diff, tags ->
-        WordEntity(text = text, phonetic = phon, partOfSpeech = pos, definition = def, example = ex, exampleTranslation = exTr, difficulty = diff, tags = tags, source = "seed")
+        WordEntity(
+            text = text,
+            phonetic = phon,
+            partOfSpeech = pos,
+            definition = def,
+            example = ex,
+            exampleTranslation = exTr,
+            difficulty = diff,
+            tags = tags,
+            source = "seed",
+            syncId = SyncIds.builtinWord(text),
+        )
     }
 
     private val AcademicCoreWords = listOf(

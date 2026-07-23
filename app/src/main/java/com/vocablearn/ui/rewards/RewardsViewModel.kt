@@ -45,7 +45,7 @@ class RewardsViewModel @Inject constructor(
     /**
      * Cancels any observers from a previously loaded user before starting new ones, so a
      * still-emitting flow for the old user can never clobber the newly active user's state
-     * (see AGENTS.md #6, multi-user correctness).
+     * (see docs/agents/operating-rules.md §7).
      */
     fun load(userId: Long) {
         loadJob?.cancel()

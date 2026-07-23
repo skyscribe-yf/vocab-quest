@@ -2,12 +2,14 @@ package com.vocablearn.data.repository
 
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.AchievementDao
+import com.vocablearn.data.local.LearnerEventDao
 import com.vocablearn.data.local.ProgressDao
 import com.vocablearn.data.local.ReviewLogDao
 import com.vocablearn.data.local.SessionCompletionReceiptDao
 import com.vocablearn.data.local.UserWordProgressEntity
 import com.vocablearn.data.local.VocabDatabase
 import com.vocablearn.data.local.WordWithProgress
+import com.vocablearn.data.p2p.DeviceIdentityStore
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.Xp
 import com.vocablearn.domain.reward.BoostRules
@@ -31,7 +33,7 @@ class ReviewRepositoryGradingTest {
 
         val expectedXp = BoostRules.applyXpBoost(Xp.forGrade(ReviewGrade.GOOD, isNew = false), active = true)
         assertEquals(expectedXp, result.xpEarned)
-        coVerify(exactly = 1) { harness.userRepo.addXp(USER_ID, expectedXp) }
+        coVerify(exactly = 1) { harness.userRepo.addXp(USER_ID, expectedXp, any()) }
         coVerify(exactly = 1) {
             harness.rewardRepo.grantStars(USER_ID, RewardEconomy.starsForCorrectAnswer(), StarSource.REVIEW_CORRECT, null)
         }
@@ -45,7 +47,7 @@ class ReviewRepositoryGradingTest {
         val result = harness.repository.submitReviewInTransaction(USER_ID, word(), ReviewGrade.GOOD, xpBoostActive = false)
 
         assertEquals(Xp.forGrade(ReviewGrade.GOOD, isNew = false), result.xpEarned)
-        coVerify(exactly = 1) { harness.userRepo.addXp(USER_ID, Xp.forGrade(ReviewGrade.GOOD, isNew = false)) }
+        coVerify(exactly = 1) { harness.userRepo.addXp(USER_ID, Xp.forGrade(ReviewGrade.GOOD, isNew = false), any()) }
     }
 
     @Test
@@ -88,7 +90,11 @@ class ReviewRepositoryGradingTest {
         coEvery { reviewLogDao.countSince(USER_ID, any()) } returns 0
         coEvery { progressDao.learnedCount(USER_ID) } returns 0
         coEvery { userRepo.get(USER_ID) } returns null
-        coEvery { userRepo.addXp(USER_ID, any()) } returns Unit
+        coEvery { userRepo.addXp(USER_ID, any(), any()) } returns Unit
+        val learnerEventDao = mockk<LearnerEventDao>()
+        val identityStore = mockk<DeviceIdentityStore>()
+        coEvery { learnerEventDao.insert(any()) } returns 1L
+        coEvery { identityStore.ensureDeviceId() } returns "device-1"
 
         val repository = ReviewRepository(
             progressDao = progressDao,
@@ -101,6 +107,8 @@ class ReviewRepositoryGradingTest {
             sessionCompletionReceiptDao = mockk<SessionCompletionReceiptDao>(),
             transactionRunner = ImmediateTransactionRunner,
             rewardRepo = rewardRepo,
+            learnerEventDao = learnerEventDao,
+            identityStore = identityStore,
         )
         return Harness(repository, userRepo, rewardRepo)
     }

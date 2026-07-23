@@ -84,6 +84,7 @@ fun ProfileScreen(
     onSignOut: () -> Unit,
     onOpenRewards: () -> Unit,
     onFamilyProgress: () -> Unit,
+    onFamilyPlay: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -98,6 +99,7 @@ fun ProfileScreen(
     val user = state.user
     var selectedLanguage by remember { mutableStateOf(AppLanguage.current()) }
     val openFamilyProgressCd = stringResource(R.string.cd_open_family_progress)
+    val openFamilyPlayCd = stringResource(R.string.cd_open_family_play)
     val rewardsShopBlurb = stringResource(R.string.rewards_shop_blurb)
     val streakStart = stringResource(R.string.streak_start)
     val noBadgesTitle = stringResource(R.string.no_badges_title)
@@ -222,6 +224,20 @@ fun ProfileScreen(
                     RewardPalette.grape,
                     Modifier.widthIn(max = 720.dp).fillMaxWidth(),
                 )
+            }
+
+            item {
+                OutlinedButton(
+                    onClick = onFamilyPlay,
+                    modifier = Modifier
+                        .widthIn(max = 720.dp)
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .semantics { contentDescription = openFamilyPlayCd },
+                    shape = RoundedCornerShape(20.dp),
+                ) {
+                    Text(stringResource(R.string.p2p_open_from_profile), fontWeight = FontWeight.Bold)
+                }
             }
 
             item {

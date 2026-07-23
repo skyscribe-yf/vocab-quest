@@ -23,6 +23,7 @@ sealed interface Route {
     data object Backup : Route { override val path: String = "backup" }
     data object Profile : Route { override val path: String = "profile" }
     data object Rewards : Route { override val path: String = "rewards" }
+    data object FamilyPlay : Route { override val path: String = "family-play" }
     data object FamilyProgress : Route { override val path: String = "family-progress" }
 
     data class WordDetail(val wordId: Long) : Route {

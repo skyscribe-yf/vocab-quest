@@ -65,7 +65,7 @@ class BackupSnapshotValidatorTest {
 
     @Test
     fun rejectsUnsupportedFutureSnapshotVersion() {
-        val snapshot = snapshot(version = 8)
+        val snapshot = snapshot(version = 9)
 
         assertInvalid { BackupSnapshotValidator.validate(snapshot) }
     }

@@ -6,7 +6,7 @@
 > before each area: `android-local-persistence-datastore` (SettingsManager),
 > `android-room-database` (DAO queries), `android-viewmodel` (Home/Review/Learn),
 > `compose-ui` + `android-material3-design-system` (QuestCard). See the design spec:
-> `docs/superpowers/specs/2026-07-08-daily-quests-design.md`.
+> `docs/specs/2026-07-08-daily-quests-design.md`.
 
 **Goal:** Give each learner 3 rotating daily quests (deterministic per day, slot 0 always
 an easy "sure-win"), auto-completed with a celebration and a combo-chest bonus for

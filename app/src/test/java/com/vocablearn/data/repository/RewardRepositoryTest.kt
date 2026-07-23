@@ -13,6 +13,7 @@ import com.vocablearn.domain.reward.FlairFrame
 import com.vocablearn.domain.reward.FlairTitle
 import com.vocablearn.domain.reward.RewardEconomy
 import com.vocablearn.domain.reward.StarSource
+import io.mockk.mockk
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -389,6 +390,8 @@ class RewardRepositoryTest {
             rewardDao = dao,
             transactionRunner = ImmediateTransactionRunner,
             clock = Clock.fixed(Instant.ofEpochMilli(NOW), ZoneOffset.UTC),
+            learnerEventDao = mockk(relaxed = true),
+            identityStore = mockk(relaxed = true),
         )
         return Harness(dao, repository)
     }

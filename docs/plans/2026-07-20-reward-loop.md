@@ -6,7 +6,7 @@
 >
 > Load before each area: `android-room-database` (schema/migration), `android-di-hilt`,
 > `android-viewmodel`, `compose-ui`, `android-testing`. Design spec:
-> `docs/superpowers/specs/2026-07-20-reward-loop-design.md`.
+> `docs/specs/2026-07-20-reward-loop-design.md`.
 
 **Goal:** Ship an economy-first Reward Loop — Stars from play, Daily/Session chests,
 profile flair (frames + titles), and three safe boosts (XP / hint / streak shield) —
@@ -224,7 +224,7 @@ object BoostRules {
 - [ ] **Step 5: Commit**
 
 ```bash
-git add docs/superpowers/specs/2026-07-20-reward-loop-design.md \
+git add docs/specs/2026-07-20-reward-loop-design.md \
   app/src/main/java/com/vocablearn/domain/reward \
   app/src/test/java/com/vocablearn/domain/reward
 git commit -m "$(cat <<'EOF'

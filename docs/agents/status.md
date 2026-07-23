@@ -1,0 +1,33 @@
+# Status / Known Simplifications
+
+Load this before planning refactors or "finishing" deferred work. Mark new ceilings with
+`// ponytail:` in code and update this file when intentional.
+
+## Current
+
+- Room schemas exported through **v7**; every future schema bump needs a real migration **and**
+  a matching backup snapshot bump + restore normalizer when tables change.
+- Single `:app` module; multi-module split (`:core:*`, `:feature:*`) is future work.
+- No password auth — profiles are shared-device by design (not a security boundary).
+- Goal-aware review reminders via `ReminderScheduler` deep-link to Review; WorkManager periodic
+  timing may drift.
+- Rewards shop/closet, daily/session chests, and in-session boosts/hints are wired; Star grants
+  and boost effects must stay behind `RewardRepository` settlement (no double-claim across
+  process death / profile switch).
+- Profile settings beginners' guide is re-enableable via `SettingsManager.settingsGuideWanted`
+  (default on for first visit).
+- Unit tests cover domain, repository, and ViewModel logic; instrumentation covers migrations,
+  DAOs, backup/restore, and key Compose flows.
+
+## Intentional ceilings (`// ponytail:`)
+
+| Topic | Ceiling | Upgrade path |
+|-------|---------|--------------|
+| Mode-weighted XP | All practice modes map to existing `ReviewGrade` / `Xp.forGrade` | Weight XP by production mode later |
+| Typed recall | Hear-then-spell; phonetic hidden (leaks spelling) | Optional phonetic setting |
+| Word Isles art | Compose shapes + emoji/glyph landmark slots | Illustrated atlas painters |
+| Light themes | Tint Isles + Home/nav accents; unlock from Isles stars only | Broader chrome if needed |
+| Settings receipts | Per-day ownership keys retained indefinitely | Prune when settings growth hurts |
+| Explore learned count | Global learned count in places | Per-deck JOIN when needed |
+| Screenshot tests | None | Add golden / screenshot suite |
+| DataStore in backup | Not fully included | Complete DataStore-inclusive backup |

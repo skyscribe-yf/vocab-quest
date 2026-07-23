@@ -57,6 +57,7 @@ class HomeScreenTest {
                     onLearn = {},
                     onReview = {},
                     onWordIsles = {},
+                    onFamilyPlay = {},
                     onExplore = {},
                     onOpenWord = {},
                     viewModel = viewModel,

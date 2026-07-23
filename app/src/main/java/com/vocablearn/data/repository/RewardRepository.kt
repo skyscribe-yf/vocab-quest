@@ -1,5 +1,7 @@
 package com.vocablearn.data.repository
 
+import com.vocablearn.data.local.LearnerEventDao
+import com.vocablearn.data.local.LearnerEventEntity
 import com.vocablearn.data.local.RewardBoostInventoryEntity
 import com.vocablearn.data.local.RewardChestClaimEntity
 import com.vocablearn.data.local.RewardDao
@@ -7,6 +9,8 @@ import com.vocablearn.data.local.RewardEquippedFlairEntity
 import com.vocablearn.data.local.RewardOwnedFlairEntity
 import com.vocablearn.data.local.RewardStarBalanceEntity
 import com.vocablearn.data.local.RewardStarLedgerEntity
+import com.vocablearn.data.p2p.DeviceIdentityStore
+import com.vocablearn.data.p2p.sync.StarEventPayload
 import com.vocablearn.domain.quest.QuestDay
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.ChestLoot
@@ -14,12 +18,16 @@ import com.vocablearn.domain.reward.FlairFrame
 import com.vocablearn.domain.reward.FlairTitle
 import com.vocablearn.domain.reward.RewardEconomy
 import com.vocablearn.domain.reward.StarSource
+import com.vocablearn.domain.sync.SyncRecordKind
 import java.time.Clock
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.random.Random
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 /**
  * Stars, boosts, chests, and cosmetic flair. All mutations that touch more than one table
@@ -31,7 +39,10 @@ class RewardRepository @Inject constructor(
     private val rewardDao: RewardDao,
     private val transactionRunner: TrailTransactionRunner,
     private val clock: Clock,
+    private val learnerEventDao: LearnerEventDao,
+    private val identityStore: DeviceIdentityStore,
 ) {
+    private val eventJson = Json { encodeDefaults = true }
 
     suspend fun balance(userId: Long): Int = rewardDao.balance(userId)?.balance ?: 0
 
@@ -175,6 +186,7 @@ class RewardRepository @Inject constructor(
         rewardDao.insertLedger(
             RewardStarLedgerEntity(userId = userId, delta = delta, source = source.name, receiptKey = receiptKey),
         )
+        appendStarEvent(userId, delta, source, receiptKey)
         return true
     }
 
@@ -192,6 +204,7 @@ class RewardRepository @Inject constructor(
         rewardDao.insertLedger(
             RewardStarLedgerEntity(userId = userId, delta = -cost, source = source.name, receiptKey = receiptKey),
         )
+        appendStarEvent(userId, -cost, source, receiptKey)
         return true
     }
 
@@ -217,6 +230,30 @@ class RewardRepository @Inject constructor(
         loot.boost?.let { addBoostInTransaction(userId, it, 1) }
         loot.frameKey?.let { rewardDao.insertOwnedFlair(RewardOwnedFlairEntity(userId, it, KIND_FRAME)) }
         loot.titleKey?.let { rewardDao.insertOwnedFlair(RewardOwnedFlairEntity(userId, it, KIND_TITLE)) }
+    }
+
+    private suspend fun appendStarEvent(
+        userId: Long,
+        delta: Int,
+        source: StarSource,
+        receiptKey: String?,
+    ) {
+        val now = clock.millis()
+        val deviceId = runCatching { identityStore.ensureDeviceId() }.getOrDefault("local")
+        val eventId = receiptKey?.let { "star:$userId:$it" } ?: UUID.randomUUID().toString()
+        learnerEventDao.insert(
+            LearnerEventEntity(
+                eventId = eventId,
+                userId = userId,
+                kind = SyncRecordKind.STAR_EVENT.name,
+                payloadJson = eventJson.encodeToString(
+                    StarEventPayload(delta = delta, source = source.name, receiptKey = receiptKey),
+                ),
+                createdAt = now,
+                deviceId = deviceId,
+                lamport = now,
+            ),
+        )
     }
 
     /** Local calendar day, matching [com.vocablearn.domain.quest.QuestRefreshSchedule]'s epoch day. */

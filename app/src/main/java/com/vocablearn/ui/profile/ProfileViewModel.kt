@@ -68,7 +68,7 @@ class ProfileViewModel @Inject constructor(
     /**
      * Cancels any observers from a previously loaded user before starting new ones, so a
      * still-emitting flow for the old user (including the equipped-flair observer) can never
-     * clobber the newly active user's state (see AGENTS.md #6, multi-user correctness).
+     * clobber the newly active user's state (see docs/agents/operating-rules.md §7).
      */
     fun load(userId: Long) {
         loadJob?.cancel()

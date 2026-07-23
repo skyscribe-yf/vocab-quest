@@ -9,7 +9,10 @@ import kotlinx.serialization.Serializable
 
 /** A learner profile. Multiple users share one device, each with independent progress. */
 @Serializable
-@Entity(tableName = "users")
+@Entity(
+    tableName = "users",
+    indices = [Index(value = ["syncId"], unique = true)],
+)
 data class UserEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -20,6 +23,10 @@ data class UserEntity(
     val streakDays: Int = 0,
     /** Epoch day (UTC) of the last review that counted toward the streak. */
     val lastStreakDay: Int = 0,
+    /** Stable UUID for multi-device family sync (independent of local autoincrement id). */
+    @ColumnInfo(defaultValue = "''") val syncId: String = "",
+    @ColumnInfo(defaultValue = "0") val lamport: Long = 0L,
+    @ColumnInfo(defaultValue = "''") val syncDeviceId: String = "",
 )
 
 /** A word visible to all users when [ownerUserId] is null, or only to its owning learner. */
@@ -38,6 +45,7 @@ data class UserEntity(
         Index(value = ["ownerUserId", "text"], unique = true),
         Index("ownerUserId"),
         Index("deckId"),
+        Index(value = ["syncId"], unique = true),
     ],
 )
 data class WordEntity(
@@ -54,6 +62,9 @@ data class WordEntity(
     val deckId: Long = 0L,
     val source: String = "seed",
     val ownerUserId: Long? = null,
+    @ColumnInfo(defaultValue = "''") val syncId: String = "",
+    @ColumnInfo(defaultValue = "0") val lamport: Long = 0L,
+    @ColumnInfo(defaultValue = "''") val syncDeviceId: String = "",
 )
 
 @Serializable
@@ -70,6 +81,7 @@ data class WordEntity(
     indices = [
         Index(value = ["ownerUserId", "name"], unique = true),
         Index("ownerUserId"),
+        Index(value = ["syncId"], unique = true),
     ],
 )
 data class DeckEntity(
@@ -79,6 +91,9 @@ data class DeckEntity(
     val createdAt: Long = System.currentTimeMillis(),
     val builtIn: Boolean = false,
     val ownerUserId: Long? = null,
+    @ColumnInfo(defaultValue = "''") val syncId: String = "",
+    @ColumnInfo(defaultValue = "0") val lamport: Long = 0L,
+    @ColumnInfo(defaultValue = "''") val syncDeviceId: String = "",
 )
 
 /** Per-user per-word spaced-repetition state. This is the forgetting-curve core. */

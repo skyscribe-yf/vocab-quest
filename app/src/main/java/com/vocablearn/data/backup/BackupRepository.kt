@@ -66,12 +66,16 @@ class BackupRepository @Inject constructor(
     private val themeDao: ThemeDao,
     private val backupDao: BackupDao,
     private val database: VocabDatabase,
+    private val learnerEventDao: com.vocablearn.data.local.LearnerEventDao,
+    private val learnerSettingsDao: com.vocablearn.data.local.LearnerSettingsDao,
+    private val syncTombstoneDao: com.vocablearn.data.local.SyncTombstoneDao,
+    private val raceSummaryDao: com.vocablearn.data.local.RaceSummaryDao,
 ) {
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true; encodeDefaults = true }
 
     @Serializable
     data class Snapshot(
-        val version: Int = 7,
+        val version: Int = 8,
         val exportedAt: Long,
         val users: List<UserEntity>,
         val decks: List<DeckEntity>,
@@ -90,6 +94,10 @@ class BackupRepository @Inject constructor(
         val rewardEquippedFlair: List<RewardEquippedFlairEntity> = emptyList(),
         val rewardChestClaims: List<RewardChestClaimEntity> = emptyList(),
         val userThemePrefs: List<UserThemePrefsEntity> = emptyList(),
+        val learnerEvents: List<com.vocablearn.data.local.LearnerEventEntity> = emptyList(),
+        val learnerSettings: List<com.vocablearn.data.local.LearnerSettingsEntity> = emptyList(),
+        val syncTombstones: List<com.vocablearn.data.local.SyncTombstoneEntity> = emptyList(),
+        val raceSummaries: List<com.vocablearn.data.local.RaceSummaryEntity> = emptyList(),
     )
 
     data class RestoreSummary(
@@ -119,6 +127,10 @@ class BackupRepository @Inject constructor(
             rewardEquippedFlair = snapshot.rewardEquippedFlair,
             rewardChestClaims = snapshot.rewardChestClaims,
             userThemePrefs = snapshot.userThemePrefs,
+            learnerEvents = snapshot.learnerEvents,
+            learnerSettings = snapshot.learnerSettings,
+            syncTombstones = snapshot.syncTombstones,
+            raceSummaries = snapshot.raceSummaries,
         )
         return json.encodeToString(Snapshot.serializer(), snap)
     }
@@ -134,6 +146,10 @@ class BackupRepository @Inject constructor(
             database.sessionCompletionReceiptDao().deleteAll()
             trailDao.deleteAllIslandProgress()
             themeDao.deleteAll()
+            raceSummaryDao.deleteAll()
+            syncTombstoneDao.deleteAll()
+            learnerEventDao.deleteAll()
+            learnerSettingsDao.deleteAll()
             rewardDao.deleteAllChestClaims()
             rewardDao.deleteAllEquippedFlair()
             rewardDao.deleteAllOwnedFlair()
@@ -164,6 +180,10 @@ class BackupRepository @Inject constructor(
             snap.rewardEquippedFlair.forEach { rewardDao.upsertEquippedFlair(it) }
             snap.rewardChestClaims.forEach { rewardDao.insertClaim(it) }
             snap.userThemePrefs.forEach { themeDao.upsert(it) }
+            snap.learnerEvents.forEach { learnerEventDao.insert(it) }
+            snap.learnerSettings.forEach { learnerSettingsDao.upsert(it) }
+            snap.syncTombstones.forEach { syncTombstoneDao.upsert(it) }
+            snap.raceSummaries.forEach { raceSummaryDao.insert(it) }
         }
         return RestoreSummary(
             userCount = snap.users.size,
@@ -252,7 +272,7 @@ internal object BackupSnapshotValidator {
     private val strictJson = Json { ignoreUnknownKeys = false }
 
     fun validate(snapshot: BackupRepository.Snapshot) {
-        require(snapshot.version in 1..7) { "Unsupported backup version ${snapshot.version}" }
+        require(snapshot.version in 1..8) { "Unsupported backup version ${snapshot.version}" }
         val userIds = snapshot.users.map { it.id }.toSet()
         require(userIds.size == snapshot.users.size) { "Backup contains duplicate user ids" }
         val deckIds = snapshot.decks.map { it.id }.toSet()

@@ -9,6 +9,11 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.vocablearn.data.local.LearnerSettingsDao
+import com.vocablearn.data.local.LearnerSettingsEntity
+import com.vocablearn.data.local.UserDao
+import com.vocablearn.data.p2p.DeviceIdentityStore
+import com.vocablearn.data.p2p.SyncIds
 import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.quest.DailyQuest
@@ -41,6 +46,9 @@ enum class RewardClaimOutcome {
 /** App/user settings not tied to the forgetting-curve DB — daily goal + reminder prefs. */
 class SettingsManager(
     private val settingsStore: DataStore<Preferences>,
+    private val learnerSettingsDao: LearnerSettingsDao? = null,
+    private val userDao: UserDao? = null,
+    private val identityStore: DeviceIdentityStore? = null,
 ) {
     private val reminderEnabledKey = booleanPreferencesKey("reminder_enabled")
     private val reminderHourKey = intPreferencesKey("reminder_hour")
@@ -84,10 +92,12 @@ class SettingsManager(
 
     suspend fun setDailyGoal(userId: Long, goal: Int) {
         settingsStore.edit { it[goalKey(userId)] = goal }
+        mirrorLearnerSettings(userId) { it.copy(dailyGoal = goal) }
     }
 
     suspend fun setPracticeStyle(userId: Long, style: PracticeStyle) {
         settingsStore.edit { it[practiceStyleKey(userId)] = style.name }
+        mirrorLearnerSettings(userId) { it.copy(practiceStyle = style.name) }
     }
 
     suspend fun setReminderEnabled(enabled: Boolean) {
@@ -309,8 +319,44 @@ class SettingsManager(
         return runCatching { PracticeStyle.valueOf(raw) }.getOrDefault(PracticeStyle.MIXED)
     }
 
+    // ponytail: DataStore remains the UI source of truth for goals/style; Room gets a
+    // LWW mirror for family sync. Upgrade path: read/write Room first and drop DataStore keys.
+    private suspend fun mirrorLearnerSettings(
+        userId: Long,
+        transform: (LearnerSettingsEntity) -> LearnerSettingsEntity,
+    ) {
+        val dao = learnerSettingsDao ?: return
+        val now = System.currentTimeMillis()
+        val deviceId = runCatching { identityStore?.ensureDeviceId() }.getOrNull() ?: "local"
+        val existing = dao.forUser(userId)
+        val userSync = userDao?.byId(userId)?.syncId
+        val base = existing ?: LearnerSettingsEntity(
+            userId = userId,
+            syncId = SyncIds.settingsForUser(userSync ?: userId.toString()),
+        )
+        dao.upsert(
+            transform(base).copy(
+                lamport = now,
+                deviceId = deviceId,
+                updatedAt = now,
+            ),
+        )
+    }
+
     companion object {
         fun from(context: Context): SettingsManager = SettingsManager(context.settingsStore)
+
+        fun from(
+            context: Context,
+            learnerSettingsDao: LearnerSettingsDao,
+            userDao: UserDao,
+            identityStore: DeviceIdentityStore,
+        ): SettingsManager = SettingsManager(
+            settingsStore = context.settingsStore,
+            learnerSettingsDao = learnerSettingsDao,
+            userDao = userDao,
+            identityStore = identityStore,
+        )
 
         const val DEFAULT_GOAL = 10
         const val DEFAULT_HOUR = 18

@@ -1,14 +1,31 @@
 package com.vocablearn.data.repository
 
+import com.vocablearn.data.local.LearnerEventDao
+import com.vocablearn.data.local.LearnerEventEntity
+import com.vocablearn.data.local.LearnerSettingsDao
+import com.vocablearn.data.local.LearnerSettingsEntity
 import com.vocablearn.data.local.UserDao
 import com.vocablearn.data.local.UserEntity
+import com.vocablearn.data.p2p.DeviceIdentityStore
+import com.vocablearn.data.p2p.SyncIds
+import com.vocablearn.data.p2p.sync.StreakEventPayload
+import com.vocablearn.data.p2p.sync.XpEventPayload
+import com.vocablearn.domain.sync.SyncRecordKind
 import kotlinx.coroutines.flow.Flow
-import java.util.Calendar
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class UserRepository @Inject constructor(private val userDao: UserDao) {
+class UserRepository @Inject constructor(
+    private val userDao: UserDao,
+    private val learnerSettingsDao: LearnerSettingsDao,
+    private val learnerEventDao: LearnerEventDao,
+    private val identityStore: DeviceIdentityStore,
+) {
+    private val eventJson = Json { encodeDefaults = true }
 
     fun observeAll(): Flow<List<UserEntity>> = userDao.observeAll()
 
@@ -16,8 +33,24 @@ class UserRepository @Inject constructor(private val userDao: UserDao) {
 
     suspend fun get(id: Long): UserEntity? = userDao.byId(id)
 
-    suspend fun create(name: String, avatarSeed: String): Long =
-        userDao.insert(UserEntity(name = name.trim(), avatarSeed = avatarSeed))
+    suspend fun create(name: String, avatarSeed: String): Long {
+        val syncId = SyncIds.newUuid()
+        val id = userDao.insert(
+            UserEntity(
+                name = name.trim(),
+                avatarSeed = avatarSeed,
+                syncId = syncId,
+            ),
+        )
+        learnerSettingsDao.upsert(
+            LearnerSettingsEntity(
+                userId = id,
+                syncId = SyncIds.settingsForUser(syncId),
+                updatedAt = System.currentTimeMillis(),
+            ),
+        )
+        return id
+    }
 
     suspend fun rename(id: Long, name: String, avatarSeed: String) {
         val u = userDao.byId(id) ?: return
@@ -26,7 +59,11 @@ class UserRepository @Inject constructor(private val userDao: UserDao) {
 
     suspend fun delete(id: Long) = userDao.delete(id)
 
-    suspend fun addXp(userId: Long, xp: Long) = userDao.addXp(userId, xp)
+    suspend fun addXp(userId: Long, xp: Long, source: String = "xp") {
+        if (xp == 0L) return
+        userDao.addXp(userId, xp)
+        appendXpEvent(userId, xp, source)
+    }
 
     /**
      * Update the streak for [userId] given today's epoch day. Consecutive days extend the
@@ -46,7 +83,42 @@ class UserRepository @Inject constructor(private val userDao: UserDao) {
             else -> 1
         }
         userDao.setStreak(userId, newStreak, todayDay)
+        appendStreakEvent(userId, newStreak, todayDay)
         return newStreak
+    }
+
+    private suspend fun appendXpEvent(userId: Long, xp: Long, source: String) {
+        val now = System.currentTimeMillis()
+        val deviceId = runCatching { identityStore.ensureDeviceId() }.getOrDefault("local")
+        learnerEventDao.insert(
+            LearnerEventEntity(
+                eventId = UUID.randomUUID().toString(),
+                userId = userId,
+                kind = SyncRecordKind.XP_EVENT.name,
+                payloadJson = eventJson.encodeToString(XpEventPayload(delta = xp, source = source)),
+                createdAt = now,
+                deviceId = deviceId,
+                lamport = now,
+            ),
+        )
+    }
+
+    private suspend fun appendStreakEvent(userId: Long, streakDays: Int, epochDay: Int) {
+        val now = System.currentTimeMillis()
+        val deviceId = runCatching { identityStore.ensureDeviceId() }.getOrDefault("local")
+        learnerEventDao.insert(
+            LearnerEventEntity(
+                eventId = UUID.randomUUID().toString(),
+                userId = userId,
+                kind = SyncRecordKind.STREAK_EVENT.name,
+                payloadJson = eventJson.encodeToString(
+                    StreakEventPayload(streakDays = streakDays, epochDay = epochDay),
+                ),
+                createdAt = now,
+                deviceId = deviceId,
+                lamport = now,
+            ),
+        )
     }
 
     companion object {

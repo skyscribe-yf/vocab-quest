@@ -4,6 +4,8 @@ import androidx.room.withTransaction
 import com.vocablearn.data.local.AchievementDao
 import com.vocablearn.data.local.AchievementEntity
 import com.vocablearn.data.local.DayCount
+import com.vocablearn.data.local.LearnerEventDao
+import com.vocablearn.data.local.LearnerEventEntity
 import com.vocablearn.data.local.ProgressDao
 import com.vocablearn.data.local.ReviewLogDao
 import com.vocablearn.data.local.ReviewLogEntity
@@ -13,6 +15,9 @@ import com.vocablearn.data.local.UserWordProgressEntity
 import com.vocablearn.data.local.VocabDatabase
 import com.vocablearn.data.local.WordWithProgress
 import com.vocablearn.data.SettingsManager
+import com.vocablearn.data.p2p.DeviceIdentityStore
+import com.vocablearn.data.p2p.SyncIds
+import com.vocablearn.data.p2p.sync.ReviewEventPayload
 import com.vocablearn.domain.Badge
 import com.vocablearn.domain.NextStep
 import com.vocablearn.domain.NextStepRecommender
@@ -24,11 +29,13 @@ import com.vocablearn.domain.reward.BoostRules
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.RewardEconomy
 import com.vocablearn.domain.reward.StarSource
+import com.vocablearn.domain.sync.SyncRecordKind
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.coroutines.flow.Flow
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -68,9 +75,12 @@ class ReviewRepository @Inject constructor(
     private val sessionCompletionReceiptDao: SessionCompletionReceiptDao,
     private val transactionRunner: TrailTransactionRunner,
     private val rewardRepo: RewardRepository,
+    private val learnerEventDao: LearnerEventDao,
+    private val identityStore: DeviceIdentityStore,
 ) {
     private val dayMs = 86_400_000L
     private val receiptJson = Json { ignoreUnknownKeys = false }
+    private val eventJson = Json { encodeDefaults = true }
 
     fun observeProgress(userId: Long): Flow<List<UserWordProgressEntity>> = progressDao.observeAllForUser(userId)
     fun observeAchievements(userId: Long): Flow<List<AchievementEntity>> = achievementDao.observeFor(userId)
@@ -124,7 +134,8 @@ class ReviewRepository @Inject constructor(
 
         val isNew = current == null
         val xp = BoostRules.applyXpBoost(Xp.forGrade(grade, isNew), xpBoostActive)
-        userRepo.addXp(userId, xp)
+        userRepo.addXp(userId, xp, source = "review")
+        appendReviewEvents(userId, word, grade, now)
         if (grade.correct) {
             rewardRepo.grantStars(
                 userId,
@@ -369,6 +380,34 @@ class ReviewRepository @Inject constructor(
         val newAvailable = (totalWords - learned).coerceAtLeast(0)
         val atRisk = isStreakAtRisk(userId)
         return NextStepRecommender.recommend(due, newAvailable, nextDueAt(userId), System.currentTimeMillis(), atRisk)
+    }
+
+    private suspend fun appendReviewEvents(
+        userId: Long,
+        word: WordWithProgress,
+        grade: ReviewGrade,
+        now: Long,
+    ) {
+        // XP_EVENT is emitted inside UserRepository.addXp so all XP paths stay idempotent.
+        val deviceId = runCatching { identityStore.ensureDeviceId() }.getOrDefault("local")
+        learnerEventDao.insert(
+            LearnerEventEntity(
+                eventId = UUID.randomUUID().toString(),
+                userId = userId,
+                kind = SyncRecordKind.REVIEW_EVENT.name,
+                payloadJson = eventJson.encodeToString(
+                    ReviewEventPayload(
+                        wordSyncId = SyncIds.word(word.wordId),
+                        wordId = word.wordId,
+                        gradeQuality = grade.quality,
+                        reviewedAt = now,
+                    ),
+                ),
+                createdAt = now,
+                deviceId = deviceId,
+                lamport = now,
+            ),
+        )
     }
 
     private suspend fun checkBadgeUnlocks(userId: Long): Badge? {

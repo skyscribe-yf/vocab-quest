@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.vocablearn.ui.backup.BackupScreen
 import com.vocablearn.ui.explore.ExploreScreen
+import com.vocablearn.ui.familyplay.FamilyPlayScreen
 import com.vocablearn.ui.familyprogress.FamilyProgressScreen
 import com.vocablearn.ui.home.HomeScreen
 import com.vocablearn.ui.learn.LearnScreen
@@ -33,6 +34,7 @@ fun NavGraph(
                 onLearn = { navController.navigate(Route.Learn.path) },
                 onReview = { navController.navigate(Route.Review.path) },
                 onWordIsles = { navController.navigate(Route.WordIsles.path) },
+                onFamilyPlay = { navController.navigate(Route.FamilyPlay.path) },
                 onExplore = { navController.navigate(Route.Explore.path) },
                 onOpenWord = { id -> navController.navigate("word/$id") },
             )
@@ -65,11 +67,18 @@ fun NavGraph(
                 onSignOut = onSignOut,
                 onOpenRewards = { navController.navigate(Route.Rewards.path) },
                 onFamilyProgress = { navController.navigate(Route.FamilyProgress.path) },
+                onFamilyPlay = { navController.navigate(Route.FamilyPlay.path) },
             )
         }
         composable(Route.Rewards.path) {
             RewardsScreen(
                 userId = userId,
+                contentPadding = contentPadding,
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Route.FamilyPlay.path) {
+            FamilyPlayScreen(
                 contentPadding = contentPadding,
                 onBack = { navController.popBackStack() },
             )

@@ -19,7 +19,12 @@ class UserRepositoryStreakShieldTest {
         coEvery { userDao.byId(USER_ID) } returns
             UserEntity(id = USER_ID, name = "Kid", avatarSeed = "seed", streakDays = 5, lastStreakDay = TODAY - 2)
         coEvery { userDao.setStreak(USER_ID, any(), any()) } returns Unit
-        val repository = UserRepository(userDao)
+        val repository = UserRepository(
+            userDao = userDao,
+            learnerSettingsDao = mockk(relaxed = true),
+            learnerEventDao = mockk(relaxed = true),
+            identityStore = mockk(relaxed = true),
+        )
         var shieldConsumed = false
 
         val newStreak = repository.touchStreak(USER_ID, TODAY) {
@@ -38,7 +43,12 @@ class UserRepositoryStreakShieldTest {
         coEvery { userDao.byId(USER_ID) } returns
             UserEntity(id = USER_ID, name = "Kid", avatarSeed = "seed", streakDays = 0, lastStreakDay = 0)
         coEvery { userDao.setStreak(USER_ID, any(), any()) } returns Unit
-        val repository = UserRepository(userDao)
+        val repository = UserRepository(
+            userDao = userDao,
+            learnerSettingsDao = mockk(relaxed = true),
+            learnerEventDao = mockk(relaxed = true),
+            identityStore = mockk(relaxed = true),
+        )
         var shieldQueried = false
 
         val newStreak = repository.touchStreak(USER_ID, TODAY) {
@@ -57,7 +67,12 @@ class UserRepositoryStreakShieldTest {
         coEvery { userDao.byId(USER_ID) } returns
             UserEntity(id = USER_ID, name = "Kid", avatarSeed = "seed", streakDays = 5, lastStreakDay = TODAY - 2)
         coEvery { userDao.setStreak(USER_ID, any(), any()) } returns Unit
-        val repository = UserRepository(userDao)
+        val repository = UserRepository(
+            userDao = userDao,
+            learnerSettingsDao = mockk(relaxed = true),
+            learnerEventDao = mockk(relaxed = true),
+            identityStore = mockk(relaxed = true),
+        )
 
         val newStreak = repository.touchStreak(USER_ID, TODAY) { false }
 
@@ -71,7 +86,12 @@ class UserRepositoryStreakShieldTest {
         coEvery { userDao.byId(USER_ID) } returns
             UserEntity(id = USER_ID, name = "Kid", avatarSeed = "seed", streakDays = 5, lastStreakDay = TODAY - 1)
         coEvery { userDao.setStreak(USER_ID, any(), any()) } returns Unit
-        val repository = UserRepository(userDao)
+        val repository = UserRepository(
+            userDao = userDao,
+            learnerSettingsDao = mockk(relaxed = true),
+            learnerEventDao = mockk(relaxed = true),
+            identityStore = mockk(relaxed = true),
+        )
         var shieldQueried = false
 
         val newStreak = repository.touchStreak(USER_ID, TODAY) {

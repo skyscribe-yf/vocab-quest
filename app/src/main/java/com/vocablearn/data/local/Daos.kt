@@ -657,6 +657,10 @@ data class BackupSnapshotData(
     val rewardEquippedFlair: List<RewardEquippedFlairEntity>,
     val rewardChestClaims: List<RewardChestClaimEntity>,
     val userThemePrefs: List<UserThemePrefsEntity>,
+    val learnerEvents: List<LearnerEventEntity> = emptyList(),
+    val learnerSettings: List<LearnerSettingsEntity> = emptyList(),
+    val syncTombstones: List<SyncTombstoneEntity> = emptyList(),
+    val raceSummaries: List<RaceSummaryEntity> = emptyList(),
 )
 
 @Dao
@@ -712,6 +716,18 @@ interface BackupDao {
     @Query("SELECT * FROM user_theme_prefs ORDER BY userId ASC")
     suspend fun userThemePrefs(): List<UserThemePrefsEntity>
 
+    @Query("SELECT * FROM learner_events ORDER BY createdAt ASC, eventId ASC")
+    suspend fun learnerEvents(): List<LearnerEventEntity>
+
+    @Query("SELECT * FROM learner_settings ORDER BY userId ASC")
+    suspend fun learnerSettings(): List<LearnerSettingsEntity>
+
+    @Query("SELECT * FROM sync_tombstones ORDER BY deletedAt ASC")
+    suspend fun syncTombstones(): List<SyncTombstoneEntity>
+
+    @Query("SELECT * FROM race_summaries ORDER BY finishedAt ASC")
+    suspend fun raceSummaries(): List<RaceSummaryEntity>
+
     @Transaction
     suspend fun exportSnapshot(): BackupSnapshotData = BackupSnapshotData(
         users = users(),
@@ -731,5 +747,9 @@ interface BackupDao {
         rewardEquippedFlair = rewardEquippedFlair(),
         rewardChestClaims = rewardChestClaims(),
         userThemePrefs = userThemePrefs(),
+        learnerEvents = learnerEvents(),
+        learnerSettings = learnerSettings(),
+        syncTombstones = syncTombstones(),
+        raceSummaries = raceSummaries(),
     )
 }

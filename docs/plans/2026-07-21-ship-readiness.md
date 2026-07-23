@@ -4,7 +4,7 @@
 
 **Goal:** Finish ship readiness — i18n gaps, reminder deep-link + notif icon + deterministic WOTD, then Compose regression tests.
 
-**Architecture:** Sequential gates A1 → A3 → A2 per `docs/superpowers/specs/2026-07-21-ship-readiness-design.md`. No new dependencies. UI strings via `R.string`; data layer uses reason codes (not Android) when outcomes reach the UI.
+**Architecture:** Sequential gates A1 → A3 → A2 per `docs/specs/2026-07-21-ship-readiness-design.md`. No new dependencies. UI strings via `R.string`; data layer uses reason codes (not Android) when outcomes reach the UI.
 
 **Tech Stack:** Kotlin, Jetpack Compose, Hilt, Room, WorkManager, JUnit, Compose UI Test.
 
