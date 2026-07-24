@@ -138,7 +138,7 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.4.1")
 
     // Coroutines
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     // WorkManager (review reminder scheduling)
     implementation("androidx.work:work-runtime-ktx:2.9.1")
@@ -164,7 +164,7 @@ dependencies {
 
     // Testing
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("io.mockk:mockk:1.13.13")
     testImplementation("app.cash.turbine:turbine:1.2.0")
     // Contract-test the optional Retrofit request without contacting the MiMo service.
