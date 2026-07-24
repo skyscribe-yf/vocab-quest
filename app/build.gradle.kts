@@ -170,7 +170,7 @@ dependencies {
     // Contract-test the optional Retrofit request without contacting the MiMo service.
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test:core:1.6.1")
     androidTestImplementation("androidx.room:room-testing:2.6.1")
     androidTestImplementation(composeBom)
