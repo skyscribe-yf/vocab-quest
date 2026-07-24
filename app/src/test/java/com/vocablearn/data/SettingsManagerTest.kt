@@ -163,6 +163,35 @@ class SettingsManagerTest {
         }
     }
 
+    @Test
+    fun phoneticHintDefaultsOffAndCanBeEnabledPerUser() = runTest {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val directory = Files.createTempDirectory("settings-phonetic-hint-test")
+        val store = PreferenceDataStoreFactory.create(scope = scope) {
+            directory.resolve("settings.preferences_pb").toFile()
+        }
+        val manager = SettingsManager(store)
+
+        try {
+            assertFalse(manager.phoneticHintEnabled(USER_ID).first())
+            assertFalse(manager.phoneticHintEnabledNow(USER_ID))
+
+            manager.setPhoneticHintEnabled(USER_ID, true)
+            assertTrue(manager.phoneticHintEnabled(USER_ID).first())
+            assertTrue(manager.phoneticHintEnabledNow(USER_ID))
+
+            // Another user's setting stays independent (default off).
+            assertFalse(manager.phoneticHintEnabledNow(USER_ID + 1))
+
+            manager.setPhoneticHintEnabled(USER_ID, false)
+            assertFalse(manager.phoneticHintEnabled(USER_ID).first())
+        } finally {
+            scope.cancel()
+            Files.deleteIfExists(directory.resolve("settings.preferences_pb"))
+            Files.deleteIfExists(directory)
+        }
+    }
+
     private companion object {
         const val USER_ID = 77L
         const val FIRST_DAY = 20_000

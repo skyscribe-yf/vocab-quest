@@ -12,6 +12,7 @@ object PracticeQuestionFactory {
         pool: List<WordCard>,
         mode: PracticeMode,
         rng: Random = Random,
+        showPhonetic: Boolean = false,
     ): PracticeQuestion {
         val effectiveMode = when {
             mode == PracticeMode.CHINESE_MEANING_CHOICE && !canBuildChineseChoice(target, pool) ->
@@ -31,7 +32,7 @@ object PracticeQuestionFactory {
             PracticeMode.REVERSE_CHOICE -> choiceByWord(target, pool, rng)
             PracticeMode.CHINESE_MEANING_CHOICE -> choiceByChineseExplanation(target, pool, rng)
             PracticeMode.CHINESE_REVERSE_CHOICE -> choiceByChineseWord(target, pool, rng)
-            PracticeMode.TYPED_RECALL -> typedRecall(target)
+            PracticeMode.TYPED_RECALL -> typedRecall(target, showPhonetic)
             PracticeMode.CLOZE -> cloze(target)
             PracticeMode.LISTENING -> choiceByDefinition(target, pool, rng, audio = true)
             PracticeMode.LISTENING_CLOZE -> listeningCloze(target)
@@ -138,8 +139,8 @@ object PracticeQuestionFactory {
         )
     }
 
-    private fun typedRecall(target: WordCard): PracticeQuestion {
-        // ponytail: hear-then-spell hides phonetic (leaks spelling); re-add behind a setting if needed.
+    private fun typedRecall(target: WordCard, showPhonetic: Boolean): PracticeQuestion {
+        // Phonetic can leak the spelling, so it stays opt-in via the per-user settings toggle.
         return PracticeQuestion(
             mode = PracticeMode.TYPED_RECALL,
             wordId = target.id,
@@ -149,6 +150,7 @@ object PracticeQuestionFactory {
             answer = target.text,
             audioWord = target.text,
             subPrompt = target.partOfSpeech,
+            phonetic = if (showPhonetic) target.phonetic else "",
         )
     }
 

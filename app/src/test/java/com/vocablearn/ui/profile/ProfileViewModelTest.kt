@@ -71,6 +71,7 @@ class ProfileViewModelTest {
             every { settings.dailyGoal(any()) } returns MutableStateFlow(SettingsManager.DEFAULT_GOAL)
             every { settings.practiceStyle(any()) } returns
                 MutableStateFlow(com.vocablearn.domain.practice.PracticeStyle.MIXED)
+            every { settings.phoneticHintEnabled(any()) } returns MutableStateFlow(false)
             every { settings.reminderEnabled } returns MutableStateFlow(false)
             every { settings.reminderHour } returns MutableStateFlow(SettingsManager.DEFAULT_HOUR)
             every { settings.settingsGuideWanted } returns MutableStateFlow(false)

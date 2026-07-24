@@ -63,6 +63,7 @@ class SettingsManager(
     private fun goalBonusOwnerKey(userId: Long, epochDay: Int) =
         stringPreferencesKey("settlement_goal_owner_${userId}_$epochDay")
     private fun practiceStyleKey(userId: Long) = stringPreferencesKey("practice_style_$userId")
+    private fun phoneticHintEnabledKey(userId: Long) = booleanPreferencesKey("phonetic_hint_enabled_$userId")
     private fun completedPassagesKey(userId: Long) = stringPreferencesKey("completed_passages_$userId")
     private fun legacyQuestClaimDayKey(userId: Long) = intPreferencesKey("quest_claim_day_$userId")
     private fun legacyQuestClaimMaskKey(userId: Long) = intPreferencesKey("quest_claim_mask_$userId")
@@ -88,8 +89,15 @@ class SettingsManager(
     fun dailyGoal(userId: Long): Flow<Int> = settingsStore.data.map { it[goalKey(userId)] ?: DEFAULT_GOAL }
     fun practiceStyle(userId: Long): Flow<PracticeStyle> = settingsStore.data.map { it.toPracticeStyle(userId) }
 
+    /** When true, hear-then-spell (typed recall) prompts also show the phonetic spelling. */
+    fun phoneticHintEnabled(userId: Long): Flow<Boolean> =
+        settingsStore.data.map { it[phoneticHintEnabledKey(userId)] ?: false }
+
     suspend fun dailyGoalNow(userId: Long): Int = settingsStore.data.first()[goalKey(userId)] ?: DEFAULT_GOAL
     suspend fun practiceStyleNow(userId: Long): PracticeStyle = settingsStore.data.first().toPracticeStyle(userId)
+
+    suspend fun phoneticHintEnabledNow(userId: Long): Boolean =
+        settingsStore.data.first()[phoneticHintEnabledKey(userId)] ?: false
 
     suspend fun reminderEnabledNow(): Boolean = settingsStore.data.first()[reminderEnabledKey] ?: false
 
@@ -105,6 +113,11 @@ class SettingsManager(
     suspend fun setPracticeStyle(userId: Long, style: PracticeStyle) {
         settingsStore.edit { it[practiceStyleKey(userId)] = style.name }
         mirrorLearnerSettings(userId) { it.copy(practiceStyle = style.name) }
+    }
+
+    // ponytail: DataStore-only for now (Phase 2 adds this key to the v9 backup snapshot).
+    suspend fun setPhoneticHintEnabled(userId: Long, enabled: Boolean) {
+        settingsStore.edit { it[phoneticHintEnabledKey(userId)] = enabled }
     }
 
     suspend fun setReminderEnabled(enabled: Boolean) {

@@ -268,6 +268,7 @@ class LearnViewModelTest {
 
         coEvery { reviewRepo.newQueue(USER_ID, 10) } returns newWords
         coEvery { settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
+        coEvery { settings.phoneticHintEnabledNow(any()) } returns false
         coEvery { wordRepo.distractorPool(USER_ID, any(), any()) } returns distractorCards
         coEvery { reviewRepo.submitReview(any(), any(), any(), xpBoostActive = any(), mode = any()) } returns
             ReviewResult(xpEarned = 5L, unlockedBadge = null)

@@ -220,6 +220,7 @@ class ReviewViewModelTest {
 
         coEvery { reviewRepo.reviewQueue(USER_ID, 30) } returns dueWords
         coEvery { settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
+        coEvery { settings.phoneticHintEnabledNow(any()) } returns false
         coEvery { wordRepo.distractorPool(USER_ID, any(), any()) } returns
             listOf(word(101L, "one"), word(102L, "two"), word(103L, "three")).map { it.toDistractorCard() }
         coEvery { reviewRepo.submitReview(any(), any(), any(), xpBoostActive = any(), mode = any()) } returns

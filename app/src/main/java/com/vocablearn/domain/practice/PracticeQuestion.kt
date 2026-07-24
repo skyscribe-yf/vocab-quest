@@ -28,4 +28,5 @@ data class PracticeQuestion(
     val options: List<String> = emptyList(),
     val audioWord: String? = null,
     val subPrompt: String = "",
+    val phonetic: String = "",
 )

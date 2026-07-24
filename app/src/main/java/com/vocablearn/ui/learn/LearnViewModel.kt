@@ -144,6 +144,7 @@ class LearnViewModel @Inject constructor(
         if (!isCurrent(session)) return
         val card = queue.getOrNull(i) ?: return
         val style = settings.practiceStyleNow(session.userId)
+        val showPhonetic = settings.phoneticHintEnabledNow(session.userId)
         if (!isCurrent(session)) return
         val pool = wordRepo.distractorPool(userId, card.wordId, 40)
         if (!isCurrent(session)) return
@@ -154,7 +155,7 @@ class LearnViewModel @Inject constructor(
         if (mode == PracticeMode.SPEAK && !WordListener.isRecognitionAvailable(appContext)) {
             mode = PracticeMode.TYPED_RECALL
         }
-        val question = PracticeQuestionFactory.build(card.toCard(), pool, mode)
+        val question = PracticeQuestionFactory.build(card.toCard(), pool, mode, showPhonetic = showPhonetic)
         answerSubmitted = false
         hintUsedForCurrentCard = false
         _state.value = LearnUiState(

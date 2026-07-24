@@ -263,6 +263,7 @@ class RewardLoopSessionTest {
         coEvery { reviewRepository.submitReview(USER_ID, word, any(), xpBoostActive = any(), mode = any()) } returns answerResult
         coEvery { reviewRepository.finishSession(USER_ID, any(), any()) } returns sessionResult
         coEvery { settings.practiceStyleNow(USER_ID) } returns style
+        coEvery { settings.phoneticHintEnabledNow(any()) } returns false
         coEvery { wordRepository.distractorPool(any(), WORD_ID, 40) } returns emptyList()
         coEvery { rewardRepository.boostCount(USER_ID, BoostType.XP_BOOST) } returns xpBoostCount
         coEvery { rewardRepository.boostCount(USER_ID, BoostType.HINT_TOKEN) } returns hintCount
@@ -298,6 +299,7 @@ class RewardLoopSessionTest {
         coEvery { reviewRepository.submitReview(USER_ID, word, any(), xpBoostActive = any(), mode = any()) } returns answerResult
         coEvery { reviewRepository.finishSession(USER_ID, any(), any()) } returns sessionResult
         coEvery { settings.practiceStyleNow(USER_ID) } returns style
+        coEvery { settings.phoneticHintEnabledNow(any()) } returns false
         coEvery { wordRepository.distractorPool(any(), WORD_ID, 40) } returns emptyList()
         coEvery { rewardRepository.boostCount(USER_ID, BoostType.XP_BOOST) } returns xpBoostCount
         coEvery { rewardRepository.boostCount(USER_ID, BoostType.HINT_TOKEN) } returns hintCount

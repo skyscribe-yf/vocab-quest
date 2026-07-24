@@ -399,6 +399,7 @@ class QuestCompletionViewModelTest {
         coEvery { reviewRepository.finishSession(OTHER_USER_ID, true, any()) } coAnswers { finishResult() }
         coEvery { settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
         coEvery { settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
+        coEvery { settings.phoneticHintEnabledNow(any()) } returns false
         coEvery { wordRepository.distractorPool(any(), WORD_ID, 40) } returns emptyList()
         coEvery { rewardRepository.boostCount(any(), any()) } returns 0
         coEvery { rewardRepository.tryConsumeBoost(any(), any()) } returns true
@@ -436,6 +437,7 @@ class QuestCompletionViewModelTest {
         coEvery { reviewRepository.finishSession(OTHER_USER_ID, true, any()) } coAnswers { finishResult() }
         coEvery { settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
         coEvery { settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
+        coEvery { settings.phoneticHintEnabledNow(any()) } returns false
         coEvery { wordRepository.distractorPool(any(), WORD_ID, 40) } returns emptyList()
         coEvery { rewardRepository.boostCount(any(), any()) } returns 0
         coEvery { rewardRepository.tryConsumeBoost(any(), any()) } returns true

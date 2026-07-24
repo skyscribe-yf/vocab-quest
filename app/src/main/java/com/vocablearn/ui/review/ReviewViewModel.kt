@@ -142,6 +142,7 @@ class ReviewViewModel @Inject constructor(
         if (!isCurrent(session)) return
         val card = queue.getOrNull(i) ?: return
         val style = settings.practiceStyleNow(session.userId)
+        val showPhonetic = settings.phoneticHintEnabledNow(session.userId)
         if (!isCurrent(session)) return
         val hasCloze = card.example.contains(card.text, ignoreCase = true)
         var mode = PracticeModeSelector.select(style, card.repetitions, hasCloze)
@@ -150,7 +151,7 @@ class ReviewViewModel @Inject constructor(
         }
         val pool = wordRepo.distractorPool(userId, card.wordId, 40)
         if (!isCurrent(session)) return
-        val question = PracticeQuestionFactory.build(card.toCard(), pool, mode)
+        val question = PracticeQuestionFactory.build(card.toCard(), pool, mode, showPhonetic = showPhonetic)
         answerSubmitted = false
         hintUsedForCurrentCard = false
         _state.value = _state.value.copy(

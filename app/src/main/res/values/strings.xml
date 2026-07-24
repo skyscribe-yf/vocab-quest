@@ -308,6 +308,8 @@
     <string name="daily_goal">Daily goal</string>
     <string name="goal_n_words">%1$d words</string>
     <string name="practice_style">Practice style</string>
+    <string name="phonetic_hint_setting">Show phonetic while spelling</string>
+    <string name="phonetic_hint_setting_blurb">Adds the pronunciation guide to hear-then-spell questions.</string>
     <string name="daily_reminder">Daily reminder</string>
     <string name="remind_me_at">Remind me at</string>
     <string name="other_learners">Other learners</string>

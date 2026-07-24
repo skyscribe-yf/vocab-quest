@@ -40,6 +40,7 @@ data class ProfileUiState(
     val todayCorrect: Int = 0,
     val dailyGoal: Int = SettingsManager.DEFAULT_GOAL,
     val practiceStyle: PracticeStyle = PracticeStyle.MIXED,
+    val phoneticHintEnabled: Boolean = false,
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = SettingsManager.DEFAULT_HOUR,
     val settingsGuideWanted: Boolean = true,
@@ -136,6 +137,12 @@ class ProfileViewModel @Inject constructor(
                 }
             }
             launch {
+                settings.phoneticHintEnabled(userId).collect { enabled ->
+                    if (activeUserId != userId) return@collect
+                    _state.value = _state.value.copy(phoneticHintEnabled = enabled)
+                }
+            }
+            launch {
                 settings.reminderEnabled.collect { enabled ->
                     _state.value = _state.value.copy(reminderEnabled = enabled)
                 }
@@ -190,6 +197,10 @@ class ProfileViewModel @Inject constructor(
 
     fun setPracticeStyle(userId: Long, style: PracticeStyle) = viewModelScope.launch {
         settings.setPracticeStyle(userId, style)
+    }
+
+    fun setPhoneticHintEnabled(userId: Long, enabled: Boolean) = viewModelScope.launch {
+        settings.setPhoneticHintEnabled(userId, enabled)
     }
 
     fun setReminderEnabled(enabled: Boolean, hour: Int) = viewModelScope.launch {
