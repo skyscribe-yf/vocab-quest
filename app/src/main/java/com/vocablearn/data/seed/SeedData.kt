@@ -48,6 +48,16 @@ class SeedData @Inject constructor(private val wordRepo: WordRepository) {
                 EmotionsIdeasWords.size +
                 ExamBoostWords.size
 
+        /**
+         * Every word text across all five built-in decks. Used to validate that content built
+         * on top of the seed corpus (e.g. [com.vocablearn.domain.reading.PassageCatalog]) only
+         * references words that actually exist in the shared library.
+         */
+        fun allWordTexts(): Set<String> =
+            (AcademicCoreWords + ScienceTechWords + DailyLifeWords + EmotionsIdeasWords + ExamBoostWords)
+                .map { it.text }
+                .toSet()
+
         private val w: (String, String, String, String, String, String, Int, String) -> WordEntity = { text, phon, pos, def, ex, exTr, diff, tags ->
             WordEntity(
                 text = text,
