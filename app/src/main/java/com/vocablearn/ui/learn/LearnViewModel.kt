@@ -27,6 +27,7 @@ import com.vocablearn.domain.reward.RewardEconomy
 import com.vocablearn.ui.components.WordListener
 import com.vocablearn.ui.i18n.badgeLabel
 import com.vocablearn.ui.i18n.questTitle
+import com.vocablearn.ui.i18n.speechCoachingLabel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.UUID
@@ -56,6 +57,8 @@ data class LearnUiState(
     val question: PracticeQuestion? = null,
     val correct: Boolean = false,
     val correctAnswer: String = "",
+    /** Short SPEAK-mode coaching for the last miss/near-miss (null otherwise). See ASR coaching. */
+    val speechCoaching: String? = null,
     val xpThisSession: Long = 0,
     val correctCount: Int = 0,
     val lastStars: Int = 0,
@@ -214,10 +217,11 @@ class LearnViewModel @Inject constructor(
         val question = _state.value.question ?: return
         val match = SpeechMatch.match(hypotheses, question.answer)
         val grade = PracticeGrading.gradeFor(match)
-        gradeAnswer(match != AnswerCheck.Match.WRONG, grade, question.answer)
+        val coaching = SpeechMatch.coachingHintFor(match)?.let { appContext.speechCoachingLabel(it) }
+        gradeAnswer(match != AnswerCheck.Match.WRONG, grade, question.answer, coaching)
     }
 
-    private fun gradeAnswer(correct: Boolean, grade: ReviewGrade, answer: String) {
+    private fun gradeAnswer(correct: Boolean, grade: ReviewGrade, answer: String, speechCoaching: String? = null) {
         val session = currentSession()
         if (!isCurrent(session) || answerSubmitted) return
         val card = queue.getOrNull(_state.value.index) ?: return
@@ -234,6 +238,7 @@ class LearnViewModel @Inject constructor(
                     phase = LearnPhase.RESULT,
                     correct = correct,
                     correctAnswer = answer,
+                    speechCoaching = speechCoaching,
                     xpThisSession = _state.value.xpThisSession + result.xpEarned,
                     correctCount = _state.value.correctCount + if (correct) 1 else 0,
                     lastStars = starsEarned,

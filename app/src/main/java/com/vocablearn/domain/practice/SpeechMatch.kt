@@ -14,4 +14,18 @@ object SpeechMatch {
             .map { AnswerCheck.match(it, expected) }
             .minBy { it.ordinal }
     }
+
+    /**
+     * Stable coaching key for a [AnswerCheck.Match] outcome, or `null` when no coaching is
+     * needed (EXACT). Kept as a domain enum — not an English literal — so the UI can localize
+     * via `LocalizedLabels` / `R.string` (EN + zh-CN).
+     */
+    fun coachingHintFor(match: AnswerCheck.Match): SpeechCoachingHint? = when (match) {
+        AnswerCheck.Match.EXACT -> null
+        AnswerCheck.Match.CLOSE -> SpeechCoachingHint.CLOSE
+        AnswerCheck.Match.WRONG -> SpeechCoachingHint.WRONG
+    }
 }
+
+/** Short, child-friendly coaching keys shown on [PracticeMode.SPEAK] miss / near-miss. */
+enum class SpeechCoachingHint { CLOSE, WRONG }

@@ -179,6 +179,10 @@ private fun ResultView(state: LearnUiState, onNext: () -> Unit) {
                     Text(emoji, fontSize = 64.sp)
                     Spacer(Modifier.height(8.dp))
                     Text(msg, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    state.speechCoaching?.let {
+                        Spacer(Modifier.height(8.dp))
+                        Text(it, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                    }
                     if (!state.correct && state.correctAnswer.isNotBlank()) {
                         Spacer(Modifier.height(8.dp))
                         Text(

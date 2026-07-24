@@ -87,6 +87,8 @@
     <string name="speech_prompt">请说出这个英文单词</string>
     <string name="speech_unavailable">语音不可用 — 请改为拼写</string>
     <string name="speech_permission_denied">需要麦克风 — 请改为拼写</string>
+    <string name="speech_coach_close">很接近啦！仔细听一下，再说一次吧。</string>
+    <string name="speech_coach_wrong">还不太对 — 清楚地说出这个单词，再试一次！</string>
     <string name="cd_say_word">用麦克风说出单词</string>
     <string name="grade_again">重来</string>
     <string name="grade_hard">困难</string>

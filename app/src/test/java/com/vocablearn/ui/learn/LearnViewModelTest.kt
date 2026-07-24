@@ -13,9 +13,13 @@ import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.practice.WordCard
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.testutil.fakeAppContext
+import com.vocablearn.ui.components.WordListener
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -254,6 +258,45 @@ class LearnViewModelTest {
         assertTrue(harness.viewModel.state.value.hintAvailable)
         assertNull(harness.viewModel.state.value.hintRevealed)
         assertFalse(harness.viewModel.state.value.hintPending)
+    }
+
+    @Test
+    fun `answerSpeech surfaces near-miss coaching in SPEAK mode`() = runTest(dispatcher) {
+        mockkObject(WordListener)
+        every { WordListener.isRecognitionAvailable(any()) } returns true
+        try {
+            // Production reps (>= 2) so PracticeModeSelector picks SPEAK, not first-exposure MC.
+            val harness = learnHarness(newWords = listOf(word(1L, "alpha").copy(repetitions = 3)))
+            coEvery { harness.settings.practiceStyleNow(USER_ID) } returns PracticeStyle.SPEAK
+
+            harness.viewModel.start(USER_ID)
+            advanceUntilIdle()
+            harness.viewModel.beginQuiz()
+            val question = harness.viewModel.state.value.question!!
+            assertEquals(PracticeMode.SPEAK, question.mode)
+
+            // "alph" is one edit from "alpha" -> CLOSE (near-miss), not WRONG.
+            harness.viewModel.answerSpeech(listOf("alph"))
+            advanceUntilIdle()
+            assertEquals(
+                "So close! Listen carefully and try saying it again.",
+                harness.viewModel.state.value.speechCoaching,
+            )
+        } finally {
+            unmockkObject(WordListener)
+        }
+    }
+
+    @Test
+    fun `answerChoice never sets speech coaching`() = runTest(dispatcher) {
+        val harness = learnHarness(newWords = listOf(word(1L, "alpha")))
+        harness.viewModel.start(USER_ID)
+        advanceUntilIdle()
+        harness.viewModel.beginQuiz()
+        val question = harness.viewModel.state.value.question!!
+        harness.viewModel.answerChoice(question.answer)
+        advanceUntilIdle()
+        assertNull(harness.viewModel.state.value.speechCoaching)
     }
 
     private fun learnHarness(

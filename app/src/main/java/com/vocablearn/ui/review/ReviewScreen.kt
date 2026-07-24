@@ -125,6 +125,14 @@ fun ReviewScreen(
                             )
                         }
                         Text(state.lastHint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        state.speechCoaching?.let {
+                            Text(
+                                it,
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         if (!state.lastCorrect && state.correctAnswer.isNotBlank()) {
                             Text(
                                 stringResource(R.string.answer_prefix, state.correctAnswer),
