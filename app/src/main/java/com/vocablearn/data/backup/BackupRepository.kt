@@ -198,11 +198,30 @@ class BackupRepository @Inject constructor(
             snap.syncTombstones.forEach { syncTombstoneDao.upsert(it) }
             snap.raceSummaries.forEach { raceSummaryDao.insert(it) }
         }
+        restoreDataStoreSettings(snap)
         return RestoreSummary(
             userCount = snap.users.size,
             wordCount = snap.words.size,
             progressCount = snap.progress.size,
         )
+    }
+
+    /**
+     * Full-replace DataStore settings after the Room transaction commits (Task 2.2). Room is
+     * the source of truth for whether restore succeeded, so this never runs on a rejected
+     * snapshot; active-user selection prefers this device's current session if it survived the
+     * restore, else the snapshot's first user.
+     */
+    private suspend fun restoreDataStoreSettings(snap: Snapshot) {
+        settingsManager.restoreSettingsSnapshot(snap.settings)
+        val previousUserId = sessionManager.currentUserId.first()
+        val restoredUserIds = snap.users.map { it.id }.toSet()
+        val nextUserId = previousUserId?.takeIf { it in restoredUserIds } ?: snap.users.firstOrNull()?.id
+        if (nextUserId != null) {
+            sessionManager.setCurrentUser(nextUserId)
+        } else {
+            sessionManager.clear()
+        }
     }
 
 }

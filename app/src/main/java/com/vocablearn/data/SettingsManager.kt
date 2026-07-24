@@ -117,7 +117,6 @@ class SettingsManager(
         mirrorLearnerSettings(userId) { it.copy(practiceStyle = style.name) }
     }
 
-    // ponytail: DataStore-only for now (Phase 2 adds this key to the v9 backup snapshot).
     suspend fun setPhoneticHintEnabled(userId: Long, enabled: Boolean) {
         settingsStore.edit { it[phoneticHintEnabledKey(userId)] = enabled }
     }
@@ -167,8 +166,8 @@ class SettingsManager(
     }
 
     /**
-     * Builds the portable settings payload for backup snapshot v9+ (Task 2.1). Restore wiring
-     * that replaces DataStore keys from a decoded [SettingsSnapshot] is Task 2.2.
+     * Builds the portable settings payload for backup snapshot v9+ (Task 2.1). See
+     * [restoreSettingsSnapshot] (Task 2.2) for the reverse, full-replace direction.
      */
     suspend fun exportSettingsSnapshot(userIds: List<Long>): SettingsSnapshot {
         val preferences = settingsStore.data.first()
@@ -178,6 +177,34 @@ class SettingsManager(
             settingsGuideWanted = preferences[settingsGuideWantedKey] ?: true,
             users = userIds.map { userId -> exportUserSettings(preferences, userId) },
         )
+    }
+
+    /**
+     * Full-replace restore for backup snapshot v9+ (Task 2.2). Wipes every DataStore key —
+     * goals, practice style, quest claims/lineups, completed passages, reminder + guide prefs —
+     * and rewrites exactly what [snapshot] contains, so stale local prefs never merge with a
+     * restored backup (per docs P2 design).
+     */
+    suspend fun restoreSettingsSnapshot(snapshot: SettingsSnapshot) {
+        settingsStore.edit { prefs ->
+            prefs.clear()
+            prefs[reminderEnabledKey] = snapshot.reminderEnabled
+            prefs[reminderHourKey] = snapshot.reminderHour
+            prefs[settingsGuideWantedKey] = snapshot.settingsGuideWanted
+            snapshot.users.forEach { payload -> writeUserSettings(prefs, payload) }
+        }
+    }
+
+    private fun writeUserSettings(prefs: MutablePreferences, payload: UserSettingsPayload) {
+        prefs[goalKey(payload.userId)] = payload.dailyGoal
+        prefs[practiceStyleKey(payload.userId)] = payload.practiceStyle
+        prefs[phoneticHintEnabledKey(payload.userId)] = payload.phoneticHintEnabled
+        if (payload.completedPassageIds.isNotEmpty()) {
+            prefs[completedPassagesKey(payload.userId)] = payload.completedPassageIds.sorted().joinToString(",")
+        }
+        payload.questLineupJson?.let { prefs[questLineupKey(payload.userId)] = it }
+        payload.questHighWaterDay?.let { prefs[questHighWaterDayKey(payload.userId)] = it }
+        payload.settlementOwners.forEach { (key, value) -> prefs[stringPreferencesKey(key)] = value }
     }
 
     private fun exportUserSettings(preferences: Preferences, userId: Long): UserSettingsPayload {
