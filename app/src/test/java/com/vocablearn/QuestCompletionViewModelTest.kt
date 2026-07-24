@@ -134,7 +134,7 @@ class QuestCompletionViewModelTest {
         assertEquals(ANSWER_XP, harness.viewModel.state.value.xpThisSession)
         assertEquals(ANSWER_XP, harness.viewModel.state.value.lastXp)
         coVerify(exactly = 1) {
-            harness.repository.submitReview(USER_ID, word, ReviewGrade.GOOD)
+            harness.repository.submitReview(USER_ID, word, ReviewGrade.GOOD, xpBoostActive = any(), mode = any())
         }
     }
 
@@ -161,7 +161,7 @@ class QuestCompletionViewModelTest {
         assertEquals(ANSWER_XP, harness.viewModel.state.value.xpThisSession)
         assertEquals(1, harness.viewModel.state.value.correctCount)
         coVerify(exactly = 1) {
-            harness.repository.submitReview(USER_ID, word, ReviewGrade.GOOD)
+            harness.repository.submitReview(USER_ID, word, ReviewGrade.GOOD, xpBoostActive = any(), mode = any())
         }
     }
 
@@ -389,10 +389,10 @@ class QuestCompletionViewModelTest {
         val rewardRepository = mockk<RewardRepository>()
         coEvery { reviewRepository.reviewQueue(USER_ID, 30) } returns listOf(word)
         coEvery { reviewRepository.reviewQueue(OTHER_USER_ID, 30) } returns listOf(word)
-        coEvery { reviewRepository.submitReview(USER_ID, word, ReviewGrade.GOOD) } coAnswers {
+        coEvery { reviewRepository.submitReview(USER_ID, word, ReviewGrade.GOOD, xpBoostActive = any(), mode = any()) } coAnswers {
             submitResult()
         }
-        coEvery { reviewRepository.submitReview(OTHER_USER_ID, word, ReviewGrade.GOOD) } coAnswers {
+        coEvery { reviewRepository.submitReview(OTHER_USER_ID, word, ReviewGrade.GOOD, xpBoostActive = any(), mode = any()) } coAnswers {
             submitResult()
         }
         coEvery { reviewRepository.finishSession(USER_ID, true, any()) } coAnswers { finishResult() }
@@ -426,10 +426,10 @@ class QuestCompletionViewModelTest {
         val rewardRepository = mockk<RewardRepository>()
         coEvery { reviewRepository.newQueue(USER_ID, 10) } returns listOf(word)
         coEvery { reviewRepository.newQueue(OTHER_USER_ID, 10) } returns listOf(word)
-        coEvery { reviewRepository.submitReview(USER_ID, word, ReviewGrade.GOOD) } coAnswers {
+        coEvery { reviewRepository.submitReview(USER_ID, word, ReviewGrade.GOOD, xpBoostActive = any(), mode = any()) } coAnswers {
             submitResult()
         }
-        coEvery { reviewRepository.submitReview(OTHER_USER_ID, word, ReviewGrade.GOOD) } coAnswers {
+        coEvery { reviewRepository.submitReview(OTHER_USER_ID, word, ReviewGrade.GOOD, xpBoostActive = any(), mode = any()) } coAnswers {
             submitResult()
         }
         coEvery { reviewRepository.finishSession(USER_ID, true, any()) } coAnswers { finishResult() }

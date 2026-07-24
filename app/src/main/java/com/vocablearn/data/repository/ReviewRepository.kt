@@ -24,6 +24,7 @@ import com.vocablearn.domain.NextStepRecommender
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.Sm2
 import com.vocablearn.domain.Xp
+import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.quest.DailyQuest
 import com.vocablearn.domain.reward.BoostRules
 import com.vocablearn.domain.reward.BoostType
@@ -110,20 +111,24 @@ class ReviewRepository @Inject constructor(
         word: WordWithProgress,
         grade: ReviewGrade,
         xpBoostActive: Boolean = false,
+        mode: PracticeMode? = null,
     ): ReviewResult =
         database.withTransaction {
-            submitReviewInTransaction(userId, word, grade, xpBoostActive)
+            submitReviewInTransaction(userId, word, grade, xpBoostActive, mode)
         }
 
     /**
      * Shared atomic grading core for regular sessions and Word Isles trails.
      * Callers must already be executing in the same [VocabDatabase] transaction.
+     * [mode] is a mode-weighted XP hint (design §P3) — omit it for call sites that don't know
+     * the practice mode; XP falls back to the base rate. It never changes SM-2 scheduling.
      */
     internal suspend fun submitReviewInTransaction(
         userId: Long,
         word: WordWithProgress,
         grade: ReviewGrade,
         xpBoostActive: Boolean = false,
+        mode: PracticeMode? = null,
     ): ReviewResult {
         val now = System.currentTimeMillis()
         val current = if (word.state == UserWordProgressEntity.STATE_NEW && word.repetitions == 0) null
@@ -133,7 +138,7 @@ class ReviewRepository @Inject constructor(
         reviewLogDao.insert(ReviewLogEntity(userId = userId, wordId = word.wordId, reviewedAt = now, grade = grade.quality, correct = grade.correct))
 
         val isNew = current == null
-        val xp = BoostRules.applyXpBoost(Xp.forGrade(grade, isNew), xpBoostActive)
+        val xp = BoostRules.applyXpBoost(Xp.forGrade(grade, isNew, mode), xpBoostActive)
         userRepo.addXp(userId, xp, source = "review")
         appendReviewEvents(userId, word, grade, now)
         if (grade.correct) {

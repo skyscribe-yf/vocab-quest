@@ -191,12 +191,13 @@ class ReviewViewModel @Inject constructor(
         val session = currentSession()
         if (!isCurrent(session) || answerSubmitted) return
         val card = queue.getOrNull(_state.value.index) ?: return
+        val mode = _state.value.question?.mode
         answerSubmitted = true
         _state.value = _state.value.copy(answering = true)
         if (grade == ReviewGrade.AGAIN) allCorrect = false
         viewModelScope.launch {
             try {
-                val result = reviewRepo.submitReview(session.userId, card, grade, xpBoostActive = _state.value.xpBoostActive)
+                val result = reviewRepo.submitReview(session.userId, card, grade, xpBoostActive = _state.value.xpBoostActive, mode = mode)
                 if (!isCurrent(session)) return@launch
                 val starsEarned = if (correct) RewardEconomy.starsForCorrectAnswer() else 0
                 _state.value = _state.value.copy(

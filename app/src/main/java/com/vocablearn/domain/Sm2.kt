@@ -1,8 +1,11 @@
 package com.vocablearn.domain
 
 import com.vocablearn.data.local.UserWordProgressEntity
+import com.vocablearn.domain.practice.ModeXp
+import com.vocablearn.domain.practice.PracticeMode
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 /** SM-2 review grade, mapped to the 0..5 quality scale the algorithm expects. */
 enum class ReviewGrade(val quality: Int, val label: String) {
@@ -93,11 +96,21 @@ object Xp {
     const val QUEST_COMPLETE = 15L
     const val QUEST_COMBO = 30L
 
-    fun forGrade(grade: ReviewGrade, isNew: Boolean): Long = when {
-        isNew && grade.correct -> NEW_WORD_LEARNED
-        grade == ReviewGrade.AGAIN -> REVIEW_AGAIN
-        grade == ReviewGrade.HARD -> REVIEW_HARD
-        grade.correct -> REVIEW_CORRECT
-        else -> REVIEW_AGAIN
+    /**
+     * XP for one graded review. [mode] is a session-only multiplier (design §P3
+     * mode-weighted XP): production / deeper practice modes pay slightly more than early
+     * recognition modes. It never touches [Sm2.schedule] — the forgetting curve is untouched.
+     * Omit [mode] (or pass null) for call sites that don't know the practice mode; they keep
+     * the base rate, same as before this weighting existed.
+     */
+    fun forGrade(grade: ReviewGrade, isNew: Boolean, mode: PracticeMode? = null): Long {
+        val base = when {
+            isNew && grade.correct -> NEW_WORD_LEARNED
+            grade == ReviewGrade.AGAIN -> REVIEW_AGAIN
+            grade == ReviewGrade.HARD -> REVIEW_HARD
+            grade.correct -> REVIEW_CORRECT
+            else -> REVIEW_AGAIN
+        }
+        return (base * ModeXp.weightFor(mode)).roundToLong().coerceAtLeast(1L)
     }
 }
