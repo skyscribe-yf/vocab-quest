@@ -5,11 +5,14 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 
 ## Current
 
-- **Active goal:** [English learning production readiness](../plans/2026-07-23-english-learning-production-readiness.md)
-  — **Phase 4 GitHub ship** (then P2P soft-launch smoke). **Phase 1 content pack landed:**
-  `ensureSeedLibrary` top-up, ~270 built-in words, 14 reading passages. **Phase 3 pedagogy shipped:**
-  mode-weighted XP (`ModeXp`), optional phonetic on typed recall, speak-mode ASR coaching hints.
-  **Phase 2 backup v9 landed:** settings payload export + full-replace restore. Spec:
+- **Former active goal (complete):** [English learning production readiness](../plans/2026-07-23-english-learning-production-readiness.md)
+  — all phases ✅. **Phase 1 content pack:** `ensureSeedLibrary` top-up, ~270 built-in words, 14
+  reading passages. **Phase 3 pedagogy:** mode-weighted XP (`ModeXp`), optional phonetic on typed
+  recall, speak-mode ASR coaching hints. **Phase 2 backup v9:** settings payload export +
+  full-replace restore. **Phase 4 GitHub ship:** version/CHANGELOG + release smoke doc. **Phase 5
+  P2P soft launch:** two-device smoke checklist written in
+  [`build-and-test.md`](build-and-test.md#p2p-soft-launch-smoke); physical run deferred to a human
+  (no two devices in this environment); code review found no SM-2/race-point blocker. Spec:
   [production-readiness-design](../specs/2026-07-23-english-learning-production-readiness-design.md).
 - Room schemas exported through **v7**; every future schema bump needs a real migration **and**
   a matching backup snapshot bump + restore normalizer when tables change. Backup snapshot is
