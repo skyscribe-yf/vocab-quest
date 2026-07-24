@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -87,12 +88,13 @@ fun SettingsBeginnersGuideOverlay(
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.45f))
             .semantics { contentDescription = overlayCd },
-        contentAlignment = Alignment.BottomCenter,
+        contentAlignment = Alignment.Center,
     ) {
         Card(
             modifier = Modifier
                 .widthIn(max = 720.dp)
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(16.dp),
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
