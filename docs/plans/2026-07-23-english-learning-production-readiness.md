@@ -38,10 +38,11 @@ Room bump for content/settings), DataStore, WorkManager (unchanged), JUnit 4, an
 | 1 | Content pack | ✅ Done | ~270 words; 14 passages; ensureSeedLibrary top-up |
 | 3 | Pedagogy polish | ✅ Done | Mode XP; phonetic; ASR coaching |
 | 2 | DataStore backup v9 | ✅ Done | Settings payload + full-replace restore |
-| 4 | GitHub ship | ⬜ Not started | version + CHANGELOG + smoke |
+| 4 | GitHub ship | ✅ Done | version + CHANGELOG + smoke; `assembleRelease` unsigned build green locally; tag cut is human follow-up |
 | 5 | P2P soft launch | ⬜ Not started | Checklist; fix blockers only |
 
-> **ACTIVE GOAL (agent):** English learning production readiness — start at Phase 4 (GitHub ship).
+> **ACTIVE GOAL (agent):** English learning production readiness — Phase 4 done; next is Phase 5
+> (P2P soft launch).
 
 **Status legend:** ⬜ Not started · 🟨 In progress · ✅ Done · ⏸ Parked
 
@@ -233,8 +234,9 @@ checklist checked off (or explicitly deferred items listed).
 
 ### Task 4.3: Verify release build
 
-- [ ] `./gradlew :app:assembleRelease` (or `bundleRelease`) green locally.
-- [ ] Mark Phase 4 ✅ (tag cut can be a human step after merge).
+- [x] `./gradlew :app:assembleRelease` green locally (unsigned APK; no release signing config
+  configured, which is expected for local verification).
+- [x] Mark Phase 4 ✅ (tag cut is a human step after merge).
 
 ---
 
