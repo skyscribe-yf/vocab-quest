@@ -6,7 +6,9 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 ## Current
 
 - **Active goal:** [English learning production readiness](../plans/2026-07-23-english-learning-production-readiness.md)
-  (content pack → pedagogy → backup v9 → GitHub ship → P2P soft-launch smoke). Spec:
+  (pedagogy → backup v9 → GitHub ship → P2P soft-launch smoke). **Phase 1 content pack landed:**
+  `ensureSeedLibrary` top-up, ~270 built-in words, 14 reading passages. Still pending under this goal:
+  pedagogy polish (mode XP, phonetic, ASR coaching) and DataStore-inclusive backup v9. Spec:
   [production-readiness-design](../specs/2026-07-23-english-learning-production-readiness-design.md).
 - Room schemas exported through **v7**; every future schema bump needs a real migration **and**
   a matching backup snapshot bump + restore normalizer when tables change. Backup snapshot is

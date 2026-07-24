@@ -35,13 +35,13 @@ Room bump for content/settings), DataStore, WorkManager (unchanged), JUnit 4, an
 | Phase | Name | Status | Notes |
 |-------|------|--------|-------|
 | 0 | Docs / index | ✅ Done | Spec + plan + docs index + status |
-| 1 | Content pack | ⬜ Not started | ~250–300 words; 10–15 passages; top-up |
+| 1 | Content pack | ✅ Done | ~270 words; 14 passages; ensureSeedLibrary top-up |
 | 3 | Pedagogy polish | ⬜ Not started | Mode XP; phonetic; ASR coaching |
 | 2 | DataStore backup v9 | ⬜ Not started | After P3 phonetic key exists |
 | 4 | GitHub ship | ⬜ Not started | version + CHANGELOG + smoke |
 | 5 | P2P soft launch | ⬜ Not started | Checklist; fix blockers only |
 
-> **ACTIVE GOAL (agent):** English learning production readiness — start at Phase 1.
+> **ACTIVE GOAL (agent):** English learning production readiness — start at Phase 3 (pedagogy).
 
 **Status legend:** ⬜ Not started · 🟨 In progress · ✅ Done · ⏸ Parked
 
@@ -111,8 +111,8 @@ shared seeds without wiping progress; unit/android tests for top-up; assembleDeb
 
 ### Task 1.4: Phase 1 gate
 
-- [ ] Mark Phase 1 ✅ in progress table.
-- [ ] Update `docs/agents/status.md` if top-up / TTS ceilings change.
+- [x] Mark Phase 1 ✅ in progress table.
+- [x] Update `docs/agents/status.md` if top-up / TTS ceilings change.
 
 ---
 
