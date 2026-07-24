@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -42,9 +41,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vocablearn.R
 import com.vocablearn.data.local.UserEntity
-import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.ui.RootViewModel
-import com.vocablearn.ui.theme.RewardPalette
+import com.vocablearn.ui.components.LearnerAvatar
 
 /**
  * Full-screen welcome / user picker. Every learner on the device is listed as a tappable avatar;
@@ -62,7 +60,14 @@ fun LoginScreen(
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.background))),
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.background,
+                    ),
+                ),
+            ),
     ) {
         Column(
             modifier = Modifier
@@ -77,12 +82,12 @@ fun LoginScreen(
             Text(
                 stringResource(R.string.app_name),
                 style = MaterialTheme.typography.displaySmall,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 fontWeight = FontWeight.Bold,
             )
             Text(
                 stringResource(R.string.login_tagline),
-                color = Color.White.copy(alpha = 0.9f),
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(28.dp))
@@ -91,7 +96,7 @@ fun LoginScreen(
                 Text(
                     stringResource(R.string.login_whos_learning),
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Spacer(Modifier.height(12.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -100,13 +105,13 @@ fun LoginScreen(
                 Spacer(Modifier.height(24.dp))
                 Text(
                     stringResource(R.string.login_or_add),
-                    color = Color.White.copy(alpha = 0.8f),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f),
                     style = MaterialTheme.typography.labelMedium,
                 )
             } else {
                 Text(
                     stringResource(R.string.login_first_learner),
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
@@ -115,7 +120,7 @@ fun LoginScreen(
             OutlinedTextField(
                 value = newName,
                 onValueChange = { newName = it },
-                label = { Text(stringResource(R.string.login_learner_name), color = Color.White) },
+                label = { Text(stringResource(R.string.login_learner_name)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
@@ -138,14 +143,14 @@ private fun UserAvatar(user: UserEntity, onClick: () -> Unit) {
         modifier = Modifier
             .clip(RoundedCornerShape(24.dp))
             .background(MaterialTheme.colorScheme.surface)
-            .border(2.dp, RewardPalette.gold, RoundedCornerShape(24.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))
             .clickable(onClick = onClick)
             .padding(16.dp)
             .size(width = 110.dp, height = 120.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(UserRepository.avatarFor(user.avatarSeed), fontSize = 48.sp)
+        LearnerAvatar(avatarSeed = user.avatarSeed, size = 56.dp)
         Spacer(Modifier.height(6.dp))
         Text(user.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Text("⭐ ${user.totalXp}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

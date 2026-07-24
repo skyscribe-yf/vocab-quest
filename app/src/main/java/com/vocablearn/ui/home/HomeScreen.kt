@@ -1,6 +1,8 @@
 package com.vocablearn.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,7 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -365,29 +366,34 @@ private fun QuestsUnavailable(
 
 @Composable
 private fun NextStepCard(next: NextStep, onLearn: () -> Unit, onReview: () -> Unit, onExplore: () -> Unit) {
-    val (action, colors) = when (next.action) {
-        NextStep.Action.REVIEW_DUE -> onReview to listOf(RewardPalette.coral, RewardPalette.gold)
-        NextStep.Action.LEARN_NEW -> onLearn to listOf(RewardPalette.sky, RewardPalette.grape)
-        NextStep.Action.ALL_CAUGHT_UP -> onExplore to listOf(RewardPalette.grass, RewardPalette.sky)
-        NextStep.Action.EXPLORE -> onExplore to listOf(RewardPalette.grape, RewardPalette.coral)
-        NextStep.Action.STREAK_AT_RISK -> onExplore to listOf(RewardPalette.coral, Color(0xFFFF8C00))
+    val action = when (next.action) {
+        NextStep.Action.REVIEW_DUE -> onReview
+        NextStep.Action.LEARN_NEW -> onLearn
+        NextStep.Action.ALL_CAUGHT_UP,
+        NextStep.Action.EXPLORE,
+        NextStep.Action.STREAK_AT_RISK,
+        -> onExplore
     }
-    Box(
-        Modifier
+    val palette = LocalAppThemePalette.current
+    Card(
+        modifier = Modifier
             .fillMaxWidth()
             .widthIn(max = 720.dp)
-            .clip(RoundedCornerShape(28.dp))
-            .background(Brush.horizontalGradient(colors))
             .clickable(onClick = action)
-            .padding(24.dp),
+            .border(
+                BorderStroke(1.dp, palette.accent.copy(alpha = 0.24f)),
+                RoundedCornerShape(28.dp),
+            ),
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
-        Column {
+        Column(Modifier.padding(24.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Color.White)
+                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = palette.accent)
                 Spacer(Modifier.height(0.dp))
                 Text(
                     "  ${stringResource(R.string.home_recommended_next)}",
-                    color = Color.White.copy(alpha = 0.9f),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.76f),
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -399,13 +405,13 @@ private fun NextStepCard(next: NextStep, onLearn: () -> Unit, onReview: () -> Un
             }
             Text(
                 next.titleText(),
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
             )
             Text(
                 next.detailText(caughtUpHint),
-                color = Color.White.copy(alpha = 0.95f),
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.84f),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -416,14 +422,18 @@ private fun NextStepCard(next: NextStep, onLearn: () -> Unit, onReview: () -> Un
 private fun QuickAction(label: String, icon: ImageVector, color: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Button(
         onClick = onClick,
-        modifier = modifier.height(96.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = color),
+        modifier = modifier.height(92.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        border = BorderStroke(1.dp, color.copy(alpha = 0.28f)),
         shape = RoundedCornerShape(20.dp),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, contentDescription = label, tint = Color.White)
+            Icon(icon, contentDescription = label, tint = color)
             Spacer(Modifier.height(6.dp))
-            Text(label, color = Color.White, fontWeight = FontWeight.Bold)
+            Text(label, fontWeight = FontWeight.Bold)
         }
     }
 }

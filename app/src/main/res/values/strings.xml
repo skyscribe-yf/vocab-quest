@@ -480,4 +480,9 @@
     <string name="p2p_race_results">Race results</string>
     <string name="p2p_race_cancelled">Race cancelled</string>
     <string name="p2p_open_from_profile">Family devices</string>
+    <string name="avatar_picker_title">Choose your avatar</string>
+    <string name="avatar_change_hint">Tap to change avatar</string>
+    <string name="cd_change_avatar">Change avatar</string>
+    <string name="cd_avatar_option">Choose avatar %1$s</string>
+    <string name="cd_avatar_selected">Avatar %1$s selected</string>
 </resources>

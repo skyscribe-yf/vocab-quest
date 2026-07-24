@@ -44,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,13 +61,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vocablearn.R
 import com.vocablearn.data.SettingsManager
-import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.domain.Badge
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.theme.AppThemeCatalog
 import com.vocablearn.domain.theme.AppThemeId
+import com.vocablearn.ui.components.AvatarPickerDialog
 import com.vocablearn.ui.components.BadgeCard
 import com.vocablearn.ui.components.EmptyState
+import com.vocablearn.ui.components.LearnerAvatar
 import com.vocablearn.ui.components.StatCard
 import com.vocablearn.ui.components.StreakFlame
 import com.vocablearn.ui.components.XpBar
@@ -97,6 +99,7 @@ fun ProfileScreen(
     }
 
     val user = state.user
+    var showAvatarPicker by rememberSaveable(userId) { mutableStateOf(false) }
     var selectedLanguage by remember { mutableStateOf(AppLanguage.current()) }
     val openFamilyProgressCd = stringResource(R.string.cd_open_family_progress)
     val openFamilyPlayCd = stringResource(R.string.cd_open_family_play)
@@ -105,6 +108,7 @@ fun ProfileScreen(
     val noBadgesTitle = stringResource(R.string.no_badges_title)
     val noBadgesSubtitle = stringResource(R.string.no_badges_subtitle)
     val beginnersGuideCd = stringResource(R.string.cd_settings_beginners_guide)
+    val changeAvatarCd = stringResource(R.string.cd_change_avatar)
 
     val listState = rememberLazyListState()
     val guideSteps = SettingsGuideStep.entriesInOrder
@@ -141,15 +145,25 @@ fun ProfileScreen(
                     modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(
-                        UserRepository.avatarFor(user?.avatarSeed ?: ""),
-                        style = MaterialTheme.typography.displayLarge,
+                    LearnerAvatar(
+                        avatarSeed = user?.avatarSeed.orEmpty(),
+                        frameKey = state.equippedFrameKey,
+                        size = 96.dp,
+                        modifier = Modifier
+                            .clickable { showAvatarPicker = true }
+                            .semantics { contentDescription = changeAvatarCd },
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         user?.name ?: "",
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        stringResource(R.string.avatar_change_hint),
+                        modifier = Modifier.clickable { showAvatarPicker = true },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                     Spacer(Modifier.height(12.dp))
                     XpBar(user?.totalXp ?: 0L, Modifier.fillMaxWidth())
@@ -488,7 +502,10 @@ fun ProfileScreen(
                                     Modifier.fillMaxWidth().padding(vertical = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Text(UserRepository.avatarFor(other.avatarSeed), style = MaterialTheme.typography.titleMedium)
+                                    LearnerAvatar(
+                                        avatarSeed = other.avatarSeed,
+                                        size = 36.dp,
+                                    )
                                     Text("  ${other.name}", style = MaterialTheme.typography.bodyLarge)
                                 }
                             }
@@ -560,6 +577,17 @@ fun ProfileScreen(
                     indication = null,
                     onClick = {},
                 ),
+            )
+        }
+
+        if (showAvatarPicker) {
+            AvatarPickerDialog(
+                selectedAvatarKey = user?.avatarSeed.orEmpty(),
+                onAvatarSelected = { avatarKey ->
+                    viewModel.updateAvatar(userId, avatarKey)
+                    showAvatarPicker = false
+                },
+                onDismiss = { showAvatarPicker = false },
             )
         }
     }

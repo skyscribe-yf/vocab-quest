@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -39,12 +39,12 @@ fun XpPill(amount: Long, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(50))
-            .background(Brush.horizontalGradient(listOf(RewardPalette.gold, RewardPalette.coral)))
+            .background(MaterialTheme.colorScheme.primaryContainer)
             .padding(horizontal = 14.dp, vertical = 6.dp),
     ) {
         Text(
             stringResource(R.string.xp_pill, amount),
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.labelLarge,
         )
@@ -62,7 +62,8 @@ fun StatCard(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, accent.copy(alpha = 0.24f), RoundedCornerShape(20.dp))
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -107,7 +108,7 @@ fun StreakFlame(days: Int, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(50))
-            .background(Brush.horizontalGradient(listOf(RewardPalette.coral, RewardPalette.gold)))
+            .background(RewardPalette.coral.copy(alpha = 0.14f))
             .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -117,7 +118,7 @@ fun StreakFlame(days: Int, modifier: Modifier = Modifier) {
                 if (days == 1) R.string.streak_days_one else R.string.streak_days_other,
                 days,
             ),
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.labelLarge,
         )

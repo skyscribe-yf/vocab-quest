@@ -41,8 +41,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vocablearn.R
 import com.vocablearn.data.repository.DailyActivity
 import com.vocablearn.data.repository.LearnerWeeklyProgress
-import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.ui.components.EmptyState
+import com.vocablearn.ui.components.LearnerAvatar
 import com.vocablearn.ui.components.StatCard
 import com.vocablearn.ui.components.StreakFlame
 import com.vocablearn.ui.theme.RewardPalette
@@ -205,10 +205,7 @@ private fun LearnerWeeklyCard(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text(
-                        text = UserRepository.avatarFor(learner.avatarSeed),
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
+                    LearnerAvatar(avatarSeed = learner.avatarSeed, size = 48.dp)
                     Spacer(Modifier.size(8.dp))
                     Text(
                         text = learner.name,

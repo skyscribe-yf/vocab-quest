@@ -41,6 +41,7 @@ data class ProfileUiState(
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = SettingsManager.DEFAULT_HOUR,
     val settingsGuideWanted: Boolean = true,
+    val equippedFrameKey: String? = null,
     val equippedFrameEmoji: String? = null,
     val equippedTitleLabel: String? = null,
     val equippedTheme: AppThemeId = AppThemeId.SUNRISE,
@@ -137,6 +138,7 @@ class ProfileViewModel @Inject constructor(
                         FlairTitle.entries.find { it.key == key }?.let { appContext.flairTitleLabel(it) }
                     }
                     _state.value = _state.value.copy(
+                        equippedFrameKey = equipped?.frameKey,
                         equippedFrameEmoji = frameEmoji,
                         equippedTitleLabel = titleLabel,
                     )
@@ -181,5 +183,10 @@ class ProfileViewModel @Inject constructor(
         if (activeUserId != userId) return@launch
         if (!AppThemeCatalog.isUnlocked(themeId, _state.value.wordIslesStars)) return@launch
         themeRepo.equip(userId, themeId)
+    }
+
+    fun updateAvatar(userId: Long, avatarKey: String) = viewModelScope.launch {
+        if (activeUserId != userId) return@launch
+        userRepo.updateAvatar(userId, avatarKey)
     }
 }

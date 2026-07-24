@@ -9,6 +9,7 @@ import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.p2p.DeviceIdentityStore
 import com.vocablearn.data.p2p.SyncIds
 import com.vocablearn.data.p2p.sync.StreakEventPayload
+import com.vocablearn.domain.AvatarCatalog
 import com.vocablearn.data.p2p.sync.XpEventPayload
 import com.vocablearn.domain.sync.SyncRecordKind
 import kotlinx.coroutines.flow.Flow
@@ -55,6 +56,12 @@ class UserRepository @Inject constructor(
     suspend fun rename(id: Long, name: String, avatarSeed: String) {
         val u = userDao.byId(id) ?: return
         userDao.update(u.copy(name = name.trim(), avatarSeed = avatarSeed))
+    }
+
+    suspend fun updateAvatar(id: Long, avatarKey: String) {
+        if (!AvatarCatalog.contains(avatarKey)) return
+        val user = userDao.byId(id) ?: return
+        userDao.update(user.copy(avatarSeed = avatarKey))
     }
 
     suspend fun delete(id: Long) = userDao.delete(id)
@@ -125,10 +132,6 @@ class UserRepository @Inject constructor(
         fun todayEpochDay(): Int = (System.currentTimeMillis() / 86_400_000L).toInt()
 
         /** A deterministic emoji avatar from a string seed — no image assets needed. */
-        fun avatarFor(seed: String): String {
-            val emojis = listOf("🦊", "🐼", "🦉", "🐯", "🐧", "🦁", "🐸", "🐵", "🦄", "🐙", "🦅", "🐺")
-            val h = if (seed.isEmpty()) 0 else seed.hashCode()
-            return emojis[((h % emojis.size) + emojis.size) % emojis.size]
-        }
+        fun avatarFor(seed: String): String = AvatarCatalog.forSeed(seed).emoji
     }
 }

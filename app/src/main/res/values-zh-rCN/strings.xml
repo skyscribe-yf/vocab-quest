@@ -480,4 +480,9 @@
     <string name="p2p_race_results">比赛结果</string>
     <string name="p2p_race_cancelled">比赛已取消</string>
     <string name="p2p_open_from_profile">家庭设备</string>
+    <string name="avatar_picker_title">选择你的头像</string>
+    <string name="avatar_change_hint">点按更换头像</string>
+    <string name="cd_change_avatar">更换头像</string>
+    <string name="cd_avatar_option">选择头像 %1$s</string>
+    <string name="cd_avatar_selected">已选中头像 %1$s</string>
 </resources>
