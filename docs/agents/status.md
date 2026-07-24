@@ -6,9 +6,10 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 ## Current
 
 - **Active goal:** [English learning production readiness](../plans/2026-07-23-english-learning-production-readiness.md)
-  (pedagogy → backup v9 → GitHub ship → P2P soft-launch smoke). **Phase 1 content pack landed:**
-  `ensureSeedLibrary` top-up, ~270 built-in words, 14 reading passages. Still pending under this goal:
-  pedagogy polish (mode XP, phonetic, ASR coaching) and DataStore-inclusive backup v9. Spec:
+  (backup v9 → GitHub ship → P2P soft-launch smoke). **Phase 1 content pack landed:**
+  `ensureSeedLibrary` top-up, ~270 built-in words, 14 reading passages. **Phase 3 pedagogy shipped:**
+  mode-weighted XP (`ModeXp`), optional phonetic on typed recall, speak-mode ASR coaching hints.
+  Still pending: DataStore-inclusive backup v9. Spec:
   [production-readiness-design](../specs/2026-07-23-english-learning-production-readiness-design.md).
 - Room schemas exported through **v7**; every future schema bump needs a real migration **and**
   a matching backup snapshot bump + restore normalizer when tables change. Backup snapshot is
@@ -29,8 +30,8 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 
 | Topic | Ceiling | Upgrade path |
 |-------|---------|--------------|
-| Mode-weighted XP | All practice modes map to existing `ReviewGrade` / `Xp.forGrade` | Weight XP by production mode later |
-| Typed recall | Hear-then-spell; phonetic hidden (leaks spelling) | Optional phonetic setting |
+| Mode-weighted XP | Recognition vs production multipliers via `ModeXp`; Isles unchanged | Tune weights / more modes if needed |
+| Typed recall | Hear-then-spell; phonetic off by default (`phoneticHintEnabled`) | Richer hints / IPA tooling |
 | Word Isles art | Compose shapes + emoji/glyph landmark slots | Illustrated atlas painters |
 | Light themes | Tint Isles + Home/nav accents; unlock from Isles stars only | Broader chrome if needed |
 | Settings receipts | Per-day ownership keys retained indefinitely | Prune when settings growth hurts |
@@ -38,5 +39,5 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 | Screenshot tests | None | Add golden / screenshot suite |
 | DataStore in backup | Not fully included | Complete DataStore-inclusive backup |
 | Sentence listening audio | TTS-only (no human audio packs) | Optional recorded clips later |
-| Speech recognition | On-device ASR; typed fallback when unavailable | Optional accent/phoneme coaching |
+| Speech recognition | On-device ASR; typed fallback; WRONG/CLOSE coaching strings | Deeper accent/phoneme analysis |
 | Passage reading content | Seed/template passages only (no LLM) | Authoring tools / more packs |

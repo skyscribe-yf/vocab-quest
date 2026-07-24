@@ -36,12 +36,12 @@ Room bump for content/settings), DataStore, WorkManager (unchanged), JUnit 4, an
 |-------|------|--------|-------|
 | 0 | Docs / index | ✅ Done | Spec + plan + docs index + status |
 | 1 | Content pack | ✅ Done | ~270 words; 14 passages; ensureSeedLibrary top-up |
-| 3 | Pedagogy polish | ⬜ Not started | Mode XP; phonetic; ASR coaching |
+| 3 | Pedagogy polish | ✅ Done | Mode XP; phonetic; ASR coaching |
 | 2 | DataStore backup v9 | ⬜ Not started | After P3 phonetic key exists |
 | 4 | GitHub ship | ⬜ Not started | version + CHANGELOG + smoke |
 | 5 | P2P soft launch | ⬜ Not started | Checklist; fix blockers only |
 
-> **ACTIVE GOAL (agent):** English learning production readiness — start at Phase 3 (pedagogy).
+> **ACTIVE GOAL (agent):** English learning production readiness — start at Phase 2 (DataStore backup v9).
 
 **Status legend:** ⬜ Not started · 🟨 In progress · ✅ Done · ⏸ Parked
 
@@ -162,8 +162,8 @@ SPEAK coaching strings EN+zh-CN; SM-2 due dates unchanged.
 
 ### Task 3.4: Phase 3 gate
 
-- [ ] Remove phonetic ponytail from factory or rewrite to point at setting.
-- [ ] Mark Phase 3 ✅; `./gradlew :app:assembleDebug :app:testDebugUnitTest`
+- [x] Remove phonetic ponytail from factory or rewrite to point at setting.
+- [x] Mark Phase 3 ✅; `./gradlew :app:assembleDebug :app:testDebugUnitTest`
 
 ---
 
