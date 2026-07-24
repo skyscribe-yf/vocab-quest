@@ -41,5 +41,4 @@ Room schema JSON for migration tests is under `app/schemas/` (wired into android
 ## Gaps (do not pretend these exist)
 
 - Screenshot / golden tests — future work
-- Fuller DataStore-inclusive backup — future work
 - Managed device (`pixel2Api30`) is defined; prefer local unit + targeted androidTest for day-to-day

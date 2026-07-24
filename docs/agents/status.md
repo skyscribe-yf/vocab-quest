@@ -6,14 +6,14 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 ## Current
 
 - **Active goal:** [English learning production readiness](../plans/2026-07-23-english-learning-production-readiness.md)
-  (backup v9 → GitHub ship → P2P soft-launch smoke). **Phase 1 content pack landed:**
+  — **Phase 4 GitHub ship** (then P2P soft-launch smoke). **Phase 1 content pack landed:**
   `ensureSeedLibrary` top-up, ~270 built-in words, 14 reading passages. **Phase 3 pedagogy shipped:**
   mode-weighted XP (`ModeXp`), optional phonetic on typed recall, speak-mode ASR coaching hints.
-  Still pending: DataStore-inclusive backup v9. Spec:
+  **Phase 2 backup v9 landed:** settings payload export + full-replace restore. Spec:
   [production-readiness-design](../specs/2026-07-23-english-learning-production-readiness-design.md).
 - Room schemas exported through **v7**; every future schema bump needs a real migration **and**
   a matching backup snapshot bump + restore normalizer when tables change. Backup snapshot is
-  currently **v8** (P2P); production-readiness plan bumps settings-inclusive backup to **v9**.
+  currently **v9** (P2P + learning settings DataStore payload); bump validators with schema changes.
 - Single `:app` module; multi-module split (`:core:*`, `:feature:*`) is future work.
 - No password auth — profiles are shared-device by design (not a security boundary).
 - Goal-aware review reminders via `ReminderScheduler` deep-link to Review; WorkManager periodic
@@ -37,7 +37,7 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 | Settings receipts | Per-day ownership keys retained indefinitely | Prune when settings growth hurts |
 | Explore learned count | Global learned count in places | Per-deck JOIN when needed |
 | Screenshot tests | None | Add golden / screenshot suite |
-| DataStore in backup | Not fully included | Complete DataStore-inclusive backup |
+| DataStore in backup | Session-only keys outside v9 payload | Extend `SettingsSnapshot` if new prefs must round-trip |
 | Sentence listening audio | TTS-only (no human audio packs) | Optional recorded clips later |
 | Speech recognition | On-device ASR; typed fallback; WRONG/CLOSE coaching strings | Deeper accent/phoneme analysis |
 | Passage reading content | Seed/template passages only (no LLM) | Authoring tools / more packs |

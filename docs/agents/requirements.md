@@ -37,8 +37,8 @@ Shipped layers on top of those seven:
 - AppCompat 1.7.0 + `locales_config.xml` for per-app language
 - CameraX 1.3.4, ML Kit text-recognition 16.0.1
 - `kotlinx-serialization-json` 1.7.3, Coil 2.7.0
-- No backend. Offline-first. Backup snapshot **version 7** (rewards from v6, themes from v7;
-  older snapshots normalized on restore)
+- No backend. Offline-first. Backup snapshot **version 9** (learning settings DataStore payload
+  from v9; rewards v6, themes v7, P2P v8; older snapshots normalized on restore)
 - Release: R8 minify + resource shrink; keep rules in `app/proguard-rules.pro`
 
 ## Assets & copy

@@ -37,11 +37,11 @@ Room bump for content/settings), DataStore, WorkManager (unchanged), JUnit 4, an
 | 0 | Docs / index | ✅ Done | Spec + plan + docs index + status |
 | 1 | Content pack | ✅ Done | ~270 words; 14 passages; ensureSeedLibrary top-up |
 | 3 | Pedagogy polish | ✅ Done | Mode XP; phonetic; ASR coaching |
-| 2 | DataStore backup v9 | ⬜ Not started | After P3 phonetic key exists |
+| 2 | DataStore backup v9 | ✅ Done | Settings payload + full-replace restore |
 | 4 | GitHub ship | ⬜ Not started | version + CHANGELOG + smoke |
 | 5 | P2P soft launch | ⬜ Not started | Checklist; fix blockers only |
 
-> **ACTIVE GOAL (agent):** English learning production readiness — start at Phase 2 (DataStore backup v9).
+> **ACTIVE GOAL (agent):** English learning production readiness — start at Phase 4 (GitHub ship).
 
 **Status legend:** ⬜ Not started · 🟨 In progress · ✅ Done · ⏸ Parked
 
@@ -180,10 +180,10 @@ v8 and older normalize; androidTest round-trip for goal + passages + phonetic.
 - Modify: `SettingsManager` export/import APIs (Android-free DTO in data layer)
 - Test: `BackupSnapshotValidatorTest`, new settings normalize tests
 
-- [ ] **Step 1:** Failing tests: version 9 required fields; version < 9 → empty/default settings.
-- [ ] **Step 2:** Implement export of known keys (goals, style, quests, passages, guide,
+- [x] **Step 1:** Failing tests: version 9 required fields; version < 9 → empty/default settings.
+- [x] **Step 2:** Implement export of known keys (goals, style, quests, passages, guide,
   reminders, phonetic, settlement ownership keys that are safe to round-trip).
-- [ ] **Step 3:** Validator accepts 1..9; commit: `feat(backup): snapshot v9 settings payload model`
+- [x] **Step 3:** Validator accepts 1..9; commit: `feat(backup): snapshot v9 settings payload model`
 
 ### Task 2.2: Restore wiring
 
@@ -192,15 +192,15 @@ v8 and older normalize; androidTest round-trip for goal + passages + phonetic.
 - Modify: session active user selection after restore
 - Test: androidTest backup round-trip
 
-- [ ] **Step 1:** Failing androidTest: set goal + complete passage + phonetic on → export → wipe/restore → prefs match.
-- [ ] **Step 2:** Implement replace-DataStore-after-Room path.
-- [ ] **Step 3:** Commit: `feat(backup): restore DataStore settings with v9 snapshots`
+- [x] **Step 1:** Failing androidTest: set goal + complete passage + phonetic on → export → wipe/restore → prefs match.
+- [x] **Step 2:** Implement replace-DataStore-after-Room path.
+- [x] **Step 3:** Commit: `feat(backup): restore DataStore settings with v9 snapshots`
 
 ### Task 2.3: Docs + Phase 2 gate
 
-- [ ] Update `docs/agents/requirements.md` backup version note (v9).
-- [ ] Update `docs/agents/status.md` — clear “DataStore in backup” ponytail or narrow it.
-- [ ] Mark Phase 2 ✅.
+- [x] Update `docs/agents/requirements.md` backup version note (v9).
+- [x] Update `docs/agents/status.md` — clear “DataStore in backup” ponytail or narrow it.
+- [x] Mark Phase 2 ✅.
 
 ---
 
