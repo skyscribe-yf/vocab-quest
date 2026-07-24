@@ -1,6 +1,8 @@
 package com.vocablearn.data.backup
 
 import androidx.room.withTransaction
+import com.vocablearn.data.SessionManager
+import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.AchievementEntity
 import com.vocablearn.data.local.ActiveTrailEntity
 import com.vocablearn.data.local.ActiveTrailStepEntity
@@ -36,10 +38,14 @@ import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.Xp
 import com.vocablearn.domain.practice.PracticeQuestion
 import com.vocablearn.domain.practice.PracticeQuestionValidator
+import com.vocablearn.domain.practice.PracticeStyle
+import com.vocablearn.domain.quest.DailyQuestGenerator
+import com.vocablearn.domain.quest.DailyQuestLineup
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.theme.AppThemeCatalog
 import com.vocablearn.domain.wordisles.WordIsland
 import com.vocablearn.domain.wordisles.WordIsles
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -70,12 +76,14 @@ class BackupRepository @Inject constructor(
     private val learnerSettingsDao: com.vocablearn.data.local.LearnerSettingsDao,
     private val syncTombstoneDao: com.vocablearn.data.local.SyncTombstoneDao,
     private val raceSummaryDao: com.vocablearn.data.local.RaceSummaryDao,
+    private val settingsManager: SettingsManager,
+    private val sessionManager: SessionManager,
 ) {
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true; encodeDefaults = true }
 
     @Serializable
     data class Snapshot(
-        val version: Int = 8,
+        val version: Int = 9,
         val exportedAt: Long,
         val users: List<UserEntity>,
         val decks: List<DeckEntity>,
@@ -98,6 +106,7 @@ class BackupRepository @Inject constructor(
         val learnerSettings: List<com.vocablearn.data.local.LearnerSettingsEntity> = emptyList(),
         val syncTombstones: List<com.vocablearn.data.local.SyncTombstoneEntity> = emptyList(),
         val raceSummaries: List<com.vocablearn.data.local.RaceSummaryEntity> = emptyList(),
+        val settings: SettingsSnapshot = SettingsSnapshot(),
     )
 
     data class RestoreSummary(
@@ -108,6 +117,9 @@ class BackupRepository @Inject constructor(
 
     suspend fun export(): String {
         val snapshot = backupDao.exportSnapshot()
+        val settings = settingsManager.exportSettingsSnapshot(snapshot.users.map { it.id }).copy(
+            currentUserId = sessionManager.currentUserId.first(),
+        )
         val snap = Snapshot(
             exportedAt = System.currentTimeMillis(),
             users = snapshot.users,
@@ -131,6 +143,7 @@ class BackupRepository @Inject constructor(
             learnerSettings = snapshot.learnerSettings,
             syncTombstones = snapshot.syncTombstones,
             raceSummaries = snapshot.raceSummaries,
+            settings = settings,
         )
         return json.encodeToString(Snapshot.serializer(), snap)
     }
@@ -207,7 +220,8 @@ internal fun normalizeSnapshotForRestore(
         snapshot
     }
     val rewardNormalized = normalizeRewardListsForVersion(ownershipNormalized)
-    return normalizeThemeListsForVersion(rewardNormalized).let { themeNormalized ->
+    val settingsNormalized = normalizeSettingsForVersion(rewardNormalized)
+    return normalizeThemeListsForVersion(settingsNormalized).let { themeNormalized ->
         if (themeNormalized.version == 2) {
             themeNormalized.copy(
                 activeTrails = themeNormalized.activeTrails.map { trail ->
@@ -243,6 +257,15 @@ internal fun normalizeRewardListsForVersion(
     snapshot
 }
 
+/** The settings payload didn't exist before v9; force defaults so pre-v9 payloads can't smuggle it. */
+internal fun normalizeSettingsForVersion(
+    snapshot: BackupRepository.Snapshot,
+): BackupRepository.Snapshot = if (snapshot.version < 9) {
+    snapshot.copy(settings = SettingsSnapshot())
+} else {
+    snapshot
+}
+
 /** Theme prefs didn't exist before v7; force empty so pre-v7 payloads can't smuggle theme rows. */
 internal fun normalizeThemeListsForVersion(
     snapshot: BackupRepository.Snapshot,
@@ -272,7 +295,7 @@ internal object BackupSnapshotValidator {
     private val strictJson = Json { ignoreUnknownKeys = false }
 
     fun validate(snapshot: BackupRepository.Snapshot) {
-        require(snapshot.version in 1..8) { "Unsupported backup version ${snapshot.version}" }
+        require(snapshot.version in 1..9) { "Unsupported backup version ${snapshot.version}" }
         val userIds = snapshot.users.map { it.id }.toSet()
         require(userIds.size == snapshot.users.size) { "Backup contains duplicate user ids" }
         val deckIds = snapshot.decks.map { it.id }.toSet()
@@ -442,6 +465,45 @@ internal object BackupSnapshotValidator {
                 "Completion receipt badge is invalid"
             }
             validateCrossStoreReceipt(receipt)
+        }
+        if (snapshot.version >= 9) {
+            validateSettings(snapshot, userIds)
+        }
+    }
+
+    private fun validateSettings(snapshot: BackupRepository.Snapshot, userIds: Set<Long>) {
+        val settings = snapshot.settings
+        require(settings.reminderHour in 0..23) { "Settings reminder hour is invalid" }
+        require(settings.currentUserId == null || settings.currentUserId in userIds) {
+            "Settings current user references an unknown user"
+        }
+        val settingsUserIds = settings.users.map { it.userId }
+        require(settingsUserIds.toSet().size == settingsUserIds.size) {
+            "Backup contains duplicate user settings rows"
+        }
+        val practiceStyles = PracticeStyle.entries.map { it.name }.toSet()
+        settings.users.forEach { payload ->
+            require(payload.userId in userIds) { "User settings reference an unknown user" }
+            require(payload.dailyGoal > 0) { "User settings daily goal must be positive" }
+            require(payload.practiceStyle in practiceStyles) { "User settings practice style is unknown" }
+            require(payload.questHighWaterDay == null || payload.questHighWaterDay >= 0) {
+                "User settings quest high-water day is invalid"
+            }
+            payload.questLineupJson?.let { raw ->
+                val lineup = try {
+                    strictJson.decodeFromString<DailyQuestLineup>(raw)
+                } catch (_: Exception) {
+                    throw IllegalArgumentException("User settings quest lineup is invalid")
+                }
+                require(lineup.quests.size == DailyQuestGenerator.COUNT) {
+                    "User settings quest lineup has the wrong size"
+                }
+            }
+            payload.settlementOwners.keys.forEach { key ->
+                require(key.startsWith("settlement_") && key.contains("_owner_${payload.userId}_")) {
+                    "User settings settlement key does not belong to that learner"
+                }
+            }
         }
     }
 

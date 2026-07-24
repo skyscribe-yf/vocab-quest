@@ -192,6 +192,50 @@ class SettingsManagerTest {
         }
     }
 
+    @Test
+    fun exportsKnownSettingsKeysForBackupSnapshotV9() = runTest {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val directory = Files.createTempDirectory("settings-export-test")
+        val store = PreferenceDataStoreFactory.create(scope = scope) {
+            directory.resolve("settings.preferences_pb").toFile()
+        }
+        val manager = SettingsManager(store)
+
+        try {
+            manager.setDailyGoal(USER_ID, 20)
+            manager.setPracticeStyle(USER_ID, com.vocablearn.domain.practice.PracticeStyle.TYPED)
+            manager.setPhoneticHintEnabled(USER_ID, true)
+            manager.markPassageCompleted(USER_ID, "passage-1")
+            manager.setReminderEnabled(true)
+            manager.setReminderHour(20)
+            manager.setSettingsGuideWanted(false)
+            manager.claimGoalBonusForSession(USER_ID, "trail-a", FIRST_DAY)
+            manager.claimQuestForSession(USER_ID, 0, "trail-a", FIRST_DAY)
+            // Another user's data must not leak into this user's export.
+            manager.setDailyGoal(USER_ID + 1, 5)
+
+            val snapshot = manager.exportSettingsSnapshot(listOf(USER_ID))
+
+            assertTrue(snapshot.reminderEnabled)
+            assertEquals(20, snapshot.reminderHour)
+            assertFalse(snapshot.settingsGuideWanted)
+            assertEquals(1, snapshot.users.size)
+            val payload = snapshot.users.single()
+            assertEquals(USER_ID, payload.userId)
+            assertEquals(20, payload.dailyGoal)
+            assertEquals("TYPED", payload.practiceStyle)
+            assertTrue(payload.phoneticHintEnabled)
+            assertEquals(setOf("passage-1"), payload.completedPassageIds.toSet())
+            assertTrue(payload.settlementOwners.keys.any { it.startsWith("settlement_goal_owner_${USER_ID}_") })
+            assertTrue(payload.settlementOwners.keys.any { it.startsWith("settlement_quest_owner_${USER_ID}_") })
+            assertTrue(payload.settlementOwners.keys.all { it.contains("_owner_${USER_ID}_") })
+        } finally {
+            scope.cancel()
+            Files.deleteIfExists(directory.resolve("settings.preferences_pb"))
+            Files.deleteIfExists(directory)
+        }
+    }
+
     private companion object {
         const val USER_ID = 77L
         const val FIRST_DAY = 20_000

@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.vocablearn.data.backup.SettingsSnapshot
+import com.vocablearn.data.backup.UserSettingsPayload
 import com.vocablearn.data.local.LearnerSettingsDao
 import com.vocablearn.data.local.LearnerSettingsEntity
 import com.vocablearn.data.local.UserDao
@@ -162,6 +164,43 @@ class SettingsManager(
             existing += passageId
             prefs[key] = existing.sorted().joinToString(",")
         }
+    }
+
+    /**
+     * Builds the portable settings payload for backup snapshot v9+ (Task 2.1). Restore wiring
+     * that replaces DataStore keys from a decoded [SettingsSnapshot] is Task 2.2.
+     */
+    suspend fun exportSettingsSnapshot(userIds: List<Long>): SettingsSnapshot {
+        val preferences = settingsStore.data.first()
+        return SettingsSnapshot(
+            reminderEnabled = preferences[reminderEnabledKey] ?: false,
+            reminderHour = preferences[reminderHourKey] ?: DEFAULT_HOUR,
+            settingsGuideWanted = preferences[settingsGuideWantedKey] ?: true,
+            users = userIds.map { userId -> exportUserSettings(preferences, userId) },
+        )
+    }
+
+    private fun exportUserSettings(preferences: Preferences, userId: Long): UserSettingsPayload {
+        val ownerMarker = "_owner_${userId}_"
+        val settlementOwners = preferences.asMap()
+            .filterKeys { it.name.startsWith(SETTLEMENT_KEY_PREFIX) && it.name.contains(ownerMarker) }
+            .entries
+            .associate { (key, value) -> key.name to value.toString() }
+        return UserSettingsPayload(
+            userId = userId,
+            dailyGoal = preferences[goalKey(userId)] ?: DEFAULT_GOAL,
+            practiceStyle = preferences.toPracticeStyle(userId).name,
+            phoneticHintEnabled = preferences[phoneticHintEnabledKey(userId)] ?: false,
+            completedPassageIds = preferences[completedPassagesKey(userId)]
+                ?.split(',')
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?.sorted()
+                ?: emptyList(),
+            questLineupJson = preferences[questLineupKey(userId)],
+            questHighWaterDay = preferences[questHighWaterDayKey(userId)],
+            settlementOwners = settlementOwners,
+        )
     }
 
     /** Returns true and stamps today if the goal bonus has NOT yet been awarded today. */
@@ -416,6 +455,7 @@ class SettingsManager(
         private const val QUEST_SLOT_COUNT = 3
         private val QUEST_CLAIM_MASK = (1 shl QUEST_SLOT_COUNT) - 1
         private const val LEGACY_CLAIM_OWNER = "legacy"
+        private const val SETTLEMENT_KEY_PREFIX = "settlement_"
         private val json = Json { ignoreUnknownKeys = true }
     }
 }
