@@ -19,6 +19,7 @@ import com.vocablearn.domain.theme.AppThemeId
 import com.vocablearn.domain.wordisles.WordIsland
 import com.vocablearn.data.repository.CustomDeckInvalidReason
 import com.vocablearn.data.repository.CustomWordInvalidReason
+import com.vocablearn.data.tts.MimoVoice
 import com.vocablearn.ui.navigation.TopDestination
 
 @StringRes
@@ -120,6 +121,22 @@ fun BoostType.labelText(): String = stringResource(labelRes())
 fun Context.boostLabel(type: BoostType): String = getString(type.labelRes())
 
 @StringRes
+fun MimoVoice.labelRes(): Int = when (this) {
+    MimoVoice.DEFAULT -> R.string.mimo_voice_default
+    MimoVoice.BINGTANG -> R.string.mimo_voice_bingtang
+    MimoVoice.JASMINE -> R.string.mimo_voice_jasmine
+    MimoVoice.SODA -> R.string.mimo_voice_soda
+    MimoVoice.BIRCH -> R.string.mimo_voice_birch
+    MimoVoice.MIA -> R.string.mimo_voice_mia
+    MimoVoice.CHLOE -> R.string.mimo_voice_chloe
+    MimoVoice.MILO -> R.string.mimo_voice_milo
+    MimoVoice.DEAN -> R.string.mimo_voice_dean
+}
+
+@Composable
+fun MimoVoice.labelText(): String = stringResource(labelRes())
+
+@StringRes
 fun PracticeStyle.labelRes(): Int = when (this) {
     PracticeStyle.MIXED -> R.string.practice_style_mixed
     PracticeStyle.MULTIPLE_CHOICE -> R.string.practice_style_choices
@@ -135,6 +152,8 @@ fun PracticeStyle.labelText(): String = stringResource(labelRes())
 @StringRes
 fun PracticeMode.instructionRes(): Int = when (this) {
     PracticeMode.MULTIPLE_CHOICE -> R.string.practice_instr_meaning
+    PracticeMode.CHINESE_MEANING_CHOICE -> R.string.practice_instr_chinese_meaning
+    PracticeMode.CHINESE_REVERSE_CHOICE -> R.string.practice_instr_chinese_word
     PracticeMode.LISTENING -> R.string.practice_instr_listen
     PracticeMode.LISTENING_CLOZE -> R.string.practice_instr_listen_cloze
     PracticeMode.LISTENING_MEANING -> R.string.practice_instr_listen_meaning

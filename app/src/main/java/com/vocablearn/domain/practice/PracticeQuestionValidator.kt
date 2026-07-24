@@ -27,6 +27,8 @@ object PracticeQuestionValidator {
         when (mode) {
             PracticeMode.MULTIPLE_CHOICE,
             PracticeMode.REVERSE_CHOICE,
+            PracticeMode.CHINESE_MEANING_CHOICE,
+            PracticeMode.CHINESE_REVERSE_CHOICE,
             PracticeMode.LISTENING,
             PracticeMode.LISTENING_MEANING,
             -> InputKind.CHOICE

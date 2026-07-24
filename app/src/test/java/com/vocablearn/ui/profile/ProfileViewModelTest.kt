@@ -8,10 +8,13 @@ import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.ThemeRepository
 import com.vocablearn.data.repository.ThemeUiState
 import com.vocablearn.data.repository.UserRepository
+import com.vocablearn.data.tts.MimoTtsCache
 import com.vocablearn.data.work.ReminderScheduler
+import com.vocablearn.data.tts.MimoVoice
 import com.vocablearn.domain.reward.FlairFrame
 import com.vocablearn.domain.theme.AppThemeId
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +29,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -70,6 +74,7 @@ class ProfileViewModelTest {
             every { settings.reminderEnabled } returns MutableStateFlow(false)
             every { settings.reminderHour } returns MutableStateFlow(SettingsManager.DEFAULT_HOUR)
             every { settings.settingsGuideWanted } returns MutableStateFlow(false)
+            every { settings.mimoVoice } returns MutableStateFlow(MimoVoice.DEFAULT)
             every { rewardRepo.observeEquipped(FIRST_USER) } returns firstEquipped
             every { rewardRepo.observeEquipped(SECOND_USER) } returns secondEquipped
             every { themeRepo.observeThemeState(FIRST_USER) } returns firstTheme
@@ -124,6 +129,42 @@ class ProfileViewModelTest {
             assertEquals(FlairFrame.GOLD.emoji, viewModel.state.value.equippedFrameEmoji)
             assertEquals(AppThemeId.LAGOON, viewModel.state.value.equippedTheme)
         }
+
+    @Test
+    fun `voice selection is saved and clearing the shared cache updates state`() = runTest(dispatcher) {
+        val userRepo = mockk<UserRepository>()
+        val reviewRepo = mockk<ReviewRepository>()
+        val rewardRepo = mockk<RewardRepository>()
+        val themeRepo = mockk<ThemeRepository>()
+        val settings = mockk<SettingsManager>()
+        val scheduler = mockk<ReminderScheduler>()
+        val cacheRoot = java.nio.file.Files.createTempDirectory("profile-mimo-cache").toFile()
+        val context = mockk<android.content.Context>()
+        every { context.filesDir } returns cacheRoot
+        coEvery { settings.setMimoVoice(MimoVoice.MIA) } returns Unit
+
+        try {
+            val viewModel = ProfileViewModel(
+                userRepo,
+                reviewRepo,
+                rewardRepo,
+                themeRepo,
+                settings,
+                scheduler,
+                context,
+                MimoTtsCache(java.io.File(cacheRoot, MimoTtsCache.DIRECTORY_NAME), dispatcher),
+            )
+
+            viewModel.setMimoVoice(MimoVoice.MIA)
+            viewModel.clearMimoVoiceCache()
+            advanceUntilIdle()
+
+            coVerify { settings.setMimoVoice(MimoVoice.MIA) }
+            assertTrue(viewModel.state.value.mimoVoiceCacheCleared)
+        } finally {
+            cacheRoot.deleteRecursively()
+        }
+    }
 
     private companion object {
         const val FIRST_USER = 3L

@@ -28,7 +28,8 @@ restore everything to a single file.
 6. **Backup & restore** — one JSON snapshot of the whole DB, exportable to a file and shareable
    via FileProvider; restore replaces the DB.
 7. **Rich exploration** — search, browse by deck, word-of-the-day, and a full word detail screen
-   with pronunciation (platform TextToSpeech), examples, and tags.
+   with pronunciation (platform TextToSpeech by default, optional MiMo cloud voice), examples,
+   and tags.
 
 ## Architecture
 
@@ -59,6 +60,23 @@ Install on a device/emulator:
 ```bash
 ./gradlew :app:installDebug
 ```
+
+## Optional MiMo cloud TTS
+
+Platform TextToSpeech remains the offline default. To enable the optional MiMo v2.5 cloud voice
+for local builds, copy `.env.example` to a root `.env` file and set `MIMO_API_KEY`. Leave it blank
+to keep cloud TTS disabled; the app automatically falls back to platform TTS if a cloud request
+fails.
+
+Successful MiMo WAV files are kept only in app-private device storage (`files/mimo_tts`) for faster
+replay. The cache is shared by profiles, excluded from backups, and bounded to 40 files or 20 MiB;
+it is least-recently-used evicted. When cloud TTS is enabled, Profile lets you choose from MiMo's
+documented voices and clear downloaded voices. Clearing removes the cached files, so the next cache
+miss regenerates the pronunciation.
+
+`MIMO_API_KEY` is injected into `BuildConfig` for convenience, which is **not secret storage**:
+any key embedded there can be recovered from an APK. Use only a non-production or tightly
+restricted MiMo key, never a broadly privileged production credential.
 
 ## CSV import format
 

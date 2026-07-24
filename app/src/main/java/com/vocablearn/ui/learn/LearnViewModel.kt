@@ -19,6 +19,7 @@ import com.vocablearn.domain.practice.PracticeModeSelector
 import com.vocablearn.domain.practice.PracticeQuestion
 import com.vocablearn.domain.practice.PracticeQuestionFactory
 import com.vocablearn.domain.practice.SpeechMatch
+import com.vocablearn.domain.practice.WordCard
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.ChestLoot
@@ -100,6 +101,7 @@ class LearnViewModel @Inject constructor(
     private var sessionKey: String = ""
     private var hintTokensRemaining = 0
     private var hintUsedForCurrentCard = false
+    private var chineseChoiceModeCount = 0
 
     fun start(userId: Long) {
         if (startedUserId == userId) return
@@ -115,6 +117,7 @@ class LearnViewModel @Inject constructor(
         finishRequested = false
         hintTokensRemaining = 0
         hintUsedForCurrentCard = false
+        chineseChoiceModeCount = 0
         _state.value = LearnUiState()
         viewModelScope.launch {
             val loaded = reviewRepo.newQueue(userId, 10)
@@ -142,14 +145,15 @@ class LearnViewModel @Inject constructor(
         val card = queue.getOrNull(i) ?: return
         val style = settings.practiceStyleNow(session.userId)
         if (!isCurrent(session)) return
+        val pool = wordRepo.distractorPool(userId, card.wordId, 40)
+        if (!isCurrent(session)) return
         val hasCloze = card.example.contains(card.text, ignoreCase = true)
-        var mode = PracticeModeSelector.select(style, card.repetitions, hasCloze)
+        var mode = chineseLearnMode(card.repetitions, card.toCard(), pool)
+            ?: PracticeModeSelector.select(style, card.repetitions, hasCloze)
         // Fall back when on-device ASR is missing so sessions never hard-block.
         if (mode == PracticeMode.SPEAK && !WordListener.isRecognitionAvailable(appContext)) {
             mode = PracticeMode.TYPED_RECALL
         }
-        val pool = wordRepo.distractorPool(userId, card.wordId, 40)
-        if (!isCurrent(session)) return
         val question = PracticeQuestionFactory.build(card.toCard(), pool, mode)
         answerSubmitted = false
         hintUsedForCurrentCard = false
@@ -166,6 +170,27 @@ class LearnViewModel @Inject constructor(
             xpBoostActive = _state.value.xpBoostActive,
             hintAvailable = hintTokensRemaining > 0,
         )
+    }
+
+    /** Learn-only first-exposure variety; Review and Trails stay with PracticeModeSelector. */
+    private fun chineseLearnMode(
+        repetitions: Int,
+        target: WordCard,
+        pool: List<WordCard>,
+    ): PracticeMode? {
+        if (repetitions != 0 ||
+            target.exampleTranslation.isBlank() ||
+            !PracticeQuestionFactory.canBuildChineseChoice(target, pool)
+        ) {
+            return null
+        }
+        val mode = if (chineseChoiceModeCount % 2 == 0) {
+            PracticeMode.CHINESE_MEANING_CHOICE
+        } else {
+            PracticeMode.CHINESE_REVERSE_CHOICE
+        }
+        chineseChoiceModeCount += 1
+        return mode
     }
 
     fun beginQuiz() { _state.value = _state.value.copy(phase = LearnPhase.QUIZ) }

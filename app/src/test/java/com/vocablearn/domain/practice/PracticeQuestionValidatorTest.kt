@@ -14,6 +14,7 @@ class PracticeQuestionValidatorTest {
         assertTrue(PracticeQuestionValidator.isValid(listeningClozeQuestion()))
         assertTrue(PracticeQuestionValidator.isValid(listeningMeaningQuestion()))
         assertTrue(PracticeQuestionValidator.isValid(speakQuestion()))
+        assertTrue(PracticeQuestionValidator.isValid(chineseChoiceQuestion()))
     }
 
     @Test
@@ -110,5 +111,15 @@ class PracticeQuestionValidatorTest {
         promptText = "A meaning",
         answer = "word",
         audioWord = "word",
+    )
+
+    private fun chineseChoiceQuestion() = PracticeQuestion(
+        mode = PracticeMode.CHINESE_MEANING_CHOICE,
+        wordId = 1L,
+        inputKind = InputKind.CHOICE,
+        instruction = "CHINESE_MEANING_CHOICE",
+        promptText = "word",
+        answer = "中文解释",
+        options = listOf("中文解释", "另一个解释"),
     )
 }

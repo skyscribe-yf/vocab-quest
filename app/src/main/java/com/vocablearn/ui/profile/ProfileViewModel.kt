@@ -10,6 +10,8 @@ import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.ThemeRepository
 import com.vocablearn.data.repository.UserRepository
+import com.vocablearn.data.tts.MimoTtsCache
+import com.vocablearn.data.tts.MimoVoice
 import com.vocablearn.data.work.ReminderScheduler
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.reward.FlairFrame
@@ -41,6 +43,8 @@ data class ProfileUiState(
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = SettingsManager.DEFAULT_HOUR,
     val settingsGuideWanted: Boolean = true,
+    val mimoVoice: MimoVoice = MimoVoice.DEFAULT,
+    val mimoVoiceCacheCleared: Boolean = false,
     val equippedFrameKey: String? = null,
     val equippedFrameEmoji: String? = null,
     val equippedTitleLabel: String? = null,
@@ -59,6 +63,24 @@ class ProfileViewModel @Inject constructor(
     private val scheduler: ReminderScheduler,
     @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
+
+    private var mimoTtsCacheOverride: MimoTtsCache? = null
+    private val defaultMimoTtsCache by lazy { MimoTtsCache.inFilesDir(appContext.filesDir) }
+    private val mimoTtsCache: MimoTtsCache
+        get() = mimoTtsCacheOverride ?: defaultMimoTtsCache
+
+    internal constructor(
+        userRepo: UserRepository,
+        reviewRepo: ReviewRepository,
+        rewardRepo: RewardRepository,
+        themeRepo: ThemeRepository,
+        settings: SettingsManager,
+        scheduler: ReminderScheduler,
+        appContext: Context,
+        mimoTtsCache: MimoTtsCache,
+    ) : this(userRepo, reviewRepo, rewardRepo, themeRepo, settings, scheduler, appContext) {
+        mimoTtsCacheOverride = mimoTtsCache
+    }
 
     private val _state = MutableStateFlow(ProfileUiState(loading = true))
     val state: StateFlow<ProfileUiState> = _state.asStateFlow()
@@ -129,6 +151,11 @@ class ProfileViewModel @Inject constructor(
                 }
             }
             launch {
+                settings.mimoVoice.collect { voice ->
+                    _state.value = _state.value.copy(mimoVoice = voice)
+                }
+            }
+            launch {
                 rewardRepo.observeEquipped(userId).collect { equipped ->
                     if (activeUserId != userId) return@collect
                     val frameEmoji = equipped?.frameKey?.let { key ->
@@ -177,6 +204,16 @@ class ProfileViewModel @Inject constructor(
 
     fun setSettingsGuideWanted(wanted: Boolean) = viewModelScope.launch {
         settings.setSettingsGuideWanted(wanted)
+    }
+
+    fun setMimoVoice(voice: MimoVoice) = viewModelScope.launch {
+        _state.value = _state.value.copy(mimoVoiceCacheCleared = false)
+        settings.setMimoVoice(voice)
+    }
+
+    fun clearMimoVoiceCache() = viewModelScope.launch {
+        mimoTtsCache.clear()
+        _state.value = _state.value.copy(mimoVoiceCacheCleared = true)
     }
 
     fun equipTheme(userId: Long, themeId: AppThemeId) = viewModelScope.launch {

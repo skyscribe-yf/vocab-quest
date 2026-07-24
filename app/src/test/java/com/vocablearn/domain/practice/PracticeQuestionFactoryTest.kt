@@ -45,6 +45,63 @@ class PracticeQuestionFactoryTest {
     }
 
     @Test
+    fun chineseMeaningChoiceShowsEnglishWordAndUniqueChineseExplanations() {
+        val chineseTarget = target.copy(exampleTranslation = "仔细分析")
+        val chinesePool = chinesePool()
+
+        val q = PracticeQuestionFactory.build(
+            chineseTarget,
+            chinesePool,
+            PracticeMode.CHINESE_MEANING_CHOICE,
+            Random(0),
+        )
+
+        assertEquals(PracticeMode.CHINESE_MEANING_CHOICE, q.mode)
+        assertEquals(InputKind.CHOICE, q.inputKind)
+        assertEquals(chineseTarget.text, q.promptText)
+        assertEquals(chineseTarget.exampleTranslation, q.answer)
+        assertTrue(q.answer in q.options)
+        assertEquals(PracticeQuestionFactory.CHOICE_OPTIONS, q.options.size)
+        assertEquals(q.options.size, q.options.distinct().size)
+    }
+
+    @Test
+    fun chineseReverseChoiceShowsChineseExplanationAndEnglishOptions() {
+        val chineseTarget = target.copy(exampleTranslation = "仔细分析")
+        val chinesePool = chinesePool()
+
+        val q = PracticeQuestionFactory.build(
+            chineseTarget,
+            chinesePool,
+            PracticeMode.CHINESE_REVERSE_CHOICE,
+            Random(0),
+        )
+
+        assertEquals(PracticeMode.CHINESE_REVERSE_CHOICE, q.mode)
+        assertEquals(InputKind.CHOICE, q.inputKind)
+        assertEquals(chineseTarget.exampleTranslation, q.promptText)
+        assertEquals(chineseTarget.text, q.answer)
+        assertTrue(q.answer in q.options)
+        assertEquals(PracticeQuestionFactory.CHOICE_OPTIONS, q.options.size)
+        assertEquals(q.options.size, q.options.distinct().size)
+    }
+
+    @Test
+    fun chineseChoiceFallsBackWhenChineseContextCannotFormFourChoices() {
+        val chineseTarget = target.copy(exampleTranslation = "仔细分析")
+
+        val q = PracticeQuestionFactory.build(
+            chineseTarget,
+            chinesePool().take(2),
+            PracticeMode.CHINESE_MEANING_CHOICE,
+            Random(0),
+        )
+
+        assertEquals(PracticeMode.MULTIPLE_CHOICE, q.mode)
+        assertTrue(q.answer in q.options)
+    }
+
+    @Test
     fun typedRecallIsHearThenSpellWithDefinitionAndAudio() {
         val q = PracticeQuestionFactory.build(target, pool, PracticeMode.TYPED_RECALL, Random(0))
         assertEquals(InputKind.TEXT, q.inputKind)
@@ -142,4 +199,12 @@ class PracticeQuestionFactoryTest {
         assertTrue(target.definition in q.options)
         assertTrue(q.options.size in 1..2)
     }
+
+    private fun chinesePool() = listOf(
+        WordCard(id = 2L, text = "orbit", definition = "path", exampleTranslation = "围绕轨道"),
+        WordCard(id = 3L, text = "hesitate", definition = "pause", exampleTranslation = "犹豫不决"),
+        WordCard(id = 4L, text = "convince", definition = "persuade", exampleTranslation = "使人相信"),
+        // Duplicate Chinese context must never appear as a second distractor.
+        WordCard(id = 5L, text = "persuade", definition = "convince", exampleTranslation = "使人相信"),
+    )
 }

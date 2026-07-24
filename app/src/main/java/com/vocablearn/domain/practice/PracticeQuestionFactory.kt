@@ -1,5 +1,6 @@
 package com.vocablearn.domain.practice
 
+import java.util.Locale
 import kotlin.random.Random
 
 object PracticeQuestionFactory {
@@ -13,6 +14,10 @@ object PracticeQuestionFactory {
         rng: Random = Random,
     ): PracticeQuestion {
         val effectiveMode = when {
+            mode == PracticeMode.CHINESE_MEANING_CHOICE && !canBuildChineseChoice(target, pool) ->
+                PracticeMode.MULTIPLE_CHOICE
+            mode == PracticeMode.CHINESE_REVERSE_CHOICE && !canBuildChineseChoice(target, pool) ->
+                PracticeMode.REVERSE_CHOICE
             mode == PracticeMode.CLOZE && clozeSentence(target) == null ->
                 PracticeMode.TYPED_RECALL
             mode == PracticeMode.LISTENING_CLOZE && clozeSentence(target) == null ->
@@ -24,6 +29,8 @@ object PracticeQuestionFactory {
         return when (effectiveMode) {
             PracticeMode.MULTIPLE_CHOICE -> choiceByDefinition(target, pool, rng, audio = false)
             PracticeMode.REVERSE_CHOICE -> choiceByWord(target, pool, rng)
+            PracticeMode.CHINESE_MEANING_CHOICE -> choiceByChineseExplanation(target, pool, rng)
+            PracticeMode.CHINESE_REVERSE_CHOICE -> choiceByChineseWord(target, pool, rng)
             PracticeMode.TYPED_RECALL -> typedRecall(target)
             PracticeMode.CLOZE -> cloze(target)
             PracticeMode.LISTENING -> choiceByDefinition(target, pool, rng, audio = true)
@@ -32,6 +39,14 @@ object PracticeQuestionFactory {
             PracticeMode.SPEAK -> speak(target)
         }
     }
+
+    /**
+     * Chinese-guided Learn modes are only used when a full choice set is possible. This keeps
+     * the contextual explanations distinct instead of silently falling back to ambiguous cards.
+     */
+    fun canBuildChineseChoice(target: WordCard, pool: List<WordCard>): Boolean =
+        target.exampleTranslation.isNotBlank() &&
+            chineseDistractors(target, pool).size >= CHOICE_OPTIONS - 1
 
     private fun choiceByDefinition(
         target: WordCard,
@@ -50,7 +65,7 @@ object PracticeQuestionFactory {
             mode = if (audio) PracticeMode.LISTENING else PracticeMode.MULTIPLE_CHOICE,
             wordId = target.id,
             inputKind = InputKind.CHOICE,
-            instruction = if (audio) "Listen and choose the meaning" else "What does this word mean?",
+            instruction = instructionKey(if (audio) PracticeMode.LISTENING else PracticeMode.MULTIPLE_CHOICE),
             promptText = if (audio) "" else target.text,
             answer = target.definition,
             options = options,
@@ -75,8 +90,49 @@ object PracticeQuestionFactory {
             mode = PracticeMode.REVERSE_CHOICE,
             wordId = target.id,
             inputKind = InputKind.CHOICE,
-            instruction = "Which word means this?",
+            instruction = instructionKey(PracticeMode.REVERSE_CHOICE),
             promptText = target.definition,
+            answer = target.text,
+            options = options,
+        )
+    }
+
+    private fun choiceByChineseExplanation(
+        target: WordCard,
+        pool: List<WordCard>,
+        rng: Random,
+    ): PracticeQuestion {
+        val answer = target.exampleTranslation.trim()
+        val options = (chineseDistractors(target, pool)
+            .take(CHOICE_OPTIONS - 1)
+            .map { it.exampleTranslation.trim() } + answer)
+            .shuffled(rng)
+        return PracticeQuestion(
+            mode = PracticeMode.CHINESE_MEANING_CHOICE,
+            wordId = target.id,
+            inputKind = InputKind.CHOICE,
+            instruction = instructionKey(PracticeMode.CHINESE_MEANING_CHOICE),
+            promptText = target.text,
+            answer = answer,
+            options = options,
+        )
+    }
+
+    private fun choiceByChineseWord(
+        target: WordCard,
+        pool: List<WordCard>,
+        rng: Random,
+    ): PracticeQuestion {
+        val options = (chineseDistractors(target, pool)
+            .take(CHOICE_OPTIONS - 1)
+            .map { it.text } + target.text)
+            .shuffled(rng)
+        return PracticeQuestion(
+            mode = PracticeMode.CHINESE_REVERSE_CHOICE,
+            wordId = target.id,
+            inputKind = InputKind.CHOICE,
+            instruction = instructionKey(PracticeMode.CHINESE_REVERSE_CHOICE),
+            promptText = target.exampleTranslation.trim(),
             answer = target.text,
             options = options,
         )
@@ -88,7 +144,7 @@ object PracticeQuestionFactory {
             mode = PracticeMode.TYPED_RECALL,
             wordId = target.id,
             inputKind = InputKind.TEXT,
-            instruction = "Listen and type the word",
+            instruction = instructionKey(PracticeMode.TYPED_RECALL),
             promptText = target.definition,
             answer = target.text,
             audioWord = target.text,
@@ -100,7 +156,7 @@ object PracticeQuestionFactory {
         mode = PracticeMode.CLOZE,
         wordId = target.id,
         inputKind = InputKind.TEXT,
-        instruction = "Fill in the missing word",
+        instruction = instructionKey(PracticeMode.CLOZE),
         promptText = clozeSentence(target) ?: target.definition,
         answer = target.text,
     )
@@ -109,7 +165,7 @@ object PracticeQuestionFactory {
         mode = PracticeMode.LISTENING_CLOZE,
         wordId = target.id,
         inputKind = InputKind.TEXT,
-        instruction = "Listen and fill the blank",
+        instruction = instructionKey(PracticeMode.LISTENING_CLOZE),
         promptText = clozeSentence(target) ?: target.definition,
         answer = target.text,
         audioWord = target.example,
@@ -131,7 +187,7 @@ object PracticeQuestionFactory {
             mode = PracticeMode.LISTENING_MEANING,
             wordId = target.id,
             inputKind = InputKind.CHOICE,
-            instruction = "Listen to the sentence and choose the meaning",
+            instruction = instructionKey(PracticeMode.LISTENING_MEANING),
             promptText = "",
             answer = target.definition,
             options = options,
@@ -143,7 +199,7 @@ object PracticeQuestionFactory {
         mode = PracticeMode.SPEAK,
         wordId = target.id,
         inputKind = InputKind.SPEECH,
-        instruction = "Say the word",
+        instruction = instructionKey(PracticeMode.SPEAK),
         promptText = target.definition,
         answer = target.text,
         audioWord = target.text,
@@ -156,4 +212,18 @@ object PracticeQuestionFactory {
         if (!pattern.containsMatchIn(target.example)) return null
         return pattern.replace(target.example, BLANK)
     }
+
+    private fun chineseDistractors(target: WordCard, pool: List<WordCard>): List<WordCard> {
+        val targetExplanation = target.exampleTranslation.trim()
+        return pool.asSequence()
+            .filter { it.text.isNotBlank() && it.exampleTranslation.isNotBlank() }
+            .filter { !it.text.trim().equals(target.text.trim(), ignoreCase = true) }
+            .filter { !it.exampleTranslation.trim().equals(targetExplanation, ignoreCase = true) }
+            .distinctBy { it.exampleTranslation.trim().lowercase(Locale.ROOT) }
+            .distinctBy { it.text.trim().lowercase(Locale.ROOT) }
+            .toList()
+    }
+
+    // PracticeQuestionView resolves this stable key through PracticeMode.instructionRes().
+    private fun instructionKey(mode: PracticeMode): String = mode.name
 }

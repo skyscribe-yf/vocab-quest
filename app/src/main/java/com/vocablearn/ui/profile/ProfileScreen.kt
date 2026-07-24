@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,7 +61,9 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vocablearn.R
+import com.vocablearn.BuildConfig
 import com.vocablearn.data.SettingsManager
+import com.vocablearn.data.tts.MimoVoice
 import com.vocablearn.domain.Badge
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.theme.AppThemeCatalog
@@ -481,6 +484,17 @@ fun ProfileScreen(
                 }
             }
 
+            if (BuildConfig.MIMO_API_KEY.isNotBlank()) {
+                item {
+                    MimoVoiceSettingsCard(
+                        selectedVoice = state.mimoVoice,
+                        cacheCleared = state.mimoVoiceCacheCleared,
+                        onVoiceSelected = viewModel::setMimoVoice,
+                        onClearCache = viewModel::clearMimoVoiceCache,
+                    )
+                }
+            }
+
             val otherUsers = state.allUsers.filter { it.id != userId }
             if (otherUsers.isNotEmpty()) {
                 item {
@@ -589,6 +603,79 @@ fun ProfileScreen(
                 },
                 onDismiss = { showAvatarPicker = false },
             )
+        }
+    }
+}
+
+@Composable
+private fun MimoVoiceSettingsCard(
+    selectedVoice: MimoVoice,
+    cacheCleared: Boolean,
+    onVoiceSelected: (MimoVoice) -> Unit,
+    onClearCache: () -> Unit,
+) {
+    var voiceMenuExpanded by rememberSaveable { mutableStateOf(false) }
+    val voicePickerDescription = stringResource(R.string.cd_mimo_voice_picker)
+    val clearDescription = stringResource(R.string.cd_clear_mimo_voice_cache)
+    Card(
+        Modifier.widthIn(max = 720.dp).fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                stringResource(R.string.mimo_voice_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                stringResource(R.string.mimo_voice_blurb),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Box(Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = { voiceMenuExpanded = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .semantics { contentDescription = voicePickerDescription },
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.mimo_voice_picker_label))
+                        Text(selectedVoice.labelText(), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+                DropdownMenu(
+                    expanded = voiceMenuExpanded,
+                    onDismissRequest = { voiceMenuExpanded = false },
+                ) {
+                    MimoVoice.entries.forEach { voice ->
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(voice.labelText()) },
+                            onClick = {
+                                voiceMenuExpanded = false
+                                onVoiceSelected(voice)
+                            },
+                        )
+                    }
+                }
+            }
+            OutlinedButton(
+                onClick = onClearCache,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = clearDescription },
+            ) {
+                Text(stringResource(R.string.mimo_voice_clear_cache))
+            }
+            if (cacheCleared) {
+                Text(
+                    stringResource(R.string.mimo_voice_cache_cleared),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

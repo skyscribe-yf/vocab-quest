@@ -15,6 +15,7 @@ import com.vocablearn.data.local.UserDao
 import com.vocablearn.data.p2p.DeviceIdentityStore
 import com.vocablearn.data.p2p.SyncIds
 import com.vocablearn.data.repository.UserRepository
+import com.vocablearn.data.tts.MimoVoice
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.quest.DailyQuest
 import com.vocablearn.domain.quest.DailyQuestGenerator
@@ -53,6 +54,7 @@ class SettingsManager(
     private val reminderEnabledKey = booleanPreferencesKey("reminder_enabled")
     private val reminderHourKey = intPreferencesKey("reminder_hour")
     private val settingsGuideWantedKey = booleanPreferencesKey("settings_guide_wanted")
+    private val mimoVoiceKey = stringPreferencesKey("mimo_voice")
     private fun goalKey(userId: Long) = intPreferencesKey("goal_$userId")
     private fun legacyGoalBonusDayKey(userId: Long) = intPreferencesKey("goal_bonus_day_$userId")
     private fun legacyGoalBonusOwnerKey(userId: Long) = stringPreferencesKey("goal_bonus_owner_$userId")
@@ -80,6 +82,8 @@ class SettingsManager(
     /** When true, Profile shows the settings beginners' guide (default on for first visit). */
     val settingsGuideWanted: Flow<Boolean> =
         settingsStore.data.map { it[settingsGuideWantedKey] ?: true }
+    /** Device-level provider voice; generated audio remains shared ephemeral output. */
+    val mimoVoice: Flow<MimoVoice> = settingsStore.data.map { MimoVoice.fromWireName(it[mimoVoiceKey]) }
 
     fun dailyGoal(userId: Long): Flow<Int> = settingsStore.data.map { it[goalKey(userId)] ?: DEFAULT_GOAL }
     fun practiceStyle(userId: Long): Flow<PracticeStyle> = settingsStore.data.map { it.toPracticeStyle(userId) }
@@ -90,6 +94,8 @@ class SettingsManager(
     suspend fun reminderEnabledNow(): Boolean = settingsStore.data.first()[reminderEnabledKey] ?: false
 
     suspend fun reminderHourNow(): Int = settingsStore.data.first()[reminderHourKey] ?: DEFAULT_HOUR
+
+    suspend fun mimoVoiceNow(): MimoVoice = MimoVoice.fromWireName(settingsStore.data.first()[mimoVoiceKey])
 
     suspend fun setDailyGoal(userId: Long, goal: Int) {
         settingsStore.edit { it[goalKey(userId)] = goal }
@@ -111,6 +117,10 @@ class SettingsManager(
 
     suspend fun setSettingsGuideWanted(wanted: Boolean) {
         settingsStore.edit { it[settingsGuideWantedKey] = wanted }
+    }
+
+    suspend fun setMimoVoice(voice: MimoVoice) {
+        settingsStore.edit { it[mimoVoiceKey] = voice.wireName }
     }
 
     fun completedPassageIds(userId: Long): Flow<Set<String>> =

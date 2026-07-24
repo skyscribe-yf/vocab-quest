@@ -7,6 +7,8 @@ import kotlin.random.Random
 enum class PracticeMode {
     MULTIPLE_CHOICE,
     REVERSE_CHOICE,
+    CHINESE_MEANING_CHOICE,
+    CHINESE_REVERSE_CHOICE,
     TYPED_RECALL,
     CLOZE,
     LISTENING,

@@ -371,6 +371,7 @@ fun WordEntity.toCard(): WordCard = WordCard(
     text = text,
     definition = definition,
     example = example,
+    exampleTranslation = exampleTranslation,
     phonetic = phonetic,
     partOfSpeech = partOfSpeech,
 )
@@ -380,6 +381,7 @@ fun WordWithProgress.toCard(): WordCard = WordCard(
     text = text,
     definition = definition,
     example = example,
+    exampleTranslation = exampleTranslation,
     phonetic = phonetic,
     partOfSpeech = partOfSpeech,
 )

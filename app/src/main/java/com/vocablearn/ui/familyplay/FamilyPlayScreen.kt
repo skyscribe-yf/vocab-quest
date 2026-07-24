@@ -24,6 +24,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +61,7 @@ fun FamilyPlayScreen(
     var level by remember { mutableStateOf(RaceLevel.EASY) }
     val context = LocalContext.current
     val speaker = remember(context) { WordSpeaker(context) }
+    DisposableEffect(speaker) { onDispose { speaker.shutdown() } }
 
     peer.pendingPairing?.let { prompt ->
         AlertDialog(

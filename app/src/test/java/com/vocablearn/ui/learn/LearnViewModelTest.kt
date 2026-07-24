@@ -7,6 +7,8 @@ import com.vocablearn.data.repository.ReviewResult
 import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.SessionResult
 import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.domain.ReviewGrade
+import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.practice.WordCard
 import com.vocablearn.domain.reward.BoostType
@@ -69,6 +71,47 @@ class LearnViewModelTest {
         assertFalse(harness.viewModel.state.value.xpBoostOfferPending)
         assertFalse(harness.viewModel.state.value.xpBoostConsuming)
         assertTrue(harness.viewModel.state.value.xpBoostActive)
+    }
+
+    @Test
+    fun `new cards alternate Chinese guided modes and grade choices through review repository`() = runTest(dispatcher) {
+        val chineseDistractors = chineseDistractors()
+        val harness = learnHarness(
+            newWords = listOf(
+                word(1L, "analyze", chinese = "仔细分析"),
+                word(2L, "orbit", chinese = "围绕运行"),
+            ),
+            distractorCards = chineseDistractors,
+        )
+
+        harness.viewModel.start(USER_ID)
+        advanceUntilIdle()
+        val first = harness.viewModel.state.value.question!!
+        assertEquals(PracticeMode.CHINESE_MEANING_CHOICE, first.mode)
+        assertEquals("analyze", first.promptText)
+        assertTrue(first.answer in first.options)
+        assertEquals(first.options.size, first.options.distinct().size)
+
+        harness.viewModel.answerChoice(first.answer)
+        advanceUntilIdle()
+        coVerify { harness.reviewRepo.submitReview(USER_ID, any(), ReviewGrade.GOOD, xpBoostActive = false) }
+
+        harness.viewModel.next()
+        advanceUntilIdle()
+        val second = harness.viewModel.state.value.question!!
+        assertEquals(PracticeMode.CHINESE_REVERSE_CHOICE, second.mode)
+        assertEquals("围绕运行", second.promptText)
+        assertTrue(second.answer in second.options)
+    }
+
+    @Test
+    fun `new card without Chinese context keeps practice selector fallback`() = runTest(dispatcher) {
+        val harness = learnHarness(newWords = listOf(word(1L, "alpha")))
+
+        harness.viewModel.start(USER_ID)
+        advanceUntilIdle()
+
+        assertEquals(PracticeMode.MULTIPLE_CHOICE, harness.viewModel.state.value.question!!.mode)
     }
 
     @Test
@@ -213,7 +256,11 @@ class LearnViewModelTest {
         assertFalse(harness.viewModel.state.value.hintPending)
     }
 
-    private fun learnHarness(newWords: List<WordWithProgress>): LearnHarness {
+    private fun learnHarness(
+        newWords: List<WordWithProgress>,
+        distractorCards: List<WordCard> =
+            listOf(word(101L, "one"), word(102L, "two"), word(103L, "three")).map { it.toDistractorCard() },
+    ): LearnHarness {
         val reviewRepo = mockk<ReviewRepository>()
         val wordRepo = mockk<WordRepository>()
         val settings = mockk<SettingsManager>()
@@ -221,8 +268,7 @@ class LearnViewModelTest {
 
         coEvery { reviewRepo.newQueue(USER_ID, 10) } returns newWords
         coEvery { settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
-        coEvery { wordRepo.distractorPool(USER_ID, any(), any()) } returns
-            listOf(word(101L, "one"), word(102L, "two"), word(103L, "three")).map { it.toDistractorCard() }
+        coEvery { wordRepo.distractorPool(USER_ID, any(), any()) } returns distractorCards
         coEvery { reviewRepo.submitReview(any(), any(), any(), xpBoostActive = any()) } returns
             ReviewResult(xpEarned = 5L, unlockedBadge = null)
         coEvery { rewardRepo.boostCount(USER_ID, BoostType.XP_BOOST) } returns 0
@@ -240,18 +286,19 @@ class LearnViewModelTest {
         text = text,
         definition = definition,
         example = example,
+        exampleTranslation = exampleTranslation,
         phonetic = phonetic,
         partOfSpeech = partOfSpeech,
     )
 
-    private fun word(id: Long, text: String) = WordWithProgress(
+    private fun word(id: Long, text: String, chinese: String = "") = WordWithProgress(
         wordId = id,
         text = text,
         phonetic = "",
         partOfSpeech = "noun",
         definition = "$text-definition",
         example = "An example with $text in it.",
-        exampleTranslation = "",
+        exampleTranslation = chinese,
         difficulty = 1,
         easeFactor = 2.5,
         intervalDays = 0,
@@ -259,6 +306,12 @@ class LearnViewModelTest {
         state = 0,
         dueAt = 0L,
         lapses = 0,
+    )
+
+    private fun chineseDistractors() = listOf(
+        WordCard(101L, "bright", "full of light", exampleTranslation = "明亮的"),
+        WordCard(102L, "curious", "wanting to know", exampleTranslation = "好奇的"),
+        WordCard(103L, "gentle", "kind and soft", exampleTranslation = "温柔的"),
     )
 
     private data class LearnHarness(

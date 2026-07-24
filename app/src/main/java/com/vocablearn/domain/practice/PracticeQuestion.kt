@@ -8,6 +8,8 @@ data class WordCard(
     val text: String,
     val definition: String,
     val example: String = "",
+    /** Offline contextual Chinese explanation, mapped from WordEntity.exampleTranslation. */
+    val exampleTranslation: String = "",
     val phonetic: String = "",
     val partOfSpeech: String = "",
 )

@@ -1,6 +1,7 @@
 package com.vocablearn.data
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.vocablearn.data.tts.MimoVoice
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -134,6 +135,27 @@ class SettingsManagerTest {
             assertFalse(manager.settingsGuideWanted.first())
             manager.setSettingsGuideWanted(true)
             assertTrue(manager.settingsGuideWanted.first())
+        } finally {
+            scope.cancel()
+            Files.deleteIfExists(directory.resolve("settings.preferences_pb"))
+            Files.deleteIfExists(directory)
+        }
+    }
+
+    @Test
+    fun mimoVoiceDefaultsAndPersistsAsDeviceLevelPreference() = runTest {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val directory = Files.createTempDirectory("settings-mimo-voice-test")
+        val store = PreferenceDataStoreFactory.create(scope = scope) {
+            directory.resolve("settings.preferences_pb").toFile()
+        }
+        val manager = SettingsManager(store)
+
+        try {
+            assertEquals(MimoVoice.DEFAULT, manager.mimoVoice.first())
+            manager.setMimoVoice(MimoVoice.MIA)
+            assertEquals(MimoVoice.MIA, manager.mimoVoiceNow())
+            assertEquals(MimoVoice.MIA, manager.mimoVoice.first())
         } finally {
             scope.cancel()
             Files.deleteIfExists(directory.resolve("settings.preferences_pb"))

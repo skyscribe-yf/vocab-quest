@@ -1,4 +1,5 @@
 import com.android.build.api.dsl.ManagedVirtualDevice
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -8,6 +9,18 @@ plugins {
     id("com.google.dagger.hilt.android")
     id("com.google.devtools.ksp")
 }
+
+val mimoApiKey = rootProject.file(".env")
+    .takeIf { it.isFile }
+    ?.inputStream()
+    ?.use { input ->
+        Properties().apply { load(input) }.getProperty("MIMO_API_KEY").orEmpty()
+    }
+    .orEmpty()
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+    .replace("\n", "\\n")
+    .replace("\r", "\\r")
 
 android {
     namespace = "com.vocablearn"
@@ -22,6 +35,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
+        buildConfigField("String", "MIMO_API_KEY", "\"$mimoApiKey\"")
     }
 
     buildFeatures {
@@ -119,6 +133,10 @@ dependencies {
     // Serialization (backup JSON + CSV structures)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 
+    // Optional MiMo cloud TTS: Retrofit request transport + foreground WAV playback.
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("androidx.media3:media3-exoplayer:1.4.1")
+
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
@@ -149,6 +167,8 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     testImplementation("io.mockk:mockk:1.13.13")
     testImplementation("app.cash.turbine:turbine:1.2.0")
+    // Contract-test the optional Retrofit request without contacting the MiMo service.
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:core:1.6.1")
