@@ -349,8 +349,9 @@ class TrailRepositoryTest {
             feedback = true
             1
         }
-        coEvery { harness.reviewRepository.submitReviewInTransaction(USER_ID, card(1), ReviewGrade.GOOD) } returns
-            ReviewResult(xpEarned = 8L, unlockedBadge = null)
+        coEvery {
+            harness.reviewRepository.submitReviewInTransaction(USER_ID, card(1), ReviewGrade.GOOD, mode = PracticeMode.MULTIPLE_CHOICE)
+        } returns ReviewResult(xpEarned = 8L, unlockedBadge = null)
         coEvery { harness.trailDao.abandonTrail(USER_ID) } returns 1
 
         val answer = harness.repository.answerCurrentQuestion(USER_ID, 0, ReviewGrade.GOOD)
@@ -359,7 +360,7 @@ class TrailRepositoryTest {
         assertEquals(8L, (answer as TrailAnswerResult.Graded).review.xpEarned)
         assertTrue(abandoned)
         coVerify(exactly = 1) {
-            harness.reviewRepository.submitReviewInTransaction(USER_ID, card(1), ReviewGrade.GOOD)
+            harness.reviewRepository.submitReviewInTransaction(USER_ID, card(1), ReviewGrade.GOOD, mode = PracticeMode.MULTIPLE_CHOICE)
         }
         coVerify(exactly = 0) { harness.trailDao.incrementIslandProgress(any(), any(), any()) }
     }
@@ -387,15 +388,16 @@ class TrailRepositoryTest {
             feedback = true
             1
         }
-        coEvery { harness.reviewRepository.submitReviewInTransaction(USER_ID, card(1), ReviewGrade.GOOD) } returns
-            ReviewResult(xpEarned = 8L, unlockedBadge = null)
+        coEvery {
+            harness.reviewRepository.submitReviewInTransaction(USER_ID, card(1), ReviewGrade.GOOD, mode = PracticeMode.MULTIPLE_CHOICE)
+        } returns ReviewResult(xpEarned = 8L, unlockedBadge = null)
 
         harness.repository.answerCurrentQuestion(USER_ID, 0, ReviewGrade.GOOD)
         val duplicate = harness.repository.answerCurrentQuestion(USER_ID, 0, ReviewGrade.GOOD)
 
         assertTrue(duplicate is TrailAnswerResult.AlreadyAnswered)
         coVerify(exactly = 1) {
-            harness.reviewRepository.submitReviewInTransaction(USER_ID, card(1), ReviewGrade.GOOD)
+            harness.reviewRepository.submitReviewInTransaction(USER_ID, card(1), ReviewGrade.GOOD, mode = PracticeMode.MULTIPLE_CHOICE)
         }
     }
 
