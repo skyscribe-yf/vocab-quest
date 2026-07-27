@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import java.util.UUID
 import kotlinx.serialization.Serializable
 
 /** A learner profile. Multiple users share one device, each with independent progress. */
@@ -24,7 +25,7 @@ data class UserEntity(
     /** Epoch day (UTC) of the last review that counted toward the streak. */
     val lastStreakDay: Int = 0,
     /** Stable UUID for multi-device family sync (independent of local autoincrement id). */
-    @ColumnInfo(defaultValue = "''") val syncId: String = "",
+    @ColumnInfo(defaultValue = "''") val syncId: String = UUID.randomUUID().toString(),
     @ColumnInfo(defaultValue = "0") val lamport: Long = 0L,
     @ColumnInfo(defaultValue = "''") val syncDeviceId: String = "",
 )
@@ -62,7 +63,7 @@ data class WordEntity(
     val deckId: Long = 0L,
     val source: String = "seed",
     val ownerUserId: Long? = null,
-    @ColumnInfo(defaultValue = "''") val syncId: String = "",
+    @ColumnInfo(defaultValue = "''") val syncId: String = UUID.randomUUID().toString(),
     @ColumnInfo(defaultValue = "0") val lamport: Long = 0L,
     @ColumnInfo(defaultValue = "''") val syncDeviceId: String = "",
 )
@@ -91,7 +92,7 @@ data class DeckEntity(
     val createdAt: Long = System.currentTimeMillis(),
     val builtIn: Boolean = false,
     val ownerUserId: Long? = null,
-    @ColumnInfo(defaultValue = "''") val syncId: String = "",
+    @ColumnInfo(defaultValue = "''") val syncId: String = UUID.randomUUID().toString(),
     @ColumnInfo(defaultValue = "0") val lamport: Long = 0L,
     @ColumnInfo(defaultValue = "''") val syncDeviceId: String = "",
 )
