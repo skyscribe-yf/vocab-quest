@@ -1,0 +1,1670 @@
+{
+  "Unit 1": [
+    {
+      "text": "anyone",
+      "phonetic": "/'eniwʌn/",
+      "pos": "pron",
+      "definition_zh": "任何人",
+      "kind": "word",
+      "raw": "anyone ['eniwʌn] pron.任何人"
+    },
+    {
+      "text": "anywhere",
+      "phonetic": "/'eniweə(r)/",
+      "pos": "adv",
+      "definition_zh": "任何地方 n.任何(一个)地方",
+      "kind": "word",
+      "raw": "anywhere ['eniweə(r)] adv.任何地方 n.任何(一个)地方"
+    },
+    {
+      "text": "wonderful",
+      "phonetic": "/'wʌndəfl/",
+      "pos": "adj",
+      "definition_zh": "精彩的;极好的",
+      "kind": "word",
+      "raw": "wonderful ['wʌndəfl] adj.精彩的;极好的"
+    },
+    {
+      "text": "few",
+      "phonetic": "/fjuː/",
+      "pos": "adj",
+      "definition_zh": "很少的; n.少量",
+      "kind": "word",
+      "raw": "few [fjuː] adj.很少的; n.少量"
+    },
+    {
+      "text": "most məʊst] adj.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "最多的;大多数的;",
+      "kind": "phrase",
+      "raw": "most məʊst] adj.最多的;大多数的;"
+    },
+    {
+      "text": "something",
+      "phonetic": "/'sʌmθɪŋ/",
+      "pos": "pron",
+      "definition_zh": "某事物",
+      "kind": "word",
+      "raw": "something ['sʌmθɪŋ]   pron.某事物;"
+    },
+    {
+      "text": "myself",
+      "phonetic": "/maɪ'self/",
+      "pos": "pron",
+      "definition_zh": "我自己",
+      "kind": "word",
+      "raw": "myself[maɪ'self] pron.我自己"
+    },
+    {
+      "text": "everyone",
+      "phonetic": "/'evriwʌn/",
+      "pos": "pron",
+      "definition_zh": "每人;人人",
+      "kind": "word",
+      "raw": "everyone ['evriwʌn] pron.每人;人人"
+    },
+    {
+      "text": "yourself",
+      "phonetic": "/jɔː'self/",
+      "pos": "pron",
+      "definition_zh": "你自己;你亲自",
+      "kind": "word",
+      "raw": "yourself [jɔː'self] pron.你自己;你亲自"
+    },
+    {
+      "text": "hen",
+      "phonetic": "/hen/",
+      "pos": "n",
+      "definition_zh": "母鸡;雌禽",
+      "kind": "word",
+      "raw": "hen [hen] n.母鸡;雌禽"
+    },
+    {
+      "text": "bored",
+      "phonetic": "/bɔːd/",
+      "pos": "adj",
+      "definition_zh": "无聊的;厌烦的;郁闷的",
+      "kind": "word",
+      "raw": "bored [bɔːd] adj.无聊的;厌烦的;郁闷的"
+    },
+    {
+      "text": "pig n.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "猪",
+      "kind": "phrase",
+      "raw": "pig n.猪"
+    },
+    {
+      "text": "diary",
+      "phonetic": "/'daɪəri/",
+      "pos": "n",
+      "definition_zh": "日记;日记簿(keep a diary)",
+      "kind": "word",
+      "raw": "diary ['daɪəri] n.日记;日记簿(keep a diary)"
+    },
+    {
+      "text": "seem",
+      "phonetic": "/siːm/",
+      "pos": "vi",
+      "definition_zh": "似乎;好像",
+      "kind": "word",
+      "raw": "seem [siːm] vi.似乎;好像"
+    },
+    {
+      "text": "someone",
+      "phonetic": "/'sʌmwʌn/",
+      "pos": "pron",
+      "definition_zh": "某人;有人",
+      "kind": "word",
+      "raw": "someone ['sʌmwʌn] pron.某人;有人"
+    },
+    {
+      "text": "quite a few",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "相当多;不少(后接可数名词)",
+      "kind": "phrase",
+      "raw": "quite a few相当多;不少(后接可数名词)"
+    },
+    {
+      "text": "of course",
+      "phonetic": "/əv kɔːs/",
+      "pos": "",
+      "definition_zh": "当然",
+      "kind": "word",
+      "raw": "of course [əv kɔːs] 当然"
+    },
+    {
+      "text": "activity",
+      "phonetic": "/æk'tɪvəti/",
+      "pos": "n",
+      "definition_zh": "活动;活跃",
+      "kind": "word",
+      "raw": "activity [æk'tɪvəti] n.活动;活跃"
+    },
+    {
+      "text": "decide",
+      "phonetic": "/dɪ'saɪd/",
+      "pos": "v",
+      "definition_zh": "决定;选定(decide to do sth.)",
+      "kind": "word",
+      "raw": "decide [dɪ'saɪd] v.决定;选定(decide to do sth.)"
+    },
+    {
+      "text": "try",
+      "phonetic": "/traɪ/",
+      "pos": "v",
+      "definition_zh": "尝试;设法;努力(try to do sth. /try doing sth.)",
+      "kind": "word",
+      "raw": "try [traɪ] v.尝试;设法;努力(try to do sth. /try doing sth.)"
+    },
+    {
+      "text": "bird",
+      "phonetic": "/bɜːd/",
+      "pos": "n",
+      "definition_zh": "鸟;禽",
+      "kind": "word",
+      "raw": "bird [bɜːd] n.鸟;禽"
+    },
+    {
+      "text": "paragliding",
+      "phonetic": "/'pærəɡlaɪdɪŋ/",
+      "pos": "n",
+      "definition_zh": "空中滑翔跳伞",
+      "kind": "word",
+      "raw": "paragliding ['pærəɡlaɪdɪŋ] n.空中滑翔跳伞"
+    },
+    {
+      "text": "bicycle",
+      "phonetic": "/'baɪsɪkl/",
+      "pos": "n",
+      "definition_zh": "自行车",
+      "kind": "word",
+      "raw": "bicycle ['baɪsɪkl] n.自行车"
+    },
+    {
+      "text": "building",
+      "phonetic": "/'bɪldɪŋ/",
+      "pos": "n",
+      "definition_zh": "建筑物",
+      "kind": "word",
+      "raw": "building ['bɪldɪŋ] n.建筑物"
+    },
+    {
+      "text": "trader",
+      "phonetic": "/'treɪdə(r)/",
+      "pos": "n",
+      "definition_zh": "商人;商船",
+      "kind": "word",
+      "raw": "trader ['treɪdə(r)] n.商人;商船"
+    },
+    {
+      "text": "wonder",
+      "phonetic": "/'wʌndə(r)/",
+      "pos": "v",
+      "definition_zh": "惊奇;想知道;怀疑",
+      "kind": "word",
+      "raw": "wonder ['wʌndə(r)] v.惊奇;想知道;怀疑"
+    },
+    {
+      "text": "difference",
+      "phonetic": "/'dɪfrəns/",
+      "pos": "n",
+      "definition_zh": "差异;不同",
+      "kind": "word",
+      "raw": "difference ['dɪfrəns] n.差异;不同"
+    },
+    {
+      "text": "top",
+      "phonetic": "/tɒp/",
+      "pos": "n",
+      "definition_zh": "顶部;顶",
+      "kind": "word",
+      "raw": "top [tɒp] n.顶部;顶"
+    },
+    {
+      "text": "wait",
+      "phonetic": "/weɪt/",
+      "pos": "v",
+      "definition_zh": "等;等待 (wait for)",
+      "kind": "word",
+      "raw": "wait [weɪt] v.等;等待 (wait for)"
+    },
+    {
+      "text": "umbrella",
+      "phonetic": "/ʌm'brelə/",
+      "pos": "n",
+      "definition_zh": "伞;雨伞",
+      "kind": "word",
+      "raw": "umbrella [ʌm'brelə] n.伞;雨伞"
+    },
+    {
+      "text": "wet",
+      "phonetic": "/wet/",
+      "pos": "adj",
+      "definition_zh": "湿的;雨天的",
+      "kind": "word",
+      "raw": "wet [wet] adj.湿的;雨天的"
+    },
+    {
+      "text": "below",
+      "phonetic": "/bɪ'ləʊ/",
+      "pos": "prep",
+      "definition_zh": "低于;在 ... 下面 adv.在下面",
+      "kind": "word",
+      "raw": "below [bɪ'ləʊ] prep.低于;在 ... 下面 adv.在下面;"
+    },
+    {
+      "text": "as",
+      "phonetic": "/əz/",
+      "pos": "conj",
+      "definition_zh": "如同,像 ... 一样",
+      "kind": "word",
+      "raw": "as[əz] conj. 如同,像 ... 一样"
+    },
+    {
+      "text": "enough",
+      "phonetic": "/ɪ'nʌf/",
+      "pos": "adj",
+      "definition_zh": "足够的 adv.足够地;充分地",
+      "kind": "word",
+      "raw": "enough [ɪ'nʌf] adj.足够的 adv.足够地;充分地"
+    },
+    {
+      "text": "duck",
+      "phonetic": "/dʌk/",
+      "pos": "n",
+      "definition_zh": "鸭肉;鸭",
+      "kind": "word",
+      "raw": "duck [dʌk] n.鸭肉;鸭"
+    },
+    {
+      "text": "feel like(doing sth.)",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "想要",
+      "kind": "phrase",
+      "raw": "feel like(doing sth.) 想要"
+    },
+    {
+      "text": "dislike",
+      "phonetic": "/dɪs'laɪk/",
+      "pos": "v",
+      "definition_zh": "不喜欢;厌恶 n.不喜爱;厌恶;反感",
+      "kind": "word",
+      "raw": "dislike [dɪs'laɪk] v.不喜欢;厌恶 n.不喜爱;厌恶;反感"
+    },
+    {
+      "text": "because of",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "因为; 由于",
+      "kind": "phrase",
+      "raw": "because of 因为; 由于"
+    },
+    {
+      "text": "have a good time=enjoy oneself =have fun(doing sth)",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "玩得痛快",
+      "kind": "phrase",
+      "raw": "have a good time=enjoy oneself =have fun(doing sth) 玩得痛快"
+    }
+  ],
+  "Unit 2": [
+    {
+      "text": "housework",
+      "phonetic": "/'haʊswɜːk/",
+      "pos": "n",
+      "definition_zh": "家务劳动",
+      "kind": "word",
+      "raw": "housework ['haʊswɜːk] n.家务劳动"
+    },
+    {
+      "text": "hardly",
+      "phonetic": "/'hɑːdli/",
+      "pos": "adv",
+      "definition_zh": "几乎不;简直不;刚刚",
+      "kind": "word",
+      "raw": "hardly ['hɑːdli] adv.几乎不;简直不;刚刚"
+    },
+    {
+      "text": "ever",
+      "phonetic": "/'evə(r)/",
+      "pos": "adv",
+      "definition_zh": "曾经;在任何时候",
+      "kind": "word",
+      "raw": "ever ['evə(r) ] adv.曾经;在任何时候"
+    },
+    {
+      "text": "once",
+      "phonetic": "/wʌns/",
+      "pos": "adv",
+      "definition_zh": "一次;曾经",
+      "kind": "word",
+      "raw": "once [wʌns]   adv.一次;曾经"
+    },
+    {
+      "text": "twice",
+      "phonetic": "/twaɪs/",
+      "pos": "adv",
+      "definition_zh": "两倍;两次",
+      "kind": "word",
+      "raw": "twice [twaɪs] adv.两倍;两次"
+    },
+    {
+      "text": "Internet",
+      "phonetic": "/'ɪntənet/",
+      "pos": "n",
+      "definition_zh": "因特网",
+      "kind": "word",
+      "raw": "Internet ['ɪntənet] n.因特网"
+    },
+    {
+      "text": "program",
+      "phonetic": "/'prəʊɡræm/",
+      "pos": "n",
+      "definition_zh": "节目;程序;课程;节目单",
+      "kind": "word",
+      "raw": "program ['prəʊɡræm] n.节目;程序;课程;节目单"
+    },
+    {
+      "text": "full",
+      "phonetic": "/fʊl/",
+      "pos": "adj",
+      "definition_zh": "满的;充满的;完全的",
+      "kind": "word",
+      "raw": "full [fʊl] adj.满的;充满的;完全的"
+    },
+    {
+      "text": "swing",
+      "phonetic": "/swɪŋ/",
+      "pos": "n",
+      "definition_zh": "摇摆;秋千 v.摇摆;旋转",
+      "kind": "word",
+      "raw": "swing [swɪŋ] n.摇摆;秋千 v.摇摆;旋转"
+    },
+    {
+      "text": "maybe",
+      "phonetic": "/'meɪbi/",
+      "pos": "adv",
+      "definition_zh": "或许;也许;可能",
+      "kind": "word",
+      "raw": "maybe['meɪbi] adv.或许;也许;可能"
+    },
+    {
+      "text": "hardly ever",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "很少;几乎从不; 难得",
+      "kind": "phrase",
+      "raw": "hardly ever很少;几乎从不; 难得"
+    },
+    {
+      "text": "junk n.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "垃圾;废旧杂物",
+      "kind": "phrase",
+      "raw": "junk n.垃圾;废旧杂物"
+    },
+    {
+      "text": "coffee",
+      "phonetic": "/'kɒfi/",
+      "pos": "n",
+      "definition_zh": "咖啡;咖啡色",
+      "kind": "word",
+      "raw": "coffee ['kɒfi] n.咖啡;咖啡色"
+    },
+    {
+      "text": "health",
+      "phonetic": "/helθ/",
+      "pos": "n",
+      "definition_zh": "健康;人的身体或精神状态",
+      "kind": "word",
+      "raw": "health [helθ] n.健康;人的身体或精神状态"
+    },
+    {
+      "text": "result",
+      "phonetic": "/rɪ'zʌlt/",
+      "pos": "",
+      "definition_zh": ".结果;后果",
+      "kind": "word",
+      "raw": "result [rɪ'zʌlt] .结果;后果"
+    },
+    {
+      "text": "percent",
+      "phonetic": "/pə'sent/",
+      "pos": "adj",
+      "definition_zh": "百分之 ... 的",
+      "kind": "word",
+      "raw": "percent [pə'sent] adj.百分之 ... 的"
+    },
+    {
+      "text": "online",
+      "phonetic": "/ˌɒn'laɪn/",
+      "pos": "adj",
+      "definition_zh": "在线的 adv.在线地",
+      "kind": "word",
+      "raw": "online [ˌɒn'laɪn]   adj.在线的 adv.在线地"
+    },
+    {
+      "text": "television",
+      "phonetic": "/'telɪvɪʒn/",
+      "pos": "n",
+      "definition_zh": "电视机;电视节目",
+      "kind": "word",
+      "raw": "television ['telɪvɪʒn] n.电视机;电视节目"
+    },
+    {
+      "text": "although",
+      "phonetic": "/ɔːl'ðəʊ/",
+      "pos": "conj",
+      "definition_zh": "虽然;尽管;然而;可是",
+      "kind": "word",
+      "raw": "although [ɔːl'ðəʊ] conj.虽然;尽管;然而;可是"
+    },
+    {
+      "text": "through",
+      "phonetic": "/θruː/",
+      "pos": "prep",
+      "definition_zh": "穿过;凭借;一直到",
+      "kind": "word",
+      "raw": "through[θruː] prep.穿过;凭借;一直到"
+    },
+    {
+      "text": "body",
+      "phonetic": "/'bɒdi/",
+      "pos": "n",
+      "definition_zh": "身体",
+      "kind": "word",
+      "raw": "body ['bɒdi] n.身体"
+    },
+    {
+      "text": "mind",
+      "phonetic": "/maɪnd/",
+      "pos": "",
+      "definition_zh": ".头脑;想法;意见;心思",
+      "kind": "word",
+      "raw": "mind [maɪnd] .头脑;想法;意见;心思"
+    },
+    {
+      "text": "such",
+      "phonetic": "/sʌtʃ/",
+      "pos": "adj",
+      "definition_zh": "这样的;如此的",
+      "kind": "word",
+      "raw": "such [sʌtʃ] adj.这样的;如此的"
+    },
+    {
+      "text": "together",
+      "phonetic": "/tə'ɡeðə(r)/",
+      "pos": "adv",
+      "definition_zh": "共同;一起",
+      "kind": "word",
+      "raw": "together [tə'ɡeðə(r)] adv.共同;一起"
+    },
+    {
+      "text": "die",
+      "phonetic": "/daɪ/",
+      "pos": "v",
+      "definition_zh": "死;枯竭;消失",
+      "kind": "word",
+      "raw": "die [daɪ] v.死;枯竭;消失"
+    },
+    {
+      "text": "writer",
+      "phonetic": "/'raɪtə(r)/",
+      "pos": "n",
+      "definition_zh": "作者;作家",
+      "kind": "word",
+      "raw": "writer ['raɪtə(r)] n.作者;作家"
+    },
+    {
+      "text": "dentist",
+      "phonetic": "/'dentɪst/",
+      "pos": "n",
+      "definition_zh": "牙科医生",
+      "kind": "word",
+      "raw": "dentist ['dentɪst] n.牙科医生"
+    },
+    {
+      "text": "magazine",
+      "phonetic": "/'mæɡəziːn/",
+      "pos": "n",
+      "definition_zh": "杂志",
+      "kind": "word",
+      "raw": "magazine ['mæɡəziːn] n.杂志"
+    },
+    {
+      "text": "however",
+      "phonetic": "/haʊ'evə(r)/",
+      "pos": "adv",
+      "definition_zh": "然而;无论如何;不管多么",
+      "kind": "word",
+      "raw": "however [haʊ'evə(r)] adv.然而;无论如何;不管多么"
+    },
+    {
+      "text": "than",
+      "phonetic": "/ðən/",
+      "pos": "conj",
+      "definition_zh": "比",
+      "kind": "word",
+      "raw": "than [ðən] conj.比"
+    },
+    {
+      "text": "almost",
+      "phonetic": "/'ɔːlməʊst/",
+      "pos": "adv",
+      "definition_zh": "几乎;差不多",
+      "kind": "word",
+      "raw": "almost ['ɔːlməʊst] adv.几乎;差不多"
+    },
+    {
+      "text": "none",
+      "phonetic": "/nʌn/",
+      "pos": "pron",
+      "definition_zh": "没有人;没有任何东西，毫无",
+      "kind": "word",
+      "raw": "none [nʌn]   pron.没有人;没有任何东西，毫无"
+    },
+    {
+      "text": "less",
+      "phonetic": "/les/",
+      "pos": "adj",
+      "definition_zh": "更少的;较少的",
+      "kind": "word",
+      "raw": "less [les] adj.更少的;较少的"
+    },
+    {
+      "text": "point",
+      "phonetic": "/pɔɪnt/",
+      "pos": "n",
+      "definition_zh": "看法;要点;重点;小数点;目标;分数",
+      "kind": "word",
+      "raw": "point [pɔɪnt] n.看法;要点;重点;小数点;目标;分数"
+    },
+    {
+      "text": "such as",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "例如;诸如",
+      "kind": "phrase",
+      "raw": "such as例如;诸如"
+    },
+    {
+      "text": "junk food n.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "垃圾食品;无营养食品",
+      "kind": "phrase",
+      "raw": "junk food n.垃圾食品;无营养食品"
+    },
+    {
+      "text": "more than",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "超过;多于;不仅仅;非常",
+      "kind": "phrase",
+      "raw": "more than超过;多于;不仅仅;非常"
+    },
+    {
+      "text": "less than",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "不到; 少于",
+      "kind": "phrase",
+      "raw": "less than不到; 少于"
+    }
+  ],
+  "Unit 3": [
+    {
+      "text": "outgoing",
+      "phonetic": "/'aʊtɡəʊɪŋ/",
+      "pos": "adj",
+      "definition_zh": "外向的",
+      "kind": "word",
+      "raw": "outgoing ['aʊtɡəʊɪŋ] adj.外向的"
+    },
+    {
+      "text": "better",
+      "phonetic": "/'betə(r)/",
+      "pos": "adj",
+      "definition_zh": "更好的;较好的 adv.更好地",
+      "kind": "word",
+      "raw": "better ['betə(r)] adj.更好的;较好的 adv.更好地"
+    },
+    {
+      "text": "loudly laʊdli] adv.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "大声地;高声地;花俏地",
+      "kind": "phrase",
+      "raw": "loudly laʊdli] adv.大声地;高声地;花俏地"
+    },
+    {
+      "text": "quietly",
+      "phonetic": "/'kwaɪətli/",
+      "pos": "adv",
+      "definition_zh": "安静地;悄悄地;平静地",
+      "kind": "word",
+      "raw": "quietly ['kwaɪətli] adv.安静地;悄悄地;平静地"
+    },
+    {
+      "text": "hard-working",
+      "phonetic": "/hɑːd 'wɜːkɪŋ/",
+      "pos": "adj",
+      "definition_zh": "勤勉的;努力工作的",
+      "kind": "word",
+      "raw": "hard-working [hɑːd 'wɜːkɪŋ]adj.勤勉的;努力工作的"
+    },
+    {
+      "text": "competition",
+      "phonetic": "/ˌkɒmpə'tɪʃn/",
+      "pos": "n",
+      "definition_zh": "竞争;比赛",
+      "kind": "word",
+      "raw": "competition [ˌkɒmpə'tɪʃn] n.竞争;比赛"
+    },
+    {
+      "text": "fantastic fæn'tæstɪk] adj.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "极好的;了不起的",
+      "kind": "phrase",
+      "raw": "fantastic fæn'tæstɪk] adj.极好的;了不起的"
+    },
+    {
+      "text": "which adj.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "哪一个;哪一些 pron.哪一个;哪些",
+      "kind": "phrase",
+      "raw": "which adj.哪一个;哪一些 pron.哪一个;哪些"
+    },
+    {
+      "text": "clearly",
+      "phonetic": "/'klɪəli/",
+      "pos": "adv",
+      "definition_zh": "清楚地;显然地",
+      "kind": "word",
+      "raw": "clearly ['klɪəli] adv.清楚地;显然地"
+    },
+    {
+      "text": "win",
+      "phonetic": "/wɪn/",
+      "pos": "v",
+      "definition_zh": "赢;赢得;获胜;获得 n.胜利",
+      "kind": "word",
+      "raw": "win [wɪn] v.赢;赢得;获胜;获得 n.胜利"
+    },
+    {
+      "text": "though conj.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "虽然;尽管;adv.不过",
+      "kind": "phrase",
+      "raw": "though conj.虽然;尽管;adv.不过"
+    },
+    {
+      "text": "care about",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "关心",
+      "kind": "phrase",
+      "raw": "care about关心"
+    },
+    {
+      "text": "talented",
+      "phonetic": "/'tæləntɪd/",
+      "pos": "adj",
+      "definition_zh": "有才能的;有天赋的",
+      "kind": "word",
+      "raw": "talented ['tæləntɪd] adj.有才能的;有天赋的"
+    },
+    {
+      "text": "truly",
+      "phonetic": "/'truːli/",
+      "pos": "adv",
+      "definition_zh": "真实地;真诚地;正确地",
+      "kind": "word",
+      "raw": "truly ['truːli] adv.真实地;真诚地;正确地"
+    },
+    {
+      "text": "care",
+      "phonetic": "/keə(r)/",
+      "pos": "v",
+      "definition_zh": "关心;担忧;照顾;在乎",
+      "kind": "word",
+      "raw": "care [keə(r)] v.关心;担忧;照顾;在乎"
+    },
+    {
+      "text": "serious",
+      "phonetic": "/'sɪəriəs/",
+      "pos": "adj",
+      "definition_zh": "严肃的;严重的;庄重的",
+      "kind": "word",
+      "raw": "serious [ 'sɪəriəs] adj.严肃的;严重的;庄重的"
+    },
+    {
+      "text": "mirror",
+      "phonetic": "/'mɪrə(r)/",
+      "pos": "n",
+      "definition_zh": "镜子;反映",
+      "kind": "word",
+      "raw": "mirror ['mɪrə(r)] n.镜子;反映"
+    },
+    {
+      "text": "necessary",
+      "phonetic": "/'nesəsəri/",
+      "pos": "adj",
+      "definition_zh": "必要的;必然的",
+      "kind": "word",
+      "raw": "necessary ['nesəsəri] adj.必要的;必然的"
+    },
+    {
+      "text": "both",
+      "phonetic": "/bəʊθ/",
+      "pos": "adj",
+      "definition_zh": "两者都 pron.两者",
+      "kind": "word",
+      "raw": "both [bəʊθ] adj.两者都 pron.两者"
+    },
+    {
+      "text": "should",
+      "phonetic": "/ʃəd/",
+      "pos": "",
+      "definition_zh": "aux.应该;可能;应当;将要",
+      "kind": "word",
+      "raw": "should [ʃəd] aux.应该;可能;应当;将要"
+    },
+    {
+      "text": "touch",
+      "phonetic": "/tʌtʃ/",
+      "pos": "vt",
+      "definition_zh": "触摸;感动",
+      "kind": "word",
+      "raw": "touch [tʌtʃ] vt.触摸;感动"
+    },
+    {
+      "text": "reach",
+      "phonetic": "/riːtʃ/",
+      "pos": "v",
+      "definition_zh": "到达;伸出;达成;取得联系;延伸去够",
+      "kind": "word",
+      "raw": "reach [riːtʃ] v.到达;伸出;达成;取得联系;延伸去够"
+    },
+    {
+      "text": "heart",
+      "phonetic": "/hɑːt/",
+      "pos": "n",
+      "definition_zh": "心脏;内心",
+      "kind": "word",
+      "raw": "heart[hɑːt] n.心脏;内心"
+    },
+    {
+      "text": "fact",
+      "phonetic": "/fækt/",
+      "pos": "n",
+      "definition_zh": "事实;真相;实际",
+      "kind": "word",
+      "raw": "fact [fækt] n.事实;真相;实际"
+    },
+    {
+      "text": "break",
+      "phonetic": "/breɪk/",
+      "pos": "v",
+      "definition_zh": "打碎;折断;违背;解决;中断",
+      "kind": "word",
+      "raw": "break[breɪk] v.打碎;折断;违背;解决;中断"
+    },
+    {
+      "text": "laugh",
+      "phonetic": "/lɑːf/",
+      "pos": "v",
+      "definition_zh": "发笑;笑;嘲笑 n.笑声;笑;笑料",
+      "kind": "word",
+      "raw": "laugh [lɑːf] v.发笑;笑;嘲笑 n.笑声;笑;笑料"
+    },
+    {
+      "text": "similar",
+      "phonetic": "/'sɪmələ(r)/",
+      "pos": "adj",
+      "definition_zh": "类似的",
+      "kind": "word",
+      "raw": "similar ['sɪmələ(r)] adj.类似的"
+    },
+    {
+      "text": "loud",
+      "phonetic": "/laʊd/",
+      "pos": "adj",
+      "definition_zh": "大声的;adv.大声地;响亮地",
+      "kind": "word",
+      "raw": "loud [laʊd] adj.大声的;adv.大声地;响亮地"
+    },
+    {
+      "text": "primary",
+      "phonetic": "/'praɪməri/",
+      "pos": "adj",
+      "definition_zh": "最初的，最早的",
+      "kind": "word",
+      "raw": "primary ['praɪməri] adj.最初的，最早的"
+    },
+    {
+      "text": "be different from",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "和 ... 不同",
+      "kind": "phrase",
+      "raw": "be different from和 ... 不同"
+    },
+    {
+      "text": "information",
+      "phonetic": "/ˌɪnfə'meɪʃn/",
+      "pos": "n",
+      "definition_zh": "信息;情报;资料;通知",
+      "kind": "word",
+      "raw": "information [ˌɪnfə'meɪʃn] n.信息;情报;资料;通知"
+    },
+    {
+      "text": "as long as",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "只要",
+      "kind": "phrase",
+      "raw": "as long as只要"
+    },
+    {
+      "text": "bring out",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "拿出; 推出",
+      "kind": "phrase",
+      "raw": "bring out拿出; 推出"
+    },
+    {
+      "text": "the same as",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "与 ... 同样的",
+      "kind": "phrase",
+      "raw": "the same as与 ... 同样的"
+    },
+    {
+      "text": "in fact",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "事实上;实际上;确切地说",
+      "kind": "phrase",
+      "raw": "in fact事实上;实际上;确切地说"
+    },
+    {
+      "text": "be similar to",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "类似于; 与 ... 相似",
+      "kind": "phrase",
+      "raw": "be similar to类似于; 与 ... 相似"
+    }
+  ],
+  "Unit 4": [
+    {
+      "text": "theater",
+      "phonetic": "/'θɪətə/",
+      "pos": "n",
+      "definition_zh": "剧场;电影院;戏院",
+      "kind": "word",
+      "raw": "theater ['θɪətə] n.剧场;电影院;戏院"
+    },
+    {
+      "text": "comfortable",
+      "phonetic": "/'kʌmftəbl/",
+      "pos": "adj",
+      "definition_zh": "舒适的;充裕的",
+      "kind": "word",
+      "raw": "comfortable ['kʌmftəbl] adj.舒适的;充裕的"
+    },
+    {
+      "text": "seat",
+      "phonetic": "/siːt/",
+      "pos": "n",
+      "definition_zh": "座位",
+      "kind": "word",
+      "raw": "seat [siːt] n.座位;"
+    },
+    {
+      "text": "screen",
+      "phonetic": "/skriːn/",
+      "pos": "n",
+      "definition_zh": "屏幕;银幕",
+      "kind": "word",
+      "raw": "screen [skriːn] n.屏幕;银幕"
+    },
+    {
+      "text": "close",
+      "phonetic": "/kləʊs/",
+      "pos": "v",
+      "definition_zh": "关;合拢;不开放;停业",
+      "kind": "word",
+      "raw": "close [kləʊs] v.关;合拢;不开放;停业"
+    },
+    {
+      "text": "worst",
+      "phonetic": "/wɜːst/",
+      "pos": "adj",
+      "definition_zh": "最坏的;最差的",
+      "kind": "word",
+      "raw": "worst [wɜːst] adj.最坏的;最差的"
+    },
+    {
+      "text": "cheaply",
+      "phonetic": "/'tʃiːpli/",
+      "pos": "adv",
+      "definition_zh": "廉价地;粗俗地",
+      "kind": "word",
+      "raw": "cheaply ['tʃiːpli] adv.廉价地;粗俗地"
+    },
+    {
+      "text": "song",
+      "phonetic": "/sɒŋ/",
+      "pos": "n",
+      "definition_zh": "歌曲;歌唱",
+      "kind": "word",
+      "raw": "song [sɒŋ] n.歌曲;歌唱"
+    },
+    {
+      "text": "choose",
+      "phonetic": "/tʃuːz/",
+      "pos": "v",
+      "definition_zh": "选择;决定",
+      "kind": "word",
+      "raw": "choose [tʃuːz] v.选择;决定"
+    },
+    {
+      "text": "carefull 'keəfəli] adv.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "小心地，认真地",
+      "kind": "phrase",
+      "raw": "carefull 'keəfəli] adv.小心地，认真地"
+    },
+    {
+      "text": "reporter rɪ'pɔːtə(r)] n.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "记者",
+      "kind": "phrase",
+      "raw": "reporter rɪ'pɔːtə(r)] n.记者"
+    },
+    {
+      "text": "fresh",
+      "phonetic": "/freʃ/",
+      "pos": "adj",
+      "definition_zh": "新鲜的;清新的",
+      "kind": "word",
+      "raw": "fresh [freʃ] adj.新鲜的;清新的"
+    },
+    {
+      "text": "comfortably",
+      "phonetic": "/'kʌmftəbli/",
+      "pos": "adv",
+      "definition_zh": "舒服地;容易地;充裕地",
+      "kind": "word",
+      "raw": "comfortably ['kʌmftəbli] adv.舒服地;容易地;充裕地"
+    },
+    {
+      "text": "worse",
+      "phonetic": "/wɜːs/",
+      "pos": "adj",
+      "definition_zh": "更坏的;更差的",
+      "kind": "word",
+      "raw": "worse [wɜːs] adj.更坏的;更差的"
+    },
+    {
+      "text": "service",
+      "phonetic": "/'sɜːvɪs/",
+      "pos": "n",
+      "definition_zh": "服务",
+      "kind": "word",
+      "raw": "service ['sɜːvɪs] n.服务"
+    },
+    {
+      "text": "pretty",
+      "phonetic": "/'prɪti/",
+      "pos": "adv",
+      "definition_zh": "相当地 adj.漂亮的",
+      "kind": "word",
+      "raw": "pretty ['prɪti] adv.相当地 adj.漂亮的"
+    },
+    {
+      "text": "menu 'menjuː] n.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "菜单",
+      "kind": "phrase",
+      "raw": "menu 'menjuː] n.菜单"
+    },
+    {
+      "text": "act",
+      "phonetic": "/ækt/",
+      "pos": "v",
+      "definition_zh": "行动;表演",
+      "kind": "word",
+      "raw": "act [ækt] v.行动;表演"
+    },
+    {
+      "text": "meal",
+      "phonetic": "/miːl/",
+      "pos": "n",
+      "definition_zh": "一餐;膳食   so far到目前为止;迄今为止",
+      "kind": "word",
+      "raw": "meal [miːl] n.一餐;膳食   so far到目前为止;迄今为止"
+    },
+    {
+      "text": "no problem",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "没什么;不客气",
+      "kind": "phrase",
+      "raw": "no problem没什么;不客气"
+    },
+    {
+      "text": "creative",
+      "phonetic": "/kri'eɪtɪv/",
+      "pos": "adj",
+      "definition_zh": "创造的，创造性的",
+      "kind": "word",
+      "raw": "creative [kri'eɪtɪv] adj.创造的，创造性的;"
+    },
+    {
+      "text": "performer",
+      "phonetic": "/pə'fɔːmə(r)/",
+      "pos": "n",
+      "definition_zh": "表演者;执行者",
+      "kind": "word",
+      "raw": "performer[pə'fɔːmə(r)] n.表演者;执行者"
+    },
+    {
+      "text": "talent",
+      "phonetic": "/'tælənt/",
+      "pos": "n",
+      "definition_zh": "天赋;才能，才艺",
+      "kind": "word",
+      "raw": "talent['tælənt] n.天赋;才能，才艺;"
+    },
+    {
+      "text": "common",
+      "phonetic": "/'kɒmən/",
+      "pos": "adj",
+      "definition_zh": "常见的;共同的;普通的",
+      "kind": "word",
+      "raw": "common['kɒmən] adj.常见的;共同的;普通的"
+    },
+    {
+      "text": "magician mə'dʒɪʃn] n.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "魔术师;术士",
+      "kind": "phrase",
+      "raw": "magician mə'dʒɪʃn] n.魔术师;术士"
+    },
+    {
+      "text": "beautifully",
+      "phonetic": "/'bjuːtɪfli/",
+      "pos": "adv",
+      "definition_zh": "美丽地;完美地",
+      "kind": "word",
+      "raw": "beautifully ['bjuːtɪfli] adv.美丽地;完美地;"
+    },
+    {
+      "text": "role",
+      "phonetic": "/rəʊl/",
+      "pos": "n",
+      "definition_zh": "作用;角色",
+      "kind": "word",
+      "raw": "role[rəʊl] n.作用;角色"
+    },
+    {
+      "text": "winner",
+      "phonetic": "/'wɪnə(r)/",
+      "pos": "n",
+      "definition_zh": "获胜者",
+      "kind": "word",
+      "raw": "winner ['wɪnə(r)] n.获胜者"
+    },
+    {
+      "text": "prize",
+      "phonetic": "/praɪz/",
+      "pos": "n",
+      "definition_zh": "奖品;奖金",
+      "kind": "word",
+      "raw": "prize[praɪz] n.奖品;奖金"
+    },
+    {
+      "text": "everybody",
+      "phonetic": "/'evribɒdi/",
+      "pos": "pron",
+      "definition_zh": "每人;人人",
+      "kind": "word",
+      "raw": "everybody ['evribɒdi] pron.每人;人人"
+    },
+    {
+      "text": "example",
+      "phonetic": "/ɪɡ'zɑːmpl/",
+      "pos": "n",
+      "definition_zh": "例子;榜样",
+      "kind": "word",
+      "raw": "example[ɪɡ'zɑːmpl] n.例子;榜样"
+    },
+    {
+      "text": "poor",
+      "phonetic": "/pɔː(r)/",
+      "pos": "adj",
+      "definition_zh": "可怜的;贫穷的",
+      "kind": "word",
+      "raw": "poor [pɔː(r)] adj.可怜的;贫穷的"
+    },
+    {
+      "text": "seriously",
+      "phonetic": "/'sɪəriəsli/",
+      "pos": "",
+      "definition_zh": "严重地，严肃地",
+      "kind": "word",
+      "raw": "seriously['sɪəriəsli] 严重地，严肃地"
+    },
+    {
+      "text": "give",
+      "phonetic": "/ɡɪv/",
+      "pos": "v",
+      "definition_zh": "给;赠予;送",
+      "kind": "word",
+      "raw": "give [ɡɪv] v.给;赠予;送"
+    },
+    {
+      "text": "crowded",
+      "phonetic": "/'kraʊdɪd/",
+      "pos": "adj",
+      "definition_zh": "拥挤的",
+      "kind": "word",
+      "raw": "crowded ['kraʊdɪd] adj.拥挤的"
+    },
+    {
+      "text": "have…in common",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "有相同特征",
+      "kind": "phrase",
+      "raw": "have…in common 有相同特征"
+    },
+    {
+      "text": "all kinds of",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "各种各样;各种类型",
+      "kind": "phrase",
+      "raw": "all kinds of各种各样;各种类型"
+    },
+    {
+      "text": "be up to",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "是…….的职责;由…….决定",
+      "kind": "phrase",
+      "raw": "be up to是…….的职责;由…….决定"
+    },
+    {
+      "text": "play a role",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "发挥作用;有影响 make up编造",
+      "kind": "phrase",
+      "raw": "play a role发挥作用;有影响 make up编造"
+    },
+    {
+      "text": "for example",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "例如 take…seriously认真对待",
+      "kind": "phrase",
+      "raw": "for example例如 take…seriously认真对待"
+    }
+  ],
+  "Unit 5": [
+    {
+      "text": "sitcom",
+      "phonetic": "/'sɪtkɒm/",
+      "pos": "n",
+      "definition_zh": "情景喜剧(=situation comedy)",
+      "kind": "word",
+      "raw": "sitcom ['sɪtkɒm] n.情景喜剧(=situation comedy)"
+    },
+    {
+      "text": "news",
+      "phonetic": "/njuːz/",
+      "pos": "n",
+      "definition_zh": "新闻;消息",
+      "kind": "word",
+      "raw": "news [njuːz] n.新闻;消息"
+    },
+    {
+      "text": "soap",
+      "phonetic": "/səʊp/",
+      "pos": "n",
+      "definition_zh": "肥皂;肥皂剧",
+      "kind": "word",
+      "raw": "soap [səʊp] n.肥皂;肥皂剧"
+    },
+    {
+      "text": "educational",
+      "phonetic": "/ˌedʒu'keɪʃənl/",
+      "pos": "adj",
+      "definition_zh": "教育的;有教育意义的",
+      "kind": "word",
+      "raw": "educational [ˌedʒu'keɪʃənl] adj.教育的;有教育意义的"
+    },
+    {
+      "text": "plan",
+      "phonetic": "/plæn/",
+      "pos": "n",
+      "definition_zh": "计划;方法v.打算;计划",
+      "kind": "word",
+      "raw": "plan [plæn] n.计划;方法v.打算;计划"
+    },
+    {
+      "text": "hope",
+      "phonetic": "/həʊp/",
+      "pos": "",
+      "definition_zh": ".希望;期望;盼望 n.希望",
+      "kind": "word",
+      "raw": "hope [həʊp] .希望;期望;盼望 n.希望"
+    },
+    {
+      "text": "discussion",
+      "phonetic": "/dɪ'skʌʃn/",
+      "pos": "n",
+      "definition_zh": "讨论;谈论",
+      "kind": "word",
+      "raw": "discussion [dɪ'skʌʃn] n.讨论;谈论"
+    },
+    {
+      "text": "stand",
+      "phonetic": "/stænd/",
+      "pos": "v",
+      "definition_zh": "站立;忍受",
+      "kind": "word",
+      "raw": "stand [stænd] v.站立;忍受"
+    },
+    {
+      "text": "happen",
+      "phonetic": "/'hæpən/",
+      "pos": "vi",
+      "definition_zh": "发生;碰巧;出现;偶遇",
+      "kind": "word",
+      "raw": "happen ['hæpən] vi.发生;碰巧;出现;偶遇"
+    },
+    {
+      "text": "may",
+      "phonetic": "/meɪ/",
+      "pos": "",
+      "definition_zh": "aux.可以，能够;可能，也许",
+      "kind": "word",
+      "raw": "may[ meɪ] aux.可以，能够;可能，也许"
+    },
+    {
+      "text": "expect",
+      "phonetic": "/ɪk'spekt/",
+      "pos": "v",
+      "definition_zh": "预期;期待;盼望",
+      "kind": "word",
+      "raw": "expect[ɪk'spekt] v.预期;期待;盼望"
+    },
+    {
+      "text": "joke",
+      "phonetic": "/dʒəʊk/",
+      "pos": "n",
+      "definition_zh": "笑话;玩笑 v.说笑话;开玩笑",
+      "kind": "word",
+      "raw": "joke [dʒəʊk] n.笑话;玩笑 v.说笑话;开玩笑"
+    },
+    {
+      "text": "comedy",
+      "phonetic": "/'kɒmədi/",
+      "pos": "n",
+      "definition_zh": "喜剧;滑稽;幽默事件",
+      "kind": "word",
+      "raw": "comedy ['kɒmədi] n.喜剧;滑稽;幽默事件"
+    },
+    {
+      "text": "find out",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "查明、弄清",
+      "kind": "phrase",
+      "raw": "find out查明、弄清"
+    },
+    {
+      "text": "meaningless",
+      "phonetic": "/'miːnɪŋləs/",
+      "pos": "adj",
+      "definition_zh": "无意义的;不重要的",
+      "kind": "word",
+      "raw": "meaningless ['miːnɪŋləs] adj.无意义的;不重要的"
+    },
+    {
+      "text": "action",
+      "phonetic": "/'ækʃn/",
+      "pos": "n",
+      "definition_zh": "行为;活动",
+      "kind": "word",
+      "raw": "action ['ækʃn] n.行为;活动"
+    },
+    {
+      "text": "cartoon kɑː'tuːn] n.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "卡通;漫画",
+      "kind": "phrase",
+      "raw": "cartoon kɑː'tuːn] n.卡通;漫画"
+    },
+    {
+      "text": "culture",
+      "phonetic": "/'kʌltʃə(r)/",
+      "pos": "n",
+      "definition_zh": "栽培;文化;教养",
+      "kind": "word",
+      "raw": "culture ['kʌltʃə(r)] n.栽培;文化;教养"
+    },
+    {
+      "text": "famous",
+      "phonetic": "/'feɪməs/",
+      "pos": "adj",
+      "definition_zh": "著名的;有名的",
+      "kind": "word",
+      "raw": "famous ['feɪməs] adj.著名的;有名的"
+    },
+    {
+      "text": "appear",
+      "phonetic": "/ə'pɪə(r)/",
+      "pos": "vi",
+      "definition_zh": "出现;出版;显得",
+      "kind": "word",
+      "raw": "appear [ə'pɪə(r)] vi.出现;出版;显得"
+    },
+    {
+      "text": "become",
+      "phonetic": "/bɪ'kʌm/",
+      "pos": "v",
+      "definition_zh": "变成;成为",
+      "kind": "word",
+      "raw": "become [bɪ'kʌm] v.变成;成为"
+    },
+    {
+      "text": "rich",
+      "phonetic": "/rɪtʃ/",
+      "pos": "adj",
+      "definition_zh": "富有的;富饶的;丰富的",
+      "kind": "word",
+      "raw": "rich [rɪtʃ] adj.富有的;富饶的;丰富的"
+    },
+    {
+      "text": "successful",
+      "phonetic": "/sək'sesfl/",
+      "pos": "adj",
+      "definition_zh": "成功的;圆满的",
+      "kind": "word",
+      "raw": "successful [sək'sesfl] adj.成功的;圆满的"
+    },
+    {
+      "text": "might",
+      "phonetic": "/maɪt/",
+      "pos": "",
+      "definition_zh": "aux.可能;也许;may的过去式",
+      "kind": "word",
+      "raw": "might [maɪt] aux.可能;也许;may的过去式"
+    },
+    {
+      "text": "main",
+      "phonetic": "/meɪn/",
+      "pos": "adj",
+      "definition_zh": "主要的;最重要的",
+      "kind": "word",
+      "raw": "main [meɪn] adj.主要的;最重要的"
+    },
+    {
+      "text": "reason",
+      "phonetic": "/'riːzn/",
+      "pos": "n",
+      "definition_zh": "原因;理由",
+      "kind": "word",
+      "raw": "reason ['riːzn] n.原因;理由"
+    },
+    {
+      "text": "film",
+      "phonetic": "/fɪlm/",
+      "pos": "n",
+      "definition_zh": "电影",
+      "kind": "word",
+      "raw": "film [fɪlm] n.电影"
+    },
+    {
+      "text": "unlucky",
+      "phonetic": "/ʌn'lʌki/",
+      "pos": "adj",
+      "definition_zh": "倒霉的;不幸的;不吉利的",
+      "kind": "word",
+      "raw": "unlucky [ʌn'lʌki] adj.倒霉的;不幸的;不吉利的"
+    },
+    {
+      "text": "lose",
+      "phonetic": "/luːz/",
+      "pos": "vt",
+      "definition_zh": "丢失;失败vi.失败",
+      "kind": "word",
+      "raw": "lose [luːz] vt.丢失;失败vi.失败"
+    },
+    {
+      "text": "ready",
+      "phonetic": "/'redi/",
+      "pos": "adj",
+      "definition_zh": "准备好的;乐意的",
+      "kind": "word",
+      "raw": "ready ['redi] adj.准备好的;乐意的"
+    },
+    {
+      "text": "character",
+      "phonetic": "/'kærəktə(r)/",
+      "pos": "n",
+      "definition_zh": "个性;品质;人物",
+      "kind": "word",
+      "raw": "character ['kærəktə(r)] n.个性;品质;人物;"
+    },
+    {
+      "text": "simple",
+      "phonetic": "/'sɪmpl/",
+      "pos": "adj",
+      "definition_zh": "简单的;朴素的;单纯的;笨的",
+      "kind": "word",
+      "raw": "simple ['sɪmpl] adj.简单的;朴素的;单纯的;笨的"
+    },
+    {
+      "text": "army",
+      "phonetic": "/'ɑːmi/",
+      "pos": "n",
+      "definition_zh": "军队;陆军;一大批",
+      "kind": "word",
+      "raw": "army ['ɑːmi] n.军队;陆军;一大批"
+    },
+    {
+      "text": "action movie",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "动作片",
+      "kind": "phrase",
+      "raw": "action movie动作片"
+    },
+    {
+      "text": "be ready to",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "愿意迅速做某事",
+      "kind": "phrase",
+      "raw": "be ready to愿意迅速做某事"
+    },
+    {
+      "text": "dress up",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "装扮;乔装打扮",
+      "kind": "phrase",
+      "raw": "dress up装扮;乔装打扮"
+    },
+    {
+      "text": "take sb.’s place",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "代替;替换",
+      "kind": "phrase",
+      "raw": "take sb.’s place代替;替换"
+    },
+    {
+      "text": "do a good job",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "工作干得好;做得好",
+      "kind": "phrase",
+      "raw": "do a good job 工作干得好;做得好"
+    }
+  ],
+  "Unit 6": [
+    {
+      "text": "doctor",
+      "phonetic": "/'dɒktə(r)/",
+      "pos": "",
+      "definition_zh": "医生 engineer [endʒɪ'nɪr] 工程师",
+      "kind": "word",
+      "raw": "doctor ['dɒktə(r)]医生 engineer [endʒɪ'nɪr] 工程师"
+    },
+    {
+      "text": "violinist",
+      "phonetic": "/ˌvaɪə'lɪnɪst/",
+      "pos": "",
+      "definition_zh": "小提琴手 pilot ['paɪlət] 飞行员",
+      "kind": "word",
+      "raw": "violinist [ˌvaɪə'lɪnɪst]小提琴手 pilot ['paɪlət] 飞行员"
+    },
+    {
+      "text": "pianist",
+      "phonetic": "/'pɪənɪst/",
+      "pos": "",
+      "definition_zh": "钢琴家 scientist ['saɪəntɪst]科学家",
+      "kind": "word",
+      "raw": "pianist ['pɪənɪst] 钢琴家 scientist['saɪəntɪst]科学家"
+    },
+    {
+      "text": "article",
+      "phonetic": "/'ɑːrtɪkl/",
+      "pos": "",
+      "definition_zh": "文章，论文 send [send] 邮寄，发送",
+      "kind": "word",
+      "raw": "article ['ɑːrtɪkl]文章，论文 send [send] 邮寄，发送"
+    },
+    {
+      "text": "grow up",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "长大 成长 computer programmer 计算机管理员",
+      "kind": "phrase",
+      "raw": "grow up 长大 成长 computer programmer 计算机管理员"
+    },
+    {
+      "text": "be sure about",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "确信",
+      "kind": "phrase",
+      "raw": "be sure about 确信"
+    },
+    {
+      "text": "make sure",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "确保",
+      "kind": "phrase",
+      "raw": "make sure 确保"
+    },
+    {
+      "text": "resolution",
+      "phonetic": "/ˌrezə'luːʃn/",
+      "pos": "",
+      "definition_zh": "决心，决定 foreign ['fɔːrən] 外国的",
+      "kind": "word",
+      "raw": "resolution [ˌrezə'luːʃn] 决心，决定 foreign ['fɔːrən] 外国的"
+    },
+    {
+      "text": "able",
+      "phonetic": "/ˈebəl/",
+      "pos": "",
+      "definition_zh": "能够 discuss [dɪˈskʌs] 讨论，商量",
+      "kind": "word",
+      "raw": "able [ˈebəl] 能够 discuss [dɪˈskʌs] 讨论，商量"
+    },
+    {
+      "text": "promise",
+      "phonetic": "/ˈprɑmɪs/",
+      "pos": "",
+      "definition_zh": "承诺，诺言 beginning [bɪˈɡɪnɪŋ] 开头，开端",
+      "kind": "word",
+      "raw": "promise [ˈprɑmɪs] 承诺，诺言 beginning [bɪˈɡɪnɪŋ] 开头，开端"
+    },
+    {
+      "text": "improve",
+      "phonetic": "/ɪmˈpruv/",
+      "pos": "",
+      "definition_zh": "改进，改善 physical ['fɪzɪkl]身体的",
+      "kind": "word",
+      "raw": "improve [ɪmˈpruv] 改进，改善 physical ['fɪzɪkl]身体的"
+    },
+    {
+      "text": "selfimprovement",
+      "phonetic": "/selfɪmp'ruːvmənt/",
+      "pos": "",
+      "definition_zh": "自我改进，自我提高",
+      "kind": "word",
+      "raw": "selfimprovement [selfɪmp'ruːvmənt]自我改进，自我提高"
+    },
+    {
+      "text": "hobby",
+      "phonetic": "/'hɑːbi/",
+      "pos": "",
+      "definition_zh": "业余爱好  own [oʊn]  自己的，本人的，拥有",
+      "kind": "word",
+      "raw": "hobby ['hɑːbi] 业余爱好  own [oʊn]  自己的，本人的，拥有"
+    },
+    {
+      "text": "personal",
+      "phonetic": "/'pɜːrsənl/",
+      "pos": "",
+      "definition_zh": "个人的，私人的 relationship [rɪ'leɪʃnʃɪp] 关系",
+      "kind": "word",
+      "raw": "personal ['pɜːrsənl]个人的，私人的 relationship [rɪ'leɪʃnʃɪp] 关系"
+    },
+    {
+      "text": "write down",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "写下 have to do with关于;与……有关系",
+      "kind": "phrase",
+      "raw": "write down 写下 have to do with关于;与……有关系"
+    },
+    {
+      "text": "take up",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "学着做;开始做 agree with 同意 be able to 能够做某事",
+      "kind": "phrase",
+      "raw": "take up学着做;开始做 agree with 同意 be able to 能够做某事"
+    }
+  ]
+}

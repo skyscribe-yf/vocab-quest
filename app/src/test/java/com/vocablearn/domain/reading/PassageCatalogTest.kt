@@ -5,9 +5,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Locks the P1 "Passages" target (design doc): the launch pack should ship 10-15 short
- * passages, and every targetWord referenced by a passage must exist in the shared seed
- * corpus — otherwise reading practice would quiz on words the learner never sees.
+ * Locks the P1 "Passages" target (design doc): ship 10-15 short passages, and every
+ * targetWord referenced by a passage must exist in the shared seed corpus — otherwise
+ * reading practice would quiz on words the learner never sees.
  */
 class PassageCatalogTest {
 

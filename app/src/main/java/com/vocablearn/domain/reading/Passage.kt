@@ -14,116 +14,116 @@ data class Passage(
 object PassageCatalog {
     val all: List<Passage> = listOf(
         Passage(
-            id = "science_lab",
-            title = "The Science Lab",
-            body = "Scientists analyze the evidence carefully. " +
-                "They look for a pattern that can explain the result. " +
-                "A clear hypothesis helps the team plan the next test.",
-            targetWords = listOf("analyze", "evidence", "hypothesis"),
+            id = "happy_holiday",
+            title = "Happy Holiday",
+            body = "Last summer our family took a short vacation by the sea. " +
+                "The scenery near the camp was fantastic. " +
+                "Nothing could take our breath away like the rainbow after the rain.",
+            targetWords = listOf("vacation", "camp", "rainbow"),
         ),
         Passage(
-            id = "reef_visit",
-            title = "Reef Visit",
-            body = "The coral reef is a rich ecosystem full of life. " +
-                "Divers must identify each fish before they leave. " +
-                "They record every factor that changes the water.",
-            targetWords = listOf("ecosystem", "identify", "factor"),
+            id = "home_chores",
+            title = "Home Sweet Home",
+            body = "Before guests arrive, we pack up the living room. " +
+                "Mom asks us to be careful with things in the bathroom. " +
+                "A clean home makes everyone feel comfortable.",
+            targetWords = listOf("pack up", "bathroom", "comfortable"),
         ),
         Passage(
-            id = "class_report",
-            title = "Class Report",
-            body = "Please summarize the main points of the article. " +
-                "Then evaluate which idea is most significant. " +
-                "Your teacher will assess your progress at the end.",
-            targetWords = listOf("summarize", "evaluate", "assess"),
+            id = "same_or_different",
+            title = "Same or Different?",
+            body = "Friends do not need to be the same. " +
+                "We can compare our hobbies and still enjoy each other. " +
+                "Besides sports, we also like music and a good joke.",
+            targetWords = listOf("compare", "besides", "joke"),
         ),
         Passage(
-            id = "volcano_watch",
-            title = "Volcano Watch",
-            body = "The volcano on the island has been quiet for years. " +
-                "Scientists observe it every day for small changes. " +
-                "If gas builds up underground, it could erupt without much warning.",
-            targetWords = listOf("volcano", "observe", "erupt"),
+            id = "amazing_nature",
+            title = "Amazing Nature",
+            body = "Bees help plants through pollination in every ecosystem. " +
+                "Without them, the climate for food would become worse. " +
+                "Scientists feel disappointed when forests disappear.",
+            targetWords = listOf("ecosystem", "climate", "disappointed"),
         ),
         Passage(
-            id = "space_journey",
-            title = "A Journey Into Space",
-            body = "The new satellite left Earth on a bright morning. " +
-                "It will orbit our planet for many years. " +
-                "Far above the clouds, gravity is much weaker.",
-            targetWords = listOf("satellite", "orbit", "gravity"),
+            id = "delicious_meal",
+            title = "A Delicious Meal",
+            body = "First, cut up the pepper and mix it with oil in a bowl. " +
+                "Then heat the pan and follow the simple recipe. " +
+                "A simple meal can still taste fantastic.",
+            targetWords = listOf("pepper", "recipe", "simple"),
         ),
         Passage(
-            id = "new_app",
-            title = "The New App",
-            body = "Mia built a small app on her computer this weekend. " +
-                "The software uses a simple algorithm to sort her photos. " +
-                "Now every device in her house can show the same album.",
-            targetWords = listOf("software", "algorithm", "device"),
+            id = "plan_for_yourself",
+            title = "Plan for Yourself",
+            body = "Yuan wants to become an engineer when she grows up. " +
+                "She writes a mini-goal each week and keeps on practicing. " +
+                "A clear plan helps her feel more confident.",
+            targetWords = listOf("engineer", "plan", "confident"),
         ),
         Passage(
-            id = "tiny_living_things",
-            title = "Tiny Living Things",
-            body = "Under the microscope, a drop of pond water looks alive. " +
-                "Each tiny cell moves and changes shape. " +
-                "Some of the shapes are actually bacteria swimming around.",
-            targetWords = listOf("microscope", "cell", "bacteria"),
+            id = "when_tomorrow_comes",
+            title = "When Tomorrow Comes",
+            body = "Some students make a prediction about robots in outer space. " +
+                "New technology may replace hard jobs and free our creativity. " +
+                "Research can mention both hope and risk.",
+            targetWords = listOf("prediction", "creativity", "research"),
         ),
         Passage(
-            id = "weather_diary",
-            title = "Weather Diary",
-            body = "Our class keeps a weather diary to study the local climate. " +
-                "Every morning we write down the temperature outside. " +
-                "On hot days, puddles from the rain quickly evaporate.",
-            targetWords = listOf("climate", "temperature", "evaporate"),
+            id = "lets_communicate",
+            title = "Let's Communicate",
+            body = "Good communication means we stay calm and listen. " +
+                "If you feel nervous, take a breath before you speak. " +
+                "A sincere reply can stop a misunderstanding.",
+            targetWords = listOf("communication", "calm", "nervous"),
         ),
         Passage(
-            id = "busy_weekend",
-            title = "A Busy Weekend",
-            body = "Dad made a schedule for our busy weekend. " +
-                "My only chore is feeding the fish before breakfast. " +
-                "After that, we follow our normal Saturday routine.",
-            targetWords = listOf("schedule", "chore", "routine"),
+            id = "library_borrow",
+            title = "At the Library",
+            body = "You may borrow two English storybooks today. " +
+                "Please do not forget the return date on your card. " +
+                "The quiet community room is a good place to read.",
+            targetWords = listOf("borrow", "forget", "community"),
         ),
         Passage(
-            id = "library_visit",
-            title = "The Library Visit",
-            body = "At the library, you can borrow up to five books at a time. " +
-                "Please return them before the date on your card. " +
-                "The librarian is always reliable if you forget the rules.",
-            targetWords = listOf("borrow", "return", "reliable"),
+            id = "weekend_budget",
+            title = "Weekend Budget",
+            body = "Lin made a small budget for the school trip. " +
+                "She did not want to feel bored on the bus, so she packed a book. " +
+                "Dad will remind her to keep the ticket safe.",
+            targetWords = listOf("budget", "bored", "remind"),
         ),
         Passage(
-            id = "saving_up",
-            title = "Saving Up",
-            body = "Leo made a budget so he could save for a new bike. " +
-                "The shop had a nice discount this week. " +
-                "He waited a little longer before he made the purchase.",
-            targetWords = listOf("budget", "discount", "purchase"),
+            id = "school_morning",
+            title = "At School",
+            body = "I meet my classmate at school every day. " +
+                "Our teacher writes new words on the whiteboard. " +
+                "When the bell rings, we all sit down.",
+            targetWords = listOf("classmate", "whiteboard", "bell"),
         ),
         Passage(
-            id = "first_day_nerves",
-            title = "First Day Nerves",
-            body = "On her first day at the new school, Mia felt anxious. " +
-                "She was nervous about meeting new classmates. " +
-                "By lunchtime, she already felt more confident.",
-            targetWords = listOf("anxious", "nervous", "confident"),
+            id = "family_dinner",
+            title = "Family Fun",
+            body = "My grandparent tells a funny story after dinner. " +
+                "We laugh a lot and have fun together. " +
+                "Different members of the family take turns talking.",
+            targetWords = listOf("grandparent", "funny", "have fun"),
         ),
         Passage(
-            id = "a_kind_friend",
-            title = "A Kind Friend",
-            body = "Anna forgot her homework and felt very sad. " +
-                "Her friend showed compassion and offered to help. " +
-                "Using empathy, he understood her feelings, and Anna decided to forgive herself for the mistake.",
-            targetWords = listOf("compassion", "empathy", "forgive"),
+            id = "friend_opinion",
+            title = "A Friend's Opinion",
+            body = "Please describe your weekend in three sentences. " +
+                "Then share your opinion about the movie you watched. " +
+                "It is easy to make friends when you listen carefully.",
+            targetWords = listOf("describe", "opinion", "make friends"),
         ),
         Passage(
-            id = "essay_practice",
-            title = "Essay Practice",
-            body = "Mona did not want to start her essay homework. " +
-                "However, she knew waiting would only make it harder. " +
-                "Although the topic seemed tricky, she therefore built a simple outline first.",
-            targetWords = listOf("however", "although", "therefore"),
+            id = "future_bridge",
+            title = "Building a Bridge",
+            body = "The class will design a paper bridge for the science fair. " +
+                "We must replace weak parts before the final test. " +
+                "Working together builds confidence for tomorrow.",
+            targetWords = listOf("bridge", "replace", "confidence"),
         ),
     )
 

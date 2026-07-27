@@ -264,7 +264,9 @@ fun ProfileScreen(
                         .widthIn(max = 720.dp)
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .semantics { contentDescription = openFamilyProgressCd },
+                        .semantics(mergeDescendants = true) {
+                            contentDescription = openFamilyProgressCd
+                        },
                     shape = RoundedCornerShape(20.dp),
                 ) {
                     Text(stringResource(R.string.family_progress), fontWeight = FontWeight.Bold)

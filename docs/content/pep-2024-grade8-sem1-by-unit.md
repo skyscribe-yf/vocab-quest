@@ -1,0 +1,579 @@
+# PEP Grade 8 Sem 1 vocabulary by unit (2024 textbook)
+
+Source: `~/tmp/八上英语教材.pdf` — 义务教育教科书·英语八年级上册 (PEP / 人教版), appendix **Vocabulary in Each Unit** (PDF pp. 120–131).
+
+Extracted from the PDF text layer. Proper names at unit ends are in the JSON (`kind=name`); this markdown lists headwords/phrases only (`kind=word`).
+
+Seed wiring: `ZhejiangGradeSeedWords.grade8Sem1` (full unit list; launch pack removed).
+
+Total headwords/phrases (excl. names): **529**
+
+## Unit 1 · Happy Holiday
+
+Count: 71 (+ 5 names)
+
+- ancient · /ˈeɪnʃənt/ · adj · 古代的；古老的
+- camp · /kæmp/ · n/v · 度假营；营地；露营；宿营
+- landscape · /ˈlændskeɪp/ · n · 风景；景色
+- strange · /streɪndʒ/ · adj · 奇怪的；陌生的
+- vacation · /vəˈkeɪʃn/ · n · 假期；度假
+- fantastic · /fænˈtæstɪk/ · adj · 极好的；吸引人的
+- town · /taʊn/ · n · 镇；商业区
+- breath · /breθ/ · n · 呼吸的空气；一口气
+- take sb's breath away · 令人惊叹；让人叹绝
+- especially · /ɪˈspeʃəli/ · adv · 尤其；特别
+- steamed chicken soup · /stiːmd/ · 汽锅鸡
+- anywhere · /ˈeniweə(r)/ · adv/pron · & 在任何地方；随便哪个地方
+- nothing · /ˈnʌθɪŋ/ · pron · 没有事；没有任何东西
+- guide · /ɡaɪd/ · n/v · 导游；指南；手册；给某人领路；指导
+- scenery · /ˈsiːnəri/ · n · 风景；景色
+- silk · /sɪlk/ · n · 丝绸； （蚕）丝
+- scarf · /skɑːf/ · n · 围巾；披巾
+- ready · /ˈredi/ · adj/adv · 准备好的；现成的；已做完；已完成
+- ready to do sth · 马上要（做某事） ； 愿意做（某事）
+- somewhere · /ˈsʌmweə(r)/ · adv/pron · 在某处；到某处；某处；某个地方
+- myself · /maɪˈself/ · pron · 我自己
+- nothing but · 只有；只是
+- hotel · /həʊˈtel/ · n · 旅馆；旅社
+- comfortable · /ˈkʌmftəbl/ · adj · 使人舒服的；舒适的
+- bored · /bɔːd/ · adj · 厌倦的；烦闷的
+- sky · /skaɪ/ · n · 天；天空
+- towards · /təˈwɔːdz; tɔːrdz/ · prep · 向；朝
+- rainbow · /ˈreɪnbəʊ/ · n · 虹；彩虹
+- square · /skweə(r)/ · n/adj · 广场；正方形；正方形的；平方的
+- during · /ˈdjʊərɪŋ/ · prep · 在……期间
+- victory · /ˈvɪktəri/ · n · 胜利；成功
+- Russian · /ˈrʌʃn/ · adj/n · 俄罗斯的；俄罗斯人的；俄罗斯人；俄语
+- fight · /faɪt/ · n/v · 战斗；搏斗；斗争；打仗；打架
+- against · /əˈɡenst/ · prep · 反对；与……相反；紧靠
+- fight against sb / sth · 与……作战； 与……作斗争
+- artwork · /ˈɑːtwɜːk/ · n · 艺术作品；插图
+- thousands of · 数以千计的；成千上万的
+- tear · /tɪə(r)/ · n · 眼泪；泪水
+- remind · /rɪˈmaɪnd/ · v · 提醒；使想起
+- peace · /piːs/ · n · 和平；太平
+- easily · /ˈiːzəli/ · adv · 容易地；轻易地
+- forget · /fəˈɡet/ · v · 忘记；遗忘
+- noon · /nuːn/ · n · 正午；中午
+- sick · /sɪk/ · adj · 恶心的；生病的
+- metro · /ˈmetrəʊ/ · n · 地下铁道系统
+- station · /ˈsteɪʃn/ · n · 车站；所；局
+- palace · /ˈpæləs/ · n · 王宫；宫殿
+- accordion · /əˈkɔːdiən/ · n · 手风琴
+- get together · 聚会；相聚
+- in the sun · 在阳光下
+- tower · /taʊə(r)/ · n · 塔；塔楼
+- might · /maɪt/ · modal · 可能；可以
+- budget · /ˈbʌdʒɪt/ · n/v · 预算；把……编入预算；精打细算
+- passport · /ˈpɑːspɔːt/ · n · 护照
+- forgetful · /fəˈgetfl/ · adj · 健忘的；好忘事的
+- faraway · /ˈfɑːrəweɪ; ˌfɑːrəˈweɪ/ · adj · 远方的；遥远的
+- regular · /ˈreɡjələ(r)/ · adj · 平常的；有规律的
+- countryside · /ˈkʌntrisaɪd/ · n · 乡村；农村
+- turn around · 转身；翻转
+- surprised · /səˈpraɪzd/ · adj · 惊奇的；惊讶的
+- deer · /dɪə(r)/ · n · 鹿
+- probably · /ˈprɒbəbli/ · adv · 很可能；大概
+- look for · 寻找
+- Guest-Greeting Pine · /ˈɡestˌɡriːtɪŋ/ · 迎客松
+- Sea of Clouds · 云海
+- Red Square · 红场
+- Alexander Garden · /ˌælɪɡˈzɑːndə(r)/ · 亚历山大花园
+- the Victory Museum · 胜利博物馆
+- Nazi · /ˈnɑːtsi/ · n · 纳粹党人；纳粹分子
+- World War II · 第二次世界大战
+- Moscow Metro · 莫斯科地铁
+
+## Unit 2 · Home Sweet Home
+
+Count: 62 (+ 0 names)
+
+- pack · /pæk/ · v · 打包；收拾
+- pack up · 打包
+- bathroom · /ˈbɑːθruːm/ · n · 浴室；洗手间
+- sort · /sɔːt/ · v/n · 把……分类；整理；种类
+- bedroom · /ˈbedruːm/ · n · 卧室
+- balcony · /ˈbælkəni/ · n · 阳台
+- hang up · 挂起；挂断电话
+- invite · /ɪnˈvaɪt/ · v · 邀请
+- living room · 客厅
+- arrival · /əˈraɪvl/ · n · 到达
+- yet · /jet/ · adv/conj · （用于否定句和疑问句）还；但是
+- add · /æd/ · v · 添加；加
+- add sth to sth · 把……加入……
+- go shopping · 去购物
+- biscuit · /ˈbɪskɪt/ · n · 饼干
+- borrow · /ˈbɒrəʊ/ · v · 借
+- plan · /plæn/ · v/n · 策划；打算；计划；方案
+- treasure · /ˈtreʒə(r)/ · n/v · 宝物；财富；珍视
+- hunt · /hʌnt/ · n/v · 搜寻；狩猎；搜寻；打猎
+- treasure hunt · 寻宝游戏
+- lift · /lɪft/ · n/v · 搭便车；电梯；举起；抬起
+- give sb a lift · 开车顺便送某人
+- until · /ənˈtɪl/ · prep · 到……时；直到……为止
+- be careful with · 注意；当心
+- movie · /ˈmuːvi/ · n · 电影
+- the movies · 电影院；电影产业
+- dead · /ded/ · adj · 不运行的；死的
+- note · /nəʊt/ · n/v · 笔记；记录；便条；注意；指出
+- take notes · 做笔记
+- clean up · 清扫
+- community · /kəˈmjuːnəti/ · n · 社区；社团
+- rubbish · /ˈrʌbɪʃ/ · n · 垃圾
+- almost · /ˈɔːlməʊst/ · adv · 差不多；几乎
+- journey · /ˈdʒɜːni/ · n/v · 旅行；历程；旅行
+- pull · /pʊl/ · v/n · & 拉；拖；拽
+- luggage · /ˈlʌɡɪdʒ/ · n · 行李
+- ah · /ɑː/ · interj · 啊（表示高兴、惊奇等）
+- share sth with sb · 把……与……分享
+- mm · /m/ · interj · 嗯（表示喜欢、同意等）
+- familiar · /fəˈmɪliə(r)/ · adj · 熟悉的
+- joke · /dʒəʊk/ · n/v · 笑话；开玩笑
+- several · /ˈsevrəl/ · pron · 几个；一些
+- nod · /nɒd/ · v/n · & 点头
+- writer · /ˈraɪtə(r)/ · n · 作者
+- text · /tekst/ · n/v · 正文；文本；（用手机给某人）发短信
+- describe · /dɪˈskraɪb/ · v · 描述；形容
+- wherever · /weərˈevə(r)/ · adv/conj · & 无论去哪里；在任何地方
+- matter · /ˈmætə(r)/ · v/n · 要紧；问题
+- no matter · 不论；不要紧
+- perhaps · /pəˈhæps; præps/ · adv · 也许；可能
+- plate · /pleɪt/ · n · 盘子；碟子
+- freshly · /ˈfreʃli/ · adv · 刚刚
+- smell · /smel/ · v/n · 发臭；闻到；气味；臭味
+- joy · /dʒɔɪ/ · n · 喜悦；乐趣
+- apartment · /əˈpɑːtmənt/ · n · 房间；公寓套房
+- block · /blɒk/ · n/v · 大楼；街区；大块；阻挡；堵塞
+- decorate · /ˈdekəreɪt/ · v · 装饰；装潢
+- cover · /ˈkʌvə(r)/ · v/n · 遮盖；包括；遮盖物；封皮
+- poster · /ˈpəʊstə(r)/ · n · 海报
+- scissors · /ˈsɪzəz/ · n · 剪刀
+- glue · /ɡluː/ · n/v · 胶水；粘贴
+- paper-cut · /ˈpeɪpə(r)kʌt/ · n · 剪纸
+
+## Unit 3 · Same or Different?
+
+Count: 66 (+ 7 names)
+
+- compare · /kəmˈpeə(r)/ · v · 比较；对比
+- shy · /ʃaɪ/ · adj · 害羞的
+- lazy · /ˈleɪzi/ · adj · 懒惰的；懒洋洋的
+- loud · /laʊd/ · adv/adj · 响亮地；大声的
+- outgoing · /ˌaʊtˈɡəʊɪŋ/ · adj · 外向的
+- hard-working · /ˌhɑːd ˈwɜːkɪŋ/ · adj · 勤奋的
+- perform · /pəˈfɔːm/ · v · 表演；执行
+- alone · /əˈləʊn/ · adv/adj · & 独自；单独
+- solve · /sɒlv/ · v · 解决；解答
+- flute · /fluːt/ · n · 长笛
+- congratulation · /kənˌɡrætʃəˈleɪʃn/ · n · 祝贺；恭喜
+- Congratulations (on …) ! （ · 对……表示）祝贺！
+- prize · /praɪz/ · n · 奖；奖励
+- attend · /əˈtend/ · v · 参加；出席
+- as … as … · 像……一样……
+- besides · /bɪˈsaɪdz/ · prep/adv · 除……之外（还）；而且
+- spare · /speə(r)/ · adj/v · 空闲的；备用的；抽出；拨出
+- spare time · 空闲时间
+- pleasure · /ˈpleʒə(r)/ · n · 乐事；愉快；荣幸
+- have sth in common · 有共同之处
+- appearance · /əˈpɪərəns/ · n · 外表；露面
+- personality · /ˌpɜːsəˈnæləti/ · n · 性格；品质
+- serious · /ˈsɪəriəs/ · adj · 严肃的；严重的
+- strength · /streŋθ/ · n · 优势；力量
+- slim · /slɪm/ · adj · 苗条的；薄的
+- fact · /fækt/ · n · 事实；现实
+- population · /ˌpɒpjuˈleɪʃn/ · n · 人口
+- average · /ˈævərɪdʒ/ · adj/n · 平均的；平常的；平均数；平均水准
+- rainfall · /ˈreɪnfɔːl/ · n · 降雨量
+- per · /pə(r); pɜː(r)/ · prep · 每
+- millimeter) · 毫米
+- pleasant · /ˈpleznt/ · adj · 宜人的；友好的
+- difference · /ˈdɪfrəns/ · n · 差异
+- alike · /əˈlaɪk/ · adj/adv · 相像的；相似地
+- mirror · /ˈmɪrə(r)/ · n · 镜子
+- interest · /ˈɪntrest/ · n/v · 业余爱好；兴趣；使感兴趣
+- novel · /ˈnɒvl/ · n · 小说
+- sense · /sens/ · n/v · 理解力；感觉；意识到；感觉到
+- humour · /ˈhjuːmə(r)/ · n · 幽默；幽默感
+- thanks to · 归功于；由于；因为
+- opinion · /əˈpɪnjən/ · n · 看法；意见
+- make a mistake · 犯错误
+- less · /les/ · adj/adv/pron · 较少的；更少的；较少地；更少地；较少；更少
+- straightforward · /ˌstreɪtˈfɔːwəd/ · adj · 坦率的；简单的
+- honest · /ˈɒnɪst/ · adj · 坦诚的；诚实的
+- direct · /dəˈrekt; daɪˈrekt/ · adj · 率直的；直接的
+- similarity · /ˌsɪməˈlærəti/ · n · 相似之处
+- friendship · /ˈfrendʃɪp/ · n · 友谊；友情
+- metre · /ˈmiːtə(r)/ · n · 米
+- prince · /prɪns/ · n · 王子
+- character · /ˈkærəktə(r)/ · n · 人物；个性
+- pauper · /ˈpɔːpə(r)/ · n · 贫民；乞丐
+- exchange · /ɪksˈtʃeɪndʒ/ · v/n · & 交换
+- accident · /ˈæksɪdənt/ · n · 意外； （交通）事故
+- by accident · 偶然；意外地
+- expect · /ɪkˈspekt/ · v · 预料；期待
+- silver · /ˈsɪlvə(r)/ · adj/n · 银色的；银
+- lining · /ˈlaɪnɪŋ/ · n · 内衬
+- silver lining · 一线光明
+- situation · /ˌsɪtʃuˈeɪʃn/ · n · 情况；状况
+- care about · 关心；担心
+- reach · /riːtʃ/ · v · 伸手；到达
+- reach for · 伸手触碰
+- touch · /tʌtʃ/ · v · 触动；触碰
+- lend (sb) a hand · 帮助（某人）
+- Mark Twain · /tweɪn/ · 马克 /u00B7.j吐温
+
+## Unit 4 · Amazing Plants and Animals
+
+Count: 69 (+ 1 names)
+
+- moss · /mɒs/ · n · 苔藓
+- redwood · /ˈredwʊd/ · n · 红杉；红木
+- cheetah · /ˈtʃiːtə/ · n · 猎豹
+- folding · /ˈfəʊldɪŋ/ · adj · 折叠式的；可折叠的
+- folding fan · 折扇
+- bamboo · /ˌbæmˈbuː/ · n · 竹；竹子
+- yeah · /jeə/ · interj · 是的；对
+- popular · /ˈpɒpjələ(r)/ · adj · 广受欢迎的；流行的
+- goodness · /ˈɡʊdnəs/ · n · 美德；营养
+- tool · /tuːl/ · n · 工具；手段
+- actually · /ˈæktʃuəli/ · adv · 实际上；居然
+- shoot · /ʃuːt/ · n/v · 幼苗；嫩芽；开（枪） ；射击
+- appear · /əˈpɪə(r)/ · v · 出现；看来好像
+- feel free (to do sth) · 可以随便做某事
+- land · /lænd/ · n/v · 陆地；土地；降落；着陆
+- African · /ˈæfrɪkən/ · adj/n · 非洲的；非洲人的；非洲人
+- rose · /rəʊz/ · n · 玫瑰；蔷薇
+- peony · /ˈpiːəni/ · n · 牡丹；芍药
+- lotus · /ˈləʊtəs/ · n · 莲花
+- butterfly · /ˈbʌtəflaɪ/ · n · 蝴蝶
+- wing · /wɪŋ/ · n · 翅膀；翼
+- frog · /frɒɡ/ · n · 蛙；青蛙
+- up to · 接近；直到
+- weigh · /weɪ/ · v · 有……重；称重量
+- kg · 千克；公斤
+- ginkgo · /ˈɡɪŋkəʊ/ · n · 银杏
+- believe · /bɪˈliːv/ · v · 相信；认为有可能
+- province · /ˈprɒvɪns/ · n · 省份
+- take a walk · 散步
+- connect · /kəˈnekt/ · v · 关联；连接
+- connected · /kəˈnektɪd/ · adj · 连接的；相关的
+- be connected with / to · 与……相连； 与……有关联
+- without · /wɪˈðaʊt/ · prep · 没有；缺乏
+- imagine · /ɪˈmædʒɪn/ · v · 想象；猜想
+- honey · /ˈhʌni/ · n · 蜂蜜； （爱称）亲爱的
+- disappointed · /ˌdɪsəˈpɔɪntɪd/ · adj · 失望的；沮丧的
+- connection · /kəˈnekʃn/ · n · 联系；连接
+- pollination · /ˌpɒləˈneɪʃn/ · n · 授粉
+- pollen · /ˈpɒlən/ · n · 花粉
+- action · /ˈækʃn/ · n · 行动；行为
+- in fact · 确切地说；实际上
+- per cent · /pə ˈsent/ · n/adj/adv · 百分之…… & 每一百中
+- for this reason · 出于这个原因
+- planet · /ˈplænɪt/ · n · 行星
+- in order to · 为了；以便
+- store · /stɔː(r)/ · v/n · 贮存；存储；百货商店；商店
+- honeycomb · /ˈhʌnikəʊm/ · n · 蜂巢
+- communicate · /kəˈmjuːnɪkeɪt/ · v · 交流；沟通
+- play a part (in sth) · 参与某事
+- ecosystem · /ˈiːkəʊsɪstəm/ · n · 生态系统
+- protect · /prəˈtekt/ · v · 保护；防护
+- importance · /ɪmˈpɔːtns/ · n · 重要性
+- title · /ˈtaɪtl/ · n · 标题；题目；名称
+- human · /ˈhjuːmən/ · n/adj · 人；人的；人类的
+- ant · /ænt/ · n · 蚂蚁
+- be home to sb / sth · 有……栖息； 是……的家乡
+- happiness · /ˈhæpinəs/ · n · 幸福；快乐
+- disappoint · /ˌdɪsəˈpɔɪnt/ · v · 使失望；使破灭
+- mushroom · /ˈmʌʃrʊm/ · n · 蘑菇；伞菌
+- ton · /tʌn/ · n · 吨
+- role · /rəʊl/ · n · 作用；职能；角色
+- play a role (in) · 在……中发挥作用； 扮演角色
+- pea · /piː/ · n · 豌豆
+- climate · /ˈklaɪmət/ · n · 气候
+- ocean · /ˈəʊʃn/ · n · 大海；海洋
+- except · /ɪkˈsept/ · prep · 除……之外；除了
+- tiny · /ˈtaɪni/ · adj · 极小的；微小的
+- lively · /ˈlaɪvli/ · adj · 精力充沛的；生机勃勃的
+- the Arctic Ocean · /ˈɑːktɪk/ · 北冰洋
+
+## Unit 5 · What a Delicious Meal!
+
+Count: 67 (+ 1 names)
+
+- pepper · /ˈpepə(r)/ · n · 胡椒粉；菜椒
+- cut up · 切碎；剁碎
+- mix · /mɪks/ · v/n · （使）混合；融合；调配；混合；混杂；混合料
+- bake · /beɪk/ · v · 烘焙
+- oven · /ˈʌvn/ · n · 烤箱；烤炉
+- pour sth into sth · 将……倒入……
+- flour · /ˈflaʊə(r)/ · n · 面粉
+- boil · /bɔɪl/ · v/n · 煮沸；烧开；沸腾；沸点
+- butter · /ˈbʌtə(r)/ · n · 黄油
+- cheese · /tʃiːz/ · n · 奶酪；干酪
+- cut sth in / into sth · 将……切成……
+- tablespoon · /ˈteɪblspuːn/ · n · 一汤匙（的量） ；餐匙；汤匙
+- mash · /mæʃ/ · v · 捣烂；捣碎
+- mashed potatoes · /mæʃt/ · 土豆泥
+- stir-fry · /ˈstɜːfraɪ/ · v · 翻炒；炒；煸
+- do with · 处理
+- bowl · /bəʊl/ · n · 碗；钵；盆
+- heat · /hiːt/ · v/n · 加热；变热；热；温度；炎热天气
+- oil · /ɔɪl/ · n · 食用油；石油；燃油
+- pan · /pæn/ · n · 平底锅；烤盘
+- put sth back · 将……放回
+- mix … with … （ · 使）……和……混合
+- simple · /ˈsɪmpl/ · adj · 简单的；朴素的
+- ingredient · /ɪnˈɡriːdiənt/ · n · 食材；成分
+- instruction · /ɪnˈstrʌkʃn/ · n · 用法说明；操作指南
+- steamed f ish · 清蒸鱼
+- sour · /ˈsaʊə(r)/ · adj · 酸的；有酸味的
+- hot and sour soup · 酸辣汤
+- mess · /mes/ · n · 脏乱；凌乱
+- pretty · /ˈprɪti/ · adj/adv · 漂亮的；美丽的；相当；十分；非常
+- Christmas · /ˈkrɪsməs/ · n · 圣诞节
+- pancake · /ˈpænkeɪk/ · n · 烙饼；薄饼
+- dream · /driːm/ · n/v · 梦想；梦；做梦；梦见；梦想
+- university · /ˌjuːnɪˈvɜːsəti/ · n · （综合性）大学；高等学府
+- go boating · 去划船
+- memory · /ˈmeməri/ · n · 回忆；记忆
+- visible · /ˈvɪzəbl/ · adj · 看得见的；可见的
+- along with sb / sth · 除……以外（还） ； 与……同样地
+- pumpkin · /ˈpʌmpkɪn/ · n · 南瓜
+- pie · /paɪ/ · n · 果馅饼；肉馅饼
+- warm up （ · 使）活跃起来；热身；预热
+- cinnamon · /ˈsɪnəmən/ · n · 肉桂皮；桂皮香料
+- fill … with … （ · 使）充满； （使）填满
+- sweetness · /ˈswiːtnəs/ · n · 甜；芬芳；愉悦
+- college · /ˈkɒlɪdʒ/ · n · 学院；大学
+- host · /həʊst/ · n/v · 主人；东道主；主办；主持（活动）
+- hostess · /ˈhəʊstəs/ · n · 女主人；女房东
+- recipe · /ˈresəpi/ · n · 食谱；烹饪法
+- cream · /kriːm/ · n · 奶油；护肤霜
+- crust · /krʌst/ · n · 糕饼酥皮；面包皮
+- mixture · /ˈmɪkstʃə(r)/ · n · 混合物；结合体
+- least · /liːst/ · adv/pron · & 最小；最少
+- at least · 至少
+- secret · /ˈsiːkrət/ · n/adj · 诀窍；秘密；秘密的；隐秘的
+- according to · /əˈkɔːdɪŋ/ · 根据；依照
+- whenever · /wenˈevə(r)/ · adv/conj · & 每当；在任何……的时候
+- item · /ˈaɪtəm/ · n · 项目；条
+- spaghetti · /spəˈɡeti/ · n · 意大利细面条
+- spoon · /spuːn/ · n · 一勺的量；勺
+- slice · /slaɪs/ · n/v · 薄片；片；把……切成薄片；切；割
+- couple · /ˈkʌpl/ · n · 夫妻；情侣；两人
+- island · /ˈaɪlənd/ · n · 岛
+- wife · /waɪf/ · n · 妻子
+- separate adj · /ˈseprət/ · v · 单独的；分开的；（使）分开； （使）分离
+- born · /bɔːn/ · v/adj · 出生；出世；天生（有某方面才能）的
+- one by one · 逐个地；逐一地
+- Guoqiao Rice Noodles · 过桥米线
+
+## Unit 6 · Plan for Yourself
+
+Count: 58 (+ 2 names)
+
+- yourself · /jɔːˈself/ · pron · 你自己；您自己
+- engineer · /ˌendʒɪˈnɪə(r)/ · n · 工程师 ；技师
+- fashion · /ˈfæʃn/ · n · 时装业；时尚
+- designer · /dɪˈzaɪnə(r)/ · n · 设计师
+- director · /dəˈrektə(r); daɪˈrektə(r)/ · n · 导演；主任；董事
+- musician · /mjuˈzɪʃn/ · n · 音乐家；乐师
+- fireman · /ˈfaɪəmən/ · n · 消防队员
+- AI · /ˌeɪ ˈaɪ/ · (= artif icial
+- intelligence · /ɪnˈtelɪdʒəns/ · ) 人工智能
+- essay · /ˈeseɪ/ · n · 小品文；文章
+- classic · /ˈklæsɪk/ · n/adj · 经典作品；名著；最优秀的；古典的
+- keep on doing sth · 继续做；反复做
+- make sure · 确保；保证
+- try one's best · 尽最大努力
+- literature · /ˈlɪtrətʃə(r)/ · n · 文学；文献
+- athlete · /ˈæθliːt/ · n · 运动员
+- photographer · /fəˈtɒɡrəfə(r)/ · n · 摄影师；拍照者
+- painter · /ˈpeɪntə(r)/ · n · 画家；油漆匠
+- businessman · /ˈbɪznəsmæn/ · n · 商界人士；企业家
+- actress · /ˈæktrəs/ · n · 女演员
+- lawyer · /ˈlɔːjə(r)/ · n · 律师
+- law · /lɔː/ · n · 法律；法规
+- bath · /bɑːθ/ · n · 洗澡；浴缸
+- miss · /mɪs/ · v · 想念；错过
+- be tired of · 对……感到厌倦
+- able · /ˈeɪbl/ · adj · 能够；有才能的
+- stick · /stɪk/ · v/n · 粘贴；将……刺入；枝条；棍
+- stick to sth · 坚持；维持
+- resolution · /ˌrezəˈluːʃn/ · n · 决定；决议
+- have (…) to do with sb / sth · 与……有关系
+- mini-goal · /ˈmɪniˌɡəʊl/ · n · 小目标
+- achieve · /əˈtʃiːv/ · v · （经过努力）达到；完成
+- physical · /ˈfɪzɪkl/ · adj · 身体的；物质的
+- health · /helθ/ · n · 健康
+- healthily · /ˈhelθɪli/ · adv · 健康地
+- take up · 开始学；开始从事
+- photography · /fəˈtɒɡrəfi/ · n · 照相术；摄影
+- self-improvement · /ˌselfɪmˈpruːvmənt/ · n · 自我改进；自我提高
+- confident · /ˈkɒnfɪdənt/ · adj · 自信的；肯定的
+- organized · /ˈɔːɡənaɪzd/ · adj · 有条理的；有组织的
+- wisely · /ˈwaɪzli/ · adv · 聪明地；明智地
+- possible · /ˈpɒsəbl/ · adj · 可能的；合理的
+- paragraph · /ˈpærəɡrɑːf/ · n · 段；段落
+- introduce · /ˌɪntrəˈdjuːs/ · v · 介绍；引见；引进
+- meaning · /ˈmiːnɪŋ/ · n · 意义；含义
+- fail · /feɪl/ · v · 未能（做到） ；失败
+- ahead · /əˈhed/ · adv · 提前；在前面
+- put out · 扑灭；把……摆好
+- design · /dɪˈzaɪn/ · v/n · 设计；计划；设计；花纹
+- bridge · /brɪdʒ/ · n · 桥
+- final · /ˈfaɪnl/ · adj/n · 最后的；最终的；决赛
+- confidence · /ˈkɒnfɪdəns/ · n · 信心；信任
+- draw to a close · 即将结束；即将完成
+- form · /fɔːm/ · v/n · （使）形成；组成；类型；形式；表格
+- relationship · /rɪˈleɪʃnʃɪp/ · n · 关系；联系
+- push-up · /ˈpʊʃʌp/ · n · 俯卧撑
+- energetic · /ˌenəˈdʒetɪk/ · adj · 精力充沛的；充满活力的
+- last but not least · 最后但同等重要的
+
+## Unit 7 · When Tomorrow Comes
+
+Count: 67 (+ 5 names)
+
+- prediction · /prɪˈdɪkʃn/ · n · 预测；预言
+- outer · /ˈaʊtə(r)/ · adj · 外围的；外表的
+- outer space · 太空；外层空间
+- worse · /wɜːs/ · adj/adv · （bad 的比较级）；更差的；更糟的；更坏的；（badly 的比较级）；更差；更糟；更坏
+- take over · 接替；接管；接收
+- sci-f i · /ˈsaɪ faɪ/ · n · 科幻小说（或影片等）
+- ticket · /ˈtɪkɪt/ · n · 票；券
+- positive · /ˈpɒzətɪv/ · adj · 乐观的；积极的；良好的
+- traffic · /ˈtræfɪk/ · n/v · 交通；运输；（非法）进行交易；做……买卖
+- technology · /tekˈnɒlədʒi/ · n · 科技；工艺
+- video · /ˈvɪdiəʊ/ · n/v · 视频；录像系统；录视频；给……录像
+- transport n · /ˈtrænspɔːt/ · v · 交通运输系统；旅行方式；运输；运送
+- system · /ˈsɪstəm/ · n · 系统
+- efficient · /ɪˈfɪʃnt/ · adj · 效率高的；有功效的
+- education · /ˌedʒuˈkeɪʃn/ · n · 教育
+- length · /leŋθ/ · n · 时长；长度
+- topic · /ˈtɒpɪk/ · n · 话题；题目；标题
+- partner · /ˈpɑːtnə(r)/ · n · 搭档；同伴
+- shall · /ʃəl; ʃæl/ · modal · 将要；将会
+- pass · /pɑːs/ · v/n · 及格；通过；及格；通行证
+- winner · /ˈwɪnə(r)/ · n · 优胜者；成功者
+- cure · /kjʊə(r)/ · n/v · 药物；疗法；治愈；治好
+- cancer · /ˈkænsə(r)/ · n · 癌症
+- concert · /ˈkɒnsət/ · n · 音乐会；演奏会
+- cash · /kæʃ/ · n/v · 现金；金钱；兑现
+- wallet · /ˈwɒlɪt/ · n · 钱包；皮夹
+- guest · /gest/ · n · 客人；宾客
+- chief · /tʃiːf/ · adj/n · 首席的；最重要的；首领；酋长
+- researcher · /rɪˈsɜːtʃə(r)/ · n · 研究者；探索者
+- research · /rɪˈsɜːtʃ/ · n/v · & 研究；调查
+- futurist · /ˈfjuːtʃərɪst/ · n · 未来学家
+- everywhere · /ˈevriweə(r)/ · adv/pron/conj · 到处；所有地方
+- adv., pron. & conj · 到处；所有地方
+- robotics · /rəʊˈbɒtɪks/ · n · 机器人学
+- industry · /ˈɪndəstri/ · n · 行业；工业
+- service · /ˈsɜːvɪs/ · n · 服务；公共服务
+- disaster · /dɪˈzɑːstə(r)/ · n · 灾难；不幸
+- emergency · /ɪˈmɜːdʒənsi/ · n · 突发事件；紧急情况
+- disappear · /ˌdɪsəˈpɪə(r)/ · v · 消失；不见
+- challenging · /ˈtʃælɪndʒɪŋ/ · adj · 挑战性的
+- pilot · /ˈpaɪlət/ · n · 飞行员；领航员
+- expert · /ˈekspɜːt/ · n/adj · 专家；行家；熟练的；内行的
+- replace · /rɪˈpleɪs/ · v · 代替；取代
+- creativity · /ˌkriːeɪˈtɪvəti/ · n · 创造力
+- emotional · /ɪˈməʊʃənl/ · adj · 情感的；情绪的
+- intelligence · /ɪnˈtelɪdʒəns/ · n · 智力；智慧
+- emotional intelligence · 情绪智力
+- mention · /ˈmenʃn/ · v · 提到；写到
+- refrigerator · /rɪˈfrɪdʒəreɪtə(r)/ · n · 冰箱
+- low · /ləʊ/ · adv/adj/n · 向……底部；低；低的；矮的；低水平；低谷
+- run low (on sth) · 即将用尽；快用完
+- accept · /əkˈsept/ · v · 接受；相信
+- influence · /ˈɪnfluəns / · v/n · 影响；对……起作用；影响；作用
+- creative · /kriˈeɪtɪv/ · adj · 创造性的；创作的
+- impossible · /ɪmˈpɒsəbl/ · adj · 不可能的
+- quality · /ˈkwɒləti/ · n/adj · 素质；质量；品质；优质的；高质量的
+- develop · /dɪˈveləp/ · v · 增强；发展；开发
+- German · /ˈdʒɜːmən/ · n/adj · 德语；德国人；德国的
+- valuable · /ˈvæljuəbl/ · adj · 很有用的；宝贵的
+- public · /ˈpʌblɪk/ · adj · 公共的；公众的
+- medical · /ˈmedɪkl/ · adj · 医学的；医疗的
+- challenge · /ˈtʃælɪndʒ/ · n/v · 挑战；质疑；向（某人）挑战；对……怀疑
+- task · /tɑːsk/ · n · 任务；工作
+- depend · /dɪˈpend/ · v · 取决于；依靠
+- depend on / upon · 取决于；依靠
+- come over · 来访；拜访
+- as long as · 只要
+
+## Unit 8 · Let's Communicate!
+
+Count: 69 (+ 2 names)
+
+- communication · /kəˌmjuːnɪˈkeɪʃn/ · n · 表达；交流
+- face to face · 面对面
+- text message （ · 手机）短信息；短信
+- sign · /saɪn/ · n/v · 手势；迹象；标志；签（名） ；签字
+- speaker · /ˈspiːkə(r)/ · n · 说话者；发言者
+- rehearsal · /rɪˈhɜːsl/ · n · 排演；排练
+- show sb around · 领某人参观
+- local · /ˈləʊkl/ · adj/n · 当地的；地方的；当地人；本地人
+- face-to-face adj · 面对面的
+- professor · /prəˈfesə(r)/ · n · 教授
+- speech · /spiːtʃ/ · n · 演说；发言
+- argue · /ˈɑːɡjuː/ · v · 争论；争吵
+- make up (with sb) · 与……言归于好
+- in person · 亲自；亲身
+- prefer · /prɪˈfɜː(r)/ · v · 较喜欢
+- calm · /kɑːm/ · adj/v · 镇静的；沉着的；使平静；使镇静
+- worry about · 为……担心
+- expression · /ɪkˈspreʃn/ · n · 表达方式；表达
+- chance · /tʃɑːns/ · n/adj · 机会；可能性；意外的；偶然的
+- meeting · /ˈmiːtɪŋ/ · n · 会面；会议
+- difficulty · /ˈdɪfɪkəlti/ · n · 困难；难题
+- right away · 立即；马上
+- line · /laɪn/ · n · 字行；便条；线
+- drop sb a line · 给……写信
+- detail · /ˈdiːteɪl/ · n · 细节；详情
+- reunion · /ˌriːˈjuːniən/ · n · 团聚；重逢；聚会
+- seriously · /ˈsɪəriəsli/ · adv · 严肃地；认真地
+- training · /ˈtreɪnɪŋ/ · n · 训练；培训
+- nervous · /ˈnɜːvəs/ · adj · 担忧的；焦虑的；胆怯的
+- stranger · /ˈstreɪndʒə(r)/ · n · 陌生人
+- tip · /tɪp/ · n/v · 指点；实用的提示；尖端；（使）倾斜；倒出；给小费
+- carefully · /ˈkeəfəli/ · adv · 认真地；仔细地；小心地
+- show interest in sth · 对……表现出兴趣
+- listener · /ˈlɪsənə(r)/ · n · 听者
+- point · /pɔɪnt/ · n/v · 观点；重点；指向；瞄准
+- surely · /ˈʃʊəli/ · adv · 想必；必定
+- continue · /kənˈtɪnjuː/ · v · 持续；继续做
+- impolite · /ˌɪmpəˈlaɪt/ · adj · 不礼貌的；粗鲁的
+- personal · /ˈpɜːsənl/ · adj · 个人的；私人的
+- argue with sb · 与某人争论
+- move on (to sth) · 换话题；开始做（别的事）
+- sincere · /sɪnˈsɪə(r)/ · adj · 真诚的；诚实的
+- find out · 查明；弄清（情况）
+- pay · /peɪ/ · v/n · 付费；交纳；偿还；工资；薪水
+- attention · /əˈtenʃn/ · n · 注意；专心；关注
+- pay attention (to …) · 注意；关注
+- be yourself · 行为自然；不做作
+- offer · /ˈɒfə(r)/ · v/n · 提供；主动提出；主动提议；出价
+- reasonable · /ˈriːznəbl/ · adj · 公平的；合理的
+- social · /ˈsəʊʃl/ · adj/n · 社会的；社交的；联谊会；联欢会
+- medium · /ˈmiːdiəm/ · n/adj · 媒介；手段；中等的；适中的
+- social media · 社交媒体
+- trust · /trʌst/ · n/v · & 信任；相信
+- keep (…) away from … （ · 使）远离；避免……靠近
+- misunderstanding · /ˌmɪsʌndəˈstændɪŋ/ · n · 误解；误会
+- event · /ɪˈvent/ · n · 公开活动；重要事情
+- take place · 发生；进行
+- cost · /kɒst/ · n/v · 费用；价钱；代价；价格为；使损失；使付出努力
+- opportunity · /ˌɒpəˈtjuːnəti/ · n · 机会；时机
+- benefit · /ˈbenɪfɪt/ · v/n · 对……有用；使受益；益处；成效
+- benefit … from … · 从……获益
+- reply · /rɪˈplaɪ/ · n/v · & 回答；回复
+- honour · /ˈɒnə(r)/ · n/v · 荣幸；尊敬；给……荣誉；表彰
+- sincerely · /sɪnˈsɪəli/ · adv · 真诚地；诚实地
+- opening · /ˈəʊpənɪŋ/ · adj/n · 开篇的；开始的；开始；孔；洞
+- closing · /ˈkləʊzɪŋ/ · adj/n · 结尾的；结束的；停业；关闭
+- sentence · /ˈsentəns/ · n/v · 句子；判决；判决；宣判
+- date · /deɪt/ · n/v · 日期；日子；约会；确定年代；注明日期
+- clause · /klɔːz/ · n · 从句；分句
+
