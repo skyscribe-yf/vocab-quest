@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -327,48 +328,44 @@ private fun TextAnswer(
     enabled: Boolean,
     onSubmit: (String) -> Unit,
 ) {
-    var value by rememberSaveable(question.wordId, question.mode, question.inputKind) {
-        mutableStateOf("")
-    }
-    // Explicit clear when the prompt target changes — rememberSaveable keys alone are not
-    // always enough for OutlinedTextField semantics in instrumented tests.
-    LaunchedEffect(question.wordId, question.mode, question.inputKind) {
-        value = ""
-    }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = { value = it },
-            enabled = enabled,
-            modifier = Modifier.weight(1f),
-            singleLine = true,
-            label = { Text(stringResource(R.string.your_answer)) },
-            keyboardOptions = KeyboardOptions(
-                imeAction = ImeAction.Done,
-                autoCorrectEnabled = false,
-            ),
-            keyboardActions = KeyboardActions(
-                onDone = {
+    // Remount the field when the target word changes so typed text cannot leak across prompts.
+    key(question.wordId, question.mode, question.inputKind) {
+        var value by rememberSaveable { mutableStateOf("") }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedTextField(
+                value = value,
+                onValueChange = { value = it },
+                enabled = enabled,
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                label = { Text(stringResource(R.string.your_answer)) },
+                keyboardOptions = KeyboardOptions(
+                    imeAction = ImeAction.Done,
+                    autoCorrectEnabled = false,
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (enabled && value.isNotBlank()) {
+                            onSubmit(value)
+                        }
+                    },
+                ),
+            )
+            Button(
+                onClick = {
                     if (enabled && value.isNotBlank()) {
                         onSubmit(value)
                     }
                 },
-            ),
-        )
-        Button(
-            onClick = {
-                if (enabled && value.isNotBlank()) {
-                    onSubmit(value)
-                }
-            },
-            enabled = enabled,
-            modifier = Modifier.heightIn(min = 56.dp),
-        ) {
-            Text(stringResource(R.string.check), fontWeight = FontWeight.Bold)
+                enabled = enabled,
+                modifier = Modifier.heightIn(min = 56.dp),
+            ) {
+                Text(stringResource(R.string.check), fontWeight = FontWeight.Bold)
+            }
         }
     }
 }

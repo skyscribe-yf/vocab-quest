@@ -370,7 +370,8 @@ class BackupRepositoryTrailQuestTest {
             WordEntity(text = "sentinel-future", definition = "Must survive a future format"),
         )
         val future = BackupRepository.Snapshot(
-            version = 8,
+            // Current export schema is v9; anything above 9 must reject before wipe.
+            version = 10,
             exportedAt = 2L,
             users = listOf(UserEntity(id = userId, name = "Replacement", avatarSeed = "replacement")),
             decks = emptyList(),
