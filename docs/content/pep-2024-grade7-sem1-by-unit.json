@@ -1,0 +1,2757 @@
+{
+  "source": "七上英语电子课本.pdf — PEP 义务教育教科书·英语七年级上册 (2024) appendix Vocabulary in Each Unit",
+  "source_path": "~/tmp/七上英语电子课本.pdf",
+  "pdf_pages": "115-121",
+  "units": {
+    "starter1": {
+      "title": "Hello!",
+      "count_words": 18,
+      "count_names": 6,
+      "entries": [
+        {
+          "text": "unit",
+          "phonetic": "/ˈjuːnɪt/",
+          "pos": "n",
+          "definition_zh": "单元",
+          "page": 1,
+          "kind": "word"
+        },
+        {
+          "text": "starter unit",
+          "phonetic": "/ˈstɑːtə(r)/",
+          "pos": "",
+          "definition_zh": "过渡单元",
+          "page": 1,
+          "kind": "word"
+        },
+        {
+          "text": "section",
+          "phonetic": "/ˈsekʃn/",
+          "pos": "n",
+          "definition_zh": "部分；地区",
+          "page": 1,
+          "kind": "word"
+        },
+        {
+          "text": "greet",
+          "phonetic": "/ɡriːt/",
+          "pos": "v",
+          "definition_zh": "招呼；问候",
+          "page": 1,
+          "kind": "word"
+        },
+        {
+          "text": "each",
+          "phonetic": "/iːtʃ/",
+          "pos": "adj/pron",
+          "definition_zh": "& 每个；各自",
+          "page": 2,
+          "kind": "word"
+        },
+        {
+          "text": "other",
+          "phonetic": "/ˈʌðə(r)/",
+          "pos": "pron/adj",
+          "definition_zh": "另外的人（或物）；另外的；其他的",
+          "page": 2,
+          "kind": "word"
+        },
+        {
+          "text": "each other",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "互相；彼此",
+          "page": 2,
+          "kind": "word"
+        },
+        {
+          "text": "oh",
+          "phonetic": "/əʊ/",
+          "pos": "interj",
+          "definition_zh": "哦；啊",
+          "page": 2,
+          "kind": "word"
+        },
+        {
+          "text": "everyone",
+          "phonetic": "/ˈevriwʌn/",
+          "pos": "pron",
+          "definition_zh": "每人；所有人",
+          "page": 2,
+          "kind": "word"
+        },
+        {
+          "text": "start",
+          "phonetic": "/stɑːt/",
+          "pos": "v",
+          "definition_zh": "开始；着手",
+          "page": 4,
+          "kind": "word"
+        },
+        {
+          "text": "conversation",
+          "phonetic": "/ˌkɒnvəˈseɪʃn/",
+          "pos": "n",
+          "definition_zh": "谈话；交谈",
+          "page": 4,
+          "kind": "word"
+        },
+        {
+          "text": "spell",
+          "phonetic": "/spel/",
+          "pos": "v",
+          "definition_zh": "用字母拼；拼写",
+          "page": 4,
+          "kind": "word"
+        },
+        {
+          "text": "bell",
+          "phonetic": "/bel/",
+          "pos": "n",
+          "definition_zh": "铃（声） ；钟（声）",
+          "page": 4,
+          "kind": "word"
+        },
+        {
+          "text": "Helen",
+          "phonetic": "/ˈhelən/",
+          "pos": "",
+          "definition_zh": "海伦",
+          "page": 1,
+          "kind": "name"
+        },
+        {
+          "text": "Ella",
+          "phonetic": "/ˈelə/",
+          "pos": "",
+          "definition_zh": "埃拉",
+          "page": 1,
+          "kind": "name"
+        },
+        {
+          "text": "Emma",
+          "phonetic": "/ˈemə/",
+          "pos": "",
+          "definition_zh": "埃玛",
+          "page": 1,
+          "kind": "name"
+        },
+        {
+          "text": "Peter",
+          "phonetic": "/ˈpiːtə(r)/",
+          "pos": "",
+          "definition_zh": "彼得",
+          "page": 1,
+          "kind": "name"
+        },
+        {
+          "text": "Brown",
+          "phonetic": "/braʊn/",
+          "pos": "",
+          "definition_zh": "布朗",
+          "page": 2,
+          "kind": "name"
+        },
+        {
+          "text": "PRC",
+          "phonetic": "/ˌpiː ɑː(r) ˈsiː/",
+          "pos": "",
+          "definition_zh": "中华人民共和国",
+          "page": 3,
+          "kind": "word"
+        },
+        {
+          "text": "PLA",
+          "phonetic": "/ˌpiː el ˈeɪ/",
+          "pos": "",
+          "definition_zh": "中国人民解放军",
+          "page": 3,
+          "kind": "word"
+        },
+        {
+          "text": "VR",
+          "phonetic": "/ˌviː ˈɑː(r)/",
+          "pos": "",
+          "definition_zh": "虚拟现实",
+          "page": 3,
+          "kind": "word"
+        },
+        {
+          "text": "WHO",
+          "phonetic": "/ˌdʌbljuː eɪtʃ ˈəʊ/",
+          "pos": "",
+          "definition_zh": "世界卫生组织",
+          "page": 3,
+          "kind": "word"
+        },
+        {
+          "text": "UN",
+          "phonetic": "/ˌjuː ˈen/",
+          "pos": "",
+          "definition_zh": "联合国",
+          "page": 3,
+          "kind": "word"
+        },
+        {
+          "text": "Miller",
+          "phonetic": "/ˈmɪlə(r)/",
+          "pos": "",
+          "definition_zh": "米勒",
+          "page": 4,
+          "kind": "name"
+        }
+      ]
+    },
+    "starter2": {
+      "title": "Keep Tidy!",
+      "count_words": 6,
+      "count_names": 0,
+      "entries": [
+        {
+          "text": "bottle",
+          "phonetic": "/ˈbɒtl/",
+          "pos": "n",
+          "definition_zh": "瓶子",
+          "page": 7,
+          "kind": "word"
+        },
+        {
+          "text": "eraser",
+          "phonetic": "/ɪˈreɪzə(r)/",
+          "pos": "n",
+          "definition_zh": "橡皮",
+          "page": 7,
+          "kind": "word"
+        },
+        {
+          "text": "key",
+          "phonetic": "/kiː/",
+          "pos": "n",
+          "definition_zh": "钥匙；关键",
+          "page": 7,
+          "kind": "word"
+        },
+        {
+          "text": "thing",
+          "phonetic": "/θɪŋ/",
+          "pos": "n",
+          "definition_zh": "东西；事情",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "need",
+          "phonetic": "/niːd/",
+          "pos": "v/n",
+          "definition_zh": "& 需要",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "You're welcome",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "别客气；不用谢。",
+          "page": 11,
+          "kind": "word"
+        }
+      ]
+    },
+    "starter3": {
+      "title": "Welcome!",
+      "count_words": 9,
+      "count_names": 0,
+      "entries": [
+        {
+          "text": "fun",
+          "phonetic": "/fʌn/",
+          "pos": "n/adj",
+          "definition_zh": "乐趣；快乐；有趣的；使人快乐的",
+          "page": 13,
+          "kind": "word"
+        },
+        {
+          "text": "yard",
+          "phonetic": "/jɑːd/",
+          "pos": "n",
+          "definition_zh": "院子；园圃",
+          "page": 13,
+          "kind": "word"
+        },
+        {
+          "text": "carrot",
+          "phonetic": "/ˈkærət/",
+          "pos": "n",
+          "definition_zh": "胡萝卜",
+          "page": 13,
+          "kind": "word"
+        },
+        {
+          "text": "goose",
+          "phonetic": "/ɡuːs/",
+          "pos": "n",
+          "definition_zh": "鹅",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "count",
+          "phonetic": "/kaʊnt/",
+          "pos": "v",
+          "definition_zh": "数数",
+          "page": 16,
+          "kind": "word"
+        },
+        {
+          "text": "another",
+          "phonetic": "/əˈnʌðə(r)/",
+          "pos": "adj/pron",
+          "definition_zh": "& 另一； 又一（人或事物）",
+          "page": 16,
+          "kind": "word"
+        },
+        {
+          "text": "else",
+          "phonetic": "/els/",
+          "pos": "adv",
+          "definition_zh": "其他的；别的",
+          "page": 17,
+          "kind": "word"
+        },
+        {
+          "text": "circle",
+          "phonetic": "/ˈsɜːkl/",
+          "pos": "v/n",
+          "definition_zh": "圈出；圆形；圆圈",
+          "page": 17,
+          "kind": "word"
+        },
+        {
+          "text": "look at",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "看；瞧",
+          "page": 17,
+          "kind": "word"
+        }
+      ]
+    },
+    "1": {
+      "title": "You and Me",
+      "count_words": 37,
+      "count_names": 12,
+      "entries": [
+        {
+          "text": "make friends",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "交朋友",
+          "page": 19,
+          "kind": "word"
+        },
+        {
+          "text": "get to know",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "认识；了解",
+          "page": 20,
+          "kind": "word"
+        },
+        {
+          "text": "full",
+          "phonetic": "/fʊl/",
+          "pos": "adj",
+          "definition_zh": "完整的；满的",
+          "page": 20,
+          "kind": "word"
+        },
+        {
+          "text": "full name",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "全名",
+          "page": 20,
+          "kind": "word"
+        },
+        {
+          "text": "grade",
+          "phonetic": "/ɡreɪd/",
+          "pos": "n",
+          "definition_zh": "年级；等级",
+          "page": 20,
+          "kind": "word"
+        },
+        {
+          "text": "last name",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "姓氏",
+          "page": 20,
+          "kind": "word"
+        },
+        {
+          "text": "classmate",
+          "phonetic": "/ˈklɑːsmeɪt/",
+          "pos": "n",
+          "definition_zh": "同班同学",
+          "page": 21,
+          "kind": "word"
+        },
+        {
+          "text": "class teacher",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "班主任",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "first name",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "名字",
+          "page": 21,
+          "kind": "word"
+        },
+        {
+          "text": "mistake",
+          "phonetic": "/mɪˈsteɪk/",
+          "pos": "n",
+          "definition_zh": "错误；失误",
+          "page": 21,
+          "kind": "word"
+        },
+        {
+          "text": "country",
+          "phonetic": "/ˈkʌntri/",
+          "pos": "n",
+          "definition_zh": "国家",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "same",
+          "phonetic": "/seɪm/",
+          "pos": "adj",
+          "definition_zh": "相同的",
+          "page": 23,
+          "kind": "word"
+        },
+        {
+          "text": "twin",
+          "phonetic": "/twɪn/",
+          "pos": "n/adj",
+          "definition_zh": "双胞胎之一；双胞胎之一的",
+          "page": 23,
+          "kind": "word"
+        },
+        {
+          "text": "both",
+          "phonetic": "/bəʊθ/",
+          "pos": "adj/pron",
+          "definition_zh": "& 两个； 两个都",
+          "page": 23,
+          "kind": "word"
+        },
+        {
+          "text": "band",
+          "phonetic": "/bænd/",
+          "pos": "n",
+          "definition_zh": "乐队",
+          "page": 23,
+          "kind": "word"
+        },
+        {
+          "text": "pot",
+          "phonetic": "/pɒt/",
+          "pos": "n",
+          "definition_zh": "锅",
+          "page": 23,
+          "kind": "word"
+        },
+        {
+          "text": "a lot",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "很；非常",
+          "page": 23,
+          "kind": "word"
+        },
+        {
+          "text": "tofu",
+          "phonetic": "/ˈtəʊfuː/",
+          "pos": "n",
+          "definition_zh": "豆腐",
+          "page": 23,
+          "kind": "word"
+        },
+        {
+          "text": "parrot",
+          "phonetic": "/ˈpærət/",
+          "pos": "n",
+          "definition_zh": "鹦鹉",
+          "page": 24,
+          "kind": "word"
+        },
+        {
+          "text": "guitar",
+          "phonetic": "/ɡɪˈtɑː(r)/",
+          "pos": "n",
+          "definition_zh": "吉他",
+          "page": 24,
+          "kind": "word"
+        },
+        {
+          "text": "tennis",
+          "phonetic": "/ˈtenɪs/",
+          "pos": "n",
+          "definition_zh": "网球运动",
+          "page": 24,
+          "kind": "word"
+        },
+        {
+          "text": "page",
+          "phonetic": "/peɪdʒ/",
+          "pos": "n",
+          "definition_zh": "页面； （书刊或纸张）页",
+          "page": 24,
+          "kind": "word"
+        },
+        {
+          "text": "even",
+          "phonetic": "/ˈiːvn/",
+          "pos": "adv",
+          "definition_zh": "甚至；连；愈加",
+          "page": 24,
+          "kind": "word"
+        },
+        {
+          "text": "hey",
+          "phonetic": "/heɪ/",
+          "pos": "interj",
+          "definition_zh": "嘿；喂",
+          "page": 24,
+          "kind": "word"
+        },
+        {
+          "text": "play the guitar",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "弹吉他",
+          "page": 24,
+          "kind": "word"
+        },
+        {
+          "text": "would",
+          "phonetic": "/wʊd; wəd/",
+          "pos": "modal",
+          "definition_zh": "想；（用于礼貌地邀请或向某人；提供某物） ；将会",
+          "page": 24,
+          "kind": "word"
+        },
+        {
+          "text": "would ('d) like to",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "表示愿意、喜欢",
+          "page": 24,
+          "kind": "word"
+        },
+        {
+          "text": "information",
+          "phonetic": "/ˌɪnfəˈmeɪʃn/",
+          "pos": "n",
+          "definition_zh": "信息；消息",
+          "page": 25,
+          "kind": "word"
+        },
+        {
+          "text": "hobby",
+          "phonetic": "/ˈhɒbi/",
+          "pos": "n",
+          "definition_zh": "业余爱好",
+          "page": 25,
+          "kind": "word"
+        },
+        {
+          "text": "re",
+          "phonetic": "/riː/",
+          "pos": "prep",
+          "definition_zh": "（用于回复电子邮件）；关于；事由",
+          "page": 25,
+          "kind": "word"
+        },
+        {
+          "text": "Green",
+          "phonetic": "/ɡriːn/",
+          "pos": "",
+          "definition_zh": "格林",
+          "page": 20,
+          "kind": "name"
+        },
+        {
+          "text": "UK",
+          "phonetic": "/ˌjuː ˈkeɪ/",
+          "pos": "",
+          "definition_zh": "英国",
+          "page": 20,
+          "kind": "word"
+        },
+        {
+          "text": "US",
+          "phonetic": "/ˌjuː ˈes/",
+          "pos": "",
+          "definition_zh": "美国",
+          "page": 20,
+          "kind": "word"
+        },
+        {
+          "text": "Smith",
+          "phonetic": "/smɪθ/",
+          "pos": "",
+          "definition_zh": "史密斯",
+          "page": 20,
+          "kind": "name"
+        },
+        {
+          "text": "Lisa",
+          "phonetic": "/ˈliːsə/",
+          "pos": "",
+          "definition_zh": "莉萨",
+          "page": 23,
+          "kind": "name"
+        },
+        {
+          "text": "Tom",
+          "phonetic": "/tɒm/",
+          "pos": "",
+          "definition_zh": "汤姆",
+          "page": 23,
+          "kind": "name"
+        },
+        {
+          "text": "hot pot",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "火锅",
+          "page": 23,
+          "kind": "word"
+        },
+        {
+          "text": "Sally",
+          "phonetic": "/ˈsæli/",
+          "pos": "",
+          "definition_zh": "萨莉",
+          "page": 23,
+          "kind": "name"
+        },
+        {
+          "text": "Wood",
+          "phonetic": "/wʊd/",
+          "pos": "",
+          "definition_zh": "伍德",
+          "page": 23,
+          "kind": "name"
+        },
+        {
+          "text": "Sydney",
+          "phonetic": "/ˈsɪdni/",
+          "pos": "",
+          "definition_zh": "悉尼（澳大利亚城市）",
+          "page": 23,
+          "kind": "name"
+        },
+        {
+          "text": "Australia",
+          "phonetic": "/ɒˈstreɪliə/",
+          "pos": "",
+          "definition_zh": "澳大利亚",
+          "page": 23,
+          "kind": "name"
+        },
+        {
+          "text": "Mapo tofu",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "麻婆豆腐",
+          "page": 23,
+          "kind": "word"
+        },
+        {
+          "text": "Beijing roast duck",
+          "phonetic": "/rəʊst/",
+          "pos": "",
+          "definition_zh": "北京烤鸭",
+          "page": 24,
+          "kind": "word"
+        },
+        {
+          "text": "Singapore",
+          "phonetic": "/ˌsɪŋəˈpɔː(r)/",
+          "pos": "",
+          "definition_zh": "新加坡",
+          "page": 24,
+          "kind": "name"
+        },
+        {
+          "text": "the Great Wall",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "长城",
+          "page": 24,
+          "kind": "word"
+        },
+        {
+          "text": "Pauline",
+          "phonetic": "/pɔːˈliːn/",
+          "pos": "",
+          "definition_zh": "保利娜",
+          "page": 24,
+          "kind": "name"
+        },
+        {
+          "text": "Lee",
+          "phonetic": "/liː/",
+          "pos": "",
+          "definition_zh": "李",
+          "page": 24,
+          "kind": "name"
+        },
+        {
+          "text": "Coco",
+          "phonetic": "/ˈkəʊkəʊ/",
+          "pos": "",
+          "definition_zh": "科科",
+          "page": 24,
+          "kind": "name"
+        },
+        {
+          "text": "London",
+          "phonetic": "/ˈlʌndən/",
+          "pos": "",
+          "definition_zh": "伦敦（英国首都）",
+          "page": 24,
+          "kind": "name"
+        }
+      ]
+    },
+    "2": {
+      "title": "We're Family!",
+      "count_words": 31,
+      "count_names": 12,
+      "entries": [
+        {
+          "text": "mean",
+          "phonetic": "/miːn/",
+          "pos": "v",
+          "definition_zh": "意思是；打算",
+          "page": 27,
+          "kind": "word"
+        },
+        {
+          "text": "husband",
+          "phonetic": "/ˈhʌzbənd/",
+          "pos": "n",
+          "definition_zh": "丈夫",
+          "page": 28,
+          "kind": "word"
+        },
+        {
+          "text": "bat",
+          "phonetic": "/bæt/",
+          "pos": "n",
+          "definition_zh": "球棒；球拍",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "ping-pong bat",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "乒乓球拍",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "play ping-pong",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "打乒乓球",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "together",
+          "phonetic": "/təˈɡeðə(r)/",
+          "pos": "adv",
+          "definition_zh": "在一起；共同",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "every day",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "每天",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "fishing rod",
+          "phonetic": "/rɒd/",
+          "pos": "",
+          "definition_zh": "钓竿",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "spend",
+          "phonetic": "/spend/",
+          "pos": "v",
+          "definition_zh": "花（时间、钱等）",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "a lot of / lots of",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "大量；许多",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "really",
+          "phonetic": "/ˈriːəli/",
+          "pos": "adv",
+          "definition_zh": "非常；确实；真正地",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "member",
+          "phonetic": "/ˈmembə(r)/",
+          "pos": "n",
+          "definition_zh": "成员；会员",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "activity",
+          "phonetic": "/ækˈtɪvəti/",
+          "pos": "n",
+          "definition_zh": "活动",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "chess",
+          "phonetic": "/tʃes/",
+          "pos": "n",
+          "definition_zh": "国际象棋",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "Chinese chess",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "中国象棋",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "grandparent",
+          "phonetic": "/ˈɡrænpeərənt/",
+          "pos": "n",
+          "definition_zh": "祖父（母） ；外祖父（母）",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "funny",
+          "phonetic": "/ˈfʌni/",
+          "pos": "adj",
+          "definition_zh": "好笑的；奇怪的",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "laugh",
+          "phonetic": "/lɑːf/",
+          "pos": "v/n",
+          "definition_zh": "笑；发笑；笑声",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "different",
+          "phonetic": "/ˈdɪfrənt/",
+          "pos": "adj",
+          "definition_zh": "不同的",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "violin",
+          "phonetic": "/ˌvaɪəˈlɪn/",
+          "pos": "n",
+          "definition_zh": "小提琴",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "have fun",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "玩得高兴",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "hat",
+          "phonetic": "/hæt/",
+          "pos": "n",
+          "definition_zh": "帽子",
+          "page": 32,
+          "kind": "word"
+        },
+        {
+          "text": "handsome",
+          "phonetic": "/ˈhænsəm/",
+          "pos": "adj",
+          "definition_zh": "英俊的",
+          "page": 32,
+          "kind": "word"
+        },
+        {
+          "text": "knee",
+          "phonetic": "/niː/",
+          "pos": "n",
+          "definition_zh": "膝；膝盖",
+          "page": 32,
+          "kind": "word"
+        },
+        {
+          "text": "at night",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "在夜晚",
+          "page": 32,
+          "kind": "word"
+        },
+        {
+          "text": "in the middle",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "在中间",
+          "page": 32,
+          "kind": "word"
+        },
+        {
+          "text": "grandchild",
+          "phonetic": "/ˈɡræntʃaɪld/",
+          "pos": "n",
+          "definition_zh": "（外）孙子； （外）孙女",
+          "page": 32,
+          "kind": "word"
+        },
+        {
+          "text": "son",
+          "phonetic": "/sʌn/",
+          "pos": "n",
+          "definition_zh": "儿子",
+          "page": 33,
+          "kind": "word"
+        },
+        {
+          "text": "hike",
+          "phonetic": "/haɪk/",
+          "pos": "v/n",
+          "definition_zh": "& 远足；徒步旅行",
+          "page": 33,
+          "kind": "word"
+        },
+        {
+          "text": "go hiking",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "远足；徒步旅行",
+          "page": 33,
+          "kind": "word"
+        },
+        {
+          "text": "next to",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "紧邻；在……近旁",
+          "page": 33,
+          "kind": "word"
+        },
+        {
+          "text": "David",
+          "phonetic": "/ˈdeɪvɪd/",
+          "pos": "",
+          "definition_zh": "戴维",
+          "page": 28,
+          "kind": "name"
+        },
+        {
+          "text": "Jim",
+          "phonetic": "/dʒɪm/",
+          "pos": "",
+          "definition_zh": "吉姆",
+          "page": 28,
+          "kind": "name"
+        },
+        {
+          "text": "Kate",
+          "phonetic": "/keɪt/",
+          "pos": "",
+          "definition_zh": "凯特",
+          "page": 31,
+          "kind": "name"
+        },
+        {
+          "text": "Lily",
+          "phonetic": "/ˈlɪli/",
+          "pos": "",
+          "definition_zh": "莉莉",
+          "page": 32,
+          "kind": "name"
+        },
+        {
+          "text": "Ireland",
+          "phonetic": "/ˈaɪələnd/",
+          "pos": "",
+          "definition_zh": "爱尔兰",
+          "page": 32,
+          "kind": "name"
+        },
+        {
+          "text": "Fred",
+          "phonetic": "/fred/",
+          "pos": "",
+          "definition_zh": "弗雷德",
+          "page": 32,
+          "kind": "name"
+        },
+        {
+          "text": "Sam",
+          "phonetic": "/sæm/",
+          "pos": "",
+          "definition_zh": "萨姆",
+          "page": 32,
+          "kind": "name"
+        },
+        {
+          "text": "Jane",
+          "phonetic": "/dʒeɪn/",
+          "pos": "",
+          "definition_zh": "简",
+          "page": 32,
+          "kind": "name"
+        },
+        {
+          "text": "Jack",
+          "phonetic": "/dʒæk/",
+          "pos": "",
+          "definition_zh": "杰克",
+          "page": 32,
+          "kind": "name"
+        },
+        {
+          "text": "Sarah",
+          "phonetic": "/ˈseərə/",
+          "pos": "",
+          "definition_zh": "萨拉",
+          "page": 32,
+          "kind": "name"
+        },
+        {
+          "text": "Oscar",
+          "phonetic": "/ˈɒskə(r)/",
+          "pos": "",
+          "definition_zh": "奥斯卡",
+          "page": 32,
+          "kind": "name"
+        },
+        {
+          "text": "Lucy",
+          "phonetic": "/ˈluːsi/",
+          "pos": "",
+          "definition_zh": "露西",
+          "page": 32,
+          "kind": "name"
+        }
+      ]
+    },
+    "3": {
+      "title": "My School",
+      "count_words": 42,
+      "count_names": 1,
+      "entries": [
+        {
+          "text": "hall",
+          "phonetic": "/hɔːl/",
+          "pos": "n",
+          "definition_zh": "礼堂；大厅",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "dining hall",
+          "phonetic": "/ˈdaɪnɪŋ/",
+          "pos": "",
+          "definition_zh": "餐厅",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "in front of",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "在……前面",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "building",
+          "phonetic": "/ˈbɪldɪŋ/",
+          "pos": "n",
+          "definition_zh": "建筑物；房子",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "across",
+          "phonetic": "/əˈkrɒs/",
+          "pos": "adv/prep",
+          "definition_zh": "& 在（……）对面；横过",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "across from",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "在对面",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "centre",
+          "phonetic": "/ˈsentə(r)/",
+          "pos": "n",
+          "definition_zh": "中心；中央",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "gym",
+          "phonetic": "/dʒɪm/",
+          "pos": "n",
+          "definition_zh": "体育馆，健身房； （尤指学校的）体育活动",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "field",
+          "phonetic": "/fiːld/",
+          "pos": "n",
+          "definition_zh": "场地；田地",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "sports field",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "运动场",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "office",
+          "phonetic": "/ˈɒfɪs/",
+          "pos": "n",
+          "definition_zh": "办公室",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "large",
+          "phonetic": "/lɑːdʒ/",
+          "pos": "adj",
+          "definition_zh": "大的；大号的",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "special",
+          "phonetic": "/ˈspeʃl/",
+          "pos": "adj",
+          "definition_zh": "特别的；特殊的",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "smart",
+          "phonetic": "/smɑːt/",
+          "pos": "adj",
+          "definition_zh": "智能的；聪明的",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "whiteboard",
+          "phonetic": "/ˈwaɪtbɔːd/",
+          "pos": "n",
+          "definition_zh": "白板；白色书写板",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "put up",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "张贴；搭建",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "important",
+          "phonetic": "/ɪmˈpɔːtnt/",
+          "pos": "adj",
+          "definition_zh": "重要的",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "notice",
+          "phonetic": "/ˈnəʊtɪs/",
+          "pos": "n/v",
+          "definition_zh": "通知；注意；注意到；意识到",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "locker",
+          "phonetic": "/ˈlɒkə(r)/",
+          "pos": "n",
+          "definition_zh": "有锁存物柜；寄物柜",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "drawer",
+          "phonetic": "/drɔː(r)/",
+          "pos": "n",
+          "definition_zh": "抽屉",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "at the back (of)",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "在（……）后面",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "corner",
+          "phonetic": "/ˈkɔːnə(r)/",
+          "pos": "n",
+          "definition_zh": "角；墙角；街角",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "bookcase",
+          "phonetic": "/ˈbʊkkeɪs/",
+          "pos": "n",
+          "definition_zh": "书架；书柜",
+          "page": 39,
+          "kind": "word"
+        },
+        {
+          "text": "screen",
+          "phonetic": "/skriːn/",
+          "pos": "n",
+          "definition_zh": "屏幕；银幕",
+          "page": 39,
+          "kind": "word"
+        },
+        {
+          "text": "at school",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "在学校",
+          "page": 40,
+          "kind": "word"
+        },
+        {
+          "text": "different from",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "与……不一样",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "modern",
+          "phonetic": "/ˈmɒdn/",
+          "pos": "adj",
+          "definition_zh": "现代的；当代的",
+          "page": 40,
+          "kind": "word"
+        },
+        {
+          "text": "do exercises",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "做体操",
+          "page": 40,
+          "kind": "word"
+        },
+        {
+          "text": "amazing",
+          "phonetic": "/əˈmeɪzɪŋ/",
+          "pos": "adj",
+          "definition_zh": "令人惊奇；（惊喜或惊叹）的",
+          "page": 40,
+          "kind": "word"
+        },
+        {
+          "text": "raise",
+          "phonetic": "/reɪz/",
+          "pos": "v",
+          "definition_zh": "使升高；提高",
+          "page": 40,
+          "kind": "word"
+        },
+        {
+          "text": "flag",
+          "phonetic": "/flæɡ/",
+          "pos": "n",
+          "definition_zh": "旗；旗帜",
+          "page": 40,
+          "kind": "word"
+        },
+        {
+          "text": "most",
+          "phonetic": "/məʊst/",
+          "pos": "adj/pron/adv",
+          "definition_zh": "& 大多数； 最多；最大；最",
+          "page": 40,
+          "kind": "word"
+        },
+        {
+          "text": "change",
+          "phonetic": "/tʃeɪndʒ/",
+          "pos": "v/n",
+          "definition_zh": "& 改变；变化",
+          "page": 40,
+          "kind": "word"
+        },
+        {
+          "text": "seat",
+          "phonetic": "/siːt/",
+          "pos": "n",
+          "definition_zh": "座位",
+          "page": 40,
+          "kind": "word"
+        },
+        {
+          "text": "delicious",
+          "phonetic": "/dɪˈlɪʃəs/",
+          "pos": "adj",
+          "definition_zh": "美味的；可口的",
+          "page": 40,
+          "kind": "word"
+        },
+        {
+          "text": "How about …? ……",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "怎么样？",
+          "page": 40,
+          "kind": "word"
+        },
+        {
+          "text": "yours",
+          "phonetic": "/jɔːz/",
+          "pos": "pron",
+          "definition_zh": "（通常写作 Yours， 用于书信结尾的签名前）你的； 您的",
+          "page": 40,
+          "kind": "word"
+        },
+        {
+          "text": "send",
+          "phonetic": "/send/",
+          "pos": "v",
+          "definition_zh": "发送；邮寄",
+          "page": 40,
+          "kind": "word"
+        },
+        {
+          "text": "similar",
+          "phonetic": "/ˈsɪmələ(r)/",
+          "pos": "adj",
+          "definition_zh": "类似的；相像的",
+          "page": 41,
+          "kind": "word"
+        },
+        {
+          "text": "similar to",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "类似的；相像的",
+          "page": 41,
+          "kind": "word"
+        },
+        {
+          "text": "sound",
+          "phonetic": "/saʊnd/",
+          "pos": "v/n",
+          "definition_zh": "听起来；好像；声音；响声",
+          "page": 41,
+          "kind": "word"
+        },
+        {
+          "text": "bye for now",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "再见",
+          "page": 41,
+          "kind": "word"
+        },
+        {
+          "text": "Flora",
+          "phonetic": "/ˈflɔːrə/",
+          "pos": "",
+          "definition_zh": "弗洛拉",
+          "page": 40,
+          "kind": "name"
+        }
+      ]
+    },
+    "4": {
+      "title": "My Favourite Subject",
+      "count_words": 31,
+      "count_names": 4,
+      "entries": [
+        {
+          "text": "biology",
+          "phonetic": "/baɪˈɒlədʒi/",
+          "pos": "n",
+          "definition_zh": "生物学",
+          "page": 44,
+          "kind": "word"
+        },
+        {
+          "text": "IT",
+          "phonetic": "/ˌaɪ ˈtiː/",
+          "pos": "n",
+          "definition_zh": "信息技术",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "geography",
+          "phonetic": "/dʒiˈɒɡrəfi/",
+          "pos": "n",
+          "definition_zh": "地理（学）",
+          "page": 44,
+          "kind": "word"
+        },
+        {
+          "text": "history",
+          "phonetic": "/ˈhɪstri/",
+          "pos": "n",
+          "definition_zh": "历史；历史课",
+          "page": 44,
+          "kind": "word"
+        },
+        {
+          "text": "boring",
+          "phonetic": "/ˈbɔːrɪŋ/",
+          "pos": "adj",
+          "definition_zh": "乏味的； 令人生厌的",
+          "page": 44,
+          "kind": "word"
+        },
+        {
+          "text": "useful",
+          "phonetic": "/ˈjuːsfl/",
+          "pos": "adj",
+          "definition_zh": "有用的；有益的",
+          "page": 44,
+          "kind": "word"
+        },
+        {
+          "text": "exciting",
+          "phonetic": "/ɪkˈsaɪtɪŋ/",
+          "pos": "adj",
+          "definition_zh": "令人激动的； 使人兴奋的",
+          "page": 44,
+          "kind": "word"
+        },
+        {
+          "text": "past",
+          "phonetic": "/pɑːst/",
+          "pos": "n/adj/prep",
+          "definition_zh": "过去；过去的事情；过去的；在……之后",
+          "page": 45,
+          "kind": "word"
+        },
+        {
+          "text": "good with",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "灵巧的；善于应付……的",
+          "page": 45,
+          "kind": "word"
+        },
+        {
+          "text": "number",
+          "phonetic": "/ˈnʌmbə(r)/",
+          "pos": "n",
+          "definition_zh": "数字；号码",
+          "page": 45,
+          "kind": "word"
+        },
+        {
+          "text": "help sb with",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "帮助某人做（某事）",
+          "page": 45,
+          "kind": "word"
+        },
+        {
+          "text": "reason",
+          "phonetic": "/ˈriːzn/",
+          "pos": "n",
+          "definition_zh": "原因；理由",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "listen to",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "听；倾听",
+          "page": 47,
+          "kind": "word"
+        },
+        {
+          "text": "good at",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "擅长",
+          "page": 47,
+          "kind": "word"
+        },
+        {
+          "text": "remember",
+          "phonetic": "/rɪˈmembə(r)/",
+          "pos": "v",
+          "definition_zh": "记住；记起",
+          "page": 47,
+          "kind": "word"
+        },
+        {
+          "text": "as",
+          "phonetic": "/æz; əz /",
+          "pos": "prep/conj",
+          "definition_zh": "如同；作为；当……时；由于",
+          "page": 47,
+          "kind": "word"
+        },
+        {
+          "text": "AM",
+          "phonetic": "/ˌeɪ ˈem/",
+          "pos": "",
+          "definition_zh": "上午",
+          "page": 48,
+          "kind": "word"
+        },
+        {
+          "text": "PM",
+          "phonetic": "/ˌpiː ˈem/",
+          "pos": "",
+          "definition_zh": "下午；午后",
+          "page": 48,
+          "kind": "word"
+        },
+        {
+          "text": "French",
+          "phonetic": "/frentʃ/",
+          "pos": "n/adj",
+          "definition_zh": "法语；法国的；法国人的；法语的",
+          "page": 48,
+          "kind": "word"
+        },
+        {
+          "text": "excellent",
+          "phonetic": "/ˈeksələnt/",
+          "pos": "adj",
+          "definition_zh": "优秀的；极好的",
+          "page": 48,
+          "kind": "word"
+        },
+        {
+          "text": "instrument",
+          "phonetic": "/ˈɪnstrəmənt/",
+          "pos": "n",
+          "definition_zh": "乐器；器械；工具",
+          "page": 48,
+          "kind": "word"
+        },
+        {
+          "text": "singer",
+          "phonetic": "/ˈsɪŋə(r)/",
+          "pos": "n",
+          "definition_zh": "歌手",
+          "page": 48,
+          "kind": "word"
+        },
+        {
+          "text": "future",
+          "phonetic": "/ˈfjuːtʃə(r)/",
+          "pos": "n",
+          "definition_zh": "将来；未来",
+          "page": 48,
+          "kind": "word"
+        },
+        {
+          "text": "in the future",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "将来；未来",
+          "page": 48,
+          "kind": "word"
+        },
+        {
+          "text": "term",
+          "phonetic": "/tɜːm/",
+          "pos": "n",
+          "definition_zh": "学期",
+          "page": 48,
+          "kind": "word"
+        },
+        {
+          "text": "work out",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "计算出；解决",
+          "page": 48,
+          "kind": "word"
+        },
+        {
+          "text": "problem",
+          "phonetic": "/ˈprɒbləm/",
+          "pos": "n",
+          "definition_zh": "难题；困难",
+          "page": 48,
+          "kind": "word"
+        },
+        {
+          "text": "in class",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "课堂上",
+          "page": 48,
+          "kind": "word"
+        },
+        {
+          "text": "magic",
+          "phonetic": "/ˈmædʒɪk/",
+          "pos": "n/adj",
+          "definition_zh": "魔法；魔力；魔术；有魔力的；有神奇力量的",
+          "page": 48,
+          "kind": "word"
+        },
+        {
+          "text": "life",
+          "phonetic": "/laɪf/",
+          "pos": "n",
+          "definition_zh": "生活；生命",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "scientist",
+          "phonetic": "/ˈsaɪəntɪst/",
+          "pos": "n",
+          "definition_zh": "科学家",
+          "page": 48,
+          "kind": "word"
+        },
+        {
+          "text": "Baker",
+          "phonetic": "/ˈbeɪkə(r)/",
+          "pos": "",
+          "definition_zh": "贝克",
+          "page": 47,
+          "kind": "name"
+        },
+        {
+          "text": "Mike",
+          "phonetic": "/maɪk/",
+          "pos": "",
+          "definition_zh": "迈克",
+          "page": 48,
+          "kind": "name"
+        },
+        {
+          "text": "Davis",
+          "phonetic": "/ˈdeɪvɪs/",
+          "pos": "",
+          "definition_zh": "戴维斯",
+          "page": 48,
+          "kind": "name"
+        },
+        {
+          "text": "Canada",
+          "phonetic": "/ˈkænədə/",
+          "pos": "",
+          "definition_zh": "加拿大",
+          "page": 48,
+          "kind": "name"
+        }
+      ]
+    },
+    "5": {
+      "title": "Fun Clubs",
+      "count_words": 34,
+      "count_names": 4,
+      "entries": [
+        {
+          "text": "club",
+          "phonetic": "/klʌb/",
+          "pos": "n",
+          "definition_zh": "俱乐部；社团",
+          "page": 51,
+          "kind": "word"
+        },
+        {
+          "text": "join",
+          "phonetic": "/dʒɔɪn/",
+          "pos": "v",
+          "definition_zh": "参加；加入",
+          "page": 51,
+          "kind": "word"
+        },
+        {
+          "text": "choose",
+          "phonetic": "/tʃuːz/",
+          "pos": "v",
+          "definition_zh": "选择；挑选",
+          "page": 52,
+          "kind": "word"
+        },
+        {
+          "text": "drama",
+          "phonetic": "/ˈdrɑːmə/",
+          "pos": "n",
+          "definition_zh": "戏剧；戏剧表演",
+          "page": 52,
+          "kind": "word"
+        },
+        {
+          "text": "play Chinese chess",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "下中国象棋",
+          "page": 52,
+          "kind": "word"
+        },
+        {
+          "text": "feeling",
+          "phonetic": "/ˈfiːlɪŋ/",
+          "pos": "n",
+          "definition_zh": "感觉；情感",
+          "page": 52,
+          "kind": "word"
+        },
+        {
+          "text": "news",
+          "phonetic": "/njuːz/",
+          "pos": "n",
+          "definition_zh": "消息；新闻",
+          "page": 53,
+          "kind": "word"
+        },
+        {
+          "text": "musical",
+          "phonetic": "/ˈmjuːzɪkl/",
+          "pos": "adj",
+          "definition_zh": "音乐的； 有音乐天赋的",
+          "page": 53,
+          "kind": "word"
+        },
+        {
+          "text": "musical instrument",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "乐器",
+          "page": 53,
+          "kind": "word"
+        },
+        {
+          "text": "exactly",
+          "phonetic": "/ɪɡˈzæktli/",
+          "pos": "adv",
+          "definition_zh": "正是如此；准确地",
+          "page": 53,
+          "kind": "word"
+        },
+        {
+          "text": "drum",
+          "phonetic": "/drʌm/",
+          "pos": "n",
+          "definition_zh": "鼓",
+          "page": 53,
+          "kind": "word"
+        },
+        {
+          "text": "ability",
+          "phonetic": "/əˈbɪləti/",
+          "pos": "n",
+          "definition_zh": "能力；才能",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "paint",
+          "phonetic": "/peɪnt/",
+          "pos": "v/n",
+          "definition_zh": "用颜料画；在……上；刷油漆；油漆；涂料",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "climb",
+          "phonetic": "/klaɪm/",
+          "pos": "v",
+          "definition_zh": "攀登；爬",
+          "page": 55,
+          "kind": "word"
+        },
+        {
+          "text": "more",
+          "phonetic": "/mɔː(r)/",
+          "pos": "adj/pron",
+          "definition_zh": "& 更多（的）",
+          "page": 55,
+          "kind": "word"
+        },
+        {
+          "text": "act",
+          "phonetic": "/ækt/",
+          "pos": "v/n",
+          "definition_zh": "扮演；行动；（戏剧等）一幕；行动",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "act out",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "表演",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "at home",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "在家里",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "interested",
+          "phonetic": "/ˈɪntrəstɪd/",
+          "pos": "adj",
+          "definition_zh": "感兴趣的",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "interested in",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "对……感兴趣",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "nature",
+          "phonetic": "/ˈneɪtʃə(r)/",
+          "pos": "n",
+          "definition_zh": "自然界；大自然",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "beef",
+          "phonetic": "/biːf/",
+          "pos": "n",
+          "definition_zh": "牛肉",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "soon",
+          "phonetic": "/suːn/",
+          "pos": "adv",
+          "definition_zh": "不久；很快",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "than",
+          "phonetic": "/ðæn; ðən/",
+          "pos": "prep/conj",
+          "definition_zh": "& （用以引出比较的第二部分）比",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "more than",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "多于",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "mind",
+          "phonetic": "/maɪnd/",
+          "pos": "n",
+          "definition_zh": "头脑；心思",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "fall",
+          "phonetic": "/fɔːl/",
+          "pos": "v/n",
+          "definition_zh": "& 进入；掉落；跌倒",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "n.（",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "美式）秋天",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "fall in love with",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "爱上……",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "take photos",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "拍照",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "collect",
+          "phonetic": "/kəˈlekt/",
+          "pos": "v",
+          "definition_zh": "收集；采集",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "insect",
+          "phonetic": "/ˈɪnsekt/",
+          "pos": "n",
+          "definition_zh": "昆虫",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "discover",
+          "phonetic": "/dɪˈskʌvə(r)/",
+          "pos": "v",
+          "definition_zh": "发现；发觉",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "wildlife",
+          "phonetic": "/ˈwaɪldlaɪf/",
+          "pos": "n",
+          "definition_zh": "野生动物；野生生物",
+          "page": 56,
+          "kind": "word"
+        },
+        {
+          "text": "Linda",
+          "phonetic": "/ˈlɪndə/",
+          "pos": "",
+          "definition_zh": "琳达",
+          "page": 55,
+          "kind": "name"
+        },
+        {
+          "text": "Alice",
+          "phonetic": "/ˈælɪs/",
+          "pos": "",
+          "definition_zh": "爱丽丝",
+          "page": 56,
+          "kind": "name"
+        },
+        {
+          "text": "Bill",
+          "phonetic": "/bɪl/",
+          "pos": "",
+          "definition_zh": "比尔",
+          "page": 56,
+          "kind": "name"
+        },
+        {
+          "text": "Jenny",
+          "phonetic": "/ˈdʒeni/",
+          "pos": "",
+          "definition_zh": "珍妮",
+          "page": 56,
+          "kind": "name"
+        }
+      ]
+    },
+    "6": {
+      "title": "A Day in the Life",
+      "count_words": 40,
+      "count_names": 4,
+      "entries": [
+        {
+          "text": "make use of",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "使用……；利用……",
+          "page": 59,
+          "kind": "word"
+        },
+        {
+          "text": "quarter",
+          "phonetic": "/ˈkwɔːtə(r)/",
+          "pos": "n",
+          "definition_zh": "一刻钟；四等份之一",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "shower",
+          "phonetic": "/ˈʃaʊə(r)/",
+          "pos": "n/v",
+          "definition_zh": "淋浴；淋浴器； 阵雨；洗淋浴",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "take a shower",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "淋浴",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "get dressed",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "穿衣服",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "brush",
+          "phonetic": "/brʌʃ/",
+          "pos": "v/n",
+          "definition_zh": "（用刷子）刷；刷子；画笔",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "tooth",
+          "phonetic": "/tuːθ/",
+          "pos": "n",
+          "definition_zh": "牙齿",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "duty",
+          "phonetic": "/ˈdjuːti/",
+          "pos": "n",
+          "definition_zh": "值班；职责",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "on duty",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "值班",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "usually",
+          "phonetic": "/ˈjuːʒuəli/",
+          "pos": "adv",
+          "definition_zh": "通常地；一般地",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "get up",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "起床；站起",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "reporter",
+          "phonetic": "/rɪˈpɔːtə(r)/",
+          "pos": "n",
+          "definition_zh": "记者",
+          "page": 61,
+          "kind": "word"
+        },
+        {
+          "text": "around",
+          "phonetic": "/əˈraʊnd/",
+          "pos": "adv/prep",
+          "definition_zh": "& 大约； 环绕；到处",
+          "page": 61,
+          "kind": "word"
+        },
+        {
+          "text": "homework",
+          "phonetic": "/ˈhəʊmwɜːk/",
+          "pos": "n",
+          "definition_zh": "家庭作业",
+          "page": 61,
+          "kind": "word"
+        },
+        {
+          "text": "go to bed",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "上床睡觉",
+          "page": 61,
+          "kind": "word"
+        },
+        {
+          "text": "saying",
+          "phonetic": "/ˈseɪɪŋ/",
+          "pos": "n",
+          "definition_zh": "谚语；格言",
+          "page": 61,
+          "kind": "word"
+        },
+        {
+          "text": "rise",
+          "phonetic": "/raɪz/",
+          "pos": "v/n",
+          "definition_zh": "起床；升起；增长；增加；增强",
+          "page": 61,
+          "kind": "word"
+        },
+        {
+          "text": "stay",
+          "phonetic": "/steɪ/",
+          "pos": "v",
+          "definition_zh": "停留；待",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "routine",
+          "phonetic": "/ruːˈtiːn/",
+          "pos": "n",
+          "definition_zh": "常规",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "restaurant",
+          "phonetic": "/ˈrestrɒnt/",
+          "pos": "n",
+          "definition_zh": "餐馆；餐厅",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "housework",
+          "phonetic": "/ˈhaʊswɜːk/",
+          "pos": "n",
+          "definition_zh": "家务劳动",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "while",
+          "phonetic": "/waɪl/",
+          "pos": "n/conj",
+          "definition_zh": "一段时间；一会儿；在……期间；当……的时候",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "weekend",
+          "phonetic": "/ˌwiːkˈend/",
+          "pos": "n",
+          "definition_zh": "周末",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "at weekends",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "在周末",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "daily",
+          "phonetic": "/ˈdeɪli/",
+          "pos": "adj",
+          "definition_zh": "每日的；日常的",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "daily routine",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "日常生活",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "only",
+          "phonetic": "/ˈəʊnli/",
+          "pos": "adv",
+          "definition_zh": "只；仅",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "break",
+          "phonetic": "/breɪk/",
+          "pos": "n/v",
+          "definition_zh": "休息；间断；（使）破碎；损坏",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "Finnish",
+          "phonetic": "/ˈfɪnɪʃ/",
+          "pos": "n/adj",
+          "definition_zh": "芬兰语；芬兰的；芬兰人的；芬兰语的",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "finish",
+          "phonetic": "/ˈfɪnɪʃ/",
+          "pos": "v",
+          "definition_zh": "结束；完成",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "hockey",
+          "phonetic": "/ˈhɒki/",
+          "pos": "n",
+          "definition_zh": "曲棍球",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "ice hockey",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "冰球运动；冰上曲棍球",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "already",
+          "phonetic": "/ɔːlˈredi/",
+          "pos": "adv",
+          "definition_zh": "已经；早已",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "dark",
+          "phonetic": "/dɑːk/",
+          "pos": "adj",
+          "definition_zh": "昏暗的；深色的",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "outside",
+          "phonetic": "/ˌaʊtˈsaɪd/",
+          "pos": "adv/prep/adj",
+          "definition_zh": "& 在（……）外面；外面的",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "part",
+          "phonetic": "/pɑːt/",
+          "pos": "n",
+          "definition_zh": "部分",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "everyday",
+          "phonetic": "/ˈevrideɪ/",
+          "pos": "adj",
+          "definition_zh": "每天的； 日常的",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "prepare",
+          "phonetic": "/prɪˈpeə(r)/",
+          "pos": "v",
+          "definition_zh": "把……预备好； 准备",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "prepare sth for",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "为……把某物准备好",
+          "page": 64,
+          "kind": "word"
+        },
+        {
+          "text": "Timo",
+          "phonetic": "/ˈtiːməʊ/",
+          "pos": "",
+          "definition_zh": "蒂莫",
+          "page": 64,
+          "kind": "name"
+        },
+        {
+          "text": "Halla",
+          "phonetic": "/ˈhɑlɑ/",
+          "pos": "",
+          "definition_zh": "哈拉",
+          "page": 64,
+          "kind": "name"
+        },
+        {
+          "text": "Helsinki",
+          "phonetic": "/helˈsɪŋki/",
+          "pos": "",
+          "definition_zh": "赫尔辛基（芬兰首都）",
+          "page": 64,
+          "kind": "name"
+        },
+        {
+          "text": "Finland",
+          "phonetic": "/ˈfɪnlənd/",
+          "pos": "",
+          "definition_zh": "芬兰",
+          "page": 64,
+          "kind": "name"
+        },
+        {
+          "text": "home economics",
+          "phonetic": "/ˌiːkəˈnɒmɪks/",
+          "pos": "",
+          "definition_zh": "家政学；家庭经济学",
+          "page": 64,
+          "kind": "word"
+        }
+      ]
+    },
+    "7": {
+      "title": "Happy Birthday!",
+      "count_words": 43,
+      "count_names": 1,
+      "entries": [
+        {
+          "text": "celebrate",
+          "phonetic": "/ˈselɪbreɪt/",
+          "pos": "v",
+          "definition_zh": "庆祝；庆贺",
+          "page": 67,
+          "kind": "word"
+        },
+        {
+          "text": "surprise",
+          "phonetic": "/səˈpraɪz/",
+          "pos": "n/v",
+          "definition_zh": "惊奇；惊讶；使感到意外",
+          "page": 69,
+          "kind": "word"
+        },
+        {
+          "text": "something",
+          "phonetic": "/ˈsʌmθɪŋ/",
+          "pos": "pron",
+          "definition_zh": "某事；某物",
+          "page": 69,
+          "kind": "word"
+        },
+        {
+          "text": "sale",
+          "phonetic": "/seɪl/",
+          "pos": "n",
+          "definition_zh": "出售；销售",
+          "page": 69,
+          "kind": "word"
+        },
+        {
+          "text": "kilo",
+          "phonetic": "/ˈkiːləʊ/",
+          "pos": "",
+          "definition_zh": "(= kilogram,",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "kilogramme",
+          "phonetic": "/ˈkɪləɡræm/",
+          "pos": "n",
+          "definition_zh": ") 千克；公斤",
+          "page": 69,
+          "kind": "word"
+        },
+        {
+          "text": "yogurt",
+          "phonetic": "/ˈjɒɡət/",
+          "pos": "n",
+          "definition_zh": "酸奶",
+          "page": 69,
+          "kind": "word"
+        },
+        {
+          "text": "total",
+          "phonetic": "/ˈtəʊtl/",
+          "pos": "n/adj",
+          "definition_zh": "总数；合计；总的；全体的",
+          "page": 69,
+          "kind": "word"
+        },
+        {
+          "text": "price",
+          "phonetic": "/praɪs/",
+          "pos": "n",
+          "definition_zh": "价格",
+          "page": 70,
+          "kind": "word"
+        },
+        {
+          "text": "balloon",
+          "phonetic": "/bəˈluːn/",
+          "pos": "n",
+          "definition_zh": "气球",
+          "page": 70,
+          "kind": "word"
+        },
+        {
+          "text": "chocolate",
+          "phonetic": "/ˈtʃɒklət/",
+          "pos": "n",
+          "definition_zh": "巧克力",
+          "page": 70,
+          "kind": "word"
+        },
+        {
+          "text": "pizza",
+          "phonetic": "/ˈpiːtsə/",
+          "pos": "n",
+          "definition_zh": "比萨饼",
+          "page": 70,
+          "kind": "word"
+        },
+        {
+          "text": "list",
+          "phonetic": "/lɪst/",
+          "pos": "n/v",
+          "definition_zh": "名单；清单；列表；列清单",
+          "page": 70,
+          "kind": "word"
+        },
+        {
+          "text": "own",
+          "phonetic": "/əʊn/",
+          "pos": "adj/pron",
+          "definition_zh": "& 自己的；本人的",
+          "page": 71,
+          "kind": "word"
+        },
+        {
+          "text": "example",
+          "phonetic": "/ɪɡˈzɑːmpl/",
+          "pos": "n",
+          "definition_zh": "例子；范例",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "for example",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "例如",
+          "page": 71,
+          "kind": "word"
+        },
+        {
+          "text": "language",
+          "phonetic": "/ˈlæŋɡwɪdʒ/",
+          "pos": "n",
+          "definition_zh": "语言",
+          "page": 71,
+          "kind": "word"
+        },
+        {
+          "text": "international",
+          "phonetic": "/ˌɪntəˈnæʃnəl/",
+          "pos": "adj",
+          "definition_zh": "国际的",
+          "page": 71,
+          "kind": "word"
+        },
+        {
+          "text": "mark",
+          "phonetic": "/mɑːk/",
+          "pos": "v/n",
+          "definition_zh": "做记号；纪念；打分；记号",
+          "page": 71,
+          "kind": "word"
+        },
+        {
+          "text": "national",
+          "phonetic": "/ˈnæʃnəl/",
+          "pos": "adj",
+          "definition_zh": "国家的；民族的",
+          "page": 71,
+          "kind": "word"
+        },
+        {
+          "text": "found",
+          "phonetic": "/faʊnd/",
+          "pos": "v",
+          "definition_zh": "创建；创立",
+          "page": 71,
+          "kind": "word"
+        },
+        {
+          "text": "meaningful",
+          "phonetic": "/ˈmiːnɪŋfl/",
+          "pos": "adj",
+          "definition_zh": "有意义的；重要的",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "make a wish",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "许愿",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "celebration",
+          "phonetic": "/ˌselɪˈbreɪʃn/",
+          "pos": "n",
+          "definition_zh": "庆典；庆祝（活动）",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "post",
+          "phonetic": "/pəʊst/",
+          "pos": "n/v",
+          "definition_zh": "帖子；邮政；邮寄；发布",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "contact",
+          "phonetic": "/ˈkɒntækt/",
+          "pos": "n/v",
+          "definition_zh": "联系；接触；联系；联络",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "symbol",
+          "phonetic": "/ˈsɪmbl/",
+          "pos": "n",
+          "definition_zh": "象征；符号",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "take a photo",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "拍照",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "village",
+          "phonetic": "/ˈvɪlɪdʒ/",
+          "pos": "n",
+          "definition_zh": "村庄；村镇",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "grow",
+          "phonetic": "/ɡrəʊ/",
+          "pos": "v",
+          "definition_zh": "成长；长大；增长",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "blow",
+          "phonetic": "/bləʊ/",
+          "pos": "v",
+          "definition_zh": "吹；刮",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "blow out",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "吹灭",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "enjoy",
+          "phonetic": "/ɪnˈdʒɔɪ/",
+          "pos": "v",
+          "definition_zh": "享受……的乐趣；喜欢",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "height",
+          "phonetic": "/haɪt/",
+          "pos": "n",
+          "definition_zh": "身高；高度",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "later",
+          "phonetic": "/ˈleɪtə(r)/",
+          "pos": "adv/adj",
+          "definition_zh": "& 以后（的） ； 后来（的）",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "next time",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "下次",
+          "page": 72,
+          "kind": "word"
+        },
+        {
+          "text": "whom",
+          "phonetic": "/huːm/",
+          "pos": "pron",
+          "definition_zh": "谁；什么人",
+          "page": 73,
+          "kind": "word"
+        },
+        {
+          "text": "William Shakespeare",
+          "phonetic": "/ˈwɪljəm/",
+          "pos": "",
+          "definition_zh": "威廉 · 莎士比亚",
+          "page": 71,
+          "kind": "word"
+        },
+        {
+          "text": "Florence Nightingale",
+          "phonetic": "/ˈflɒrəns/",
+          "pos": "",
+          "definition_zh": "弗洛伦斯 · 南丁格尔",
+          "page": 71,
+          "kind": "word"
+        },
+        {
+          "text": "National Day",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "国庆节",
+          "page": 71,
+          "kind": "word"
+        },
+        {
+          "text": "CPC Founding Day",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "中国共产党建党纪念日",
+          "page": 71,
+          "kind": "word"
+        },
+        {
+          "text": "PLA Day",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "中国人民解放军建军节",
+          "page": 71,
+          "kind": "word"
+        },
+        {
+          "text": "Judy",
+          "phonetic": "/ˈdʒuːdi/",
+          "pos": "",
+          "definition_zh": "朱迪",
+          "page": 72,
+          "kind": "name"
+        },
+        {
+          "text": "Clark",
+          "phonetic": "/klɑːk/",
+          "pos": "",
+          "definition_zh": "克拉克",
+          "page": null,
+          "kind": "word"
+        }
+      ]
+    }
+  }
+}

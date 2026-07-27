@@ -25,33 +25,32 @@ import org.junit.Test
 class SeedDataTopUpTest {
 
     @Test
-    fun ensureSeedLibraryOnEmptyDbSeedsSevenDecksAndTheFullCorpus() = runTest {
+    fun ensureSeedLibraryOnEmptyDbSeedsThreeGradeDecksAndTheFullCorpus() = runTest {
         val harness = harness()
 
         harness.seedData.ensureSeedLibrary()
 
-        assertEquals(7, harness.deckDao.decks.size)
-        // Launch pack is ~250-300; grade packs add more. Assert a floor, not an exact
-        // count, so this test doesn't need to change every time the corpus grows.
-        assertTrue(harness.repository.totalSharedWords() >= 100)
+        assertEquals(3, harness.deckDao.decks.size)
+        // Grade packs are hundreds of words; assert a floor, not an exact count.
+        assertTrue(harness.repository.totalSharedWords() >= 1100)
     }
 
     @Test
     fun partialInstallTopsUpMissingWordsWithoutDuplicatingRowsOrResettingProgress() = runTest {
         val harness = harness()
-        // Simulate an old install that only ever seeded one deck with one word before this
-        // corpus grew (or before top-up shipped).
-        val academicCoreSyncId = SyncIds.builtinDeck("Academic Core")
+        // Simulate an old install that only ever seeded one grade deck with one word before
+        // this corpus grew (or before top-up shipped).
+        val grade8SyncId = SyncIds.builtinDeck("Grade 8 · Zhejiang (Sem 1)")
         val existingDeckId = harness.deckDao.insert(
-            DeckEntity(name = "Academic Core", builtIn = true, syncId = academicCoreSyncId),
+            DeckEntity(name = "Grade 8 · Zhejiang (Sem 1)", builtIn = true, syncId = grade8SyncId),
         )
-        val analyzeSyncId = SyncIds.builtinWord("analyze")
+        val campSyncId = SyncIds.builtinWord("camp")
         val existingWordId = harness.wordDao.insert(
             WordEntity(
-                text = "analyze",
-                definition = "to study something closely (legacy copy)",
+                text = "camp",
+                definition = "度假营（legacy copy）",
                 deckId = existingDeckId,
-                syncId = analyzeSyncId,
+                syncId = campSyncId,
             ),
         )
         // Stand-in for a learner's SM-2 progress row keyed by wordId: proves the top-up never
@@ -61,11 +60,11 @@ class SeedDataTopUpTest {
         harness.seedData.ensureSeedLibrary()
 
         // No duplicate deck was created for a syncId that already existed.
-        assertEquals(7, harness.deckDao.decks.size)
+        assertEquals(3, harness.deckDao.decks.size)
         // The pre-existing word row (and its id) is untouched, not replaced.
-        val analyzeAfterTopUp = harness.wordDao.byId(existingWordId)
-        assertEquals(existingWordId, analyzeAfterTopUp?.id)
-        assertEquals("to study something closely (legacy copy)", analyzeAfterTopUp?.definition)
+        val campAfterTopUp = harness.wordDao.byId(existingWordId)
+        assertEquals(existingWordId, campAfterTopUp?.id)
+        assertEquals("度假营（legacy copy）", campAfterTopUp?.definition)
         // The word id is unchanged, so progress keyed by that id (proxy above) still resolves.
         assertNotNull(progressByWordId[existingWordId])
         assertEquals(4, progressByWordId[existingWordId]?.repetitions)
@@ -77,7 +76,7 @@ class SeedDataTopUpTest {
         harness.seedData.ensureSeedLibrary()
 
         assertEquals(totalAfterFirstTopUp, harness.repository.totalSharedWords())
-        assertEquals(7, harness.deckDao.decks.size)
+        assertEquals(3, harness.deckDao.decks.size)
     }
 
     private data class Progress(val repetitions: Int, val intervalDays: Int)

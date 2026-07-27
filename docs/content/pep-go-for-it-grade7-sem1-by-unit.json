@@ -1,0 +1,3122 @@
+{
+  "Starter Unit 1": [
+    {
+      "text": "good",
+      "phonetic": "/gud/",
+      "pos": "adj",
+      "definition_zh": "好的",
+      "kind": "word",
+      "raw": "good /gud/ adj. 好的"
+    },
+    {
+      "text": "morning",
+      "phonetic": "/'mɔ:niŋ/",
+      "pos": "n",
+      "definition_zh": "早晨;上午",
+      "kind": "word",
+      "raw": "morning /'mɔ:niŋ/ n. 早晨;上午"
+    },
+    {
+      "text": "Good morning!",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "早上好!",
+      "kind": "phrase",
+      "raw": "Good morning! 早上好!"
+    },
+    {
+      "text": "hi",
+      "phonetic": "/hai/",
+      "pos": "interj",
+      "definition_zh": "(用于打招呼)嗨;喂",
+      "kind": "word",
+      "raw": "hi /hai/ interj. (用于打招呼)嗨;喂"
+    },
+    {
+      "text": "hello",
+      "phonetic": "/hə'ləu/",
+      "pos": "interj",
+      "definition_zh": "你好;喂",
+      "kind": "word",
+      "raw": "hello /hə'ləu/ interj. 你好;喂"
+    },
+    {
+      "text": "afternoon",
+      "phonetic": "/,a:ftə'nu:n/",
+      "pos": "n",
+      "definition_zh": "下午",
+      "kind": "word",
+      "raw": "afternoon /,a:ftə'nu:n/ n. 下午"
+    },
+    {
+      "text": "Good afternoon!",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "下午好!",
+      "kind": "phrase",
+      "raw": "Good afternoon! 下午好!"
+    },
+    {
+      "text": "evening",
+      "phonetic": "/'i:vniŋ/",
+      "pos": "n",
+      "definition_zh": "晚上;傍晚",
+      "kind": "word",
+      "raw": "evening /'i:vniŋ/ n. 晚上;傍晚"
+    },
+    {
+      "text": "Good evening!",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "晚上好!",
+      "kind": "phrase",
+      "raw": "Good evening! 晚上好!"
+    },
+    {
+      "text": "how",
+      "phonetic": "/hau/",
+      "pos": "adv",
+      "definition_zh": "怎样;如何",
+      "kind": "word",
+      "raw": "how /hau/ adv. 怎样;如何"
+    },
+    {
+      "text": "are",
+      "phonetic": "/a:/",
+      "pos": "v",
+      "definition_zh": "是",
+      "kind": "word",
+      "raw": "are /a:/ v. 是"
+    },
+    {
+      "text": "you",
+      "phonetic": "/ju:/",
+      "pos": "pron",
+      "definition_zh": "你;你们",
+      "kind": "word",
+      "raw": "you /ju:/ pron. 你;你们"
+    },
+    {
+      "text": "How are you?",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "你好吗?",
+      "kind": "phrase",
+      "raw": "How are you? 你好吗?"
+    },
+    {
+      "text": "I",
+      "phonetic": "/ai/",
+      "pos": "pron",
+      "definition_zh": "我",
+      "kind": "word",
+      "raw": "I /ai/ pron. 我"
+    },
+    {
+      "text": "am",
+      "phonetic": "/æm/",
+      "pos": "v",
+      "definition_zh": "是",
+      "kind": "word",
+      "raw": "am /æm/ v. 是"
+    },
+    {
+      "text": "fine",
+      "phonetic": "/fain/",
+      "pos": "adj",
+      "definition_zh": "健康的;美好的",
+      "kind": "word",
+      "raw": "fine /fain/ adj. 健康的;美好的"
+    },
+    {
+      "text": "thanks",
+      "phonetic": "/θæŋks/",
+      "pos": "interj",
+      "definition_zh": "n. 感谢;谢谢",
+      "kind": "word",
+      "raw": "thanks /θæŋks/ interj.&n. 感谢;谢谢"
+    },
+    {
+      "text": "OK",
+      "phonetic": "/əu'kei/",
+      "pos": "interj",
+      "definition_zh": "adv. 好;可以",
+      "kind": "word",
+      "raw": "OK /əu'kei/ interj.& adv. 好;可以"
+    }
+  ],
+  "Starter Unit 2": [
+    {
+      "text": "what",
+      "phonetic": "/wɔt/",
+      "pos": "pron",
+      "definition_zh": "adj. 什么",
+      "kind": "word",
+      "raw": "what /wɔt/ pron.&adj. 什么"
+    },
+    {
+      "text": "is",
+      "phonetic": "/iz/",
+      "pos": "v",
+      "definition_zh": "是",
+      "kind": "word",
+      "raw": "is /iz/ v. 是"
+    },
+    {
+      "text": "this",
+      "phonetic": "/ðis/",
+      "pos": "pron",
+      "definition_zh": "这;这个",
+      "kind": "word",
+      "raw": "this /ðis/ pron. 这;这个"
+    },
+    {
+      "text": "in",
+      "phonetic": "/in/",
+      "pos": "prep",
+      "definition_zh": "(表示使用语言、材料等)用;以",
+      "kind": "word",
+      "raw": "in /in/ prep. (表示使用语言、材料等)用;以"
+    },
+    {
+      "text": "English",
+      "phonetic": "/'iŋgliʃ/",
+      "pos": "n",
+      "definition_zh": "英语adj. 英格兰的;英语的",
+      "kind": "word",
+      "raw": "English /'iŋgliʃ/ n. 英语adj. 英格兰的;英语的"
+    },
+    {
+      "text": "in English",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "用英语",
+      "kind": "phrase",
+      "raw": "in English 用英语"
+    },
+    {
+      "text": "map",
+      "phonetic": "/mæp/",
+      "pos": "n",
+      "definition_zh": "地图",
+      "kind": "word",
+      "raw": "map /mæp/ n. 地图"
+    },
+    {
+      "text": "cup",
+      "phonetic": "/kʌp/",
+      "pos": "n",
+      "definition_zh": "杯子",
+      "kind": "word",
+      "raw": "cup /kʌp/ n. 杯子"
+    },
+    {
+      "text": "ruler",
+      "phonetic": "/'ru:lə/",
+      "pos": "n",
+      "definition_zh": "尺;直尺",
+      "kind": "word",
+      "raw": "ruler /'ru:lə/ n. 尺;直尺"
+    },
+    {
+      "text": "pen",
+      "phonetic": "/pen/",
+      "pos": "n",
+      "definition_zh": "笔;钢笔",
+      "kind": "word",
+      "raw": "pen /pen/ n. 笔;钢笔"
+    },
+    {
+      "text": "orange",
+      "phonetic": "/'ɔrindʒ/",
+      "pos": "n",
+      "definition_zh": "橙子",
+      "kind": "word",
+      "raw": "orange /'ɔrindʒ/ n. 橙子"
+    },
+    {
+      "text": "jacket",
+      "phonetic": "/'dʒækit/",
+      "pos": "n",
+      "definition_zh": "夹克衫;短上衣",
+      "kind": "word",
+      "raw": "jacket /'dʒækit/ n. 夹克衫;短上衣"
+    },
+    {
+      "text": "key",
+      "phonetic": "/ki:/",
+      "pos": "n",
+      "definition_zh": "钥匙",
+      "kind": "word",
+      "raw": "key /ki:/ n. 钥匙"
+    },
+    {
+      "text": "quilt",
+      "phonetic": "/kwilt/",
+      "pos": "n",
+      "definition_zh": "被子;床罩",
+      "kind": "word",
+      "raw": "quilt /kwilt/ n. 被子;床罩"
+    },
+    {
+      "text": "it",
+      "phonetic": "/it/",
+      "pos": "pron",
+      "definition_zh": "它",
+      "kind": "word",
+      "raw": "it /it/ pron. 它"
+    },
+    {
+      "text": "a",
+      "phonetic": "/ə/",
+      "pos": "art",
+      "definition_zh": "(用于单数可数名词前)一(人、事、物)",
+      "kind": "word",
+      "raw": "a /ə/ art. (用于单数可数名词前)一(人、事、物)"
+    },
+    {
+      "text": "that",
+      "phonetic": "/ðæt/",
+      "pos": "pron",
+      "definition_zh": "那;那个",
+      "kind": "word",
+      "raw": "that /ðæt/ pron. 那;那个"
+    },
+    {
+      "text": "spell",
+      "phonetic": "/spel/",
+      "pos": "v",
+      "definition_zh": "用字母拼;拼写",
+      "kind": "word",
+      "raw": "spell /spel/ v. 用字母拼;拼写"
+    },
+    {
+      "text": "please",
+      "phonetic": "/pli:z/",
+      "pos": "interj",
+      "definition_zh": "(用于客气地请求或吩咐)请",
+      "kind": "word",
+      "raw": "please /pli:z/ interj. (用于客气地请求或吩咐)请"
+    }
+  ],
+  "Starter Unit 3": [
+    {
+      "text": "color",
+      "phonetic": "/'kʌlə/",
+      "pos": "n",
+      "definition_zh": "(=colour) 颜色",
+      "kind": "word",
+      "raw": "color /'kʌlə/ n. (=colour) 颜色"
+    },
+    {
+      "text": "red",
+      "phonetic": "/red/",
+      "pos": "adj",
+      "definition_zh": "n. 红色(的)",
+      "kind": "word",
+      "raw": "red /red/ adj.& n. 红色(的)"
+    },
+    {
+      "text": "yellow",
+      "phonetic": "/'jeləu/",
+      "pos": "adj",
+      "definition_zh": "n. 黄色(的)",
+      "kind": "word",
+      "raw": "yellow /'jeləu/ adj.& n. 黄色(的)"
+    },
+    {
+      "text": "green",
+      "phonetic": "/gri:n/",
+      "pos": "adj",
+      "definition_zh": "n. 绿色(的)",
+      "kind": "word",
+      "raw": "green /gri:n/ adj.& n. 绿色(的)"
+    },
+    {
+      "text": "blue",
+      "phonetic": "/blu:/",
+      "pos": "adj",
+      "definition_zh": "n. 蓝色(的)",
+      "kind": "word",
+      "raw": "blue /blu:/ adj.& n. 蓝色(的)"
+    },
+    {
+      "text": "black",
+      "phonetic": "/blæk/",
+      "pos": "adj",
+      "definition_zh": "n. 黑色(的)",
+      "kind": "word",
+      "raw": "black /blæk/ adj.& n. 黑色(的)"
+    },
+    {
+      "text": "white",
+      "phonetic": "/wait/",
+      "pos": "adj",
+      "definition_zh": "n. 白色(的)",
+      "kind": "word",
+      "raw": "white /wait/ adj.& n. 白色(的)"
+    },
+    {
+      "text": "purple",
+      "phonetic": "/'pə:pl/",
+      "pos": "adj",
+      "definition_zh": "n. 紫色(的)",
+      "kind": "word",
+      "raw": "purple /'pə:pl/ adj.& n. 紫色(的)"
+    },
+    {
+      "text": "brown",
+      "phonetic": "/braun/",
+      "pos": "adj",
+      "definition_zh": "n. 棕色(的);褐色(的)",
+      "kind": "word",
+      "raw": "brown /braun/ adj.& n. 棕色(的);褐色(的)"
+    },
+    {
+      "text": "the",
+      "phonetic": "/ði; ðə/",
+      "pos": "art",
+      "definition_zh": "指已提到或易领会到的人或事",
+      "kind": "word",
+      "raw": "the /ði; ðə/ art. 指已提到或易领会到的人或事"
+    },
+    {
+      "text": "now",
+      "phonetic": "/nau/",
+      "pos": "adv",
+      "definition_zh": "现在;目前",
+      "kind": "word",
+      "raw": "now /nau/ adv. 现在;目前"
+    },
+    {
+      "text": "see",
+      "phonetic": "/si:/",
+      "pos": "v",
+      "definition_zh": "理解;明白",
+      "kind": "word",
+      "raw": "see /si:/ v. 理解;明白"
+    },
+    {
+      "text": "can",
+      "phonetic": "/kæn/",
+      "pos": "modal v",
+      "definition_zh": "能;会",
+      "kind": "word",
+      "raw": "can /kæn/ modal v. 能;会"
+    },
+    {
+      "text": "say",
+      "phonetic": "/sei/",
+      "pos": "v",
+      "definition_zh": "说;讲",
+      "kind": "word",
+      "raw": "say /sei/ v. 说;讲"
+    },
+    {
+      "text": "my",
+      "phonetic": "/mai/",
+      "pos": "pron",
+      "definition_zh": "我的",
+      "kind": "word",
+      "raw": "my /mai/ pron. 我的"
+    }
+  ],
+  "Unit 1": [
+    {
+      "text": "name",
+      "phonetic": "/neim/",
+      "pos": "n",
+      "definition_zh": "名字;名称",
+      "kind": "word",
+      "raw": "name /neim/ n. 名字;名称"
+    },
+    {
+      "text": "nice",
+      "phonetic": "/nais/",
+      "pos": "adj",
+      "definition_zh": "令人愉快的;宜人的",
+      "kind": "word",
+      "raw": "nice /nais/ adj. 令人愉快的;宜人的"
+    },
+    {
+      "text": "to",
+      "phonetic": "/tu:/",
+      "pos": "",
+      "definition_zh": "常用于原形动词之前，该动词为不定式",
+      "kind": "word",
+      "raw": "to /tu:/ 常用于原形动词之前，该动词为不定式"
+    },
+    {
+      "text": "meet",
+      "phonetic": "/mi:t/",
+      "pos": "v",
+      "definition_zh": "遇见;相逢",
+      "kind": "word",
+      "raw": "meet /mi:t/ v. 遇见;相逢"
+    },
+    {
+      "text": "too",
+      "phonetic": "/tu:/",
+      "pos": "adv",
+      "definition_zh": "也;又;太",
+      "kind": "word",
+      "raw": "too /tu:/ adv. 也;又;太"
+    },
+    {
+      "text": "your",
+      "phonetic": "/jɔ:/",
+      "pos": "pron",
+      "definition_zh": "你的;你们的",
+      "kind": "word",
+      "raw": "your /jɔ:/ pron. 你的;你们的"
+    },
+    {
+      "text": "Ms.",
+      "phonetic": "/miz/",
+      "pos": "",
+      "definition_zh": "(于女子的姓名前，不指明婚否)女士",
+      "kind": "word",
+      "raw": "Ms. /miz/ (于女子的姓名前，不指明婚否)女士"
+    },
+    {
+      "text": "his",
+      "phonetic": "/hiz/",
+      "pos": "pron",
+      "definition_zh": "他的",
+      "kind": "word",
+      "raw": "his /hiz/ pron. 他的"
+    },
+    {
+      "text": "and",
+      "phonetic": "/ænd/",
+      "pos": "conj",
+      "definition_zh": "和;又;而",
+      "kind": "word",
+      "raw": "and /ænd/ conj. 和;又;而"
+    },
+    {
+      "text": "her",
+      "phonetic": "/hə:/",
+      "pos": "",
+      "definition_zh": "pron, 她的",
+      "kind": "word",
+      "raw": "her /hə:/ pron, 她的"
+    },
+    {
+      "text": "yes",
+      "phonetic": "/jes/",
+      "pos": "interj",
+      "definition_zh": "是的;可以",
+      "kind": "word",
+      "raw": "yes /jes/ interj. 是的;可以"
+    },
+    {
+      "text": "she",
+      "phonetic": "/ʃi:/",
+      "pos": "pron",
+      "definition_zh": "她",
+      "kind": "word",
+      "raw": "she /ʃi:/ pron. 她"
+    },
+    {
+      "text": "he",
+      "phonetic": "/hi:/",
+      "pos": "pron",
+      "definition_zh": "他",
+      "kind": "word",
+      "raw": "he /hi:/ pron. 他"
+    },
+    {
+      "text": "no",
+      "phonetic": "/nəu/",
+      "pos": "interj",
+      "definition_zh": "不;没有;不是",
+      "kind": "word",
+      "raw": "no /nəu/ interj. 不;没有;不是"
+    },
+    {
+      "text": "not",
+      "phonetic": "/nɔt/",
+      "pos": "adv",
+      "definition_zh": "不;没有",
+      "kind": "word",
+      "raw": "not /nɔt/ adv. 不;没有"
+    },
+    {
+      "text": "zero",
+      "phonetic": "/'ziərəu/",
+      "pos": "num",
+      "definition_zh": "零",
+      "kind": "word",
+      "raw": "zero /'ziərəu/ num. 零"
+    },
+    {
+      "text": "one",
+      "phonetic": "/wʌn/",
+      "pos": "num",
+      "definition_zh": "一",
+      "kind": "word",
+      "raw": "one /wʌn/ num. 一"
+    },
+    {
+      "text": "two",
+      "phonetic": "/tu:/",
+      "pos": "num",
+      "definition_zh": "二",
+      "kind": "word",
+      "raw": "two /tu:/ num. 二"
+    },
+    {
+      "text": "three",
+      "phonetic": "/θri:/",
+      "pos": "num",
+      "definition_zh": "三",
+      "kind": "word",
+      "raw": "three /θri:/ num. 三"
+    },
+    {
+      "text": "four",
+      "phonetic": "/fɔ:/",
+      "pos": "num",
+      "definition_zh": "四",
+      "kind": "word",
+      "raw": "four /fɔ:/ num. 四"
+    },
+    {
+      "text": "five",
+      "phonetic": "/faiv/",
+      "pos": "num",
+      "definition_zh": "五",
+      "kind": "word",
+      "raw": "five /faiv/ num. 五"
+    },
+    {
+      "text": "six",
+      "phonetic": "/siks/",
+      "pos": "num",
+      "definition_zh": "六",
+      "kind": "word",
+      "raw": "six /siks/ num. 六"
+    },
+    {
+      "text": "seven",
+      "phonetic": "/'sevn/",
+      "pos": "num",
+      "definition_zh": "七",
+      "kind": "word",
+      "raw": "seven /'sevn/ num. 七"
+    },
+    {
+      "text": "eight",
+      "phonetic": "/eit/",
+      "pos": "num",
+      "definition_zh": "八",
+      "kind": "word",
+      "raw": "eight /eit/ num. 八"
+    },
+    {
+      "text": "nine",
+      "phonetic": "/nain/",
+      "pos": "num",
+      "definition_zh": "九",
+      "kind": "word",
+      "raw": "nine /nain/ num. 九"
+    },
+    {
+      "text": "telephone",
+      "phonetic": "/'telifəun/",
+      "pos": "n",
+      "definition_zh": "电话;电话机",
+      "kind": "word",
+      "raw": "telephone /'telifəun/ n. 电话;电话机"
+    },
+    {
+      "text": "number",
+      "phonetic": "/'nʌmbə/",
+      "pos": "n",
+      "definition_zh": "号码;数字",
+      "kind": "word",
+      "raw": "number /'nʌmbə/ n. 号码;数字"
+    },
+    {
+      "text": "phone",
+      "phonetic": "/fəun/",
+      "pos": "n",
+      "definition_zh": "电话;电话机",
+      "kind": "word",
+      "raw": "phone /fəun/ n. 电话;电话机"
+    },
+    {
+      "text": "first",
+      "phonetic": "/fə:st/",
+      "pos": "adj",
+      "definition_zh": "第一",
+      "kind": "word",
+      "raw": "first /fə:st/ adj. 第一"
+    },
+    {
+      "text": "first name",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "名字",
+      "kind": "phrase",
+      "raw": "first name 名字"
+    },
+    {
+      "text": "last",
+      "phonetic": "/la:st/",
+      "pos": "adj",
+      "definition_zh": "最后的;末尾的",
+      "kind": "word",
+      "raw": "last /la:st/ adj. 最后的;末尾的"
+    },
+    {
+      "text": "last name",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "姓",
+      "kind": "phrase",
+      "raw": "last name 姓"
+    },
+    {
+      "text": "friend",
+      "phonetic": "/frend/",
+      "pos": "n",
+      "definition_zh": "朋友",
+      "kind": "word",
+      "raw": "friend /frend/ n. 朋友"
+    },
+    {
+      "text": "China",
+      "phonetic": "/'tʃainə/",
+      "pos": "",
+      "definition_zh": "中国",
+      "kind": "word",
+      "raw": "China /'tʃainə/ 中国"
+    },
+    {
+      "text": "middle",
+      "phonetic": "/'midl/",
+      "pos": "adj",
+      "definition_zh": "中间的;中间",
+      "kind": "word",
+      "raw": "middle /'midl/ adj. 中间的;中间"
+    },
+    {
+      "text": "school",
+      "phonetic": "/sku:l/",
+      "pos": "n",
+      "definition_zh": "学校",
+      "kind": "word",
+      "raw": "school /sku:l/ n. 学校"
+    }
+  ],
+  "Unit 2": [
+    {
+      "text": "sister",
+      "phonetic": "/'sistə/",
+      "pos": "n",
+      "definition_zh": "姐;妹",
+      "kind": "word",
+      "raw": "sister /'sistə/ n. 姐;妹"
+    },
+    {
+      "text": "mother",
+      "phonetic": "/'mʌðə/",
+      "pos": "n",
+      "definition_zh": "母亲;妈妈",
+      "kind": "word",
+      "raw": "mother /'mʌðə/ n. 母亲;妈妈"
+    },
+    {
+      "text": "father",
+      "phonetic": "/'fa:ðə/",
+      "pos": "n",
+      "definition_zh": "父亲;爸爸",
+      "kind": "word",
+      "raw": "father /'fa:ðə/ n. 父亲;爸爸"
+    },
+    {
+      "text": "parent",
+      "phonetic": "/'peərənt/",
+      "pos": "n",
+      "definition_zh": "父(母)亲",
+      "kind": "word",
+      "raw": "parent /'peərənt/ n. 父(母)亲"
+    },
+    {
+      "text": "brother",
+      "phonetic": "/'brʌðə/",
+      "pos": "n",
+      "definition_zh": "兄;弟",
+      "kind": "word",
+      "raw": "brother /'brʌðə/ n. 兄;弟"
+    },
+    {
+      "text": "grandmother",
+      "phonetic": "/'grænmʌðə/",
+      "pos": "n",
+      "definition_zh": "(外)",
+      "kind": "word",
+      "raw": "grandmother /'grænmʌðə/ n.(外)"
+    },
+    {
+      "text": "grandfather",
+      "phonetic": "/'grænfa:ðə/",
+      "pos": "n",
+      "definition_zh": "(外)祖父;爷爷",
+      "kind": "word",
+      "raw": "grandfather /'grænfa:ðə/ n. (外)祖父;爷爷;"
+    },
+    {
+      "text": "grandparent",
+      "phonetic": "/'grænpeərənt/",
+      "pos": "n",
+      "definition_zh": "祖父(母)",
+      "kind": "word",
+      "raw": "grandparent/'grænpeərənt/ n.祖父(母);"
+    },
+    {
+      "text": "family",
+      "phonetic": "/'fæməli/",
+      "pos": "n",
+      "definition_zh": "家;家庭",
+      "kind": "word",
+      "raw": "family /'fæməli/ n. 家;家庭"
+    },
+    {
+      "text": "those",
+      "phonetic": "/ðəuz/",
+      "pos": "pron",
+      "definition_zh": "那些",
+      "kind": "word",
+      "raw": "those /ðəuz/ pron. 那些"
+    },
+    {
+      "text": "who",
+      "phonetic": "/hu:/",
+      "pos": "pron",
+      "definition_zh": "谁;什么人",
+      "kind": "word",
+      "raw": "who /hu:/ pron. 谁;什么人"
+    },
+    {
+      "text": "oh",
+      "phonetic": "/əu/",
+      "pos": "interj",
+      "definition_zh": "哦;啊",
+      "kind": "word",
+      "raw": "oh /əu/ interj. 哦;啊"
+    },
+    {
+      "text": "these",
+      "phonetic": "/ði:z/",
+      "pos": "pron",
+      "definition_zh": "这些",
+      "kind": "word",
+      "raw": "these /ði:z/ pron. 这些"
+    },
+    {
+      "text": "they",
+      "phonetic": "/ðei/",
+      "pos": "pron",
+      "definition_zh": "他(她、它)们",
+      "kind": "word",
+      "raw": "they /ðei/ pron. 他(她、它)们"
+    },
+    {
+      "text": "well",
+      "phonetic": "/wel/",
+      "pos": "interj",
+      "definition_zh": "嗯;好吧",
+      "kind": "word",
+      "raw": "well /wel/ interj. 嗯;好吧"
+    },
+    {
+      "text": "have",
+      "phonetic": "/hæv/",
+      "pos": "v",
+      "definition_zh": "经受;经历",
+      "kind": "word",
+      "raw": "have /hæv/ v. 经受;经历"
+    },
+    {
+      "text": "Have a good day! (",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "表示祝愿)过得愉快!",
+      "kind": "phrase",
+      "raw": "Have a good day! (表示祝愿)过得愉快!"
+    },
+    {
+      "text": "bye",
+      "phonetic": "/bai/",
+      "pos": "interj",
+      "definition_zh": "(=goodbye)再见",
+      "kind": "word",
+      "raw": "bye /bai/ interj. (=goodbye)再见"
+    },
+    {
+      "text": "son",
+      "phonetic": "/sʌn/",
+      "pos": "n",
+      "definition_zh": "儿子",
+      "kind": "word",
+      "raw": "son /sʌn/ n. 儿子"
+    },
+    {
+      "text": "cousin",
+      "phonetic": "/'kʌzn/",
+      "pos": "n",
+      "definition_zh": "堂兄(弟、姐、妹);表兄",
+      "kind": "word",
+      "raw": "cousin /'kʌzn/ n. 堂兄(弟、姐、妹);表兄"
+    },
+    {
+      "text": "grandpa",
+      "phonetic": "/'grænpa:/",
+      "pos": "n",
+      "definition_zh": "(外)祖父;爷爷;外公mom /mɔm/, /ma:m/ n. (=mum)妈妈",
+      "kind": "word",
+      "raw": "grandpa /'grænpa:/ n. (外)祖父;爷爷;外公mom /mɔm/, /ma:m/ n. (=mum)妈妈"
+    },
+    {
+      "text": "aunt",
+      "phonetic": "/a:nt/",
+      "pos": "n",
+      "definition_zh": "姑母;姨母;伯母;婶母;舅母",
+      "kind": "word",
+      "raw": "aunt /a:nt/ n. 姑母;姨母;伯母;婶母;舅母"
+    },
+    {
+      "text": "grandma",
+      "phonetic": "/'grænma:/",
+      "pos": "n",
+      "definition_zh": "(外)祖母;奶奶;外婆",
+      "kind": "word",
+      "raw": "grandma /'grænma:/ n.(外)祖母;奶奶;外婆;"
+    },
+    {
+      "text": "dad",
+      "phonetic": "/dæd/",
+      "pos": "n",
+      "definition_zh": "爸爸",
+      "kind": "word",
+      "raw": "dad /dæd/ n. 爸爸"
+    },
+    {
+      "text": "uncle",
+      "phonetic": "/'ʌŋkl/",
+      "pos": "n",
+      "definition_zh": "舅父;叔父;伯父;姑父;舅父",
+      "kind": "word",
+      "raw": "uncle /'ʌŋkl/ n. 舅父;叔父;伯父;姑父;舅父"
+    },
+    {
+      "text": "daughter",
+      "phonetic": "/'dɔ:tə/",
+      "pos": "n",
+      "definition_zh": "女儿",
+      "kind": "word",
+      "raw": "daughter /'dɔ:tə/ n. 女儿"
+    },
+    {
+      "text": "here",
+      "phonetic": "/hiə/",
+      "pos": "adv",
+      "definition_zh": "(用以介绍人或物)这就是;在这里",
+      "kind": "word",
+      "raw": "here /hiə/ adv. (用以介绍人或物)这就是;在这里"
+    },
+    {
+      "text": "photo",
+      "phonetic": "/'fəutəu/",
+      "pos": "n",
+      "definition_zh": "照片",
+      "kind": "word",
+      "raw": "photo /'fəutəu/ n. 照片"
+    },
+    {
+      "text": "of",
+      "phonetic": "/ɔv, əv/",
+      "pos": "prep",
+      "definition_zh": "属于(人或物);关于(人或物)",
+      "kind": "word",
+      "raw": "of /ɔv, əv/ prep. 属于(人或物);关于(人或物)"
+    },
+    {
+      "text": "next",
+      "phonetic": "/nekst/",
+      "pos": "adj",
+      "definition_zh": "n. 下一个(的);接下来(的)",
+      "kind": "word",
+      "raw": "next /nekst/ adj.&n. 下一个(的);接下来(的)"
+    },
+    {
+      "text": "picture",
+      "phonetic": "/'piktʃə/",
+      "pos": "n",
+      "definition_zh": "照片;图画",
+      "kind": "word",
+      "raw": "picture /'piktʃə/ n. 照片;图画"
+    },
+    {
+      "text": "girl",
+      "phonetic": "/gə:l/",
+      "pos": "n",
+      "definition_zh": "女孩",
+      "kind": "word",
+      "raw": "girl /gə:l/ n. 女孩"
+    },
+    {
+      "text": "dog",
+      "phonetic": "/dɔg/",
+      "pos": "n",
+      "definition_zh": "狗",
+      "kind": "word",
+      "raw": "dog /dɔg/ n. 狗"
+    }
+  ],
+  "Unit 3": [
+    {
+      "text": "pencil",
+      "phonetic": "/'pensl/",
+      "pos": "n",
+      "definition_zh": "铅笔",
+      "kind": "word",
+      "raw": "pencil /'pensl/ n. 铅笔"
+    },
+    {
+      "text": "book",
+      "phonetic": "/buk/",
+      "pos": "n",
+      "definition_zh": "书",
+      "kind": "word",
+      "raw": "book /buk/ n. 书"
+    },
+    {
+      "text": "eraser",
+      "phonetic": "/i'reizə/",
+      "pos": "n",
+      "definition_zh": "橡皮",
+      "kind": "word",
+      "raw": "eraser /i'reizə/ n. 橡皮"
+    },
+    {
+      "text": "box",
+      "phonetic": "/bɒks/",
+      "pos": "n",
+      "definition_zh": "箱;盒",
+      "kind": "word",
+      "raw": "box /bɒks/ n. 箱;盒"
+    },
+    {
+      "text": "pencil box",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "铅笔盒;文具盒",
+      "kind": "phrase",
+      "raw": "pencil box 铅笔盒;文具盒"
+    },
+    {
+      "text": "schoolbag",
+      "phonetic": "/'sku:lbæg/",
+      "pos": "n",
+      "definition_zh": "书包",
+      "kind": "word",
+      "raw": "schoolbag /'sku:lbæg/ n. 书包"
+    },
+    {
+      "text": "dictionary",
+      "phonetic": "/'dikʃənəri/",
+      "pos": "n",
+      "definition_zh": "词典;字典",
+      "kind": "word",
+      "raw": "dictionary /'dikʃənəri/ n. 词典;字典"
+    },
+    {
+      "text": "his",
+      "phonetic": "/hiz/",
+      "pos": "pron",
+      "definition_zh": "他的",
+      "kind": "word",
+      "raw": "his /hiz/ pron. 他的"
+    },
+    {
+      "text": "mine",
+      "phonetic": "/main/",
+      "pos": "pron",
+      "definition_zh": "我的",
+      "kind": "word",
+      "raw": "mine /main/ pron. 我的"
+    },
+    {
+      "text": "hers",
+      "phonetic": "/hə:z/",
+      "pos": "pron",
+      "definition_zh": "她的",
+      "kind": "word",
+      "raw": "hers /hə:z/ pron. 她的"
+    },
+    {
+      "text": "excuse",
+      "phonetic": "/ik'skju:z/",
+      "pos": "v",
+      "definition_zh": "原谅;宽恕",
+      "kind": "word",
+      "raw": "excuse /ik'skju:z/ v. 原谅;宽恕"
+    },
+    {
+      "text": "me",
+      "phonetic": "/mi:/",
+      "pos": "pron",
+      "definition_zh": "(I的宾格)我",
+      "kind": "word",
+      "raw": "me /mi:/ pron. (I的宾格)我"
+    },
+    {
+      "text": "excuse me",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "劳驾;请原谅",
+      "kind": "phrase",
+      "raw": "excuse me 劳驾;请原谅"
+    },
+    {
+      "text": "thank",
+      "phonetic": "/θæŋk/",
+      "pos": "v",
+      "definition_zh": "感谢;谢谢",
+      "kind": "word",
+      "raw": "thank /θæŋk/ v. 感谢;谢谢"
+    },
+    {
+      "text": "teacher",
+      "phonetic": "/'ti:tʃə/",
+      "pos": "n",
+      "definition_zh": "老师;教师",
+      "kind": "word",
+      "raw": "teacher /'ti:tʃə/ n. 老师;教师"
+    },
+    {
+      "text": "about /",
+      "phonetic": "/ə'baut/",
+      "pos": "prep",
+      "definition_zh": "关于",
+      "kind": "word",
+      "raw": "about //ə'baut/ prep. 关于"
+    },
+    {
+      "text": "What about...?(",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "询问消息或提出建议..怎么样?",
+      "kind": "phrase",
+      "raw": "What about...?(询问消息或提出建议..怎么样?"
+    },
+    {
+      "text": "yours",
+      "phonetic": "/jɔ:z/",
+      "pos": "pron",
+      "definition_zh": "你的;你们的",
+      "kind": "word",
+      "raw": "yours /jɔ:z/ pron. 你的;你们的"
+    },
+    {
+      "text": "for",
+      "phonetic": "/fɔ:/",
+      "pos": "prep",
+      "definition_zh": "为了;给;对",
+      "kind": "word",
+      "raw": "for /fɔ:/ prep. 为了;给;对"
+    },
+    {
+      "text": "thank you for...",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "为......而感谢",
+      "kind": "phrase",
+      "raw": "thank you for... 为......而感谢"
+    },
+    {
+      "text": "help",
+      "phonetic": "/help/",
+      "pos": "v",
+      "definition_zh": "n. 帮助;援助",
+      "kind": "word",
+      "raw": "help /help/ v.&n. 帮助;援助"
+    },
+    {
+      "text": "welcome",
+      "phonetic": "/'welkəm/",
+      "pos": "adj",
+      "definition_zh": "受欢迎的",
+      "kind": "word",
+      "raw": "welcome /'welkəm/ adj. 受欢迎的"
+    },
+    {
+      "text": "You're welcome.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "别客气。",
+      "kind": "phrase",
+      "raw": "You're welcome. 别客气。"
+    },
+    {
+      "text": "baseball",
+      "phonetic": "/'beisbɔ:l/",
+      "pos": "n",
+      "definition_zh": "棒球",
+      "kind": "word",
+      "raw": "baseball /'beisbɔ:l/ n. 棒球"
+    },
+    {
+      "text": "watch",
+      "phonetic": "/wɒtʃ/",
+      "pos": "n",
+      "definition_zh": "表;手表",
+      "kind": "word",
+      "raw": "watch /wɒtʃ/ n. 表;手表"
+    },
+    {
+      "text": "computer",
+      "phonetic": "/kəm'pju:tə/",
+      "pos": "n",
+      "definition_zh": "计算机;电脑",
+      "kind": "word",
+      "raw": "computer /kəm'pju:tə/ n. 计算机;电脑"
+    },
+    {
+      "text": "game",
+      "phonetic": "/geim/",
+      "pos": "n",
+      "definition_zh": "游戏;运动;比赛",
+      "kind": "word",
+      "raw": "game /geim/ n. 游戏;运动;比赛"
+    },
+    {
+      "text": "card",
+      "phonetic": "/kɑ:d/",
+      "pos": "n",
+      "definition_zh": "卡片",
+      "kind": "word",
+      "raw": "card /kɑ:d/ n. 卡片"
+    },
+    {
+      "text": "ID card",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "学生卡;身份证",
+      "kind": "phrase",
+      "raw": "ID card 学生卡;身份证"
+    },
+    {
+      "text": "notebook",
+      "phonetic": "/'nəutbuk/",
+      "pos": "n",
+      "definition_zh": "笔记本",
+      "kind": "word",
+      "raw": "notebook /'nəutbuk/ n. 笔记本"
+    },
+    {
+      "text": "ring",
+      "phonetic": "/riŋ/",
+      "pos": "n",
+      "definition_zh": "戒指",
+      "kind": "word",
+      "raw": "ring /riŋ/ n. 戒指"
+    },
+    {
+      "text": "bag",
+      "phonetic": "/bæg/",
+      "pos": "n",
+      "definition_zh": "袋;包",
+      "kind": "word",
+      "raw": "bag /bæg/ n. 袋;包"
+    },
+    {
+      "text": "in",
+      "phonetic": "/in/",
+      "pos": "prep",
+      "definition_zh": "在......里",
+      "kind": "word",
+      "raw": "in /in/ prep. 在......里"
+    },
+    {
+      "text": "library",
+      "phonetic": "/'laibrəri/",
+      "pos": "n",
+      "definition_zh": "图书馆",
+      "kind": "word",
+      "raw": "library /'laibrəri/ n. 图书馆"
+    },
+    {
+      "text": "ask",
+      "phonetic": "/ɑ:sk/",
+      "pos": "v",
+      "definition_zh": "请求;要求;询问",
+      "kind": "word",
+      "raw": "ask /ɑ:sk/ v. 请求;要求;询问"
+    },
+    {
+      "text": "ask... for...",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "请求;恳求(给予)",
+      "kind": "phrase",
+      "raw": "ask... for... 请求;恳求(给予)"
+    },
+    {
+      "text": "find",
+      "phonetic": "/faind/",
+      "pos": "v",
+      "definition_zh": "(过去分词 found)找到;发现",
+      "kind": "word",
+      "raw": "find /faind/ v. (过去分词 found)找到;发现"
+    },
+    {
+      "text": "some",
+      "phonetic": "/sʌm/",
+      "pos": "adj",
+      "definition_zh": "一些;某些",
+      "kind": "word",
+      "raw": "some /sʌm/ adj. 一些;某些"
+    },
+    {
+      "text": "classroom",
+      "phonetic": "/'klɑ:sru:m/",
+      "pos": "n",
+      "definition_zh": "教室",
+      "kind": "word",
+      "raw": "classroom /'klɑ:sru:m/ n. 教室"
+    },
+    {
+      "text": "e-mail",
+      "phonetic": "/'emeil/",
+      "pos": "n",
+      "definition_zh": "(=email)电子邮件",
+      "kind": "word",
+      "raw": "e-mail /'emeil/ n. (=email)电子邮件"
+    },
+    {
+      "text": "at",
+      "phonetic": "/æt/",
+      "pos": "prep",
+      "definition_zh": "按照;根据;在(某处、某时间时刻)",
+      "kind": "word",
+      "raw": "at /æt/ prep. 按照;根据;在(某处、某时间时刻)"
+    },
+    {
+      "text": "call",
+      "phonetic": "/kɔ:l/",
+      "pos": "v",
+      "definition_zh": "(给......)打电话",
+      "kind": "word",
+      "raw": "call /kɔ:l/ v. (给......)打电话"
+    },
+    {
+      "text": "lost",
+      "phonetic": "/lɒst/",
+      "pos": "v",
+      "definition_zh": "(动词lose的过去式)遗失;丢失",
+      "kind": "word",
+      "raw": "lost /lɒst/ v. (动词lose的过去式)遗失;丢失"
+    },
+    {
+      "text": "must",
+      "phonetic": "/mʌst/",
+      "pos": "modal v",
+      "definition_zh": "必须",
+      "kind": "word",
+      "raw": "must /mʌst/ modal v. 必须"
+    },
+    {
+      "text": "set",
+      "phonetic": "/set/",
+      "pos": "n",
+      "definition_zh": "一套;一副;一组",
+      "kind": "word",
+      "raw": "set /set/ n. 一套;一副;一组"
+    },
+    {
+      "text": "a set of",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "一套;一副;一组",
+      "kind": "phrase",
+      "raw": "a set of 一套;一副;一组"
+    }
+  ],
+  "Unit 4": [
+    {
+      "text": "where",
+      "phonetic": "/weə/",
+      "pos": "adv",
+      "definition_zh": "在哪里;到哪里",
+      "kind": "word",
+      "raw": "where /weə/ adv. 在哪里;到哪里"
+    },
+    {
+      "text": "table",
+      "phonetic": "/'teibl/",
+      "pos": "n",
+      "definition_zh": "桌子",
+      "kind": "word",
+      "raw": "table /'teibl/ n. 桌子"
+    },
+    {
+      "text": "bed",
+      "phonetic": "/bed/",
+      "pos": "n",
+      "definition_zh": "床",
+      "kind": "word",
+      "raw": "bed /bed/ n. 床"
+    },
+    {
+      "text": "bookcase",
+      "phonetic": "/'bukkeis/",
+      "pos": "n",
+      "definition_zh": "书架;书柜",
+      "kind": "word",
+      "raw": "bookcase /'bukkeis/ n. 书架;书柜"
+    },
+    {
+      "text": "sofa",
+      "phonetic": "/'səufə/",
+      "pos": "n",
+      "definition_zh": "沙发",
+      "kind": "word",
+      "raw": "sofa /'səufə/ n. 沙发"
+    },
+    {
+      "text": "chair",
+      "phonetic": "/tʃeə/",
+      "pos": "n",
+      "definition_zh": "椅子",
+      "kind": "word",
+      "raw": "chair /tʃeə/ n. 椅子"
+    },
+    {
+      "text": "on",
+      "phonetic": "/ɔn/",
+      "pos": "prep",
+      "definition_zh": "在.......上",
+      "kind": "word",
+      "raw": "on /ɔn/ prep. 在.......上"
+    },
+    {
+      "text": "under",
+      "phonetic": "/'ʌndə/",
+      "pos": "prep",
+      "definition_zh": "在.......下",
+      "kind": "word",
+      "raw": "under /'ʌndə/ prep. 在.......下"
+    },
+    {
+      "text": "come",
+      "phonetic": "/kʌm/",
+      "pos": "v",
+      "definition_zh": "来;来到",
+      "kind": "word",
+      "raw": "come /kʌm/ v. 来;来到"
+    },
+    {
+      "text": "come on",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "快点儿",
+      "kind": "phrase",
+      "raw": "come on 快点儿"
+    },
+    {
+      "text": "desk",
+      "phonetic": "/desk/",
+      "pos": "n",
+      "definition_zh": "书桌",
+      "kind": "word",
+      "raw": "desk /desk/ n. 书桌"
+    },
+    {
+      "text": "think",
+      "phonetic": "/θiŋk/",
+      "pos": "n",
+      "definition_zh": "认为;想;思考",
+      "kind": "word",
+      "raw": "think /θiŋk/ n. 认为;想;思考"
+    },
+    {
+      "text": "room",
+      "phonetic": "/ru:m/",
+      "pos": "n",
+      "definition_zh": "房间",
+      "kind": "word",
+      "raw": "room /ru:m/ n. 房间"
+    },
+    {
+      "text": "their",
+      "phonetic": "/ðeə/",
+      "pos": "pron",
+      "definition_zh": "他(她、它)们的",
+      "kind": "word",
+      "raw": "their /ðeə/ pron. 他(她、它)们的"
+    },
+    {
+      "text": "hat",
+      "phonetic": "/hæt/",
+      "pos": "n",
+      "definition_zh": "帽子",
+      "kind": "word",
+      "raw": "hat /hæt/ n. 帽子"
+    },
+    {
+      "text": "head",
+      "phonetic": "/hed/",
+      "pos": "n",
+      "definition_zh": "头",
+      "kind": "word",
+      "raw": "head /hed/ n. 头"
+    },
+    {
+      "text": "yeah",
+      "phonetic": "/jeə/",
+      "pos": "interj",
+      "definition_zh": "是的;对",
+      "kind": "word",
+      "raw": "yeah /jeə/ interj. 是的;对"
+    },
+    {
+      "text": "know",
+      "phonetic": "/nəu/",
+      "pos": "v",
+      "definition_zh": "知道;了解",
+      "kind": "word",
+      "raw": "know /nəu/ v. 知道;了解"
+    },
+    {
+      "text": "radio",
+      "phonetic": "/'reidiəu/",
+      "pos": "n",
+      "definition_zh": "收音机;无线电广播",
+      "kind": "word",
+      "raw": "radio /'reidiəu/ n. 收音机;无线电广播"
+    },
+    {
+      "text": "clock",
+      "phonetic": "/klɔk/",
+      "pos": "n",
+      "definition_zh": "时钟",
+      "kind": "word",
+      "raw": "clock /klɔk/ n. 时钟"
+    },
+    {
+      "text": "tape",
+      "phonetic": "/teip/",
+      "pos": "n",
+      "definition_zh": "磁带;录音带;录像带",
+      "kind": "word",
+      "raw": "tape /teip/ n. 磁带;录音带;录像带"
+    },
+    {
+      "text": "player",
+      "phonetic": "/pleiə/",
+      "pos": "n",
+      "definition_zh": "播放机",
+      "kind": "word",
+      "raw": "player /pleiə/ n.播放机"
+    },
+    {
+      "text": "tape player",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "录音机",
+      "kind": "phrase",
+      "raw": "tape player 录音机"
+    },
+    {
+      "text": "model",
+      "phonetic": "/'mɔdl/",
+      "pos": "n",
+      "definition_zh": "模型",
+      "kind": "word",
+      "raw": "model /'mɔdl/ n. 模型"
+    },
+    {
+      "text": "plane",
+      "phonetic": "/plein/",
+      "pos": "n",
+      "definition_zh": "飞机",
+      "kind": "word",
+      "raw": "plane /plein/ n. 飞机"
+    },
+    {
+      "text": "model plane",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "飞机模型",
+      "kind": "phrase",
+      "raw": "model plane 飞机模型"
+    },
+    {
+      "text": "tidy",
+      "phonetic": "/'taidi/",
+      "pos": "adj",
+      "definition_zh": "整洁的;井井有条的",
+      "kind": "word",
+      "raw": "tidy /'taidi/ adj. 整洁的;井井有条的"
+    },
+    {
+      "text": "but",
+      "phonetic": "/bʌt/",
+      "pos": "conj",
+      "definition_zh": "但是",
+      "kind": "word",
+      "raw": "but /bʌt/ conj. 但是"
+    },
+    {
+      "text": "our",
+      "phonetic": "/'auə/",
+      "pos": "pron",
+      "definition_zh": "我们的",
+      "kind": "word",
+      "raw": "our /'auə/ pron. 我们的"
+    },
+    {
+      "text": "everywhere",
+      "phonetic": "/'evriweə/",
+      "pos": "adv",
+      "definition_zh": "处处;到处;各地",
+      "kind": "word",
+      "raw": "everywhere /'evriweə/ adv. 处处;到处;各地"
+    },
+    {
+      "text": "always",
+      "phonetic": "/'ɔ:lweiz/",
+      "pos": "adv",
+      "definition_zh": "总是",
+      "kind": "word",
+      "raw": "always /'ɔ:lweiz/ adv. 总是"
+    }
+  ],
+  "Unit 5": [
+    {
+      "text": "do",
+      "phonetic": "/du:/",
+      "pos": "aux v",
+      "definition_zh": "&v. 用于否定句疑问句;做;干",
+      "kind": "word",
+      "raw": "do /du:/ aux v. &v. 用于否定句疑问句;做;干"
+    },
+    {
+      "text": "have",
+      "phonetic": "/hæv/",
+      "pos": "v",
+      "definition_zh": "有",
+      "kind": "word",
+      "raw": "have /hæv/ v. 有"
+    },
+    {
+      "text": "tennis",
+      "phonetic": "/'tenis/",
+      "pos": "n",
+      "definition_zh": "网球",
+      "kind": "word",
+      "raw": "tennis /'tenis/ n. 网球"
+    },
+    {
+      "text": "ball",
+      "phonetic": "/bɔ:l/",
+      "pos": "n",
+      "definition_zh": "球",
+      "kind": "word",
+      "raw": "ball /bɔ:l/ n. 球"
+    },
+    {
+      "text": "ping-pong",
+      "phonetic": "/'piŋpɔŋ/",
+      "pos": "n",
+      "definition_zh": "乒乓球",
+      "kind": "word",
+      "raw": "ping-pong /'piŋpɔŋ/ n. 乒乓球"
+    },
+    {
+      "text": "bat",
+      "phonetic": "/bæt/",
+      "pos": "n",
+      "definition_zh": "球棒;球拍",
+      "kind": "word",
+      "raw": "bat /bæt/ n. 球棒;球拍"
+    },
+    {
+      "text": "soccer",
+      "phonetic": "/'sɔkə/",
+      "pos": "n",
+      "definition_zh": "(英式)足球",
+      "kind": "word",
+      "raw": "soccer /'sɔkə/ n. (英式)足球"
+    },
+    {
+      "text": "soccer ball (",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "英式)足球",
+      "kind": "phrase",
+      "raw": "soccer ball (英式)足球"
+    },
+    {
+      "text": "volleyball",
+      "phonetic": "/'vɔlibɔ:l/",
+      "pos": "n",
+      "definition_zh": "排球",
+      "kind": "word",
+      "raw": "volleyball /'vɔlibɔ:l/ n. 排球"
+    },
+    {
+      "text": "basketball",
+      "phonetic": "/'ba:skitbɔ:l/",
+      "pos": "n",
+      "definition_zh": "篮球",
+      "kind": "word",
+      "raw": "basketball /'ba:skitbɔ:l/ n. 篮球"
+    },
+    {
+      "text": "hey",
+      "phonetic": "/hei/",
+      "pos": "interj",
+      "definition_zh": "嘿;喂",
+      "kind": "word",
+      "raw": "hey /hei/ interj. 嘿;喂"
+    },
+    {
+      "text": "let",
+      "phonetic": "/let/",
+      "pos": "v",
+      "definition_zh": "允许;让",
+      "kind": "word",
+      "raw": "let /let/ v. 允许;让"
+    },
+    {
+      "text": "us",
+      "phonetic": "/ʌs/",
+      "pos": "pron",
+      "definition_zh": "(we的宾格)我们",
+      "kind": "word",
+      "raw": "us /ʌs/ pron. (we的宾格)我们"
+    },
+    {
+      "text": "let's = let us",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "让我们(一起)",
+      "kind": "phrase",
+      "raw": "let's = let us 让我们(一起)"
+    },
+    {
+      "text": "go",
+      "phonetic": "/gəu/",
+      "pos": "v",
+      "definition_zh": "去;走",
+      "kind": "word",
+      "raw": "go /gəu/ v. 去;走"
+    },
+    {
+      "text": "we",
+      "phonetic": "/wi:/",
+      "pos": "pron",
+      "definition_zh": "我们",
+      "kind": "word",
+      "raw": "we /wi:/ pron. 我们"
+    },
+    {
+      "text": "late",
+      "phonetic": "/leit/",
+      "pos": "adj",
+      "definition_zh": "迟到",
+      "kind": "word",
+      "raw": "late /leit/ adj. 迟到"
+    },
+    {
+      "text": "has",
+      "phonetic": "/hæz/",
+      "pos": "v",
+      "definition_zh": "(have的第三人称单数形式)有",
+      "kind": "word",
+      "raw": "has /hæz/ v. (have的第三人称单数形式)有"
+    },
+    {
+      "text": "get",
+      "phonetic": "/get/",
+      "pos": "v",
+      "definition_zh": "去取(或带来);得到",
+      "kind": "word",
+      "raw": "get /get/ v. 去取(或带来);得到"
+    },
+    {
+      "text": "great",
+      "phonetic": "/greit/",
+      "pos": "adj",
+      "definition_zh": "美妙的;伟大的",
+      "kind": "word",
+      "raw": "great /greit/ adj. 美妙的;伟大的"
+    },
+    {
+      "text": "play",
+      "phonetic": "/plei/",
+      "pos": "v",
+      "definition_zh": "参加(比赛或运动);玩耍",
+      "kind": "word",
+      "raw": "play /plei/ v. 参加(比赛或运动);玩耍"
+    },
+    {
+      "text": "sound",
+      "phonetic": "/saund/",
+      "pos": "v",
+      "definition_zh": "听起来好像",
+      "kind": "word",
+      "raw": "sound /saund/ v. 听起来好像"
+    },
+    {
+      "text": "interesting",
+      "phonetic": "/'intrəstiŋ/",
+      "pos": "adj",
+      "definition_zh": "有趣的",
+      "kind": "word",
+      "raw": "interesting /'intrəstiŋ/ adj. 有趣的"
+    },
+    {
+      "text": "boring",
+      "phonetic": "/'bɔ:riŋ/",
+      "pos": "adj",
+      "definition_zh": "没趣的;令人厌倦的",
+      "kind": "word",
+      "raw": "boring /'bɔ:riŋ/ adj. 没趣的;令人厌倦的"
+    },
+    {
+      "text": "fun",
+      "phonetic": "/fʌn/",
+      "pos": "adj",
+      "definition_zh": "有趣的;使人快乐的n.乐趣;快乐",
+      "kind": "word",
+      "raw": "fun /fʌn/ adj. 有趣的;使人快乐的n.乐趣;快乐"
+    },
+    {
+      "text": "difficult",
+      "phonetic": "/'difikəlt/",
+      "pos": "adj",
+      "definition_zh": "困难的",
+      "kind": "word",
+      "raw": "difficult /'difikəlt/ adj. 困难的"
+    },
+    {
+      "text": "relaxing",
+      "phonetic": "/ri'læksiŋ/",
+      "pos": "adj",
+      "definition_zh": "轻松的;令人放松的",
+      "kind": "word",
+      "raw": "relaxing /ri'læksiŋ/ adj. 轻松的;令人放松的"
+    },
+    {
+      "text": "watch",
+      "phonetic": "/wɔtʃ/",
+      "pos": "v",
+      "definition_zh": "注视;观看",
+      "kind": "word",
+      "raw": "watch /wɔtʃ/ v. 注视;观看"
+    },
+    {
+      "text": "TV",
+      "phonetic": "/ti:'vi:/",
+      "pos": "n",
+      "definition_zh": "(=television) 电视;电视机",
+      "kind": "word",
+      "raw": "TV /ti:'vi:/ n. (=television) 电视;电视机"
+    },
+    {
+      "text": "watch TV",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "看电视",
+      "kind": "phrase",
+      "raw": "watch TV 看电视"
+    },
+    {
+      "text": "same",
+      "phonetic": "/seim/",
+      "pos": "adj",
+      "definition_zh": "相同的",
+      "kind": "word",
+      "raw": "same /seim/ adj. 相同的"
+    },
+    {
+      "text": "love",
+      "phonetic": "/lʌv/",
+      "pos": "v",
+      "definition_zh": "n. 爱;喜爱",
+      "kind": "word",
+      "raw": "love /lʌv/ v.&n. 爱;喜爱"
+    },
+    {
+      "text": "with",
+      "phonetic": "/wið/",
+      "pos": "prep",
+      "definition_zh": "和......在一起;带有;使用",
+      "kind": "word",
+      "raw": "with /wið/ prep. 和......在一起;带有;使用"
+    },
+    {
+      "text": "sport",
+      "phonetic": "/spɔ:t/",
+      "pos": "n",
+      "definition_zh": "体育运动",
+      "kind": "word",
+      "raw": "sport /spɔ:t/ n. 体育运动"
+    },
+    {
+      "text": "them",
+      "phonetic": "/ðem/",
+      "pos": "pron",
+      "definition_zh": "(they的宾格)他(她、它)们",
+      "kind": "word",
+      "raw": "them /ðem/ pron. (they的宾格)他(她、它)们"
+    },
+    {
+      "text": "only",
+      "phonetic": "/'əunli/",
+      "pos": "adv",
+      "definition_zh": "只;仅",
+      "kind": "word",
+      "raw": "only /'əunli/ adv. 只;仅"
+    },
+    {
+      "text": "like",
+      "phonetic": "/laik/",
+      "pos": "v",
+      "definition_zh": "喜欢;喜爱",
+      "kind": "word",
+      "raw": "like /laik/ v. 喜欢;喜爱"
+    },
+    {
+      "text": "easy",
+      "phonetic": "/'i:zi/",
+      "pos": "adj",
+      "definition_zh": "容易的;不费力的",
+      "kind": "word",
+      "raw": "easy /'i:zi/ adj. 容易的;不费力的"
+    },
+    {
+      "text": "after",
+      "phonetic": "/'a:ftə/",
+      "pos": "prep",
+      "definition_zh": "在......以后",
+      "kind": "word",
+      "raw": "after /'a:ftə/ prep. 在......以后"
+    },
+    {
+      "text": "class",
+      "phonetic": "/kla:s/",
+      "pos": "n",
+      "definition_zh": "班级;课",
+      "kind": "word",
+      "raw": "class /kla:s/ n. 班级;课"
+    },
+    {
+      "text": "classmate",
+      "phonetic": "/'kla:smeit/",
+      "pos": "n",
+      "definition_zh": "同班同学",
+      "kind": "word",
+      "raw": "classmate /'kla:smeit/ n. 同班同学"
+    }
+  ],
+  "Unit 6": [
+    {
+      "text": "banana",
+      "phonetic": "/bə'na:nə/",
+      "pos": "n",
+      "definition_zh": "香蕉",
+      "kind": "word",
+      "raw": "banana /bə'na:nə/ n. 香蕉"
+    },
+    {
+      "text": "hamburger",
+      "phonetic": "/'hæmbə:gə/",
+      "pos": "n",
+      "definition_zh": "汉堡包",
+      "kind": "word",
+      "raw": "hamburger /'hæmbə:gə/ n. 汉堡包"
+    },
+    {
+      "text": "tomato",
+      "phonetic": "/tə'ma:təu/",
+      "pos": "n",
+      "definition_zh": "西红柿",
+      "kind": "word",
+      "raw": "tomato /tə'ma:təu/ n. 西红柿"
+    },
+    {
+      "text": "ice-cream",
+      "phonetic": "/ais'kri:m/",
+      "pos": "n",
+      "definition_zh": "冰激凌",
+      "kind": "word",
+      "raw": "ice-cream /ais'kri:m/ n. 冰激凌"
+    },
+    {
+      "text": "salad",
+      "phonetic": "/'sæləd/",
+      "pos": "n",
+      "definition_zh": "沙拉",
+      "kind": "word",
+      "raw": "salad /'sæləd/ n. 沙拉"
+    },
+    {
+      "text": "strawberry",
+      "phonetic": "/'strɔ:bəri/",
+      "pos": "n",
+      "definition_zh": "草莓",
+      "kind": "word",
+      "raw": "strawberry /'strɔ:bəri/ n. 草莓"
+    },
+    {
+      "text": "pear",
+      "phonetic": "/peə/",
+      "pos": "n",
+      "definition_zh": "梨",
+      "kind": "word",
+      "raw": "pear /peə/ n. 梨"
+    },
+    {
+      "text": "milk",
+      "phonetic": "/milk/",
+      "pos": "n",
+      "definition_zh": "牛奶",
+      "kind": "word",
+      "raw": "milk /milk/ n. 牛奶"
+    },
+    {
+      "text": "bread",
+      "phonetic": "/bred/",
+      "pos": "n",
+      "definition_zh": "面包",
+      "kind": "word",
+      "raw": "bread /bred/ n. 面包"
+    },
+    {
+      "text": "birthday",
+      "phonetic": "/'bə:θdai/",
+      "pos": "n",
+      "definition_zh": "生日",
+      "kind": "word",
+      "raw": "birthday /'bə:θdai/ n. 生日"
+    },
+    {
+      "text": "dinner",
+      "phonetic": "/'dinə/",
+      "pos": "n",
+      "definition_zh": "(中午或晚上吃的)正餐",
+      "kind": "word",
+      "raw": "dinner /'dinə/ n. (中午或晚上吃的)正餐"
+    },
+    {
+      "text": "week",
+      "phonetic": "/wi:k/",
+      "pos": "n",
+      "definition_zh": "周;星期",
+      "kind": "word",
+      "raw": "week /wi:k/ n. 周;星期"
+    },
+    {
+      "text": "think about",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "思考;思索",
+      "kind": "phrase",
+      "raw": "think about 思考;思索"
+    },
+    {
+      "text": "food",
+      "phonetic": "/fu:d/",
+      "pos": "n",
+      "definition_zh": "食物",
+      "kind": "word",
+      "raw": "food /fu:d/ n. 食物"
+    },
+    {
+      "text": "sure",
+      "phonetic": "/ʃuə/",
+      "pos": "adv",
+      "definition_zh": "当然;肯定;一定",
+      "kind": "word",
+      "raw": "sure /ʃuə/ adv. 当然;肯定;一定"
+    },
+    {
+      "text": "How about...? (",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "提出建议)......怎么样?",
+      "kind": "phrase",
+      "raw": "How about...? (提出建议)......怎么样?"
+    },
+    {
+      "text": "burger",
+      "phonetic": "/'bə:gə/",
+      "pos": "n",
+      "definition_zh": "(=hamburger)汉堡包",
+      "kind": "word",
+      "raw": "burger /'bə:gə/ n. (=hamburger)汉堡包"
+    },
+    {
+      "text": "vegetable",
+      "phonetic": "/'vedʒtəbl/",
+      "pos": "n",
+      "definition_zh": "蔬菜",
+      "kind": "word",
+      "raw": "vegetable /'vedʒtəbl/ n. 蔬菜"
+    },
+    {
+      "text": "fruit",
+      "phonetic": "/fru:t/",
+      "pos": "n",
+      "definition_zh": "水果",
+      "kind": "word",
+      "raw": "fruit /fru:t/ n. 水果"
+    },
+    {
+      "text": "right",
+      "phonetic": "/rait/",
+      "pos": "adj",
+      "definition_zh": "正确的;适当的",
+      "kind": "word",
+      "raw": "right /rait/ adj. 正确的;适当的"
+    },
+    {
+      "text": "apple",
+      "phonetic": "/'æpl/",
+      "pos": "n",
+      "definition_zh": "苹果",
+      "kind": "word",
+      "raw": "apple /'æpl/ n. 苹果"
+    },
+    {
+      "text": "then",
+      "phonetic": "/ðen/",
+      "pos": "adv",
+      "definition_zh": "那么",
+      "kind": "word",
+      "raw": "then /ðen/ adv. 那么"
+    },
+    {
+      "text": "egg",
+      "phonetic": "/eg/",
+      "pos": "n",
+      "definition_zh": "蛋;鸡蛋",
+      "kind": "word",
+      "raw": "egg /eg/ n. 蛋;鸡蛋"
+    },
+    {
+      "text": "carrot",
+      "phonetic": "/'kærət/",
+      "pos": "n",
+      "definition_zh": "胡萝卜",
+      "kind": "word",
+      "raw": "carrot /'kærət/ n. 胡萝卜"
+    },
+    {
+      "text": "rice",
+      "phonetic": "/rais/",
+      "pos": "n",
+      "definition_zh": "大米;米饭",
+      "kind": "word",
+      "raw": "rice /rais/ n. 大米;米饭"
+    },
+    {
+      "text": "chicken",
+      "phonetic": "/'tʃikin/",
+      "pos": "n",
+      "definition_zh": "鸡肉",
+      "kind": "word",
+      "raw": "chicken /'tʃikin/ n. 鸡肉"
+    },
+    {
+      "text": "so",
+      "phonetic": "/səu/",
+      "pos": "conj",
+      "definition_zh": "(引出评论或问题)那么",
+      "kind": "word",
+      "raw": "so /səu/ conj. (引出评论或问题)那么"
+    },
+    {
+      "text": "breakfast",
+      "phonetic": "/'brekfəst/",
+      "pos": "n",
+      "definition_zh": "早餐;早饭",
+      "kind": "word",
+      "raw": "breakfast /'brekfəst/ n. 早餐;早饭"
+    },
+    {
+      "text": "lunch",
+      "phonetic": "/lʌntʃ/",
+      "pos": "n",
+      "definition_zh": "午餐",
+      "kind": "word",
+      "raw": "lunch /lʌntʃ/ n. 午餐"
+    },
+    {
+      "text": "eat",
+      "phonetic": "/i:t/",
+      "pos": "v",
+      "definition_zh": "吃",
+      "kind": "word",
+      "raw": "eat /i:t/ v. 吃"
+    },
+    {
+      "text": "well",
+      "phonetic": "/wel/",
+      "pos": "adv",
+      "definition_zh": "好;令人满意地",
+      "kind": "word",
+      "raw": "well /wel/ adv. 好;令人满意地"
+    },
+    {
+      "text": "habit",
+      "phonetic": "/'hæbit/",
+      "pos": "n",
+      "definition_zh": "习惯",
+      "kind": "word",
+      "raw": "habit /'hæbit/ n. 习惯"
+    },
+    {
+      "text": "healthy",
+      "phonetic": "/'helθi/",
+      "pos": "adj",
+      "definition_zh": "健康的",
+      "kind": "word",
+      "raw": "healthy /'helθi/ adj. 健康的"
+    },
+    {
+      "text": "really",
+      "phonetic": "/'ri:əli/",
+      "pos": "adv",
+      "definition_zh": "真正地",
+      "kind": "word",
+      "raw": "really /'ri:əli/ adv. 真正地"
+    },
+    {
+      "text": "question",
+      "phonetic": "/'kwestʃən/",
+      "pos": "n",
+      "definition_zh": "问题",
+      "kind": "word",
+      "raw": "question /'kwestʃən/ n. 问题"
+    },
+    {
+      "text": "want",
+      "phonetic": "/wɔnt/",
+      "pos": "v",
+      "definition_zh": "需要;想要",
+      "kind": "word",
+      "raw": "want /wɔnt/ v. 需要;想要"
+    },
+    {
+      "text": "be",
+      "phonetic": "/bi:/",
+      "pos": "v",
+      "definition_zh": "变成",
+      "kind": "word",
+      "raw": "be /bi:/ v. 变成"
+    },
+    {
+      "text": "fat",
+      "phonetic": "/fæt/",
+      "pos": "adj",
+      "definition_zh": "肥的;肥胖的",
+      "kind": "word",
+      "raw": "fat /fæt/ adj. 肥的;肥胖的"
+    }
+  ],
+  "Unit 7": [
+    {
+      "text": "much",
+      "phonetic": "/mʌtʃ/",
+      "pos": "pron",
+      "definition_zh": "adj. 许多;大量;多少",
+      "kind": "word",
+      "raw": "much /mʌtʃ/ pron.&adj. 许多;大量;多少"
+    },
+    {
+      "text": "How much...? (",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "购物时)......多少钱?",
+      "kind": "phrase",
+      "raw": "How much...? (购物时)......多少钱?"
+    },
+    {
+      "text": "sock",
+      "phonetic": "/sɔk/",
+      "pos": "n",
+      "definition_zh": "短袜",
+      "kind": "word",
+      "raw": "sock /sɔk/ n. 短袜"
+    },
+    {
+      "text": "T-shirt",
+      "phonetic": "/'ti:ʃə:t/",
+      "pos": "n",
+      "definition_zh": "T恤衫",
+      "kind": "word",
+      "raw": "T-shirt /'ti:ʃə:t/ n. T恤衫"
+    },
+    {
+      "text": "shorts",
+      "phonetic": "/ʃɔ:ts/",
+      "pos": "n",
+      "definition_zh": "(pl.) 短裤",
+      "kind": "word",
+      "raw": "shorts /ʃɔ:ts/ n. (pl.) 短裤"
+    },
+    {
+      "text": "sweater",
+      "phonetic": "/'swetə/",
+      "pos": "n",
+      "definition_zh": "毛衣",
+      "kind": "word",
+      "raw": "sweater /'swetə/ n. 毛衣"
+    },
+    {
+      "text": "trousers",
+      "phonetic": "/'trauzəz/",
+      "pos": "n",
+      "definition_zh": "(pl.) 裤子",
+      "kind": "word",
+      "raw": "trousers /'trauzəz/ n. (pl.) 裤子"
+    },
+    {
+      "text": "shoe",
+      "phonetic": "/ʃu:/",
+      "pos": "n",
+      "definition_zh": "鞋",
+      "kind": "word",
+      "raw": "shoe /ʃu:/ n. 鞋"
+    },
+    {
+      "text": "skirt",
+      "phonetic": "/skə:t/",
+      "pos": "n",
+      "definition_zh": "裙子",
+      "kind": "word",
+      "raw": "skirt /skə:t/ n. 裙子"
+    },
+    {
+      "text": "dollar",
+      "phonetic": "/'dɔlə/",
+      "pos": "n",
+      "definition_zh": "元(美国、等国的货币符号为$)",
+      "kind": "word",
+      "raw": "dollar /'dɔlə/ n. 元(美国、等国的货币符号为$)"
+    },
+    {
+      "text": "big",
+      "phonetic": "/big/",
+      "pos": "adj",
+      "definition_zh": "大的;大号的",
+      "kind": "word",
+      "raw": "big /big/ adj. 大的;大号的"
+    },
+    {
+      "text": "small",
+      "phonetic": "/smɔ:l/",
+      "pos": "adj",
+      "definition_zh": "小的;小号的",
+      "kind": "word",
+      "raw": "small /smɔ:l/ adj. 小的;小号的"
+    },
+    {
+      "text": "short",
+      "phonetic": "/ʃɔ:t/",
+      "pos": "adj",
+      "definition_zh": "短的;矮的",
+      "kind": "word",
+      "raw": "short /ʃɔ:t/ adj. 短的;矮的"
+    },
+    {
+      "text": "long",
+      "phonetic": "/lɔ:ŋ/",
+      "pos": "adj",
+      "definition_zh": "长的",
+      "kind": "word",
+      "raw": "long /lɔ:ŋ/ adj. 长的"
+    },
+    {
+      "text": "woman",
+      "phonetic": "/'wumən/",
+      "pos": "n",
+      "definition_zh": "女子",
+      "kind": "word",
+      "raw": "woman /'wumən/ n. 女子"
+    },
+    {
+      "text": "Can I help you?",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "我能帮您吗?",
+      "kind": "phrase",
+      "raw": "Can I help you? 我能帮您吗?"
+    },
+    {
+      "text": "need",
+      "phonetic": "/ni:d/",
+      "pos": "v",
+      "definition_zh": "需要",
+      "kind": "word",
+      "raw": "need /ni:d/ v. 需要"
+    },
+    {
+      "text": "look",
+      "phonetic": "/luk/",
+      "pos": "v",
+      "definition_zh": "看;看上去",
+      "kind": "word",
+      "raw": "look /luk/ v. 看;看上去"
+    },
+    {
+      "text": "pair",
+      "phonetic": "/peə/",
+      "pos": "n",
+      "definition_zh": "一双;一对",
+      "kind": "word",
+      "raw": "pair /peə/ n. 一双;一对"
+    },
+    {
+      "text": "take",
+      "phonetic": "/teik/",
+      "pos": "v",
+      "definition_zh": "买下;拿;取",
+      "kind": "word",
+      "raw": "take /teik/ v. 买下;拿;取"
+    },
+    {
+      "text": "Here you are.",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "给你。",
+      "kind": "phrase",
+      "raw": "Here you are. 给你。"
+    },
+    {
+      "text": "ten",
+      "phonetic": "/ten/",
+      "pos": "num",
+      "definition_zh": "十",
+      "kind": "word",
+      "raw": "ten /ten/ num. 十"
+    },
+    {
+      "text": "eleven",
+      "phonetic": "/i'levən/",
+      "pos": "num",
+      "definition_zh": "十一",
+      "kind": "word",
+      "raw": "eleven /i'levən/ num. 十一"
+    },
+    {
+      "text": "twelve",
+      "phonetic": "/twelv/",
+      "pos": "num",
+      "definition_zh": "十二",
+      "kind": "word",
+      "raw": "twelve /twelv/ num. 十二"
+    },
+    {
+      "text": "thirteen",
+      "phonetic": "/θə:'ti:n/",
+      "pos": "num",
+      "definition_zh": "十三",
+      "kind": "word",
+      "raw": "thirteen /θə:'ti:n/ num. 十三"
+    },
+    {
+      "text": "fifteen",
+      "phonetic": "/fif'ti:n/",
+      "pos": "num",
+      "definition_zh": "十五",
+      "kind": "word",
+      "raw": "fifteen /fif'ti:n/ num. 十五"
+    },
+    {
+      "text": "eighteen",
+      "phonetic": "/ei'ti:n/",
+      "pos": "num",
+      "definition_zh": "十八",
+      "kind": "word",
+      "raw": "eighteen /ei'ti:n/ num. 十八"
+    },
+    {
+      "text": "twenty",
+      "phonetic": "/'twenti/",
+      "pos": "num",
+      "definition_zh": "二十",
+      "kind": "word",
+      "raw": "twenty /'twenti/ num. 二十"
+    },
+    {
+      "text": "thirty",
+      "phonetic": "/'θə:ti/",
+      "pos": "num",
+      "definition_zh": "三十",
+      "kind": "word",
+      "raw": "thirty /'θə:ti/ num. 三十"
+    },
+    {
+      "text": "Mr.",
+      "phonetic": "/'mistə/",
+      "pos": "",
+      "definition_zh": "先生",
+      "kind": "word",
+      "raw": "Mr. /'mistə/ 先生"
+    },
+    {
+      "text": "clothes",
+      "phonetic": "/kləuðz/",
+      "pos": "n",
+      "definition_zh": "(pl.) 衣服;服装",
+      "kind": "word",
+      "raw": "clothes /kləuðz/ n. (pl.) 衣服;服装"
+    },
+    {
+      "text": "store",
+      "phonetic": "/stɔ:/",
+      "pos": "n",
+      "definition_zh": "商店",
+      "kind": "word",
+      "raw": "store /stɔ:/ n. 商店"
+    },
+    {
+      "text": "buy",
+      "phonetic": "/bai/",
+      "pos": "v",
+      "definition_zh": "购买;买",
+      "kind": "word",
+      "raw": "buy /bai/ v. 购买;买"
+    },
+    {
+      "text": "sale",
+      "phonetic": "/seil/",
+      "pos": "n",
+      "definition_zh": "特价销售;出售",
+      "kind": "word",
+      "raw": "sale /seil/ n. 特价销售;出售"
+    },
+    {
+      "text": "sell",
+      "phonetic": "/sel/",
+      "pos": "v",
+      "definition_zh": "出售;销售;卖",
+      "kind": "word",
+      "raw": "sell /sel/ v. 出售;销售;卖"
+    },
+    {
+      "text": "all",
+      "phonetic": "/ɔ:l/",
+      "pos": "adj",
+      "definition_zh": "所有的;全部的",
+      "kind": "word",
+      "raw": "all /ɔ:l/ adj. 所有的;全部的"
+    },
+    {
+      "text": "very",
+      "phonetic": "/'veri/",
+      "pos": "adv",
+      "definition_zh": "很;非常",
+      "kind": "word",
+      "raw": "very /'veri/ adv. 很;非常"
+    },
+    {
+      "text": "price",
+      "phonetic": "/prais/",
+      "pos": "n",
+      "definition_zh": "价格",
+      "kind": "word",
+      "raw": "price /prais/ n. 价格"
+    },
+    {
+      "text": "boy",
+      "phonetic": "/bɔi/",
+      "pos": "n",
+      "definition_zh": "男孩",
+      "kind": "word",
+      "raw": "boy /bɔi/ n. 男孩"
+    },
+    {
+      "text": "a pair of",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "一双",
+      "kind": "phrase",
+      "raw": "a pair of 一双"
+    }
+  ],
+  "Unit 8": [
+    {
+      "text": "when",
+      "phonetic": "/wen/",
+      "pos": "adv",
+      "definition_zh": "(疑问副词)什么时候",
+      "kind": "word",
+      "raw": "when /wen/ adv. (疑问副词)什么时候"
+    },
+    {
+      "text": "month",
+      "phonetic": "/mʌnθ/",
+      "pos": "n",
+      "definition_zh": "月;月份",
+      "kind": "word",
+      "raw": "month /mʌnθ/ n. 月;月份"
+    },
+    {
+      "text": "January",
+      "phonetic": "/'dʒænjuəri/",
+      "pos": "n",
+      "definition_zh": "一月",
+      "kind": "word",
+      "raw": "January /'dʒænjuəri/ n. 一月"
+    },
+    {
+      "text": "February",
+      "phonetic": "/'februəri/",
+      "pos": "n",
+      "definition_zh": "二月",
+      "kind": "word",
+      "raw": "February /'februəri/ n. 二月"
+    },
+    {
+      "text": "March",
+      "phonetic": "/ma:tʃ/",
+      "pos": "n",
+      "definition_zh": "三月",
+      "kind": "word",
+      "raw": "March /ma:tʃ/ n. 三月"
+    },
+    {
+      "text": "April",
+      "phonetic": "/'eiprəl/",
+      "pos": "n",
+      "definition_zh": "四月",
+      "kind": "word",
+      "raw": "April /'eiprəl/ n. 四月"
+    },
+    {
+      "text": "May",
+      "phonetic": "/mei/",
+      "pos": "n",
+      "definition_zh": "五月",
+      "kind": "word",
+      "raw": "May /mei/ n. 五月"
+    },
+    {
+      "text": "June",
+      "phonetic": "/dʒu:n/",
+      "pos": "n",
+      "definition_zh": "六月",
+      "kind": "word",
+      "raw": "June /dʒu:n/ n. 六月"
+    },
+    {
+      "text": "July",
+      "phonetic": "/dʒu'lai/",
+      "pos": "n",
+      "definition_zh": "七月",
+      "kind": "word",
+      "raw": "July /dʒu'lai/ n. 七月"
+    },
+    {
+      "text": "August",
+      "phonetic": "/'ɔ:gəst/",
+      "pos": "n",
+      "definition_zh": "八月",
+      "kind": "word",
+      "raw": "August /'ɔ:gəst/ n. 八月"
+    },
+    {
+      "text": "September",
+      "phonetic": "/sep'tembə/",
+      "pos": "n",
+      "definition_zh": "九月",
+      "kind": "word",
+      "raw": "September /sep'tembə/ n. 九月"
+    },
+    {
+      "text": "October",
+      "phonetic": "/ɔk'təubə/",
+      "pos": "n",
+      "definition_zh": "十月",
+      "kind": "word",
+      "raw": "October /ɔk'təubə/ n. 十月"
+    },
+    {
+      "text": "November",
+      "phonetic": "/nəu'vembə/",
+      "pos": "n",
+      "definition_zh": "十一月",
+      "kind": "word",
+      "raw": "November /nəu'vembə/ n. 十一月"
+    },
+    {
+      "text": "December",
+      "phonetic": "/di'sembə/",
+      "pos": "n",
+      "definition_zh": "十二月",
+      "kind": "word",
+      "raw": "December /di'sembə/ n. 十二月"
+    },
+    {
+      "text": "happy",
+      "phonetic": "/'hæpi/",
+      "pos": "adj",
+      "definition_zh": "愉快的;高兴的",
+      "kind": "word",
+      "raw": "happy /'hæpi/ adj. 愉快的;高兴的"
+    },
+    {
+      "text": "Happy birthday!",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "生日快乐!",
+      "kind": "phrase",
+      "raw": "Happy birthday! 生日快乐!"
+    },
+    {
+      "text": "old",
+      "phonetic": "/əuld/",
+      "pos": "adj",
+      "definition_zh": "年老的;旧的",
+      "kind": "word",
+      "raw": "old /əuld/ adj. 年老的;旧的"
+    },
+    {
+      "text": "How old...? ....",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "多大年纪?..几岁了?",
+      "kind": "phrase",
+      "raw": "How old...? ....多大年纪?..几岁了?"
+    },
+    {
+      "text": "party",
+      "phonetic": "/'pa:ti/",
+      "pos": "n",
+      "definition_zh": "聚会;晚会",
+      "kind": "word",
+      "raw": "party /'pa:ti/ n. 聚会;晚会"
+    },
+    {
+      "text": "See you!",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "再见!",
+      "kind": "phrase",
+      "raw": "See you! 再见!"
+    },
+    {
+      "text": "first",
+      "phonetic": "/fə:st/",
+      "pos": "num",
+      "definition_zh": "第一",
+      "kind": "word",
+      "raw": "first /fə:st/ num. 第一"
+    },
+    {
+      "text": "second",
+      "phonetic": "/'sekənd/",
+      "pos": "num",
+      "definition_zh": "第二",
+      "kind": "word",
+      "raw": "second /'sekənd/ num. 第二"
+    },
+    {
+      "text": "third",
+      "phonetic": "/θə:d/",
+      "pos": "num",
+      "definition_zh": "第三",
+      "kind": "word",
+      "raw": "third /θə:d/ num. 第三"
+    },
+    {
+      "text": "fifth",
+      "phonetic": "/fifθ/",
+      "pos": "num",
+      "definition_zh": "第五",
+      "kind": "word",
+      "raw": "fifth /fifθ/ num. 第五"
+    },
+    {
+      "text": "eighth",
+      "phonetic": "/eitθ/",
+      "pos": "num",
+      "definition_zh": "第八",
+      "kind": "word",
+      "raw": "eighth /eitθ/ num. 第八"
+    },
+    {
+      "text": "ninth",
+      "phonetic": "/nainθ/",
+      "pos": "num",
+      "definition_zh": "第九",
+      "kind": "word",
+      "raw": "ninth /nainθ/ num. 第九"
+    },
+    {
+      "text": "twelfth",
+      "phonetic": "/twelfθ/",
+      "pos": "num",
+      "definition_zh": "第十二",
+      "kind": "word",
+      "raw": "twelfth /twelfθ/ num. 第十二"
+    },
+    {
+      "text": "twentieth",
+      "phonetic": "/'twentiəθ/",
+      "pos": "num",
+      "definition_zh": "第二十",
+      "kind": "word",
+      "raw": "twentieth /'twentiəθ/ num. 第二十"
+    },
+    {
+      "text": "test",
+      "phonetic": "/test/",
+      "pos": "n",
+      "definition_zh": "测验;检查",
+      "kind": "word",
+      "raw": "test /test/ n. 测验;检查"
+    },
+    {
+      "text": "trip",
+      "phonetic": "/trip/",
+      "pos": "n",
+      "definition_zh": "旅游;旅行",
+      "kind": "word",
+      "raw": "trip /trip/ n. 旅游;旅行"
+    },
+    {
+      "text": "art",
+      "phonetic": "/a:t/",
+      "pos": "n",
+      "definition_zh": "艺术;美术",
+      "kind": "word",
+      "raw": "art /a:t/ n. 艺术;美术"
+    },
+    {
+      "text": "festival",
+      "phonetic": "/'festivl/",
+      "pos": "n",
+      "definition_zh": "(音乐、戏剧等的)节;节日",
+      "kind": "word",
+      "raw": "festival /'festivl/ n. (音乐、戏剧等的)节;节日"
+    },
+    {
+      "text": "dear",
+      "phonetic": "/diə/",
+      "pos": "adj",
+      "definition_zh": "亲爱的",
+      "kind": "word",
+      "raw": "dear /diə/ adj. 亲爱的"
+    },
+    {
+      "text": "student",
+      "phonetic": "/'stju:dnt/",
+      "pos": "n",
+      "definition_zh": "学生",
+      "kind": "word",
+      "raw": "student /'stju:dnt/ n. 学生"
+    },
+    {
+      "text": "thing",
+      "phonetic": "/θiŋ/",
+      "pos": "n",
+      "definition_zh": "东西;事情",
+      "kind": "word",
+      "raw": "thing /θiŋ/ n. 东西;事情"
+    },
+    {
+      "text": "term",
+      "phonetic": "/tə:m/",
+      "pos": "n",
+      "definition_zh": "学期",
+      "kind": "word",
+      "raw": "term /tə:m/ n. 学期"
+    },
+    {
+      "text": "busy",
+      "phonetic": "/'bizi/",
+      "pos": "adj",
+      "definition_zh": "忙碌的;无暇的",
+      "kind": "word",
+      "raw": "busy /'bizi/ adj. 忙碌的;无暇的"
+    },
+    {
+      "text": "time",
+      "phonetic": "/taim/",
+      "pos": "n",
+      "definition_zh": "时间",
+      "kind": "word",
+      "raw": "time /taim/ n. 时间"
+    },
+    {
+      "text": "Have a good time! (",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "表示祝愿) 过得愉快!",
+      "kind": "phrase",
+      "raw": "Have a good time! (表示祝愿) 过得愉快!"
+    },
+    {
+      "text": "there",
+      "phonetic": "/ðeə/",
+      "pos": "adv",
+      "definition_zh": "(在)那里",
+      "kind": "word",
+      "raw": "there /ðeə/ adv. (在)那里"
+    }
+  ],
+  "Unit 9": [
+    {
+      "text": "favorite",
+      "phonetic": "/'feivərit/",
+      "pos": "adj",
+      "definition_zh": "n.特别喜爱的(人或事物)",
+      "kind": "word",
+      "raw": "favorite /'feivərit/ adj.&n.特别喜爱的(人或事物)"
+    },
+    {
+      "text": "subject",
+      "phonetic": "/'sʌbdʒekt/",
+      "pos": "n",
+      "definition_zh": "学科;科目",
+      "kind": "word",
+      "raw": "subject /'sʌbdʒekt/ n. 学科;科目"
+    },
+    {
+      "text": "science",
+      "phonetic": "/'saiəns/",
+      "pos": "n",
+      "definition_zh": "科学",
+      "kind": "word",
+      "raw": "science /'saiəns/ n. 科学"
+    },
+    {
+      "text": "P.E.",
+      "phonetic": "/pi: 'i:/",
+      "pos": "n",
+      "definition_zh": "(=physical education)体育",
+      "kind": "word",
+      "raw": "P.E. /pi: 'i:/ n. (=physical education)体育"
+    },
+    {
+      "text": "music",
+      "phonetic": "/'mju:zik/",
+      "pos": "n",
+      "definition_zh": "音乐;乐曲",
+      "kind": "word",
+      "raw": "music /'mju:zik/ n. 音乐;乐曲"
+    },
+    {
+      "text": "math",
+      "phonetic": "/mæθ/",
+      "pos": "n",
+      "definition_zh": "数学",
+      "kind": "word",
+      "raw": "math /mæθ/ n. 数学"
+    },
+    {
+      "text": "Chinese",
+      "phonetic": "/tʃai'ni:z/",
+      "pos": "n",
+      "definition_zh": "语文;汉语中国的",
+      "kind": "word",
+      "raw": "Chinese /tʃai'ni:z/ n. 语文;汉语中国的"
+    },
+    {
+      "text": "geography",
+      "phonetic": "/dʒi'ɔgrəfi/",
+      "pos": "n",
+      "definition_zh": "地理(学)",
+      "kind": "word",
+      "raw": "geography /dʒi'ɔgrəfi/ n. 地理(学)"
+    },
+    {
+      "text": "history",
+      "phonetic": "/'histri/",
+      "pos": "n",
+      "definition_zh": "历史",
+      "kind": "word",
+      "raw": "history /'histri/ n. 历史"
+    },
+    {
+      "text": "why",
+      "phonetic": "/wai/",
+      "pos": "adv",
+      "definition_zh": "为什么",
+      "kind": "word",
+      "raw": "why /wai/ adv. 为什么"
+    },
+    {
+      "text": "because",
+      "phonetic": "/bi'kɔz/",
+      "pos": "conj",
+      "definition_zh": "因为",
+      "kind": "word",
+      "raw": "because /bi'kɔz/ conj. 因为"
+    },
+    {
+      "text": "Monday",
+      "phonetic": "/'mʌndei/",
+      "pos": "n",
+      "definition_zh": "星期一",
+      "kind": "word",
+      "raw": "Monday /'mʌndei/ n. 星期一"
+    },
+    {
+      "text": "Friday",
+      "phonetic": "/'fraidei/",
+      "pos": "n",
+      "definition_zh": "星期五",
+      "kind": "word",
+      "raw": "Friday /'fraidei/ n. 星期五"
+    },
+    {
+      "text": "Saturday",
+      "phonetic": "/'sætədei/",
+      "pos": "n",
+      "definition_zh": "星期六",
+      "kind": "word",
+      "raw": "Saturday /'sætədei/ n. 星期六"
+    },
+    {
+      "text": "for sure",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "无疑;肯定",
+      "kind": "phrase",
+      "raw": "for sure 无疑;肯定"
+    },
+    {
+      "text": "free",
+      "phonetic": "/fri:/",
+      "pos": "adj",
+      "definition_zh": "空闲的",
+      "kind": "word",
+      "raw": "free /fri:/ adj. 空闲的"
+    },
+    {
+      "text": "cool",
+      "phonetic": "/ku:l/",
+      "pos": "adj",
+      "definition_zh": "妙极的;酷的",
+      "kind": "word",
+      "raw": "cool /ku:l/ adj. 妙极的;酷的"
+    },
+    {
+      "text": "Tuesday",
+      "phonetic": "/'tju:zdei/",
+      "pos": "n",
+      "definition_zh": "星期二",
+      "kind": "word",
+      "raw": "Tuesday /'tju:zdei/ n. 星期二"
+    },
+    {
+      "text": "Wednesday",
+      "phonetic": "/'wenzdei/",
+      "pos": "n",
+      "definition_zh": "星期三",
+      "kind": "word",
+      "raw": "Wednesday /'wenzdei/ n. 星期三"
+    },
+    {
+      "text": "Thursday",
+      "phonetic": "/'θəzdei/",
+      "pos": "n",
+      "definition_zh": "星期四",
+      "kind": "word",
+      "raw": "Thursday /'θəzdei/ n. 星期四"
+    },
+    {
+      "text": "Sunday",
+      "phonetic": "/'sʌndei/",
+      "pos": "n",
+      "definition_zh": "星期日",
+      "kind": "word",
+      "raw": "Sunday /'sʌndei/ n. 星期日"
+    },
+    {
+      "text": "A.M.",
+      "phonetic": "/ei 'em/",
+      "pos": "",
+      "definition_zh": "(=a.m.)上午",
+      "kind": "word",
+      "raw": "A.M. /ei 'em/ (=a.m.)上午"
+    },
+    {
+      "text": "P.M.",
+      "phonetic": "/pi: 'em/",
+      "pos": "",
+      "definition_zh": "(=p.m.) 下午;午后",
+      "kind": "word",
+      "raw": "P.M. /pi: 'em/ (=p.m.) 下午;午后"
+    },
+    {
+      "text": "useful",
+      "phonetic": "/'ju:sfl/",
+      "pos": "adj",
+      "definition_zh": "有用的;有益的",
+      "kind": "word",
+      "raw": "useful /'ju:sfl/ adj. 有用的;有益的"
+    },
+    {
+      "text": "from",
+      "phonetic": "/frɔm/",
+      "pos": "prep",
+      "definition_zh": "(表示开始的时间)从......开始",
+      "kind": "word",
+      "raw": "from /frɔm/ prep (表示开始的时间)从......开始"
+    },
+    {
+      "text": "from... to...",
+      "phonetic": "",
+      "pos": "",
+      "definition_zh": "从......到......",
+      "kind": "phrase",
+      "raw": "from... to... 从......到......"
+    },
+    {
+      "text": "Mrs.",
+      "phonetic": "/'misiz/",
+      "pos": "",
+      "definition_zh": "(女子的姓氏或姓名前)太太;夫人",
+      "kind": "word",
+      "raw": "Mrs. /'misiz/ (女子的姓氏或姓名前)太太;夫人"
+    },
+    {
+      "text": "finish",
+      "phonetic": "/'finiʃ/",
+      "pos": "v",
+      "definition_zh": "完成;做好",
+      "kind": "word",
+      "raw": "finish /'finiʃ/ v. 完成;做好"
+    },
+    {
+      "text": "lesson",
+      "phonetic": "/'lesn/",
+      "pos": "n",
+      "definition_zh": "课;一节课",
+      "kind": "word",
+      "raw": "lesson /'lesn/ n. 课;一节课"
+    },
+    {
+      "text": "hour",
+      "phonetic": "/'auə/",
+      "pos": "n",
+      "definition_zh": "小时",
+      "kind": "word",
+      "raw": "hour /'auə/ n. 小时"
+    }
+  ]
+}
