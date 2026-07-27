@@ -27,19 +27,30 @@ class SeedData @Inject constructor(private val wordRepo: WordRepository) {
         val nature = wordRepo.ensureSharedSeedDeck("Daily Life", "Everyday English for conversation and writing.")
         val emotions = wordRepo.ensureSharedSeedDeck("Emotions & Ideas", "Words for feelings, opinions, and abstract ideas.")
         val exam = wordRepo.ensureSharedSeedDeck("Exam Boost", "Connectors and transitions for essays and tests.")
+        val grade7 = wordRepo.ensureSharedSeedDeck(
+            "Grade 7 · Zhejiang (Sem 1)",
+            "First-semester Grade 7 words (PEP).",
+        )
+        val grade8 = wordRepo.ensureSharedSeedDeck(
+            "Grade 8 · Zhejiang (Sem 1)",
+            "First-semester Grade 8 words (PEP).",
+        )
 
         wordRepo.addSharedSeedWords(AcademicCoreWords.map { it.copy(deckId = starter) })
         wordRepo.addSharedSeedWords(ScienceTechWords.map { it.copy(deckId = animals) })
         wordRepo.addSharedSeedWords(DailyLifeWords.map { it.copy(deckId = nature) })
         wordRepo.addSharedSeedWords(EmotionsIdeasWords.map { it.copy(deckId = emotions) })
         wordRepo.addSharedSeedWords(ExamBoostWords.map { it.copy(deckId = exam) })
+        wordRepo.addSharedSeedWords(ZhejiangGradeSeedWords.grade7Sem1.map { it.copy(deckId = grade7) })
+        wordRepo.addSharedSeedWords(ZhejiangGradeSeedWords.grade8Sem1.map { it.copy(deckId = grade8) })
     }
 
     companion object {
         /**
-         * Total built-in seed words across all five decks. Locked by
-         * [com.vocablearn.data.seed.SeedDataCorpusSizeTest] to the P1 design target (~250-300):
-         * a cheap, DB-free assertion that the corpus doesn't silently regress or balloon.
+         * Total built-in seed words across the five curated launch-pack decks.
+         * Grade decks are a separate content category and are intentionally excluded so
+         * [com.vocablearn.data.seed.SeedDataCorpusSizeTest] can keep locking the P1 target
+         * (~250-300) without ballooning when regional packs grow.
          */
         fun totalSeedWordCount(): Int =
             AcademicCoreWords.size +
@@ -49,12 +60,17 @@ class SeedData @Inject constructor(private val wordRepo: WordRepository) {
                 ExamBoostWords.size
 
         /**
-         * Every word text across all five built-in decks. Used to validate that content built
-         * on top of the seed corpus (e.g. [com.vocablearn.domain.reading.PassageCatalog]) only
-         * references words that actually exist in the shared library.
+         * Every word text across all built-in decks (launch pack + regional grade packs).
+         * Used to validate that content built on top of the seed corpus
+         * (e.g. [com.vocablearn.domain.reading.PassageCatalog]) only references words that
+         * actually exist in the shared library.
          */
         fun allWordTexts(): Set<String> =
-            (AcademicCoreWords + ScienceTechWords + DailyLifeWords + EmotionsIdeasWords + ExamBoostWords)
+            (
+                AcademicCoreWords + ScienceTechWords + DailyLifeWords + EmotionsIdeasWords +
+                    ExamBoostWords + ZhejiangGradeSeedWords.grade7Sem1 +
+                    ZhejiangGradeSeedWords.grade8Sem1
+                )
                 .map { it.text }
                 .toSet()
 

@@ -25,13 +25,13 @@ import org.junit.Test
 class SeedDataTopUpTest {
 
     @Test
-    fun ensureSeedLibraryOnEmptyDbSeedsFiveDecksAndTheFullCorpus() = runTest {
+    fun ensureSeedLibraryOnEmptyDbSeedsSevenDecksAndTheFullCorpus() = runTest {
         val harness = harness()
 
         harness.seedData.ensureSeedLibrary()
 
-        assertEquals(5, harness.deckDao.decks.size)
-        // Corpus is ~100 words today (P1 grows it to ~250-300); assert a floor, not an exact
+        assertEquals(7, harness.deckDao.decks.size)
+        // Launch pack is ~250-300; grade packs add more. Assert a floor, not an exact
         // count, so this test doesn't need to change every time the corpus grows.
         assertTrue(harness.repository.totalSharedWords() >= 100)
     }
@@ -61,7 +61,7 @@ class SeedDataTopUpTest {
         harness.seedData.ensureSeedLibrary()
 
         // No duplicate deck was created for a syncId that already existed.
-        assertEquals(5, harness.deckDao.decks.size)
+        assertEquals(7, harness.deckDao.decks.size)
         // The pre-existing word row (and its id) is untouched, not replaced.
         val analyzeAfterTopUp = harness.wordDao.byId(existingWordId)
         assertEquals(existingWordId, analyzeAfterTopUp?.id)
@@ -77,7 +77,7 @@ class SeedDataTopUpTest {
         harness.seedData.ensureSeedLibrary()
 
         assertEquals(totalAfterFirstTopUp, harness.repository.totalSharedWords())
-        assertEquals(5, harness.deckDao.decks.size)
+        assertEquals(7, harness.deckDao.decks.size)
     }
 
     private data class Progress(val repetitions: Int, val intervalDays: Int)
