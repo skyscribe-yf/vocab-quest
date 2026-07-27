@@ -88,12 +88,14 @@ class BackupRepositoryTrailQuestTest {
     }
 
     @After
-    fun tearDown() = runBlocking {
-        sessionManager.clear()
-        database.close()
-        settingsScope.cancel()
-        Files.deleteIfExists(settingsDir.resolve("settings.preferences_pb"))
-        Files.deleteIfExists(settingsDir)
+    fun tearDown() {
+        runBlocking {
+            sessionManager.clear()
+            database.close()
+            settingsScope.cancel()
+            Files.deleteIfExists(settingsDir.resolve("settings.preferences_pb"))
+            Files.deleteIfExists(settingsDir)
+        }
     }
 
     @Test

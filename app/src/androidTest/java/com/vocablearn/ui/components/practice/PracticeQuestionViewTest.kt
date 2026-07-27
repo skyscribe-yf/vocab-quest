@@ -45,6 +45,7 @@ class PracticeQuestionViewTest {
             composeRule.runOnIdle {
                 question.value = typedQuestion(wordId = 2L, answer = "dog")
             }
+            composeRule.waitForIdle()
 
             composeRule.onNode(hasSetTextAction()).assertTextEquals("")
             composeRule.onNodeWithText("Check").performClick()

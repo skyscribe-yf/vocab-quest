@@ -330,6 +330,11 @@ private fun TextAnswer(
     var value by rememberSaveable(question.wordId, question.mode, question.inputKind) {
         mutableStateOf("")
     }
+    // Explicit clear when the prompt target changes — rememberSaveable keys alone are not
+    // always enough for OutlinedTextField semantics in instrumented tests.
+    LaunchedEffect(question.wordId, question.mode, question.inputKind) {
+        value = ""
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
