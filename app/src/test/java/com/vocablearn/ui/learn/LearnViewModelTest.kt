@@ -98,7 +98,15 @@ class LearnViewModelTest {
 
         harness.viewModel.answerChoice(first.answer)
         advanceUntilIdle()
-        coVerify { harness.reviewRepo.submitReview(USER_ID, any(), ReviewGrade.GOOD, xpBoostActive = false) }
+        coVerify {
+            harness.reviewRepo.submitReview(
+                USER_ID,
+                any(),
+                ReviewGrade.GOOD,
+                xpBoostActive = false,
+                mode = PracticeMode.CHINESE_MEANING_CHOICE,
+            )
+        }
 
         harness.viewModel.next()
         advanceUntilIdle()
