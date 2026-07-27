@@ -10,6 +10,7 @@ import com.vocablearn.domain.NextStep
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.practice.PracticeStyle
+import com.vocablearn.domain.practice.SpeechCoachingHint
 import com.vocablearn.domain.quest.DailyQuest
 import com.vocablearn.domain.quest.QuestType
 import com.vocablearn.domain.reward.BoostType
@@ -165,6 +166,17 @@ fun PracticeMode.instructionRes(): Int = when (this) {
 
 @Composable
 fun PracticeMode.instructionText(): String = stringResource(instructionRes())
+
+@StringRes
+fun SpeechCoachingHint.labelRes(): Int = when (this) {
+    SpeechCoachingHint.CLOSE -> R.string.speech_coach_close
+    SpeechCoachingHint.WRONG -> R.string.speech_coach_wrong
+}
+
+@Composable
+fun SpeechCoachingHint.labelText(): String = stringResource(labelRes())
+
+fun Context.speechCoachingLabel(hint: SpeechCoachingHint): String = getString(hint.labelRes())
 
 @StringRes
 fun ReviewGrade.labelRes(): Int = when (this) {

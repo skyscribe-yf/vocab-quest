@@ -94,6 +94,7 @@ Agent prompts live under `docs/agents/`; design specs / plans under `docs/specs/
 
 ## Status
 
-Initial scaffold — all seven features have a working implementation. Room schemas are exported
-and migrations are covered by instrumentation tests. Goal-aware review reminders are scheduled
-with WorkManager. Future work: multi-module split, complete DataStore backup, and screenshot tests.
+**0.2.0** — seed content pack (~270 words, 14 passages), pedagogy (mode XP, phonetic toggle,
+ASR coaching), and backup snapshot v9 (settings DataStore). All seven features remain wired;
+Room schemas exported with instrumentation-tested migrations. Goal-aware review reminders use
+WorkManager. Future work: multi-module split and screenshot tests.

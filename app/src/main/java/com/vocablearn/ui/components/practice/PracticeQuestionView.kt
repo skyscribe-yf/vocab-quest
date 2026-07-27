@@ -182,10 +182,12 @@ private fun PromptCard(question: PracticeQuestion, speaker: WordSpeaker) {
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
-            if (question.subPrompt.isNotBlank()) {
+            if (question.subPrompt.isNotBlank() || question.phonetic.isNotBlank()) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = question.subPrompt,
+                    text = listOf(question.subPrompt, question.phonetic)
+                        .filter { it.isNotBlank() }
+                        .joinToString("  "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )

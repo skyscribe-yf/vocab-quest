@@ -1,6 +1,9 @@
 package com.vocablearn.domain
 
 import com.vocablearn.data.local.UserWordProgressEntity
+import com.vocablearn.domain.practice.ModeXp
+import com.vocablearn.domain.practice.PracticeMode
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -93,11 +96,26 @@ object Xp {
     const val QUEST_COMPLETE = 15L
     const val QUEST_COMBO = 30L
 
-    fun forGrade(grade: ReviewGrade, isNew: Boolean): Long = when {
-        isNew && grade.correct -> NEW_WORD_LEARNED
-        grade == ReviewGrade.AGAIN -> REVIEW_AGAIN
-        grade == ReviewGrade.HARD -> REVIEW_HARD
-        grade.correct -> REVIEW_CORRECT
-        else -> REVIEW_AGAIN
+    /**
+     * XP for one graded review. [mode] is a session-only multiplier (design §P3
+     * mode-weighted XP): production / deeper practice modes pay slightly more than early
+     * recognition modes. It never touches [Sm2.schedule] — the forgetting curve is untouched.
+     * Omit [mode] (or pass null) for call sites that don't know the practice mode; they keep
+     * the base rate, same as before this weighting existed.
+     *
+     * Uses `ceil` (not `round`) for the weighted conversion: with an integer [base] and a
+     * weight strictly > 1.0, `base * weight` is never <= `base`, so `ceil` always lands on an
+     * integer strictly greater than `base` — a production award can never collapse onto its
+     * recognition counterpart (e.g. AGAIN: base 1 * 1.2 = 1.2 -> rounds to 1 but ceils to 2).
+     */
+    fun forGrade(grade: ReviewGrade, isNew: Boolean, mode: PracticeMode? = null): Long {
+        val base = when {
+            isNew && grade.correct -> NEW_WORD_LEARNED
+            grade == ReviewGrade.AGAIN -> REVIEW_AGAIN
+            grade == ReviewGrade.HARD -> REVIEW_HARD
+            grade.correct -> REVIEW_CORRECT
+            else -> REVIEW_AGAIN
+        }
+        return ceil(base * ModeXp.weightFor(mode)).toLong().coerceAtLeast(1L)
     }
 }

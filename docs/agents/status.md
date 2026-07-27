@@ -5,8 +5,18 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 
 ## Current
 
+- **Former active goal (complete):** [English learning production readiness](../plans/2026-07-23-english-learning-production-readiness.md)
+  — all phases ✅. **Phase 1 content pack:** `ensureSeedLibrary` top-up, ~270 built-in words, 14
+  reading passages. **Phase 3 pedagogy:** mode-weighted XP (`ModeXp`), optional phonetic on typed
+  recall, speak-mode ASR coaching hints. **Phase 2 backup v9:** settings payload export +
+  full-replace restore. **Phase 4 GitHub ship:** version/CHANGELOG + release smoke doc. **Phase 5
+  P2P soft launch:** two-device smoke checklist written in
+  [`build-and-test.md`](build-and-test.md#p2p-soft-launch-smoke); physical run deferred to a human
+  (no two devices in this environment); code review found no SM-2/race-point blocker. Spec:
+  [production-readiness-design](../specs/2026-07-23-english-learning-production-readiness-design.md).
 - Room schemas exported through **v7**; every future schema bump needs a real migration **and**
-  a matching backup snapshot bump + restore normalizer when tables change.
+  a matching backup snapshot bump + restore normalizer when tables change. Backup snapshot is
+  currently **v9** (P2P + learning settings DataStore payload); bump validators with schema changes.
 - Single `:app` module; multi-module split (`:core:*`, `:feature:*`) is future work.
 - No password auth — profiles are shared-device by design (not a security boundary).
 - Goal-aware review reminders via `ReminderScheduler` deep-link to Review; WorkManager periodic
@@ -23,14 +33,14 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 
 | Topic | Ceiling | Upgrade path |
 |-------|---------|--------------|
-| Mode-weighted XP | All practice modes map to existing `ReviewGrade` / `Xp.forGrade` | Weight XP by production mode later |
-| Typed recall | Hear-then-spell; phonetic hidden (leaks spelling) | Optional phonetic setting |
+| Mode-weighted XP | Recognition vs production multipliers via `ModeXp`; Isles unchanged | Tune weights / more modes if needed |
+| Typed recall | Hear-then-spell; phonetic off by default (`phoneticHintEnabled`) | Richer hints / IPA tooling |
 | Word Isles art | Compose shapes + emoji/glyph landmark slots | Illustrated atlas painters |
 | Light themes | Tint Isles + Home/nav accents; unlock from Isles stars only | Broader chrome if needed |
 | Settings receipts | Per-day ownership keys retained indefinitely | Prune when settings growth hurts |
 | Explore learned count | Global learned count in places | Per-deck JOIN when needed |
 | Screenshot tests | None | Add golden / screenshot suite |
-| DataStore in backup | Not fully included | Complete DataStore-inclusive backup |
+| DataStore in backup | Session-only keys outside v9 payload | Extend `SettingsSnapshot` if new prefs must round-trip |
 | Sentence listening audio | TTS-only (no human audio packs) | Optional recorded clips later |
-| Speech recognition | On-device ASR; typed fallback when unavailable | Optional accent/phoneme coaching |
+| Speech recognition | On-device ASR; typed fallback; WRONG/CLOSE coaching strings | Deeper accent/phoneme analysis |
 | Passage reading content | Seed/template passages only (no LLM) | Authoring tools / more packs |

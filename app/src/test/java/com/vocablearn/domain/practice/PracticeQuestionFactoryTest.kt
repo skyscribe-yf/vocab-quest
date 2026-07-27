@@ -111,6 +111,19 @@ class PracticeQuestionFactoryTest {
         assertEquals(target.definition, q.promptText)
         assertEquals(target.partOfSpeech, q.subPrompt)
         assertFalse(q.subPrompt.contains(target.phonetic))
+        assertEquals("", q.phonetic)
+    }
+
+    @Test
+    fun typedRecallIncludesPhoneticWhenShowPhoneticEnabled() {
+        val q = PracticeQuestionFactory.build(
+            target,
+            pool,
+            PracticeMode.TYPED_RECALL,
+            Random(0),
+            showPhonetic = true,
+        )
+        assertEquals(target.phonetic, q.phonetic)
     }
 
     @Test

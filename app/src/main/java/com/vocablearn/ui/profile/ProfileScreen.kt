@@ -321,6 +321,38 @@ fun ProfileScreen(
                 Card(
                     Modifier
                         .widthIn(max = 720.dp)
+                        .fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(
+                                stringResource(R.string.phonetic_hint_setting),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                stringResource(R.string.phonetic_hint_setting_blurb),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            checked = state.phoneticHintEnabled,
+                            onCheckedChange = { want -> viewModel.setPhoneticHintEnabled(userId, want) },
+                        )
+                    }
+                }
+            }
+
+            item {
+                Card(
+                    Modifier
+                        .widthIn(max = 720.dp)
                         .fillMaxWidth()
                         .settingsGuideHighlight(activeGuideStep == SettingsGuideStep.THEME),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),

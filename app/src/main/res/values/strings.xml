@@ -87,6 +87,8 @@
     <string name="speech_prompt">Say the English word</string>
     <string name="speech_unavailable">Speech not available — type the word instead</string>
     <string name="speech_permission_denied">Microphone needed — type the word instead</string>
+    <string name="speech_coach_close">So close! Listen carefully and try saying it again.</string>
+    <string name="speech_coach_wrong">Not quite — say the word clearly and try again!</string>
     <string name="cd_say_word">Say the word with the microphone</string>
     <string name="grade_again">Again</string>
     <string name="grade_hard">Hard</string>
@@ -308,6 +310,8 @@
     <string name="daily_goal">Daily goal</string>
     <string name="goal_n_words">%1$d words</string>
     <string name="practice_style">Practice style</string>
+    <string name="phonetic_hint_setting">Show phonetic while spelling</string>
+    <string name="phonetic_hint_setting_blurb">Adds the pronunciation guide to hear-then-spell questions.</string>
     <string name="daily_reminder">Daily reminder</string>
     <string name="remind_me_at">Remind me at</string>
     <string name="other_learners">Other learners</string>

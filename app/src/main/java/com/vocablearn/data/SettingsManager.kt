@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.vocablearn.data.backup.SettingsSnapshot
+import com.vocablearn.data.backup.UserSettingsPayload
 import com.vocablearn.data.local.LearnerSettingsDao
 import com.vocablearn.data.local.LearnerSettingsEntity
 import com.vocablearn.data.local.UserDao
@@ -63,6 +65,7 @@ class SettingsManager(
     private fun goalBonusOwnerKey(userId: Long, epochDay: Int) =
         stringPreferencesKey("settlement_goal_owner_${userId}_$epochDay")
     private fun practiceStyleKey(userId: Long) = stringPreferencesKey("practice_style_$userId")
+    private fun phoneticHintEnabledKey(userId: Long) = booleanPreferencesKey("phonetic_hint_enabled_$userId")
     private fun completedPassagesKey(userId: Long) = stringPreferencesKey("completed_passages_$userId")
     private fun legacyQuestClaimDayKey(userId: Long) = intPreferencesKey("quest_claim_day_$userId")
     private fun legacyQuestClaimMaskKey(userId: Long) = intPreferencesKey("quest_claim_mask_$userId")
@@ -88,8 +91,15 @@ class SettingsManager(
     fun dailyGoal(userId: Long): Flow<Int> = settingsStore.data.map { it[goalKey(userId)] ?: DEFAULT_GOAL }
     fun practiceStyle(userId: Long): Flow<PracticeStyle> = settingsStore.data.map { it.toPracticeStyle(userId) }
 
+    /** When true, hear-then-spell (typed recall) prompts also show the phonetic spelling. */
+    fun phoneticHintEnabled(userId: Long): Flow<Boolean> =
+        settingsStore.data.map { it[phoneticHintEnabledKey(userId)] ?: false }
+
     suspend fun dailyGoalNow(userId: Long): Int = settingsStore.data.first()[goalKey(userId)] ?: DEFAULT_GOAL
     suspend fun practiceStyleNow(userId: Long): PracticeStyle = settingsStore.data.first().toPracticeStyle(userId)
+
+    suspend fun phoneticHintEnabledNow(userId: Long): Boolean =
+        settingsStore.data.first()[phoneticHintEnabledKey(userId)] ?: false
 
     suspend fun reminderEnabledNow(): Boolean = settingsStore.data.first()[reminderEnabledKey] ?: false
 
@@ -105,6 +115,10 @@ class SettingsManager(
     suspend fun setPracticeStyle(userId: Long, style: PracticeStyle) {
         settingsStore.edit { it[practiceStyleKey(userId)] = style.name }
         mirrorLearnerSettings(userId) { it.copy(practiceStyle = style.name) }
+    }
+
+    suspend fun setPhoneticHintEnabled(userId: Long, enabled: Boolean) {
+        settingsStore.edit { it[phoneticHintEnabledKey(userId)] = enabled }
     }
 
     suspend fun setReminderEnabled(enabled: Boolean) {
@@ -149,6 +163,71 @@ class SettingsManager(
             existing += passageId
             prefs[key] = existing.sorted().joinToString(",")
         }
+    }
+
+    /**
+     * Builds the portable settings payload for backup snapshot v9+ (Task 2.1). See
+     * [restoreSettingsSnapshot] (Task 2.2) for the reverse, full-replace direction.
+     */
+    suspend fun exportSettingsSnapshot(userIds: List<Long>): SettingsSnapshot {
+        val preferences = settingsStore.data.first()
+        return SettingsSnapshot(
+            reminderEnabled = preferences[reminderEnabledKey] ?: false,
+            reminderHour = preferences[reminderHourKey] ?: DEFAULT_HOUR,
+            settingsGuideWanted = preferences[settingsGuideWantedKey] ?: true,
+            users = userIds.map { userId -> exportUserSettings(preferences, userId) },
+        )
+    }
+
+    /**
+     * Full-replace restore for backup snapshot v9+ (Task 2.2). Wipes every DataStore key —
+     * goals, practice style, quest claims/lineups, completed passages, reminder + guide prefs —
+     * and rewrites exactly what [snapshot] contains, so stale local prefs never merge with a
+     * restored backup (per docs P2 design).
+     */
+    suspend fun restoreSettingsSnapshot(snapshot: SettingsSnapshot) {
+        settingsStore.edit { prefs ->
+            prefs.clear()
+            prefs[reminderEnabledKey] = snapshot.reminderEnabled
+            prefs[reminderHourKey] = snapshot.reminderHour
+            prefs[settingsGuideWantedKey] = snapshot.settingsGuideWanted
+            snapshot.users.forEach { payload -> writeUserSettings(prefs, payload) }
+        }
+    }
+
+    private fun writeUserSettings(prefs: MutablePreferences, payload: UserSettingsPayload) {
+        prefs[goalKey(payload.userId)] = payload.dailyGoal
+        prefs[practiceStyleKey(payload.userId)] = payload.practiceStyle
+        prefs[phoneticHintEnabledKey(payload.userId)] = payload.phoneticHintEnabled
+        if (payload.completedPassageIds.isNotEmpty()) {
+            prefs[completedPassagesKey(payload.userId)] = payload.completedPassageIds.sorted().joinToString(",")
+        }
+        payload.questLineupJson?.let { prefs[questLineupKey(payload.userId)] = it }
+        payload.questHighWaterDay?.let { prefs[questHighWaterDayKey(payload.userId)] = it }
+        payload.settlementOwners.forEach { (key, value) -> prefs[stringPreferencesKey(key)] = value }
+    }
+
+    private fun exportUserSettings(preferences: Preferences, userId: Long): UserSettingsPayload {
+        val ownerMarker = "_owner_${userId}_"
+        val settlementOwners = preferences.asMap()
+            .filterKeys { it.name.startsWith(SETTLEMENT_KEY_PREFIX) && it.name.contains(ownerMarker) }
+            .entries
+            .associate { (key, value) -> key.name to value.toString() }
+        return UserSettingsPayload(
+            userId = userId,
+            dailyGoal = preferences[goalKey(userId)] ?: DEFAULT_GOAL,
+            practiceStyle = preferences.toPracticeStyle(userId).name,
+            phoneticHintEnabled = preferences[phoneticHintEnabledKey(userId)] ?: false,
+            completedPassageIds = preferences[completedPassagesKey(userId)]
+                ?.split(',')
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?.sorted()
+                ?: emptyList(),
+            questLineupJson = preferences[questLineupKey(userId)],
+            questHighWaterDay = preferences[questHighWaterDayKey(userId)],
+            settlementOwners = settlementOwners,
+        )
     }
 
     /** Returns true and stamps today if the goal bonus has NOT yet been awarded today. */
@@ -403,6 +482,7 @@ class SettingsManager(
         private const val QUEST_SLOT_COUNT = 3
         private val QUEST_CLAIM_MASK = (1 shl QUEST_SLOT_COUNT) - 1
         private const val LEGACY_CLAIM_OWNER = "legacy"
+        private const val SETTLEMENT_KEY_PREFIX = "settlement_"
         private val json = Json { ignoreUnknownKeys = true }
     }
 }

@@ -68,6 +68,8 @@ interface DeckDao {
         minimumWords: Int,
     ): List<DeckEntity>
     @Query("SELECT * FROM decks WHERE id = :id") suspend fun byId(id: Long): DeckEntity?
+    /** Looks up a deck by its stable sync identity — used to make shared seed decks idempotent. */
+    @Query("SELECT * FROM decks WHERE syncId = :syncId LIMIT 1") suspend fun bySyncId(syncId: String): DeckEntity?
     @Query(
         """SELECT * FROM decks
            WHERE id = :id AND (ownerUserId IS NULL OR ownerUserId = :userId)"""

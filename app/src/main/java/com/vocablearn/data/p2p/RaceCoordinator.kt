@@ -284,7 +284,7 @@ class RaceCoordinator @Inject constructor(
         if (answers.containsKey(s.questionIndex)) return
         val elapsed = (System.currentTimeMillis() - s.questionStartedAt).coerceAtLeast(0L)
         val points = RaceScoring.pointsFor(correct, elapsed, s.timeLimitMs)
-        reviewRepo.submitReview(localUserId, card, grade)
+        reviewRepo.submitReview(localUserId, card, grade, mode = s.question?.mode)
         val report = RaceAnswerReport(
             raceId = raceId,
             questionIndex = s.questionIndex,

@@ -7,13 +7,18 @@ import com.vocablearn.data.repository.ReviewResult
 import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.SessionResult
 import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.practice.WordCard
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.testutil.fakeAppContext
+import com.vocablearn.ui.components.WordListener
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -212,6 +217,69 @@ class ReviewViewModelTest {
         assertFalse(harness.viewModel.state.value.hintPending)
     }
 
+    @Test
+    fun `answerSpeech surfaces near-miss coaching that clears on the next question`() = runTest(dispatcher) {
+        mockkObject(WordListener)
+        every { WordListener.isRecognitionAvailable(any()) } returns true
+        try {
+            val harness = reviewHarness(dueWords = listOf(word(1L, "alpha"), word(2L, "beta")))
+            coEvery { harness.settings.practiceStyleNow(USER_ID) } returns PracticeStyle.SPEAK
+
+            harness.viewModel.start(USER_ID)
+            advanceUntilIdle()
+            val question = harness.viewModel.state.value.question!!
+            assertEquals(PracticeMode.SPEAK, question.mode)
+
+            // "alph" is one edit from "alpha" -> CLOSE (near-miss), not WRONG.
+            harness.viewModel.answerSpeech(listOf("alph"))
+            advanceUntilIdle()
+            assertEquals(
+                "So close! Listen carefully and try saying it again.",
+                harness.viewModel.state.value.speechCoaching,
+            )
+
+            harness.viewModel.next()
+            advanceUntilIdle()
+            assertNull(harness.viewModel.state.value.speechCoaching)
+        } finally {
+            unmockkObject(WordListener)
+        }
+    }
+
+    @Test
+    fun `answerSpeech surfaces miss coaching for an unrecognizable hypothesis`() = runTest(dispatcher) {
+        mockkObject(WordListener)
+        every { WordListener.isRecognitionAvailable(any()) } returns true
+        try {
+            val harness = reviewHarness(dueWords = listOf(word(1L, "alpha")))
+            coEvery { harness.settings.practiceStyleNow(USER_ID) } returns PracticeStyle.SPEAK
+
+            harness.viewModel.start(USER_ID)
+            advanceUntilIdle()
+            assertEquals(PracticeMode.SPEAK, harness.viewModel.state.value.question!!.mode)
+
+            harness.viewModel.answerSpeech(listOf("zzzzzzz"))
+            advanceUntilIdle()
+            assertEquals(
+                "Not quite — say the word clearly and try again!",
+                harness.viewModel.state.value.speechCoaching,
+            )
+        } finally {
+            unmockkObject(WordListener)
+        }
+    }
+
+    @Test
+    fun `answerChoice never sets speech coaching`() = runTest(dispatcher) {
+        val harness = reviewHarness(dueWords = listOf(word(1L, "alpha")))
+        harness.viewModel.start(USER_ID)
+        advanceUntilIdle()
+        val question = harness.viewModel.state.value.question!!
+        harness.viewModel.answerChoice(question.answer)
+        advanceUntilIdle()
+        assertNull(harness.viewModel.state.value.speechCoaching)
+    }
+
     private fun reviewHarness(dueWords: List<WordWithProgress>): ReviewHarness {
         val reviewRepo = mockk<ReviewRepository>()
         val wordRepo = mockk<WordRepository>()
@@ -220,9 +288,10 @@ class ReviewViewModelTest {
 
         coEvery { reviewRepo.reviewQueue(USER_ID, 30) } returns dueWords
         coEvery { settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
+        coEvery { settings.phoneticHintEnabledNow(any()) } returns false
         coEvery { wordRepo.distractorPool(USER_ID, any(), any()) } returns
             listOf(word(101L, "one"), word(102L, "two"), word(103L, "three")).map { it.toDistractorCard() }
-        coEvery { reviewRepo.submitReview(any(), any(), any(), xpBoostActive = any()) } returns
+        coEvery { reviewRepo.submitReview(any(), any(), any(), xpBoostActive = any(), mode = any()) } returns
             ReviewResult(xpEarned = 5L, unlockedBadge = null)
         coEvery { rewardRepo.boostCount(USER_ID, BoostType.XP_BOOST) } returns 0
         coEvery { rewardRepo.boostCount(USER_ID, BoostType.HINT_TOKEN) } returns 0
