@@ -328,9 +328,9 @@ private fun TextAnswer(
     enabled: Boolean,
     onSubmit: (String) -> Unit,
 ) {
-    // Remount the field when the target word changes so typed text cannot leak across prompts.
+    // Remount with non-saveable state so a prior answer cannot be restored across prompts.
     key(question.wordId, question.mode, question.inputKind) {
-        var value by rememberSaveable { mutableStateOf("") }
+        var value by remember { mutableStateOf("") }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
