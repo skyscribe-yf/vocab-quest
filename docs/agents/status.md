@@ -5,7 +5,10 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 
 ## Current
 
-- **Former active goal (complete):** [English learning production readiness](../plans/2026-07-23-english-learning-production-readiness.md)
+- **Active goal:** [Curriculum study path](../plans/2026-08-23-curriculum-study-path.md) — unit picker + scoped Learn,
+  seed examples for all Zhejiang packs, 26 unit passages, backup snapshot **v10**. Spec:
+  [curriculum-study-path-design](../specs/2026-08-23-curriculum-study-path-design.md).
+- **Former goal (complete):** [English learning production readiness](../plans/2026-07-23-english-learning-production-readiness.md)
   — all phases ✅. **Phase 1 content pack:** `ensureSeedLibrary` top-up; built-in decks are
     the Zhejiang Grade 7 Sem 1/2 + Grade 8 Sem 1 packs from PEP 2024 textbook PDFs
     (launch pack retired); 14 reading passages retargeted to that corpus. **Phase 3 pedagogy:** mode-weighted XP (`ModeXp`), optional phonetic on typed

@@ -31,6 +31,7 @@ are historical task checklists for the same topics.
 | Local family P2P + personalized races | [local-family-p2p-design](specs/2026-07-23-local-family-p2p-design.md) | — |
 | Advanced skills (listening / speak / reading) | [advanced-skills-design](specs/2026-07-23-advanced-skills-reading-speaking-listening-design.md) | [plan](plans/2026-07-23-advanced-skills-reading-speaking-listening.md) |
 | English learning production readiness | [production-readiness-design](specs/2026-07-23-english-learning-production-readiness-design.md) | [plan](plans/2026-07-23-english-learning-production-readiness.md) |
+| Curriculum study path (units + examples + passages) | [curriculum-study-path-design](specs/2026-08-23-curriculum-study-path-design.md) | [plan](plans/2026-08-23-curriculum-study-path.md) |
 
 ## Layout
 
