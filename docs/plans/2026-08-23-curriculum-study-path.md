@@ -33,7 +33,7 @@
 
 | Phase | Name | Status | Notes |
 |-------|------|--------|-------|
-| 0 | Unit catalog | ⬜ Not started | Domain only |
+| 0 | Unit catalog | ✅ Done | Domain only |
 | 1 | Current unit + backup v10 | ⬜ Not started | DataStore + snapshot |
 | 2 | Scoped Learn | ⬜ Not started | DAO + VM |
 | 3 | Picker + Home card | ⬜ Not started | i18n |
