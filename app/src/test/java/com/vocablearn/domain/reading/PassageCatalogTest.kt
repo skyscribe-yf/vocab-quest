@@ -1,6 +1,9 @@
 package com.vocablearn.domain.reading
 
 import com.vocablearn.data.seed.SeedData
+import com.vocablearn.domain.curriculum.CurriculumPack
+import com.vocablearn.domain.curriculum.UnitCatalog
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -12,10 +15,21 @@ import org.junit.Test
 class PassageCatalogTest {
 
     @Test
-    fun catalogSizeIsWithinLaunchPackRange() {
-        val size = PassageCatalog.all.size
+    fun catalogHasOnePassagePerTextbookUnit() {
+        assertEquals(26, PassageCatalog.all.size)
+    }
 
-        assertTrue("expected 10..15 passages, was $size", size in 10..15)
+    @Test
+    fun everyPassageMapsToATextbookUnitAndTargetsStayInThatUnit() {
+        val byTags = SeedData.seedWordsByTags()
+        PassageCatalog.all.forEach { passage ->
+            val unit = UnitCatalog.byId(passage.unitId)
+            assertTrue(unit != null && unit.pack != CurriculumPack.MY_WORDS)
+            val allowed = byTags[unit!!.seedTags].orEmpty()
+            passage.targetWords.forEach { target ->
+                assertTrue("$target not in ${unit.id}", target in allowed)
+            }
+        }
     }
 
     @Test

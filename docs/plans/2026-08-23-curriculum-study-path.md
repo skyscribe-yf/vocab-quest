@@ -35,12 +35,12 @@
 |-------|------|--------|-------|
 | 0 | Unit catalog | ✅ Done | Domain only |
 | 1 | Current unit + backup v10 | ✅ Done | DataStore + snapshot |
-| 2 | Scoped Learn | ⬜ Not started | DAO + VM |
-| 3 | Picker + Home card | ⬜ Not started | i18n |
-| 4 | Examples + backfill | ⬜ Not started | All three packs |
-| 5 | Unit passages | ⬜ Not started | 26 texts |
+| 2 | Scoped Learn | ✅ Done | DAO + VM |
+| 3 | Picker + Home card | ✅ Done | i18n |
+| 4 | Examples + backfill | ✅ Done | All three packs |
+| 5 | Unit passages | ✅ Done | 26 texts |
 
-> **ACTIVE GOAL (agent):** Curriculum study path — in progress.
+> **ACTIVE GOAL (agent):** Curriculum study path — complete.
 
 **Status legend:** ⬜ Not started · 🟨 In progress · ✅ Done · ⏸ Parked
 

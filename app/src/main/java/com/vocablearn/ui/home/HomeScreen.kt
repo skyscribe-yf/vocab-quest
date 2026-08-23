@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.vocablearn.R
+import com.vocablearn.domain.curriculum.UnitCatalog
 import com.vocablearn.domain.Badge
 import com.vocablearn.domain.NextStep
 import com.vocablearn.domain.reward.ChestLoot
@@ -68,6 +69,7 @@ import com.vocablearn.ui.components.StreakFlame
 import com.vocablearn.ui.components.StatCard
 import com.vocablearn.ui.components.XpBar
 import com.vocablearn.ui.i18n.detailText
+import com.vocablearn.ui.i18n.titleRes
 import com.vocablearn.ui.i18n.titleText
 import com.vocablearn.ui.theme.LocalAppThemePalette
 import com.vocablearn.ui.theme.RewardPalette
@@ -161,6 +163,15 @@ fun HomeScreen(
             item {
                 NextStepCard(next = next, onLearn = onLearn, onReview = onReview, onExplore = onExplore)
             }
+        }
+
+        item {
+            ThisUnitCard(
+                unitId = state.currentUnitId,
+                unseen = state.currentUnitUnseen,
+                onLearn = onLearn,
+                onChangeUnit = onExplore,
+            )
         }
 
         if (state.dailyChestAvailable) {
@@ -359,6 +370,49 @@ private fun QuestsUnavailable(
                     .heightIn(min = 48.dp),
             ) {
                 Text(stringResource(R.string.retry))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThisUnitCard(
+    unitId: String,
+    unseen: Int,
+    onLearn: () -> Unit,
+    onChangeUnit: () -> Unit,
+) {
+    val unit = UnitCatalog.resolve(unitId)
+    Card(
+        Modifier.fillMaxWidth().widthIn(max = 720.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(R.string.home_this_unit),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(
+                stringResource(unit.titleRes()),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(stringResource(R.string.home_unit_unseen, unseen))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (unseen > 0) {
+                    Button(
+                        onClick = onLearn,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    ) {
+                        Text(stringResource(R.string.quick_learn), fontWeight = FontWeight.Bold)
+                    }
+                }
+                OutlinedButton(
+                    onClick = onChangeUnit,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.home_change_unit), fontWeight = FontWeight.Bold)
+                }
             }
         }
     }

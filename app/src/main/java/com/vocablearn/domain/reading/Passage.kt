@@ -9,123 +9,202 @@ data class Passage(
     val title: String,
     val body: String,
     val targetWords: List<String>,
+    val unitId: String = "",
 )
 
 object PassageCatalog {
     val all: List<Passage> = listOf(
-        Passage(
-            id = "happy_holiday",
-            title = "Happy Holiday",
-            body = "Last summer our family took a short vacation by the sea. " +
-                "The scenery near the camp was fantastic. " +
-                "Nothing could take our breath away like the rainbow after the rain.",
-            targetWords = listOf("vacation", "camp", "rainbow"),
+        p(
+            "g7s1_starter1",
+            "Hello!",
+            "We start the first unit in this section. " +
+                "Students greet each other when the bell rings.",
+            listOf("unit", "section", "greet"),
         ),
-        Passage(
-            id = "home_chores",
-            title = "Home Sweet Home",
-            body = "Before guests arrive, we pack up the living room. " +
-                "Mom asks us to be careful with things in the bathroom. " +
-                "A clean home makes everyone feel comfortable.",
-            targetWords = listOf("pack up", "bathroom", "comfortable"),
+        p(
+            "g7s1_starter2",
+            "Keep Tidy!",
+            "I put a bottle and an eraser next to my key. " +
+                "A tidy desk helps everyone find things.",
+            listOf("bottle", "eraser", "key"),
         ),
-        Passage(
-            id = "same_or_different",
-            title = "Same or Different?",
-            body = "Friends do not need to be the same. " +
-                "We can compare our hobbies and still enjoy each other. " +
-                "Besides sports, we also like music and a good joke.",
-            targetWords = listOf("compare", "besides", "joke"),
+        p(
+            "g7s1_starter3",
+            "Welcome!",
+            "It is fun to play in the yard. " +
+                "A rabbit eats a carrot near the fence.",
+            listOf("fun", "yard", "carrot"),
         ),
-        Passage(
-            id = "amazing_nature",
-            title = "Amazing Nature",
-            body = "Bees help plants through pollination in every ecosystem. " +
-                "Without them, the climate for food would become worse. " +
-                "Scientists feel disappointed when forests disappear.",
-            targetWords = listOf("ecosystem", "climate", "disappointed"),
+        p(
+            "g7s1_u1",
+            "You and Me",
+            "My classmate is in the same grade. " +
+                "Our classroom is full after the bell.",
+            listOf("full", "grade", "classmate"),
         ),
-        Passage(
-            id = "delicious_meal",
-            title = "A Delicious Meal",
-            body = "First, cut up the pepper and mix it with oil in a bowl. " +
-                "Then heat the pan and follow the simple recipe. " +
-                "A simple meal can still taste fantastic.",
-            targetWords = listOf("pepper", "recipe", "simple"),
+        p(
+            "g7s1_u2",
+            "We're Family!",
+            "What does family mean to you? " +
+                "My husband hangs his bat by the door.",
+            listOf("mean", "husband", "bat"),
         ),
-        Passage(
-            id = "plan_for_yourself",
-            title = "Plan for Yourself",
-            body = "Yuan wants to become an engineer when she grows up. " +
-                "She writes a mini-goal each week and keeps on practicing. " +
-                "A clear plan helps her feel more confident.",
-            targetWords = listOf("engineer", "plan", "confident"),
+        p(
+            "g7s1_u3",
+            "My School",
+            "The hall in our building is long. " +
+                "We walk across the playground after class.",
+            listOf("hall", "building", "across"),
         ),
-        Passage(
-            id = "when_tomorrow_comes",
-            title = "When Tomorrow Comes",
-            body = "Some students make a prediction about robots in outer space. " +
-                "New technology may replace hard jobs and free our creativity. " +
-                "Research can mention both hope and risk.",
-            targetWords = listOf("prediction", "creativity", "research"),
+        p(
+            "g7s1_u4",
+            "My Favourite Subject",
+            "I like biology, geography, and history. " +
+                "Each subject tells a different story.",
+            listOf("biology", "geography", "history"),
         ),
-        Passage(
-            id = "lets_communicate",
-            title = "Let's Communicate",
-            body = "Good communication means we stay calm and listen. " +
-                "If you feel nervous, take a breath before you speak. " +
-                "A sincere reply can stop a misunderstanding.",
-            targetWords = listOf("communication", "calm", "nervous"),
+        p(
+            "g7s1_u5",
+            "Fun Clubs",
+            "I want to join a club this term. " +
+                "We choose the music club together.",
+            listOf("club", "join", "choose"),
         ),
-        Passage(
-            id = "library_borrow",
-            title = "At the Library",
-            body = "You may borrow two English storybooks today. " +
-                "Please do not forget the return date on your card. " +
-                "The quiet community room is a good place to read.",
-            targetWords = listOf("borrow", "forget", "community"),
+        p(
+            "g7s1_u6",
+            "A Day in the Life",
+            "I take a shower at a quarter to seven. " +
+                "Then I brush my teeth and go to school.",
+            listOf("quarter", "shower", "brush"),
         ),
-        Passage(
-            id = "weekend_budget",
-            title = "Weekend Budget",
-            body = "Lin made a small budget for the school trip. " +
-                "She did not want to feel bored on the bus, so she packed a book. " +
-                "Dad will remind her to keep the ticket safe.",
-            targetWords = listOf("budget", "bored", "remind"),
+        p(
+            "g7s1_u7",
+            "Happy Birthday!",
+            "We celebrate with a surprise cake. " +
+                "She wants something special from her friends.",
+            listOf("celebrate", "surprise", "something"),
         ),
-        Passage(
-            id = "school_morning",
-            title = "At School",
-            body = "I meet my classmate at school every day. " +
-                "Our teacher writes new words on the whiteboard. " +
-                "When the bell rings, we all sit down.",
-            targetWords = listOf("classmate", "whiteboard", "bell"),
+        p(
+            "g7s2_u1",
+            "Animal Friends",
+            "A fox, a giraffe, and an eagle live in the park story. " +
+                "We draw each animal in our notebooks.",
+            listOf("fox", "giraffe", "eagle"),
         ),
-        Passage(
-            id = "family_dinner",
-            title = "Family Fun",
-            body = "My grandparent tells a funny story after dinner. " +
-                "We laugh a lot and have fun together. " +
-                "Different members of the family take turns talking.",
-            targetWords = listOf("grandparent", "funny", "have fun"),
+        p(
+            "g7s2_u2",
+            "No Rules, No Order",
+            "Every class needs a clear rule. " +
+                "We follow the order so the room stays calm.",
+            listOf("rule", "order", "follow"),
         ),
-        Passage(
-            id = "friend_opinion",
-            title = "A Friend's Opinion",
-            body = "Please describe your weekend in three sentences. " +
-                "Then share your opinion about the movie you watched. " +
-                "It is easy to make friends when you listen carefully.",
-            targetWords = listOf("describe", "opinion", "make friends"),
+        p(
+            "g7s2_u3",
+            "Keep Fit",
+            "We stay fit with baseball after school. " +
+                "I keep my glove in my bag.",
+            listOf("fit", "baseball", "glove"),
         ),
-        Passage(
-            id = "future_bridge",
-            title = "Building a Bridge",
-            body = "The class will design a paper bridge for the science fair. " +
-                "We must replace weak parts before the final test. " +
-                "Working together builds confidence for tomorrow.",
-            targetWords = listOf("bridge", "replace", "confidence"),
+        p(
+            "g7s2_u4",
+            "Eat Well",
+            "Mum cuts watermelon and cabbage for lunch. " +
+                "Dad cooks mutton on Sunday.",
+            listOf("watermelon", "cabbage", "mutton"),
+        ),
+        p(
+            "g7s2_u5",
+            "Here and Now",
+            "We ride bikes for a quiet moment. " +
+                "A paper dragon flies above the square.",
+            listOf("ride", "moment", "dragon"),
+        ),
+        p(
+            "g7s2_u6",
+            "Rain or Shine",
+            "Dry weather can affect the plants. " +
+                "Last night lightning lit the sky.",
+            listOf("affect", "dry", "lightning"),
+        ),
+        p(
+            "g7s2_u7",
+            "A Day to Remember",
+            "Our class visited a museum exhibition. " +
+                "A guide showed us the right direction.",
+            listOf("museum", "exhibition", "direction"),
+        ),
+        p(
+            "g7s2_u8",
+            "Once upon a Time",
+            "Once upon a time, a fish took a bite of the net. " +
+                "The story still makes us laugh.",
+            listOf("upon", "bite", "net"),
+        ),
+        p(
+            "g8s1_u1",
+            "Happy Holiday",
+            "We stayed at an ancient camp by the river. " +
+                "The landscape was quiet after rain.",
+            listOf("ancient", "camp", "landscape"),
+        ),
+        p(
+            "g8s1_u2",
+            "Home Sweet Home",
+            "Please pack your bag in the bathroom. " +
+                "Then sort the towels on the shelf.",
+            listOf("pack", "bathroom", "sort"),
+        ),
+        p(
+            "g8s1_u3",
+            "Same or Different?",
+            "Do not compare a shy friend with a lazy one. " +
+                "Everyone works in a different way.",
+            listOf("compare", "shy", "lazy"),
+        ),
+        p(
+            "g8s1_u4",
+            "Amazing Plants and Animals",
+            "Moss grows under the redwood trees. " +
+                "A cheetah runs across the dry grass.",
+            listOf("moss", "redwood", "cheetah"),
+        ),
+        p(
+            "g8s1_u5",
+            "What a Delicious Meal!",
+            "Mix the pepper in a bowl. " +
+                "Then bake the bread until it is gold.",
+            listOf("pepper", "mix", "bake"),
+        ),
+        p(
+            "g8s1_u6",
+            "Plan for Yourself",
+            "Plan for yourself if you want to be an engineer. " +
+                "She also likes fashion design.",
+            listOf("yourself", "engineer", "fashion"),
+        ),
+        p(
+            "g8s1_u7",
+            "When Tomorrow Comes",
+            "My prediction is that outer space will look worse without care. " +
+                "We should act today.",
+            listOf("prediction", "outer", "worse"),
+        ),
+        p(
+            "g8s1_u8",
+            "Let's Communicate!",
+            "Good communication needs a clear sign. " +
+                "The speaker waited for the class to listen.",
+            listOf("communication", "sign", "speaker"),
         ),
     )
 
     fun byId(id: String): Passage? = all.firstOrNull { it.id == id }
+
+    private fun p(unitId: String, title: String, body: String, targets: List<String>) = Passage(
+        id = "read_$unitId",
+        title = title,
+        body = body,
+        targetWords = targets,
+        unitId = unitId,
+    )
 }

@@ -94,7 +94,7 @@ Agent prompts live under `docs/agents/`; design specs / plans under `docs/specs/
 
 ## Status
 
-**0.2.0** — seed content pack (~270 words, 14 passages), pedagogy (mode XP, phonetic toggle,
-ASR coaching), and backup snapshot v9 (settings DataStore). All seven features remain wired;
-Room schemas exported with instrumentation-tested migrations. Goal-aware review reminders use
-WorkManager. Future work: multi-module split and screenshot tests.
+**Unreleased** — curriculum study path: pick a PEP 2024 unit, learn its unseen words, examples
+on the Zhejiang seed corpus, 26 unit passages, backup snapshot v10. **0.2.0** shipped the
+production-readiness pack. Room schemas exported with instrumentation-tested migrations.
+Future work: multi-module split and screenshot tests.

@@ -8,6 +8,7 @@ import com.vocablearn.data.repository.ReviewResult
 import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.SessionResult
 import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.domain.curriculum.LearnScope
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.reward.BoostType
@@ -295,7 +296,8 @@ class RewardLoopSessionTest {
         val settings = mockk<SettingsManager>()
         val rewardRepository = mockk<RewardRepository>()
 
-        coEvery { reviewRepository.newQueue(USER_ID, 10) } returns listOf(word)
+        coEvery { reviewRepository.newQueue(USER_ID, 10, LearnScope.Textbook("grade7,starter1")) } returns listOf(word)
+        coEvery { settings.currentUnitIdNow(USER_ID) } returns "g7s1_starter1"
         coEvery { reviewRepository.submitReview(USER_ID, word, any(), xpBoostActive = any(), mode = any()) } returns answerResult
         coEvery { reviewRepository.finishSession(USER_ID, any(), any()) } returns sessionResult
         coEvery { settings.practiceStyleNow(USER_ID) } returns style

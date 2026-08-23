@@ -24,6 +24,8 @@ import com.vocablearn.domain.NextStepRecommender
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.Sm2
 import com.vocablearn.domain.Xp
+import com.vocablearn.domain.curriculum.LearnScope
+import com.vocablearn.domain.curriculum.UnitCatalog
 import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.quest.DailyQuest
 import com.vocablearn.domain.reward.BoostRules
@@ -94,6 +96,18 @@ class ReviewRepository @Inject constructor(
 
     suspend fun newQueue(userId: Long, limit: Int = 10): List<WordWithProgress> =
         progressDao.newQueue(userId, limit)
+
+    suspend fun newQueue(userId: Long, limit: Int, scope: LearnScope): List<WordWithProgress> =
+        when (scope) {
+            is LearnScope.Textbook -> progressDao.newQueueByTags(userId, scope.tags, limit)
+            LearnScope.MyWords -> progressDao.newQueueOwned(userId, limit)
+        }
+
+    suspend fun newRemaining(userId: Long, scope: LearnScope): Int =
+        when (scope) {
+            is LearnScope.Textbook -> progressDao.newCountByTags(userId, scope.tags)
+            LearnScope.MyWords -> progressDao.newCountOwned(userId)
+        }
 
     suspend fun dueCount(userId: Long): Int = progressDao.dueCount(userId, System.currentTimeMillis())
     suspend fun nextDueAt(userId: Long): Long? = progressDao.nextDueAt(userId, System.currentTimeMillis())
@@ -381,8 +395,8 @@ class ReviewRepository @Inject constructor(
     /** The forgetting-curve-driven "what should I learn next" recommendation. */
     suspend fun recommendNext(userId: Long, totalWords: Int): NextStep {
         val due = dueCount(userId)
-        val learned = learnedCount(userId)
-        val newAvailable = (totalWords - learned).coerceAtLeast(0)
+        val scope = UnitCatalog.scopeFor(UnitCatalog.resolve(settings.currentUnitIdNow(userId)))
+        val newAvailable = newRemaining(userId, scope)
         val atRisk = isStreakAtRisk(userId)
         return NextStepRecommender.recommend(due, newAvailable, nextDueAt(userId), System.currentTimeMillis(), atRisk)
     }

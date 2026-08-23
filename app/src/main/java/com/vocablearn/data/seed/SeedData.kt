@@ -34,9 +34,12 @@ class SeedData @Inject constructor(private val wordRepo: WordRepository) {
             "PEP 2024 Grade 8 Sem 1 unit vocabulary.",
         )
 
-        wordRepo.addSharedSeedWords(ZhejiangGradeSeedWords.grade7Sem1.map { it.copy(deckId = grade7Sem1) })
-        wordRepo.addSharedSeedWords(ZhejiangGradeSeedWords.grade7Sem2.map { it.copy(deckId = grade7Sem2) })
-        wordRepo.addSharedSeedWords(ZhejiangGradeSeedWords.grade8Sem1.map { it.copy(deckId = grade8Sem1) })
+        val allSeeds =
+            ZhejiangGradeSeedWords.grade7Sem1.map { it.copy(deckId = grade7Sem1) } +
+                ZhejiangGradeSeedWords.grade7Sem2.map { it.copy(deckId = grade7Sem2) } +
+                ZhejiangGradeSeedWords.grade8Sem1.map { it.copy(deckId = grade8Sem1) }
+        wordRepo.addSharedSeedWords(allSeeds)
+        wordRepo.backfillBlankSeedExamples(allSeeds)
     }
 
     companion object {
@@ -52,13 +55,14 @@ class SeedData @Inject constructor(private val wordRepo: WordRepository) {
          * (e.g. [com.vocablearn.domain.reading.PassageCatalog]) only references words that
          * actually exist in the shared library.
          */
-        fun allWordTexts(): Set<String> =
-            (
-                ZhejiangGradeSeedWords.grade7Sem1 +
-                    ZhejiangGradeSeedWords.grade7Sem2 +
-                    ZhejiangGradeSeedWords.grade8Sem1
-                )
-                .map { it.text }
-                .toSet()
+        fun allSeedWords() =
+            ZhejiangGradeSeedWords.grade7Sem1 +
+                ZhejiangGradeSeedWords.grade7Sem2 +
+                ZhejiangGradeSeedWords.grade8Sem1
+
+        fun allWordTexts(): Set<String> = allSeedWords().map { it.text }.toSet()
+
+        fun seedWordsByTags(): Map<String, Set<String>> =
+            allSeedWords().groupBy { it.tags }.mapValues { (_, words) -> words.map { it.text }.toSet() }
     }
 }

@@ -60,6 +60,7 @@ fun LearnScreen(
     userId: Long,
     contentPadding: PaddingValues,
     onDone: () -> Unit,
+    onChangeUnit: () -> Unit = onDone,
     viewModel: LearnViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -99,7 +100,7 @@ fun LearnScreen(
             }
 
             when (state.phase) {
-                LearnPhase.DONE -> DoneView(state, onDone)
+                LearnPhase.DONE -> DoneView(state, onDone, onChangeUnit)
                 LearnPhase.INTRO -> state.word?.let { word -> IntroCard(word.text, word.phonetic, word.partOfSpeech, word.definition, word.example, word.exampleTranslation, speaker, onStartQuiz = viewModel::beginQuiz) }
                 LearnPhase.QUIZ -> state.question?.let { question ->
                     PracticeQuestionView(
@@ -206,7 +207,7 @@ private fun ResultView(state: LearnUiState, onNext: () -> Unit) {
 }
 
 @Composable
-private fun DoneView(state: LearnUiState, onDone: () -> Unit) {
+private fun DoneView(state: LearnUiState, onDone: () -> Unit, onChangeUnit: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -224,6 +225,14 @@ private fun DoneView(state: LearnUiState, onDone: () -> Unit) {
             )
         }
         Spacer(Modifier.height(16.dp))
+        if (state.emptyUnit) {
+            Button(
+                onClick = onChangeUnit,
+                colors = ButtonDefaults.buttonColors(containerColor = RewardPalette.sky),
+            ) {
+                Text(stringResource(R.string.learn_change_unit), color = Color.White, fontWeight = FontWeight.Bold)
+            }
+        }
         Button(onClick = onDone, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
             Text(stringResource(R.string.back_home), color = Color.White, fontWeight = FontWeight.Bold)
         }

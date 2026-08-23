@@ -5,7 +5,7 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 
 ## Current
 
-- **Active goal:** [Curriculum study path](../plans/2026-08-23-curriculum-study-path.md) — unit picker + scoped Learn,
+- **Active goal (complete):** [Curriculum study path](../plans/2026-08-23-curriculum-study-path.md) — unit picker + scoped Learn,
   seed examples for all Zhejiang packs, 26 unit passages, backup snapshot **v10**. Spec:
   [curriculum-study-path-design](../specs/2026-08-23-curriculum-study-path-design.md).
 - **Former goal (complete):** [English learning production readiness](../plans/2026-07-23-english-learning-production-readiness.md)
@@ -50,4 +50,4 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 | Current unit sync | DataStore only; not in Room `LearnerSettings` / P2P LWW | Mirror if families need the same selected unit |
 | Sentence listening audio | TTS-only (no human audio packs) | Optional recorded clips later |
 | Speech recognition | On-device ASR; typed fallback; WRONG/CLOSE coaching strings | Deeper accent/phoneme analysis |
-| Passage reading content | Seed/template passages only (no LLM) | Authoring tools / more packs |
+| Passage reading content | 26 authored unit templates (no LLM) | Authoring tools / more packs |

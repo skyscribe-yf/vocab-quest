@@ -10,6 +10,7 @@ import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.domain.curriculum.UnitCatalog
 import com.vocablearn.domain.Badge
 import com.vocablearn.domain.NextStep
 import com.vocablearn.domain.quest.QuestProgress
@@ -48,6 +49,8 @@ data class HomeUiState(
     val questsUnavailable: Boolean = false,
     val dailyChestAvailable: Boolean = false,
     val dailyChestEpochDay: Int? = null,
+    val currentUnitId: String = UnitCatalog.DEFAULT_ID,
+    val currentUnitUnseen: Int = 0,
 )
 
 @HiltViewModel
@@ -128,6 +131,11 @@ class HomeViewModel @Inject constructor(
                     }
                 }
                 val dailyChestAvailable = !rewardRepo.isDailyChestClaimed(userId, today)
+                val currentUnitId = settings.currentUnitIdNow(userId)
+                val currentUnitUnseen = reviewRepo.newRemaining(
+                    userId,
+                    UnitCatalog.scopeFor(UnitCatalog.resolve(currentUnitId)),
+                )
                 if (activeUserId != userId) return@collect
                 val loadedState = HomeUiState(
                     loading = false,
@@ -147,6 +155,8 @@ class HomeViewModel @Inject constructor(
                     questsUnavailable = questsUnavailable,
                     dailyChestAvailable = dailyChestAvailable,
                     dailyChestEpochDay = today,
+                    currentUnitId = currentUnitId,
+                    currentUnitUnseen = currentUnitUnseen,
                 )
                 if (activeUserId != userId) return@collect
                 _state.value = loadedState

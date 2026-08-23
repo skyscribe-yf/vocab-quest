@@ -39,7 +39,17 @@ fun NavGraph(
                 onOpenWord = { id -> navController.navigate("word/$id") },
             )
         }
-        composable(Route.Learn.path) { LearnScreen(userId = userId, contentPadding = contentPadding, onDone = { navController.popBackStack() }) }
+        composable(Route.Learn.path) {
+            LearnScreen(
+                userId = userId,
+                contentPadding = contentPadding,
+                onDone = { navController.popBackStack() },
+                onChangeUnit = {
+                    navController.popBackStack()
+                    navController.navigate(Route.Explore.path)
+                },
+            )
+        }
         composable(Route.Review.path) { ReviewScreen(userId = userId, contentPadding = contentPadding, onDone = { navController.popBackStack() }) }
         composable(Route.WordIsles.path) {
             WordIslesScreen(

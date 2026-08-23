@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -29,18 +30,28 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vocablearn.R
+import com.vocablearn.domain.curriculum.CurriculumPack
+import com.vocablearn.domain.curriculum.CurriculumUnit
+import com.vocablearn.domain.curriculum.UnitCatalog
 import com.vocablearn.ui.components.EmptyState
+import com.vocablearn.ui.i18n.labelText
+import com.vocablearn.ui.i18n.titleText
 import com.vocablearn.ui.theme.RewardPalette
 
 @Composable
@@ -75,6 +86,14 @@ fun ExploreScreen(
                     singleLine = true,
                 )
             }
+        }
+
+        item {
+            UnitPicker(
+                currentUnitId = state.currentUnitId,
+                units = state.units,
+                onSelectUnit = viewModel::selectUnit,
+            )
         }
 
         // Deck browser
@@ -183,6 +202,66 @@ fun ExploreScreen(
                             if (word.phonetic.isNotBlank()) Text(word.phonetic, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                         }
                         Text(word.definition, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UnitPicker(
+    currentUnitId: String,
+    units: List<CurriculumUnit>,
+    onSelectUnit: (String) -> Unit,
+) {
+    val current = UnitCatalog.resolve(currentUnitId)
+    var packFilter by remember(currentUnitId) { mutableStateOf(current.pack) }
+    val visibleUnits = units.filter { it.pack == packFilter }
+    val packLabel = stringResource(R.string.explore_units)
+
+    Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
+        Text(packLabel, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            CurriculumPack.entries.toList().chunked(2).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { pack ->
+                        FilterChip(
+                            selected = packFilter == pack,
+                            onClick = {
+                                packFilter = pack
+                                if (pack == CurriculumPack.MY_WORDS) {
+                                    onSelectUnit(UnitCatalog.MY_WORDS_ID)
+                                }
+                            },
+                            label = { Text(pack.labelText()) },
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                        )
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+        if (packFilter != CurriculumPack.MY_WORDS) {
+            Spacer(Modifier.height(8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                visibleUnits.chunked(2).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { unit ->
+                            val title = unit.titleText()
+                            val selectLabel = stringResource(R.string.cd_select_unit, title)
+                            FilterChip(
+                                selected = unit.id == currentUnitId,
+                                onClick = { onSelectUnit(unit.id) },
+                                label = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .semantics { contentDescription = selectLabel },
+                            )
+                        }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }

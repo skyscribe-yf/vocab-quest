@@ -9,7 +9,7 @@ import java.util.Locale
 /** JVM unit-test stand-in for [Context.getString] using the English `values/strings.xml` copy. */
 fun fakeAppContext(): Context {
     val templates = mapOf(
-        R.string.learn_empty to "No new words right now — explore or import some!",
+        R.string.learn_empty to "No new words left in this unit. Review due words or pick another unit.",
         R.string.review_empty to "Nothing due right now — you're all caught up! 🎉",
         R.string.session_bonus_save_failed to
             "Session ended, but bonus saving failed. Please go back home.",

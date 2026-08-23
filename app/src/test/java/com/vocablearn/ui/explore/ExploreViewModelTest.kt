@@ -1,8 +1,10 @@
 package com.vocablearn.ui.explore
 
+import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.domain.curriculum.UnitCatalog
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -40,13 +42,16 @@ class ExploreViewModelTest {
         val secondDecks = MutableSharedFlow<List<DeckEntity>>()
         val words = mockk<WordRepository>()
         val reviews = mockk<ReviewRepository>()
+        val settings = mockk<SettingsManager>()
         every { words.observeDecks(FIRST_USER) } returns firstDecks
         every { words.observeDecks(SECOND_USER) } returns secondDecks
         coEvery { words.deckWordCount(any(), any()) } returns 0
         coEvery { reviews.learnedCount(any()) } returns 0
         coEvery { words.wordOfTheDay(any()) } returns null
         coEvery { words.search(any(), any(), any()) } returns emptyList()
-        val viewModel = ExploreViewModel(words, reviews)
+        coEvery { settings.currentUnitIdNow(FIRST_USER) } returns UnitCatalog.DEFAULT_ID
+        coEvery { settings.currentUnitIdNow(SECOND_USER) } returns UnitCatalog.DEFAULT_ID
+        val viewModel = ExploreViewModel(words, reviews, settings)
 
         viewModel.load(FIRST_USER)
         runCurrent()

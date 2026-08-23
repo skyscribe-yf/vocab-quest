@@ -148,6 +148,21 @@ class WordRepository @Inject constructor(
         return ids.count { it > 0 }
     }
 
+    /** Fills blank example fields on existing shared seed rows; never overwrites parent edits. */
+    internal suspend fun backfillBlankSeedExamples(seeds: List<WordEntity>): Int {
+        var updated = 0
+        seeds.forEach { seed ->
+            val existing = wordDao.bySyncId(seed.syncId) ?: return@forEach
+            val nextExample = existing.example.ifBlank { seed.example }
+            val nextTr = existing.exampleTranslation.ifBlank { seed.exampleTranslation }
+            if (nextExample != existing.example || nextTr != existing.exampleTranslation) {
+                wordDao.update(existing.copy(example = nextExample, exampleTranslation = nextTr))
+                updated += 1
+            }
+        }
+        return updated
+    }
+
     suspend fun ownedDecks(userId: Long): List<DeckEntity> = deckDao.ownedNow(userId)
 
     suspend fun saveCustomWords(

@@ -102,6 +102,8 @@ interface WordDao {
     @Query("DELETE FROM words") suspend fun deleteAll()
 
     @Query("SELECT * FROM words WHERE id = :id") suspend fun byId(id: Long): WordEntity?
+    @Query("SELECT * FROM words WHERE syncId = :syncId LIMIT 1")
+    suspend fun bySyncId(syncId: String): WordEntity?
     @Query("SELECT * FROM words WHERE id = :id") fun observeById(id: Long): Flow<WordEntity?>
     @Query("SELECT * FROM words ORDER BY text ASC") fun observeAll(): Flow<List<WordEntity>>
     @Query("SELECT * FROM words WHERE deckId = :deckId ORDER BY text ASC") fun observeByDeck(deckId: Long): Flow<List<WordEntity>>
@@ -258,6 +260,52 @@ interface ProgressDao {
            ORDER BY w.difficulty ASC, w.id ASC LIMIT :limit"""
     )
     suspend fun newQueue(userId: Long, limit: Int): List<WordWithProgress>
+
+    /** Unseen shared words whose `tags` exactly match a textbook unit. */
+    @Query(
+        """SELECT w.id AS wordId, w.text AS text, w.phonetic AS phonetic, w.partOfSpeech AS partOfSpeech,
+                  w.definition AS definition, w.example AS example, w.exampleTranslation AS exampleTranslation,
+                  w.difficulty AS difficulty, 2.5 AS easeFactor, 0 AS intervalDays, 0 AS repetitions,
+                  0 AS state, 0 AS dueAt, 0 AS lapses
+           FROM words w
+           LEFT JOIN user_word_progress p ON p.wordId = w.id AND p.userId = :userId
+           WHERE w.ownerUserId IS NULL
+             AND w.tags = :tags
+             AND p.wordId IS NULL
+           ORDER BY w.difficulty ASC, w.id ASC LIMIT :limit"""
+    )
+    suspend fun newQueueByTags(userId: Long, tags: String, limit: Int): List<WordWithProgress>
+
+    /** Unseen custom words owned by this learner. */
+    @Query(
+        """SELECT w.id AS wordId, w.text AS text, w.phonetic AS phonetic, w.partOfSpeech AS partOfSpeech,
+                  w.definition AS definition, w.example AS example, w.exampleTranslation AS exampleTranslation,
+                  w.difficulty AS difficulty, 2.5 AS easeFactor, 0 AS intervalDays, 0 AS repetitions,
+                  0 AS state, 0 AS dueAt, 0 AS lapses
+           FROM words w
+           LEFT JOIN user_word_progress p ON p.wordId = w.id AND p.userId = :userId
+           WHERE w.ownerUserId = :userId
+             AND p.wordId IS NULL
+           ORDER BY w.difficulty ASC, w.id ASC LIMIT :limit"""
+    )
+    suspend fun newQueueOwned(userId: Long, limit: Int): List<WordWithProgress>
+
+    @Query(
+        """SELECT COUNT(*) FROM words w
+           LEFT JOIN user_word_progress p ON p.wordId = w.id AND p.userId = :userId
+           WHERE w.ownerUserId IS NULL
+             AND w.tags = :tags
+             AND p.wordId IS NULL"""
+    )
+    suspend fun newCountByTags(userId: Long, tags: String): Int
+
+    @Query(
+        """SELECT COUNT(*) FROM words w
+           LEFT JOIN user_word_progress p ON p.wordId = w.id AND p.userId = :userId
+           WHERE w.ownerUserId = :userId
+             AND p.wordId IS NULL"""
+    )
+    suspend fun newCountOwned(userId: Long): Int
 
     @Query("SELECT COUNT(*) FROM user_word_progress WHERE userId = :userId AND dueAt <= :now")
     suspend fun dueCount(userId: Long, now: Long): Int

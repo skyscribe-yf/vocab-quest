@@ -2,6 +2,16 @@
 
 All notable changes to Vocab Quest are documented in this file.
 
+## Unreleased
+
+### Curriculum
+
+- Learner-picked textbook unit (PEP 2024 G7S1 / G7S2 / G8S1 + My words).
+- Learn introduces only unseen words from the current unit; Review stays due-anywhere.
+- Example sentences + zh translations on all built-in seed words, with blank-field backfill.
+- 26 unit-aligned reading passages replace the generic catalog.
+- Backup snapshot **v10** round-trips `currentUnitId`.
+
 ## 0.2.0
 
 ### Content

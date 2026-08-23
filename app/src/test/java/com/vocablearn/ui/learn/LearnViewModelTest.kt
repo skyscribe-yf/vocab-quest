@@ -7,6 +7,7 @@ import com.vocablearn.data.repository.ReviewResult
 import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.SessionResult
 import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.domain.curriculum.LearnScope
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.practice.PracticeStyle
@@ -151,7 +152,7 @@ class LearnViewModelTest {
         coEvery { harness.reviewRepo.finishSession(USER_ID, any(), completionKey = any()) } coAnswers { finish.await() }
         coEvery { harness.rewardRepo.openSessionChest(USER_ID, any(), 1) } returns null
         // The other user's session load, entered mid-flight below.
-        coEvery { harness.reviewRepo.newQueue(OTHER_USER_ID, 10) } returns emptyList()
+        coEvery { harness.reviewRepo.newQueue(OTHER_USER_ID, 10, LearnScope.Textbook("grade7,starter1")) } returns emptyList()
         coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.XP_BOOST) } returns 0
         coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.HINT_TOKEN) } returns 0
 
@@ -174,10 +175,7 @@ class LearnViewModelTest {
         coVerify(exactly = 1) { harness.rewardRepo.openSessionChest(USER_ID, any(), 1) }
         // The now-stale completion must not clobber the new user's freshly loaded state.
         assertEquals(LearnPhase.DONE, harness.viewModel.state.value.phase)
-        assertEquals(
-            "No new words right now — explore or import some!",
-            harness.viewModel.state.value.finishedMessage,
-        )
+        assertTrue(harness.viewModel.state.value.emptyUnit)
     }
 
     @Test
@@ -220,7 +218,7 @@ class LearnViewModelTest {
         coEvery { harness.rewardRepo.boostCount(USER_ID, BoostType.HINT_TOKEN) } coAnswers { hintCountA.await() }
         coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.XP_BOOST) } returns 0
         coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.HINT_TOKEN) } returns 1
-        coEvery { harness.reviewRepo.newQueue(OTHER_USER_ID, 10) } returns listOf(word(2L, "beta"))
+        coEvery { harness.reviewRepo.newQueue(OTHER_USER_ID, 10, LearnScope.Textbook("grade7,starter1")) } returns listOf(word(2L, "beta"))
         coEvery { harness.wordRepo.distractorPool(OTHER_USER_ID, any(), any()) } returns
             listOf(word(101L, "one"), word(102L, "two"), word(103L, "three")).map { it.toDistractorCard() }
         coEvery { harness.settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
@@ -244,7 +242,7 @@ class LearnViewModelTest {
         coEvery { harness.rewardRepo.boostCount(USER_ID, BoostType.HINT_TOKEN) } returns 5
         coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.XP_BOOST) } returns 0
         coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.HINT_TOKEN) } returns 1
-        coEvery { harness.reviewRepo.newQueue(OTHER_USER_ID, 10) } returns listOf(word(2L, "beta"))
+        coEvery { harness.reviewRepo.newQueue(OTHER_USER_ID, 10, LearnScope.Textbook("grade7,starter1")) } returns listOf(word(2L, "beta"))
         coEvery { harness.wordRepo.distractorPool(OTHER_USER_ID, any(), any()) } returns
             listOf(word(101L, "one"), word(102L, "two"), word(103L, "three")).map { it.toDistractorCard() }
         coEvery { harness.settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
@@ -317,7 +315,9 @@ class LearnViewModelTest {
         val settings = mockk<SettingsManager>()
         val rewardRepo = mockk<RewardRepository>()
 
-        coEvery { reviewRepo.newQueue(USER_ID, 10) } returns newWords
+        coEvery { reviewRepo.newQueue(USER_ID, 10, LearnScope.Textbook("grade7,starter1")) } returns newWords
+        coEvery { settings.currentUnitIdNow(USER_ID) } returns "g7s1_starter1"
+        coEvery { settings.currentUnitIdNow(OTHER_USER_ID) } returns "g7s1_starter1"
         coEvery { settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
         coEvery { settings.phoneticHintEnabledNow(any()) } returns false
         coEvery { wordRepo.distractorPool(USER_ID, any(), any()) } returns distractorCards

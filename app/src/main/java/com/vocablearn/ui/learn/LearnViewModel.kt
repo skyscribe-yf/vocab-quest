@@ -10,6 +10,7 @@ import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.WordRepository
 import com.vocablearn.data.repository.toCard
+import com.vocablearn.domain.curriculum.UnitCatalog
 import com.vocablearn.domain.Xp
 import com.vocablearn.domain.practice.AnswerCheck
 import com.vocablearn.domain.practice.InputKind
@@ -75,6 +76,7 @@ data class LearnUiState(
     val hintRevealed: String? = null,
     val hintPending: Boolean = false,
     val sessionChestLoot: ChestLoot? = null,
+    val emptyUnit: Boolean = false,
 )
 
 /**
@@ -123,7 +125,8 @@ class LearnViewModel @Inject constructor(
         chineseChoiceModeCount = 0
         _state.value = LearnUiState()
         viewModelScope.launch {
-            val loaded = reviewRepo.newQueue(userId, 10)
+            val unit = UnitCatalog.resolve(settings.currentUnitIdNow(userId))
+            val loaded = reviewRepo.newQueue(userId, 10, UnitCatalog.scopeFor(unit))
             if (!isCurrent(session)) return@launch
             queue.addAll(loaded)
             if (queue.isEmpty()) {
@@ -131,6 +134,7 @@ class LearnViewModel @Inject constructor(
                     loading = false,
                     phase = LearnPhase.DONE,
                     finishedMessage = appContext.getString(R.string.learn_empty),
+                    emptyUnit = true,
                 )
                 return@launch
             }

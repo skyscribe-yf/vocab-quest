@@ -79,6 +79,42 @@ class SeedDataTopUpTest {
         assertEquals(3, harness.deckDao.decks.size)
     }
 
+    @Test
+    fun ensureSeedLibraryBackfillsBlankExamplesButKeepsEdits() = runTest {
+        val harness = harness()
+        val deckSync = SyncIds.builtinDeck("Grade 7 · Zhejiang (Sem 1)")
+        val deckId = harness.deckDao.insert(
+            DeckEntity(name = "Grade 7 · Zhejiang (Sem 1)", builtIn = true, syncId = deckSync),
+        )
+        val campId = harness.wordDao.insert(
+            WordEntity(
+                text = "camp",
+                definition = "old",
+                example = "",
+                exampleTranslation = "",
+                deckId = deckId,
+                syncId = SyncIds.builtinWord("camp"),
+            ),
+        )
+        val greetId = harness.wordDao.insert(
+            WordEntity(
+                text = "greet",
+                definition = "招呼",
+                example = "Keep my sentence.",
+                exampleTranslation = "留下。",
+                deckId = deckId,
+                syncId = SyncIds.builtinWord("greet"),
+            ),
+        )
+
+        harness.seedData.ensureSeedLibrary()
+
+        assertTrue(harness.wordDao.byId(campId)!!.example.isNotBlank())
+        assertTrue(harness.wordDao.byId(campId)!!.exampleTranslation.isNotBlank())
+        assertEquals("Keep my sentence.", harness.wordDao.byId(greetId)!!.example)
+        assertEquals("留下。", harness.wordDao.byId(greetId)!!.exampleTranslation)
+    }
+
     private data class Progress(val repetitions: Int, val intervalDays: Int)
 
     private fun harness(): Harness {
@@ -207,6 +243,7 @@ class SeedDataTopUpTest {
         }
 
         override suspend fun byId(id: Long): WordEntity? = words.find { it.id == id }
+        override suspend fun bySyncId(syncId: String): WordEntity? = words.find { it.syncId == syncId }
         override fun observeById(id: Long): Flow<WordEntity?> = flowOf(words.find { it.id == id })
         override fun observeAll(): Flow<List<WordEntity>> = flowOf(words.sortedBy { it.text })
         override fun observeByDeck(deckId: Long): Flow<List<WordEntity>> =

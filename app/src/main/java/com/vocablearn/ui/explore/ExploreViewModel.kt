@@ -2,10 +2,13 @@ package com.vocablearn.ui.explore
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.local.WordEntity
 import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.domain.curriculum.CurriculumUnit
+import com.vocablearn.domain.curriculum.UnitCatalog
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,12 +33,15 @@ data class ExploreUiState(
     val decksWithProgress: List<DeckWithProgress> = emptyList(),
     val selectedDeckId: Long? = null,
     val wordOfTheDay: WordEntity? = null,
+    val currentUnitId: String = UnitCatalog.DEFAULT_ID,
+    val units: List<CurriculumUnit> = UnitCatalog.all,
 )
 
 @HiltViewModel
 class ExploreViewModel @Inject constructor(
     private val wordRepo: WordRepository,
     private val reviewRepo: ReviewRepository,
+    private val settings: SettingsManager,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ExploreUiState())
@@ -74,6 +80,7 @@ class ExploreViewModel @Inject constructor(
                 } else {
                     wordRepo.search(userId, query.ifBlank { "" }, 50)
                 }
+                val currentUnitId = settings.currentUnitIdNow(userId)
                 if (activeUserId == userId) {
                     _state.update {
                         it.copy(
@@ -81,6 +88,7 @@ class ExploreViewModel @Inject constructor(
                             decks = decks,
                             decksWithProgress = withProgress,
                             wordOfTheDay = wotd,
+                            currentUnitId = currentUnitId,
                             searchResults = if (
                                 it.query == query &&
                                 it.selectedDeckId == selectedDeckId
@@ -104,6 +112,16 @@ class ExploreViewModel @Inject constructor(
             val results = wordRepo.search(userId, q.ifBlank { "" }, 50)
             if (activeUserId == userId && _state.value.query == q) {
                 _state.update { it.copy(searchResults = results) }
+            }
+        }
+    }
+
+    fun selectUnit(unitId: String) {
+        val userId = activeUserId ?: return
+        viewModelScope.launch {
+            settings.setCurrentUnitId(userId, unitId)
+            if (activeUserId == userId) {
+                _state.update { it.copy(currentUnitId = settings.currentUnitIdNow(userId)) }
             }
         }
     }
