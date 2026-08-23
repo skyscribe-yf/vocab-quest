@@ -28,7 +28,7 @@ class BackupSnapshotTest {
         assertTrue(restored.activeTrailSteps.isEmpty())
         assertTrue(restored.completionReceipts.isEmpty())
         assertEquals(
-            9,
+            10,
             BackupRepository.Snapshot(
                 exportedAt = 10L,
                 users = emptyList(),
@@ -56,7 +56,7 @@ class BackupSnapshotTest {
         assertTrue(restored.rewardEquippedFlair.isEmpty())
         assertTrue(restored.rewardChestClaims.isEmpty())
         assertEquals(
-            9,
+            10,
             BackupRepository.Snapshot(
                 exportedAt = 10L,
                 users = emptyList(),
@@ -312,6 +312,53 @@ class BackupSnapshotTest {
         )
         val snapshot = BackupRepository.Snapshot(
             version = 9,
+            exportedAt = 10L,
+            users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
+            decks = emptyList(),
+            words = emptyList(),
+            progress = emptyList(),
+            reviewLogs = emptyList(),
+            achievements = emptyList(),
+            settings = settings,
+        )
+
+        val normalized = normalizeSnapshotForRestore(snapshot)
+
+        assertEquals(settings, normalized.settings)
+    }
+
+    @Test
+    fun versionNineCraftedCurrentUnitIsCleared() {
+        val snapshot = BackupRepository.Snapshot(
+            version = 9,
+            exportedAt = 10L,
+            users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
+            decks = emptyList(),
+            words = emptyList(),
+            progress = emptyList(),
+            reviewLogs = emptyList(),
+            achievements = emptyList(),
+            settings = SettingsSnapshot(
+                users = listOf(
+                    UserSettingsPayload(userId = 7L, dailyGoal = 15, currentUnitId = "g8s1_u1"),
+                ),
+            ),
+        )
+
+        val normalized = normalizeSnapshotForRestore(snapshot)
+
+        assertEquals(null, normalized.settings.users.single().currentUnitId)
+    }
+
+    @Test
+    fun versionTenKeepsCurrentUnitId() {
+        val settings = SettingsSnapshot(
+            users = listOf(
+                UserSettingsPayload(userId = 7L, dailyGoal = 15, currentUnitId = "g8s1_u1"),
+            ),
+        )
+        val snapshot = BackupRepository.Snapshot(
+            version = 10,
             exportedAt = 10L,
             users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
             decks = emptyList(),

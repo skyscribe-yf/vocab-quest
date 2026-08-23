@@ -18,6 +18,7 @@ import com.vocablearn.data.p2p.DeviceIdentityStore
 import com.vocablearn.data.p2p.SyncIds
 import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.data.tts.MimoVoice
+import com.vocablearn.domain.curriculum.UnitCatalog
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.quest.DailyQuest
 import com.vocablearn.domain.quest.DailyQuestGenerator
@@ -66,6 +67,7 @@ class SettingsManager(
         stringPreferencesKey("settlement_goal_owner_${userId}_$epochDay")
     private fun practiceStyleKey(userId: Long) = stringPreferencesKey("practice_style_$userId")
     private fun phoneticHintEnabledKey(userId: Long) = booleanPreferencesKey("phonetic_hint_enabled_$userId")
+    private fun currentUnitKey(userId: Long) = stringPreferencesKey("current_unit_$userId")
     private fun completedPassagesKey(userId: Long) = stringPreferencesKey("completed_passages_$userId")
     private fun legacyQuestClaimDayKey(userId: Long) = intPreferencesKey("quest_claim_day_$userId")
     private fun legacyQuestClaimMaskKey(userId: Long) = intPreferencesKey("quest_claim_mask_$userId")
@@ -119,6 +121,18 @@ class SettingsManager(
 
     suspend fun setPhoneticHintEnabled(userId: Long, enabled: Boolean) {
         settingsStore.edit { it[phoneticHintEnabledKey(userId)] = enabled }
+    }
+
+    fun currentUnitId(userId: Long): Flow<String> =
+        settingsStore.data.map { UnitCatalog.resolve(it[currentUnitKey(userId)]).id }
+
+    suspend fun currentUnitIdNow(userId: Long): String =
+        UnitCatalog.resolve(settingsStore.data.first()[currentUnitKey(userId)]).id
+
+    suspend fun setCurrentUnitId(userId: Long, unitId: String) {
+        val resolved = UnitCatalog.resolve(unitId).id
+        // ponytail: current unit is DataStore-only; skip Room LearnerSettings / P2P LWW.
+        settingsStore.edit { it[currentUnitKey(userId)] = resolved }
     }
 
     suspend fun setReminderEnabled(enabled: Boolean) {
@@ -199,6 +213,7 @@ class SettingsManager(
         prefs[goalKey(payload.userId)] = payload.dailyGoal
         prefs[practiceStyleKey(payload.userId)] = payload.practiceStyle
         prefs[phoneticHintEnabledKey(payload.userId)] = payload.phoneticHintEnabled
+        payload.currentUnitId?.let { prefs[currentUnitKey(payload.userId)] = it }
         if (payload.completedPassageIds.isNotEmpty()) {
             prefs[completedPassagesKey(payload.userId)] = payload.completedPassageIds.sorted().joinToString(",")
         }
@@ -218,6 +233,7 @@ class SettingsManager(
             dailyGoal = preferences[goalKey(userId)] ?: DEFAULT_GOAL,
             practiceStyle = preferences.toPracticeStyle(userId).name,
             phoneticHintEnabled = preferences[phoneticHintEnabledKey(userId)] ?: false,
+            currentUnitId = preferences[currentUnitKey(userId)],
             completedPassageIds = preferences[completedPassagesKey(userId)]
                 ?.split(',')
                 ?.map { it.trim() }

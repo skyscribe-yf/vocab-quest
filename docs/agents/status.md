@@ -22,7 +22,7 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
   delete is not wired); new installs only seed Grade 7/8 packs.
 - Room schemas exported through **v7**; every future schema bump needs a real migration **and**
   a matching backup snapshot bump + restore normalizer when tables change. Backup snapshot is
-  currently **v9** (P2P + learning settings DataStore payload); bump validators with schema changes.
+  currently **v10** (current unit + learning settings DataStore payload); bump validators with schema changes.
 - Single `:app` module; multi-module split (`:core:*`, `:feature:*`) is future work.
 - No password auth — profiles are shared-device by design (not a security boundary).
 - Goal-aware review reminders via `ReminderScheduler` deep-link to Review; WorkManager periodic
@@ -46,7 +46,8 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 | Settings receipts | Per-day ownership keys retained indefinitely | Prune when settings growth hurts |
 | Explore learned count | Global learned count in places | Per-deck JOIN when needed |
 | Screenshot tests | None | Add golden / screenshot suite |
-| DataStore in backup | Session-only keys outside v9 payload | Extend `SettingsSnapshot` if new prefs must round-trip |
+| DataStore in backup | Session-only keys outside v10 payload | Extend `SettingsSnapshot` if new prefs must round-trip |
+| Current unit sync | DataStore only; not in Room `LearnerSettings` / P2P LWW | Mirror if families need the same selected unit |
 | Sentence listening audio | TTS-only (no human audio packs) | Optional recorded clips later |
 | Speech recognition | On-device ASR; typed fallback; WRONG/CLOSE coaching strings | Deeper accent/phoneme analysis |
 | Passage reading content | Seed/template passages only (no LLM) | Authoring tools / more packs |

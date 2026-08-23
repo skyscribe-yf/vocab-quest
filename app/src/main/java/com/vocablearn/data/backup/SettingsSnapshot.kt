@@ -6,7 +6,8 @@ import kotlinx.serialization.Serializable
 
 /**
  * Portable per-user learning preferences included in backup snapshot v9+ — the DataStore keys
- * from `SettingsManager` that affect learning (goals, style, quests, passages, phonetic toggle).
+ * from `SettingsManager` that affect learning (goals, style, quests, passages, phonetic toggle,
+ * current unit from v10).
  *
  * [settlementOwners] carries the per-day claim-ownership keys (goal bonus / quest slot / quest
  * combo) verbatim by their full DataStore key name so restore (Task 2.2) can write them back
@@ -19,6 +20,7 @@ data class UserSettingsPayload(
     val dailyGoal: Int = SettingsManager.DEFAULT_GOAL,
     val practiceStyle: String = PracticeStyle.MIXED.name,
     val phoneticHintEnabled: Boolean = false,
+    val currentUnitId: String? = null,
     val completedPassageIds: List<String> = emptyList(),
     val questLineupJson: String? = null,
     val questHighWaterDay: Int? = null,

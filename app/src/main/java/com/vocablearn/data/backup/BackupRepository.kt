@@ -83,7 +83,7 @@ class BackupRepository @Inject constructor(
 
     @Serializable
     data class Snapshot(
-        val version: Int = 9,
+        val version: Int = 10,
         val exportedAt: Long,
         val users: List<UserEntity>,
         val decks: List<DeckEntity>,
@@ -279,10 +279,14 @@ internal fun normalizeRewardListsForVersion(
 /** The settings payload didn't exist before v9; force defaults so pre-v9 payloads can't smuggle it. */
 internal fun normalizeSettingsForVersion(
     snapshot: BackupRepository.Snapshot,
-): BackupRepository.Snapshot = if (snapshot.version < 9) {
-    snapshot.copy(settings = SettingsSnapshot())
-} else {
-    snapshot
+): BackupRepository.Snapshot = when {
+    snapshot.version < 9 -> snapshot.copy(settings = SettingsSnapshot())
+    snapshot.version < 10 -> snapshot.copy(
+        settings = snapshot.settings.copy(
+            users = snapshot.settings.users.map { it.copy(currentUnitId = null) },
+        ),
+    )
+    else -> snapshot
 }
 
 /** Theme prefs didn't exist before v7; force empty so pre-v7 payloads can't smuggle theme rows. */
@@ -314,7 +318,7 @@ internal object BackupSnapshotValidator {
     private val strictJson = Json { ignoreUnknownKeys = false }
 
     fun validate(snapshot: BackupRepository.Snapshot) {
-        require(snapshot.version in 1..9) { "Unsupported backup version ${snapshot.version}" }
+        require(snapshot.version in 1..10) { "Unsupported backup version ${snapshot.version}" }
         val userIds = snapshot.users.map { it.id }.toSet()
         require(userIds.size == snapshot.users.size) { "Backup contains duplicate user ids" }
         val deckIds = snapshot.decks.map { it.id }.toSet()

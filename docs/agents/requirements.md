@@ -38,7 +38,7 @@ Shipped layers on top of those seven:
 - CameraX 1.3.4, ML Kit text-recognition 16.0.1
 - `kotlinx-serialization-json` 1.7.3, Coil 2.7.0
 - No backend. Offline-first. Backup snapshot **version 9** (learning settings DataStore payload
-  from v9; rewards v6, themes v7, P2P v8; older snapshots normalized on restore)
+  from v9, current unit from v10; rewards v6, themes v7, P2P v8; older snapshots normalized on restore)
 - Release: R8 minify + resource shrink; keep rules in `app/proguard-rules.pro`
 
 ## Assets & copy

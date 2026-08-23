@@ -34,7 +34,7 @@
 | Phase | Name | Status | Notes |
 |-------|------|--------|-------|
 | 0 | Unit catalog | ✅ Done | Domain only |
-| 1 | Current unit + backup v10 | ⬜ Not started | DataStore + snapshot |
+| 1 | Current unit + backup v10 | ✅ Done | DataStore + snapshot |
 | 2 | Scoped Learn | ⬜ Not started | DAO + VM |
 | 3 | Picker + Home card | ⬜ Not started | i18n |
 | 4 | Examples + backfill | ⬜ Not started | All three packs |

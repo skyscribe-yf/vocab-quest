@@ -195,6 +195,32 @@ class SettingsManagerTest {
     }
 
     @Test
+    fun currentUnitDefaultsToG7s1StarterAndIsPerUser() = runTest {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val directory = Files.createTempDirectory("settings-current-unit-test")
+        val store = PreferenceDataStoreFactory.create(scope = scope) {
+            directory.resolve("settings.preferences_pb").toFile()
+        }
+        val manager = SettingsManager(store)
+
+        try {
+            assertEquals("g7s1_starter1", manager.currentUnitIdNow(USER_ID))
+            assertEquals("g7s1_starter1", manager.currentUnitId(USER_ID).first())
+
+            manager.setCurrentUnitId(USER_ID, "g7s2_u3")
+            assertEquals("g7s2_u3", manager.currentUnitIdNow(USER_ID))
+            assertEquals("g7s1_starter1", manager.currentUnitIdNow(USER_ID + 1))
+
+            manager.setCurrentUnitId(USER_ID, "not-a-unit")
+            assertEquals("g7s1_starter1", manager.currentUnitIdNow(USER_ID))
+        } finally {
+            scope.cancel()
+            Files.deleteIfExists(directory.resolve("settings.preferences_pb"))
+            Files.deleteIfExists(directory)
+        }
+    }
+
+    @Test
     fun exportsKnownSettingsKeysForBackupSnapshotV9() = runTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val directory = Files.createTempDirectory("settings-export-test")
@@ -207,6 +233,7 @@ class SettingsManagerTest {
             manager.setDailyGoal(USER_ID, 20)
             manager.setPracticeStyle(USER_ID, com.vocablearn.domain.practice.PracticeStyle.TYPED)
             manager.setPhoneticHintEnabled(USER_ID, true)
+            manager.setCurrentUnitId(USER_ID, "g8s1_u2")
             manager.markPassageCompleted(USER_ID, "passage-1")
             manager.setReminderEnabled(true)
             manager.setReminderHour(20)
@@ -227,6 +254,7 @@ class SettingsManagerTest {
             assertEquals(20, payload.dailyGoal)
             assertEquals("TYPED", payload.practiceStyle)
             assertTrue(payload.phoneticHintEnabled)
+            assertEquals("g8s1_u2", payload.currentUnitId)
             assertEquals(setOf("passage-1"), payload.completedPassageIds.toSet())
             assertTrue(payload.settlementOwners.keys.any { it.startsWith("settlement_goal_owner_${USER_ID}_") })
             assertTrue(payload.settlementOwners.keys.any { it.startsWith("settlement_quest_owner_${USER_ID}_") })
@@ -266,6 +294,7 @@ class SettingsManagerTest {
                         dailyGoal = 20,
                         practiceStyle = "TYPED",
                         phoneticHintEnabled = true,
+                        currentUnitId = "g7s2_u1",
                         completedPassageIds = listOf("passage-2", "passage-1"),
                         questLineupJson = """{"epochDay":1,"quests":[]}""",
                         questHighWaterDay = 5,
@@ -287,6 +316,7 @@ class SettingsManagerTest {
                 manager.practiceStyleNow(USER_ID),
             )
             assertTrue(manager.phoneticHintEnabledNow(USER_ID))
+            assertEquals("g7s2_u1", manager.currentUnitIdNow(USER_ID))
             assertEquals(setOf("passage-1", "passage-2"), manager.completedPassageIdsNow(USER_ID))
             // Stale second-user pref outside the snapshot must not survive the full replace.
             assertEquals(SettingsManager.DEFAULT_GOAL, manager.dailyGoalNow(USER_ID + 1))
