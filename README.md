@@ -94,7 +94,7 @@ Agent prompts live under `docs/agents/`; design specs / plans under `docs/specs/
 
 ## Status
 
-**Unreleased** — curriculum study path: pick a PEP 2024 unit, learn its unseen words, examples
+**0.3.0** — curriculum study path: pick a PEP 2024 unit, learn its unseen words, examples
 on the Zhejiang seed corpus, 26 unit passages, backup snapshot v10. **0.2.0** shipped the
 production-readiness pack. Room schemas exported with instrumentation-tested migrations.
 Future work: multi-module split and screenshot tests.

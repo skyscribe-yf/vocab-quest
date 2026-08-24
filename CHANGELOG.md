@@ -4,6 +4,8 @@ All notable changes to Vocab Quest are documented in this file.
 
 ## Unreleased
 
+## 0.3.0
+
 ### Curriculum
 
 - Learner-picked textbook unit (PEP 2024 G7S1 / G7S2 / G8S1 + My words).

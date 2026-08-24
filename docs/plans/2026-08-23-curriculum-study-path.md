@@ -40,7 +40,7 @@
 | 4 | Examples + backfill | ✅ Done | All three packs |
 | 5 | Unit passages | ✅ Done | 26 texts |
 
-> **ACTIVE GOAL (agent):** Curriculum study path — complete.
+> **SHIPPED:** Curriculum study path — **0.3.0**.
 
 **Status legend:** ⬜ Not started · 🟨 In progress · ✅ Done · ⏸ Parked
 

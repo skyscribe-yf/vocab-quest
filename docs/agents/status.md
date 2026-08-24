@@ -5,7 +5,7 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 
 ## Current
 
-- **Active goal (complete):** [Curriculum study path](../plans/2026-08-23-curriculum-study-path.md) — unit picker + scoped Learn,
+- **Shipped 0.3.0:** [Curriculum study path](../plans/2026-08-23-curriculum-study-path.md) — unit picker + scoped Learn,
   seed examples for all Zhejiang packs, 26 unit passages, backup snapshot **v10**. Spec:
   [curriculum-study-path-design](../specs/2026-08-23-curriculum-study-path-design.md).
 - **Former goal (complete):** [English learning production readiness](../plans/2026-07-23-english-learning-production-readiness.md)
