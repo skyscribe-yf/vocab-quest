@@ -1,5 +1,6 @@
 package com.vocablearn.ui.profile
 
+import com.vocablearn.data.AvatarImageStore
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.RewardEquippedFlairEntity
 import com.vocablearn.data.local.UserEntity
@@ -166,6 +167,107 @@ class ProfileViewModelTest {
             cacheRoot.deleteRecursively()
         }
     }
+
+    @Test
+    fun `picking a local image stores it and removes the previous local file`() =
+        runTest(dispatcher) {
+            val (userRepo, deps) = profileTestDeps()
+            val store = mockk<AvatarImageStore>()
+            coEvery { store.saveFromUri(any()) } returns "new.img"
+            coEvery { store.delete(any()) } returns Unit
+            coEvery { userRepo.updateAvatarImage(any(), any()) } returns Unit
+            every { userRepo.observeUser(FIRST_USER) } returns
+                MutableStateFlow(UserEntity(id = FIRST_USER, name = "Ann", avatarSeed = "local:old.img"))
+            val cacheRoot = java.nio.file.Files.createTempDirectory("profile-avatar-cache").toFile()
+
+            try {
+                val viewModel = ProfileViewModel(
+                    userRepo, deps.reviewRepo, deps.rewardRepo, deps.themeRepo,
+                    deps.settings, deps.scheduler, deps.context, store,
+                    MimoTtsCache(java.io.File(cacheRoot, MimoTtsCache.DIRECTORY_NAME), dispatcher),
+                )
+                viewModel.load(FIRST_USER)
+                advanceUntilIdle()
+
+                viewModel.updateAvatarImage(FIRST_USER, mockk<android.net.Uri>())
+                advanceUntilIdle()
+
+                coVerify { userRepo.updateAvatarImage(FIRST_USER, "new.img") }
+                coVerify { store.delete("old.img") }
+            } finally {
+                cacheRoot.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun `failed image copy leaves the profile untouched`() = runTest(dispatcher) {
+        val (userRepo, deps) = profileTestDeps()
+        val store = mockk<AvatarImageStore>()
+        coEvery { store.saveFromUri(any()) } returns null
+        val cacheRoot = java.nio.file.Files.createTempDirectory("profile-avatar-cache").toFile()
+
+        try {
+            val viewModel = ProfileViewModel(
+                userRepo, deps.reviewRepo, deps.rewardRepo, deps.themeRepo,
+                deps.settings, deps.scheduler, deps.context, store,
+                MimoTtsCache(java.io.File(cacheRoot, MimoTtsCache.DIRECTORY_NAME), dispatcher),
+            )
+            viewModel.load(FIRST_USER)
+            advanceUntilIdle()
+
+            viewModel.updateAvatarImage(FIRST_USER, mockk<android.net.Uri>())
+            advanceUntilIdle()
+
+            coVerify(exactly = 0) { userRepo.updateAvatarImage(any(), any()) }
+            coVerify(exactly = 0) { store.delete(any()) }
+        } finally {
+            cacheRoot.deleteRecursively()
+        }
+    }
+
+    /** Mocks the common observer dependencies; user/theme flows default to idle. */
+    private fun profileTestDeps(): Pair<UserRepository, ProfileDeps> {
+        val userRepo = mockk<UserRepository>()
+        val reviewRepo = mockk<ReviewRepository>()
+        val rewardRepo = mockk<RewardRepository>()
+        val themeRepo = mockk<ThemeRepository>()
+        val settings = mockk<SettingsManager>()
+        val scheduler = mockk<ReminderScheduler>()
+        val cacheRoot = java.nio.file.Files.createTempDirectory("profile-deps-context").toFile()
+        val context = mockk<android.content.Context>()
+        every { context.filesDir } returns cacheRoot
+
+        every { userRepo.observeAll() } returns MutableStateFlow(emptyList())
+        every { userRepo.observeUser(any()) } returns MutableStateFlow(null)
+        every { reviewRepo.observeAchievements(any()) } returns MutableStateFlow(emptyList())
+        every { settings.dailyGoal(any()) } returns MutableStateFlow(SettingsManager.DEFAULT_GOAL)
+        every { settings.practiceStyle(any()) } returns
+            MutableStateFlow(com.vocablearn.domain.practice.PracticeStyle.MIXED)
+        every { settings.phoneticHintEnabled(any()) } returns MutableStateFlow(false)
+        every { settings.reminderEnabled } returns MutableStateFlow(false)
+        every { settings.reminderHour } returns MutableStateFlow(SettingsManager.DEFAULT_HOUR)
+        every { settings.settingsGuideWanted } returns MutableStateFlow(false)
+        every { settings.mimoVoice } returns MutableStateFlow(MimoVoice.DEFAULT)
+        every { rewardRepo.observeEquipped(any()) } returns MutableStateFlow(null)
+        every { themeRepo.observeThemeState(any()) } returns
+            MutableStateFlow(ThemeUiState(equipped = AppThemeId.SUNRISE, totalWordIslesStars = 0))
+        coEvery { reviewRepo.learnedCount(any()) } returns 0
+        coEvery { reviewRepo.masteredCount(any()) } returns 0
+        coEvery { reviewRepo.dueCount(any()) } returns 0
+        coEvery { reviewRepo.todayReviews(any()) } returns 0
+        coEvery { reviewRepo.todayCorrect(any()) } returns 0
+
+        return userRepo to ProfileDeps(reviewRepo, rewardRepo, themeRepo, settings, scheduler, context)
+    }
+
+    private data class ProfileDeps(
+        val reviewRepo: ReviewRepository,
+        val rewardRepo: RewardRepository,
+        val themeRepo: ThemeRepository,
+        val settings: SettingsManager,
+        val scheduler: ReminderScheduler,
+        val context: android.content.Context,
+    )
 
     private companion object {
         const val FIRST_USER = 3L

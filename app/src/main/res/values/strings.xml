@@ -315,8 +315,12 @@
     <string name="phonetic_hint_setting_blurb">Adds the pronunciation guide to hear-then-spell questions.</string>
     <string name="daily_reminder">Daily reminder</string>
     <string name="remind_me_at">Remind me at</string>
+    <string name="delete">Delete</string>
+    <string name="cd_delete_learner">Delete %1$s</string>
+    <string name="delete_learner_title">Delete %1$s?</string>
+    <string name="delete_learner_body">%1$s’s words, progress, and stars will be removed from this device. This cannot be undone.</string>
     <string name="other_learners">Other learners</string>
-    <string name="other_learners_hint">Sign out, then pick another learner.</string>
+    <string name="other_learners_hint">Tap a learner to switch profiles.</string>
     <string name="badges">Badges</string>
     <string name="no_badges_title">No badges yet</string>
     <string name="no_badges_subtitle">Review some words to earn your first!</string>
@@ -508,6 +512,8 @@
     <string name="cd_change_avatar">Change avatar</string>
     <string name="cd_avatar_option">Choose avatar %1$s</string>
     <string name="cd_avatar_selected">Avatar %1$s selected</string>
+    <string name="avatar_pick_from_gallery">Choose from gallery</string>
+    <string name="cd_switch_to_learner">Switch to %1$s</string>
     <string name="curriculum_pack_g7s1">Grade 7 · Sem 1</string>
     <string name="curriculum_pack_g7s2">Grade 7 · Sem 2</string>
     <string name="curriculum_pack_g8s1">Grade 8 · Sem 1</string>

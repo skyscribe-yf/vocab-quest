@@ -9,6 +9,23 @@ data class LearnerAvatar(
     val emoji: String,
 )
 
+/**
+ * Marker keys for locally-picked avatar images. Persisted in `UserEntity.avatarSeed` as
+ * `local:<fileName>` so no schema change is needed; `forSeed` falls back to a deterministic
+ * emoji when the image file is absent (e.g. after backup restore or P2P sync — ponytail:
+ * local image bytes are not backed up or synced, only the key).
+ */
+object LocalAvatar {
+    const val PREFIX = "local:"
+
+    fun key(fileName: String): String = PREFIX + fileName
+
+    fun fileNameOf(seed: String): String? =
+        seed.takeIf { it.startsWith(PREFIX) }
+            ?.removePrefix(PREFIX)
+            ?.takeIf { it.isNotBlank() }
+}
+
 object AvatarCatalog {
     val options: List<LearnerAvatar> = listOf(
         LearnerAvatar("fox", "🦊"),

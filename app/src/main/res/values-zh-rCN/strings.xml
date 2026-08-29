@@ -315,8 +315,12 @@
     <string name="phonetic_hint_setting_blurb">在听音拼写题中显示发音提示。</string>
     <string name="daily_reminder">每日提醒</string>
     <string name="remind_me_at">提醒时间</string>
+    <string name="delete">删除</string>
+    <string name="cd_delete_learner">删除 %1$s</string>
+    <string name="delete_learner_title">删除 %1$s？</string>
+    <string name="delete_learner_body">%1$s 的单词、学习进度和星星都会从本机移除，且无法恢复。</string>
     <string name="other_learners">其他学习者</string>
-    <string name="other_learners_hint">退出后可选择其他学习者。</string>
+    <string name="other_learners_hint">点按学习者即可切换。</string>
     <string name="badges">徽章</string>
     <string name="no_badges_title">还没有徽章</string>
     <string name="no_badges_subtitle">复习一些单词来获得第一枚徽章吧！</string>
@@ -508,6 +512,8 @@
     <string name="cd_change_avatar">更换头像</string>
     <string name="cd_avatar_option">选择头像 %1$s</string>
     <string name="cd_avatar_selected">已选中头像 %1$s</string>
+    <string name="avatar_pick_from_gallery">从相册选择</string>
+    <string name="cd_switch_to_learner">切换到 %1$s</string>
     <string name="curriculum_pack_g7s1">七年级上</string>
     <string name="curriculum_pack_g7s2">七年级下</string>
     <string name="curriculum_pack_g8s1">八年级上</string>

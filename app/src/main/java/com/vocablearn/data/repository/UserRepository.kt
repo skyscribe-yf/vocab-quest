@@ -10,6 +10,7 @@ import com.vocablearn.data.p2p.DeviceIdentityStore
 import com.vocablearn.data.p2p.SyncIds
 import com.vocablearn.data.p2p.sync.StreakEventPayload
 import com.vocablearn.domain.AvatarCatalog
+import com.vocablearn.domain.LocalAvatar
 import com.vocablearn.data.p2p.sync.XpEventPayload
 import com.vocablearn.domain.sync.SyncRecordKind
 import kotlinx.coroutines.flow.Flow
@@ -62,6 +63,13 @@ class UserRepository @Inject constructor(
         if (!AvatarCatalog.contains(avatarKey)) return
         val user = userDao.byId(id) ?: return
         userDao.update(user.copy(avatarSeed = avatarKey))
+    }
+
+    /** Points the avatar at a locally-picked image stored by [AvatarImageStore]. */
+    suspend fun updateAvatarImage(id: Long, fileName: String) {
+        if (fileName.isBlank()) return
+        val user = userDao.byId(id) ?: return
+        userDao.update(user.copy(avatarSeed = LocalAvatar.key(fileName)))
     }
 
     suspend fun delete(id: Long) = userDao.delete(id)

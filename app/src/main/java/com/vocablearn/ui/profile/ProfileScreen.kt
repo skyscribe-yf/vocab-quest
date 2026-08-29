@@ -29,16 +29,20 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -90,6 +94,7 @@ fun ProfileScreen(
     onOpenRewards: () -> Unit,
     onFamilyProgress: () -> Unit,
     onFamilyPlay: () -> Unit = {},
+    onSwitchUser: (Long) -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -100,9 +105,13 @@ fun ProfileScreen(
     ) { granted ->
         if (granted) viewModel.setReminderEnabled(true, state.reminderHour)
     }
+    val avatarImageLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia(),
+    ) { uri -> uri?.let { viewModel.updateAvatarImage(userId, it) } }
 
     val user = state.user
     var showAvatarPicker by rememberSaveable(userId) { mutableStateOf(false) }
+    var pendingDeleteUserId by rememberSaveable(userId) { mutableStateOf<Long?>(null) }
     var selectedLanguage by remember { mutableStateOf(AppLanguage.current()) }
     val openFamilyProgressCd = stringResource(R.string.cd_open_family_progress)
     val openFamilyPlayCd = stringResource(R.string.cd_open_family_play)
@@ -116,11 +125,11 @@ fun ProfileScreen(
     val listState = rememberLazyListState()
     val guideSteps = SettingsGuideStep.entriesInOrder
     var guideStepIndex by remember { mutableIntStateOf(0) }
-    val guideActive = state.settingsGuideWanted && !state.loading
+    val guideActive = state.settingsGuideWanted == true && !state.loading
     val activeGuideStep = if (guideActive) guideSteps.getOrNull(guideStepIndex) else null
 
     LaunchedEffect(state.settingsGuideWanted) {
-        if (state.settingsGuideWanted) guideStepIndex = 0
+        if (state.settingsGuideWanted == true) guideStepIndex = 0
     }
     LaunchedEffect(activeGuideStep) {
         val step = activeGuideStep ?: return@LaunchedEffect
@@ -139,7 +148,8 @@ fun ProfileScreen(
                 top = contentPadding.calculateTopPadding(),
                 start = 20.dp,
                 end = 20.dp,
-                bottom = 16.dp,
+                // Keep the last card (sign out) clear of the bottom navigation bar.
+                bottom = 16.dp + contentPadding.calculateBottomPadding(),
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -510,7 +520,7 @@ fun ProfileScreen(
                             )
                         }
                         Switch(
-                            checked = state.settingsGuideWanted,
+                            checked = state.settingsGuideWanted == true,
                             onCheckedChange = { want -> viewModel.setSettingsGuideWanted(want) },
                             modifier = Modifier.semantics { contentDescription = beginnersGuideCd },
                         )
@@ -546,15 +556,33 @@ fun ProfileScreen(
                             )
                             Spacer(Modifier.height(8.dp))
                             otherUsers.forEach { other ->
+                                val switchCd = stringResource(R.string.cd_switch_to_learner, other.name)
+                                val deleteCd = stringResource(R.string.cd_delete_learner, other.name)
                                 Row(
-                                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                        .clickable(onClickLabel = switchCd) { onSwitchUser(other.id) }
+                                        .semantics { contentDescription = switchCd }
+                                        .padding(vertical = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     LearnerAvatar(
                                         avatarSeed = other.avatarSeed,
                                         size = 36.dp,
                                     )
-                                    Text("  ${other.name}", style = MaterialTheme.typography.bodyLarge)
+                                    Text(
+                                        "  ${other.name}",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    IconButton(onClick = { pendingDeleteUserId = other.id }) {
+                                        Icon(
+                                            Icons.Filled.Delete,
+                                            contentDescription = deleteCd,
+                                            tint = MaterialTheme.colorScheme.error,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -622,12 +650,53 @@ fun ProfileScreen(
             )
         }
 
+        val pendingDelete = pendingDeleteUserId?.let { id -> state.allUsers.find { it.id == id } }
+        if (pendingDelete != null) {
+            AlertDialog(
+                onDismissRequest = { pendingDeleteUserId = null },
+                title = {
+                    Text(
+                        stringResource(R.string.delete_learner_title, pendingDelete.name),
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
+                text = { Text(stringResource(R.string.delete_learner_body, pendingDelete.name)) },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            viewModel.deleteUser(pendingDelete.id)
+                            pendingDeleteUserId = null
+                        },
+                    ) {
+                        Text(
+                            stringResource(R.string.delete),
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingDeleteUserId = null }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                },
+            )
+        }
+
         if (showAvatarPicker) {
             AvatarPickerDialog(
                 selectedAvatarKey = user?.avatarSeed.orEmpty(),
                 onAvatarSelected = { avatarKey ->
                     viewModel.updateAvatar(userId, avatarKey)
                     showAvatarPicker = false
+                },
+                onPickLocalImage = {
+                    showAvatarPicker = false
+                    avatarImageLauncher.launch(
+                        androidx.activity.result.PickVisualMediaRequest(
+                            ActivityResultContracts.PickVisualMedia.ImageOnly,
+                        ),
+                    )
                 },
                 onDismiss = { showAvatarPicker = false },
             )

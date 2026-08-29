@@ -25,6 +25,7 @@ fun NavGraph(
     userId: Long,
     contentPadding: PaddingValues,
     onSignOut: () -> Unit,
+    onSwitchUser: (Long) -> Unit = {},
 ) {
     NavHost(navController = navController, startDestination = Route.Home.path) {
         composable(Route.Home.path) {
@@ -86,6 +87,8 @@ fun NavGraph(
                 onOpenRewards = { navController.navigate(Route.Rewards.path) },
                 onFamilyProgress = { navController.navigate(Route.FamilyProgress.path) },
                 onFamilyPlay = { navController.navigate(Route.FamilyPlay.path) },
+                // ponytail: back stack is kept across a switch; screens reload via userId.
+                onSwitchUser = onSwitchUser,
             )
         }
         composable(Route.Rewards.path) {

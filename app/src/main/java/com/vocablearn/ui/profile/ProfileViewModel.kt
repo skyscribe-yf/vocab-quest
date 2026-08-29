@@ -1,8 +1,10 @@
 package com.vocablearn.ui.profile
 
+import android.net.Uri
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vocablearn.data.AvatarImageStore
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.AchievementEntity
 import com.vocablearn.data.local.UserEntity
@@ -13,6 +15,7 @@ import com.vocablearn.data.repository.UserRepository
 import com.vocablearn.data.tts.MimoTtsCache
 import com.vocablearn.data.tts.MimoVoice
 import com.vocablearn.data.work.ReminderScheduler
+import com.vocablearn.domain.LocalAvatar
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.reward.FlairFrame
 import com.vocablearn.domain.reward.FlairTitle
@@ -25,6 +28,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -43,7 +47,8 @@ data class ProfileUiState(
     val phoneticHintEnabled: Boolean = false,
     val reminderEnabled: Boolean = false,
     val reminderHour: Int = SettingsManager.DEFAULT_HOUR,
-    val settingsGuideWanted: Boolean = true,
+    /** null until the stored preference arrives — the guide must not flash before that. */
+    val settingsGuideWanted: Boolean? = null,
     val mimoVoice: MimoVoice = MimoVoice.DEFAULT,
     val mimoVoiceCacheCleared: Boolean = false,
     val equippedFrameKey: String? = null,
@@ -70,6 +75,11 @@ class ProfileViewModel @Inject constructor(
     private val mimoTtsCache: MimoTtsCache
         get() = mimoTtsCacheOverride ?: defaultMimoTtsCache
 
+    private var avatarImageStoreOverride: AvatarImageStore? = null
+    private val defaultAvatarImageStore by lazy { AvatarImageStore(appContext) }
+    private val avatarImageStore: AvatarImageStore
+        get() = avatarImageStoreOverride ?: defaultAvatarImageStore
+
     internal constructor(
         userRepo: UserRepository,
         reviewRepo: ReviewRepository,
@@ -81,6 +91,20 @@ class ProfileViewModel @Inject constructor(
         mimoTtsCache: MimoTtsCache,
     ) : this(userRepo, reviewRepo, rewardRepo, themeRepo, settings, scheduler, appContext) {
         mimoTtsCacheOverride = mimoTtsCache
+    }
+
+    internal constructor(
+        userRepo: UserRepository,
+        reviewRepo: ReviewRepository,
+        rewardRepo: RewardRepository,
+        themeRepo: ThemeRepository,
+        settings: SettingsManager,
+        scheduler: ReminderScheduler,
+        appContext: Context,
+        avatarImageStore: AvatarImageStore,
+        mimoTtsCache: MimoTtsCache,
+    ) : this(userRepo, reviewRepo, rewardRepo, themeRepo, settings, scheduler, appContext, mimoTtsCache) {
+        avatarImageStoreOverride = avatarImageStore
     }
 
     private val _state = MutableStateFlow(ProfileUiState(loading = true))
@@ -102,64 +126,69 @@ class ProfileViewModel @Inject constructor(
             launch {
                 userRepo.observeUser(userId).collect { user ->
                     if (activeUserId != userId) return@collect
-                    _state.value = _state.value.copy(
+                    val learned = reviewRepo.learnedCount(userId)
+                    val mastered = reviewRepo.masteredCount(userId)
+                    val dueToday = reviewRepo.dueCount(userId)
+                    val todayReviews = reviewRepo.todayReviews(userId)
+                    val todayCorrect = reviewRepo.todayCorrect(userId)
+                    _state.update { state -> state.copy(
                         loading = false,
                         user = user,
-                        learned = reviewRepo.learnedCount(userId),
-                        mastered = reviewRepo.masteredCount(userId),
-                        dueToday = reviewRepo.dueCount(userId),
-                        todayReviews = reviewRepo.todayReviews(userId),
-                        todayCorrect = reviewRepo.todayCorrect(userId),
-                    )
+                        learned = learned,
+                        mastered = mastered,
+                        dueToday = dueToday,
+                        todayReviews = todayReviews,
+                        todayCorrect = todayCorrect,
+                    ) }
                 }
             }
             launch {
                 userRepo.observeAll().collect { all ->
-                    _state.value = _state.value.copy(allUsers = all)
+                    _state.update { state -> state.copy(allUsers = all) }
                 }
             }
             launch {
                 reviewRepo.observeAchievements(userId).collect { achievements ->
                     if (activeUserId != userId) return@collect
-                    _state.value = _state.value.copy(achievements = achievements)
+                    _state.update { state -> state.copy(achievements = achievements) }
                 }
             }
             launch {
                 settings.dailyGoal(userId).collect { goal ->
                     if (activeUserId != userId) return@collect
-                    _state.value = _state.value.copy(dailyGoal = goal)
+                    _state.update { state -> state.copy(dailyGoal = goal) }
                 }
             }
             launch {
                 settings.practiceStyle(userId).collect { style ->
                     if (activeUserId != userId) return@collect
-                    _state.value = _state.value.copy(practiceStyle = style)
+                    _state.update { state -> state.copy(practiceStyle = style) }
                 }
             }
             launch {
                 settings.phoneticHintEnabled(userId).collect { enabled ->
                     if (activeUserId != userId) return@collect
-                    _state.value = _state.value.copy(phoneticHintEnabled = enabled)
+                    _state.update { state -> state.copy(phoneticHintEnabled = enabled) }
                 }
             }
             launch {
                 settings.reminderEnabled.collect { enabled ->
-                    _state.value = _state.value.copy(reminderEnabled = enabled)
+                    _state.update { state -> state.copy(reminderEnabled = enabled) }
                 }
             }
             launch {
                 settings.reminderHour.collect { hour ->
-                    _state.value = _state.value.copy(reminderHour = hour)
+                    _state.update { state -> state.copy(reminderHour = hour) }
                 }
             }
             launch {
                 settings.settingsGuideWanted.collect { wanted ->
-                    _state.value = _state.value.copy(settingsGuideWanted = wanted)
+                    _state.update { state -> state.copy(settingsGuideWanted = wanted) }
                 }
             }
             launch {
                 settings.mimoVoice.collect { voice ->
-                    _state.value = _state.value.copy(mimoVoice = voice)
+                    _state.update { state -> state.copy(mimoVoice = voice) }
                 }
             }
             launch {
@@ -171,21 +200,21 @@ class ProfileViewModel @Inject constructor(
                     val titleLabel = equipped?.titleKey?.let { key ->
                         FlairTitle.entries.find { it.key == key }?.let { appContext.flairTitleLabel(it) }
                     }
-                    _state.value = _state.value.copy(
+                    _state.update { state -> state.copy(
                         equippedFrameKey = equipped?.frameKey,
                         equippedFrameEmoji = frameEmoji,
                         equippedTitleLabel = titleLabel,
-                    )
+                    ) }
                 }
             }
             launch {
                 themeRepo.observeThemeState(userId).collect { theme ->
                     if (activeUserId != userId) return@collect
-                    _state.value = _state.value.copy(
+                    _state.update { state -> state.copy(
                         equippedTheme = theme.equipped,
                         unlockedThemes = theme.unlocked,
                         wordIslesStars = theme.totalWordIslesStars,
-                    )
+                    ) }
                 }
             }
         }
@@ -215,18 +244,18 @@ class ProfileViewModel @Inject constructor(
 
     fun setSettingsGuideWanted(wanted: Boolean) = viewModelScope.launch {
         // Optimistic update so Skip/Done feels instant even if DataStore Flow is delayed.
-        _state.value = _state.value.copy(settingsGuideWanted = wanted)
+        _state.update { state -> state.copy(settingsGuideWanted = wanted) }
         settings.setSettingsGuideWanted(wanted)
     }
 
     fun setMimoVoice(voice: MimoVoice) = viewModelScope.launch {
-        _state.value = _state.value.copy(mimoVoiceCacheCleared = false)
+        _state.update { state -> state.copy(mimoVoiceCacheCleared = false) }
         settings.setMimoVoice(voice)
     }
 
     fun clearMimoVoiceCache() = viewModelScope.launch {
         mimoTtsCache.clear()
-        _state.value = _state.value.copy(mimoVoiceCacheCleared = true)
+        _state.update { state -> state.copy(mimoVoiceCacheCleared = true) }
     }
 
     fun equipTheme(userId: Long, themeId: AppThemeId) = viewModelScope.launch {
@@ -238,5 +267,26 @@ class ProfileViewModel @Inject constructor(
     fun updateAvatar(userId: Long, avatarKey: String) = viewModelScope.launch {
         if (activeUserId != userId) return@launch
         userRepo.updateAvatar(userId, avatarKey)
+    }
+
+    /**
+     * Deletes another learner profile. Progress rows go with it via FK cascade; a locally-picked
+     * avatar image is removed explicitly (ponytail: no cleanup for users deleted elsewhere).
+     */
+    fun deleteUser(userId: Long) = viewModelScope.launch {
+        if (activeUserId == userId) return@launch
+        val seed = userRepo.get(userId)?.avatarSeed
+        userRepo.delete(userId)
+        seed?.let { LocalAvatar.fileNameOf(it) }?.let { avatarImageStore.delete(it) }
+    }
+
+    fun updateAvatarImage(userId: Long, imageUri: Uri) = viewModelScope.launch {
+        if (activeUserId != userId) return@launch
+        val fileName = avatarImageStore.saveFromUri(imageUri) ?: return@launch
+        val previous = _state.value.user?.avatarSeed?.let { LocalAvatar.fileNameOf(it) }
+        userRepo.updateAvatarImage(userId, fileName)
+        if (previous != null && previous != fileName) {
+            avatarImageStore.delete(previous)
+        }
     }
 }

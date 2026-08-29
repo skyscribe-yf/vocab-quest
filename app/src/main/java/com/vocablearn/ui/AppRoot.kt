@@ -103,6 +103,7 @@ fun AppRoot(
                             userId = currentUserId!!,
                             contentPadding = padding,
                             onSignOut = { rootViewModel.signOut() },
+                            onSwitchUser = { id -> rootViewModel.signIn(id) },
                         )
                     }
                 }
