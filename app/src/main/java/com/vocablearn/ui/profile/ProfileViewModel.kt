@@ -214,6 +214,8 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun setSettingsGuideWanted(wanted: Boolean) = viewModelScope.launch {
+        // Optimistic update so Skip/Done feels instant even if DataStore Flow is delayed.
+        _state.value = _state.value.copy(settingsGuideWanted = wanted)
         settings.setSettingsGuideWanted(wanted)
     }
 

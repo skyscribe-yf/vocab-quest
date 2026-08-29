@@ -606,7 +606,6 @@ fun ProfileScreen(
         }
 
         if (activeGuideStep != null) {
-            val scrimInteraction = remember { MutableInteractionSource() }
             SettingsBeginnersGuideOverlay(
                 step = activeGuideStep,
                 stepIndex = guideStepIndex,
@@ -620,11 +619,6 @@ fun ProfileScreen(
                 },
                 onSkip = { dismissGuide() },
                 onDone = { dismissGuide() },
-                modifier = Modifier.clickable(
-                    interactionSource = scrimInteraction,
-                    indication = null,
-                    onClick = {},
-                ),
             )
         }
 
