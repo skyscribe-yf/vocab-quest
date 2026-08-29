@@ -6,20 +6,32 @@ import com.vocablearn.BuildConfig
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.tts.MimoTtsCache
 import com.vocablearn.data.tts.MimoTtsClient
+import com.vocablearn.data.tts.MimoVoice
 import com.vocablearn.data.tts.MimoVoiceProvider
+import com.vocablearn.data.tts.YoudaoDictVoiceService
 import java.util.Locale
 
 /**
  * Wraps the platform [TextToSpeech] engine so children can hear a word pronounced.
- * No third-party dependency — uses Android's built-in TTS.
+ * Single words use free human-recorded Youdao audio (cached on disk); sentences use
+ * MiMo cloud TTS when configured; platform TTS is the last-resort fallback.
  */
 class WordSpeaker internal constructor(
     private val engineFactory: WordSpeakerEngineFactory,
-    private val remoteSpeaker: RemoteWordSpeaker? = null,
+    private val wordSpeaker: RemoteWordSpeaker? = null,
+    private val sentenceSpeaker: RemoteWordSpeaker? = null,
 ) {
     constructor(context: Context) : this(
         engineFactory = AndroidWordSpeakerEngineFactory(context.applicationContext),
-        remoteSpeaker = BuildConfig.MIMO_API_KEY.takeIf(String::isNotBlank)?.let { apiKey ->
+        wordSpeaker = MimoTtsPlayer(
+            context = context.applicationContext,
+            service = YoudaoDictVoiceService(),
+            cache = MimoTtsCache.inFilesDir(context.applicationContext.filesDir),
+            voiceProvider = MimoVoiceProvider { MimoVoice.DEFAULT },
+            cacheKeyModel = YoudaoDictVoiceService.CACHE_MODEL,
+            cacheKeyFormat = YoudaoDictVoiceService.CACHE_FORMAT,
+        ),
+        sentenceSpeaker = BuildConfig.MIMO_API_KEY.takeIf(String::isNotBlank)?.let { apiKey ->
             val appContext = context.applicationContext
             val settings = SettingsManager.from(appContext)
             MimoTtsPlayer(
@@ -57,7 +69,7 @@ class WordSpeaker internal constructor(
         requestId += 1
         pendingText = null
         val id = requestId
-        val remote = remoteSpeaker
+        val remote = if (isSingleWord(text)) wordSpeaker else sentenceSpeaker
         if (remote != null) {
             engine?.stop()
             remote.play(text) { fallbackToPlatform(id, text) }
@@ -65,6 +77,8 @@ class WordSpeaker internal constructor(
             speakWithPlatform(text)
         }
     }
+
+    private fun isSingleWord(text: String): Boolean = text.none(Char::isWhitespace)
 
     @Synchronized
     fun shutdown() {
@@ -75,7 +89,8 @@ class WordSpeaker internal constructor(
         pendingText = null
         deferredInitializationStatus = null
         requestId += 1
-        remoteSpeaker?.shutdown()
+        wordSpeaker?.shutdown()
+        sentenceSpeaker?.shutdown()
         val activeEngine = engine
         engine = null
         activeEngine?.shutdown()

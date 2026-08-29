@@ -85,7 +85,7 @@ class WordSpeakerTest {
     @Test
     fun remoteSuccessDelegatesWithoutUsingPlatformTts() {
         val remote = FakeRemoteSpeaker()
-        val fixture = Fixture(remoteSpeaker = remote)
+        val fixture = Fixture(wordSpeaker = remote)
         fixture.initialize(TextToSpeech.SUCCESS)
 
         fixture.speaker.speak("word")
@@ -97,7 +97,7 @@ class WordSpeakerTest {
     @Test
     fun remoteFailureFallsBackToPlatformForLatestRequest() {
         val remote = FakeRemoteSpeaker()
-        val fixture = Fixture(remoteSpeaker = remote)
+        val fixture = Fixture(wordSpeaker = remote)
         fixture.initialize(TextToSpeech.SUCCESS)
         fixture.speaker.speak("first")
         fixture.speaker.speak("latest")
@@ -111,7 +111,7 @@ class WordSpeakerTest {
     @Test
     fun staleRemoteFallbackBeforeInitializationCannotPlayAfterNewerRemoteSuccess() {
         val remote = FakeRemoteSpeaker()
-        val fixture = Fixture(remoteSpeaker = remote)
+        val fixture = Fixture(wordSpeaker = remote)
         fixture.speaker.speak("old")
         remote.fail(0)
         fixture.speaker.speak("new")
@@ -125,7 +125,7 @@ class WordSpeakerTest {
     @Test
     fun shutdownCancelsRemoteAndIgnoresLateFallback() {
         val remote = FakeRemoteSpeaker()
-        val fixture = Fixture(remoteSpeaker = remote)
+        val fixture = Fixture(wordSpeaker = remote)
         fixture.initialize(TextToSpeech.SUCCESS)
         fixture.speaker.speak("word")
 
@@ -136,13 +136,41 @@ class WordSpeakerTest {
         assertTrue(fixture.engine.speakCalls.isEmpty())
     }
 
+    @Test
+    fun singleWordsRouteToWordSpeakerAndSentencesToSentenceSpeaker() {
+        val word = FakeRemoteSpeaker()
+        val sentence = FakeRemoteSpeaker()
+        val fixture = Fixture(wordSpeaker = word, sentenceSpeaker = sentence)
+        fixture.initialize(TextToSpeech.SUCCESS)
+
+        fixture.speaker.speak("apple")
+        fixture.speaker.speak("I like apples.")
+
+        assertEquals(listOf("apple"), word.playedTexts)
+        assertEquals(listOf("I like apples."), sentence.playedTexts)
+        assertTrue(fixture.engine.speakCalls.isEmpty())
+    }
+
+    @Test
+    fun shutdownStopsBothRemoteSpeakers() {
+        val word = FakeRemoteSpeaker()
+        val sentence = FakeRemoteSpeaker()
+        val fixture = Fixture(wordSpeaker = word, sentenceSpeaker = sentence)
+
+        fixture.speaker.shutdown()
+
+        assertEquals(1, word.shutdownCalls)
+        assertEquals(1, sentence.shutdownCalls)
+    }
+
     private class Fixture(
         languageResult: Int = TextToSpeech.LANG_AVAILABLE,
-        remoteSpeaker: RemoteWordSpeaker? = null,
+        wordSpeaker: RemoteWordSpeaker? = null,
+        sentenceSpeaker: RemoteWordSpeaker? = null,
     ) {
         val engine = FakeEngine(languageResult)
         private val factory = FakeFactory(engine)
-        val speaker = WordSpeaker(factory, remoteSpeaker)
+        val speaker = WordSpeaker(factory, wordSpeaker, sentenceSpeaker)
 
         fun initialize(status: Int) = factory.initialize(status)
     }
