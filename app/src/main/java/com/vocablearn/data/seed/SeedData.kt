@@ -15,7 +15,8 @@ class SeedData @Inject constructor(private val wordRepo: WordRepository) {
      * Ensures the shared starter library exists and is complete. Safe to call on every app
      * start: a first launch creates the decks/words; a later launch whose corpus grew since
      * the install's last run tops up only the shared words/decks still missing (matched by
-     * stable syncId), without touching existing rows or resetting any learner's progress.
+     * stable syncId) and replaces legacy template filler examples with the bundled corpus,
+     * without resetting any learner's progress.
      *
      * // ponytail: installs that already received the retired launch-pack decks keep those
      * rows (built-in deck delete is not wired); new installs only get the grade packs.
@@ -39,7 +40,7 @@ class SeedData @Inject constructor(private val wordRepo: WordRepository) {
                 ZhejiangGradeSeedWords.grade7Sem2.map { it.copy(deckId = grade7Sem2) } +
                 ZhejiangGradeSeedWords.grade8Sem1.map { it.copy(deckId = grade8Sem1) }
         wordRepo.addSharedSeedWords(allSeeds)
-        wordRepo.backfillBlankSeedExamples(allSeeds)
+        wordRepo.refreshSeedExamples(allSeeds)
     }
 
     companion object {

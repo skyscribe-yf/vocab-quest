@@ -148,19 +148,36 @@ class WordRepository @Inject constructor(
         return ids.count { it > 0 }
     }
 
-    /** Fills blank example fields on existing shared seed rows; never overwrites parent edits. */
-    internal suspend fun backfillBlankSeedExamples(seeds: List<WordEntity>): Int {
+    /**
+     * Refreshes example fields on existing shared seed rows to the bundled corpus — but only
+     * for rows still carrying the retired template generator's filler (or blank examples).
+     * Hand-tuned/user-set examples are never stomped.
+     */
+    internal suspend fun refreshSeedExamples(seeds: List<WordEntity>): Int {
         var updated = 0
         seeds.forEach { seed ->
             val existing = wordDao.bySyncId(seed.syncId) ?: return@forEach
-            val nextExample = existing.example.ifBlank { seed.example }
-            val nextTr = existing.exampleTranslation.ifBlank { seed.exampleTranslation }
-            if (nextExample != existing.example || nextTr != existing.exampleTranslation) {
-                wordDao.update(existing.copy(example = nextExample, exampleTranslation = nextTr))
+            if (!isLegacyTemplateExample(existing.example)) return@forEach
+            if (existing.example != seed.example || existing.exampleTranslation != seed.exampleTranslation) {
+                wordDao.update(existing.copy(example = seed.example, exampleTranslation = seed.exampleTranslation))
                 updated += 1
             }
         }
         return updated
+    }
+
+    /** Blank or one of the retired `fill_seed_examples.py` template shapes. */
+    private fun isLegacyTemplateExample(example: String): Boolean {
+        val e = example.trim()
+        return e.isBlank() ||
+            (e.startsWith("There is a ") && e.endsWith(" on my desk.")) ||
+            (e.startsWith("Please ") && e.endsWith(" with your partner.")) ||
+            e.startsWith("The teacher smiled and said") ||
+            (e.startsWith("We practised ") && e.endsWith(" in English class today.")) ||
+            e.endsWith(" can sit with us today.") ||
+            (e.startsWith("The ") && e.endsWith(" picture is on the wall.")) ||
+            (e.startsWith("The boy said ") && e.endsWith(" when the bell rang.")) ||
+            (e.startsWith("We marked ") && e.endsWith(" on the classroom map."))
     }
 
     suspend fun ownedDecks(userId: Long): List<DeckEntity> = deckDao.ownedNow(userId)
