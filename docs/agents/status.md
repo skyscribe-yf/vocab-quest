@@ -51,3 +51,6 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 | Sentence listening audio | TTS-only (no human audio packs) | Optional recorded clips later |
 | Speech recognition | On-device ASR; typed fallback; WRONG/CLOSE coaching strings | Deeper accent/phoneme analysis |
 | Passage reading content | 26 authored unit templates (no LLM) | Authoring tools / more packs |
+| Spell check OCR | Cloud LLM OCR optional (MiMo `mimo-v2.5`, OpenAI-compatible) via `MIMO_API_KEY`; no on-device fallback in that mode | Local OCR / more providers if needed |
+| Spell check unit picker | Textbook units only; "My Words" excluded | Owned-word scan path |
+| Spell check wrong-word save | Persisted per word (not one batch transaction); dedupe via by-name deck reuse | Batch transaction when profiles grow |

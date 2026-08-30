@@ -22,6 +22,8 @@ import com.vocablearn.data.local.TrailDao
 import com.vocablearn.data.local.UserDao
 import com.vocablearn.data.local.VocabDatabase
 import com.vocablearn.data.local.WordDao
+import com.vocablearn.data.ocr.MimoOcrClient
+import com.vocablearn.data.ocr.OcrService
 import com.vocablearn.data.p2p.DeviceIdentityStore
 import com.vocablearn.data.repository.RoomTrailTransactionRunner
 import com.vocablearn.data.repository.TrailTransactionRunner
@@ -71,6 +73,10 @@ object AppModule {
     @Provides @Singleton
     fun provideTrailTransactionRunner(db: VocabDatabase): TrailTransactionRunner =
         RoomTrailTransactionRunner(db)
+
+    @Provides @Singleton
+    fun provideOcrService(): OcrService =
+        MimoOcrClient(com.vocablearn.BuildConfig.MIMO_API_KEY)
 
     @Provides @Singleton
     fun provideSessionManager(@ApplicationContext context: Context): SessionManager = SessionManager(context)

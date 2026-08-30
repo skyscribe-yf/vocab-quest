@@ -35,6 +35,7 @@ fun NavGraph(
                 onLearn = { navController.navigate(Route.Learn.path) },
                 onReview = { navController.navigate(Route.Review.path) },
                 onWordIsles = { navController.navigate(Route.WordIsles.path) },
+                onSpellCheck = { navController.navigate(Route.SpellCheck.path) },
                 onFamilyPlay = { navController.navigate(Route.FamilyPlay.path) },
                 onExplore = { navController.navigate(Route.Explore.path) },
                 onOpenWord = { id -> navController.navigate("word/$id") },
@@ -78,6 +79,13 @@ fun NavGraph(
             )
         }
         composable(Route.Scan.path) { ScanScreen(userId = userId, contentPadding = contentPadding, onDone = { navController.popBackStack() }) }
+        composable(Route.SpellCheck.path) {
+            com.vocablearn.ui.spellcheck.SpellCheckScreen(
+                userId = userId,
+                contentPadding = contentPadding,
+                onDone = { navController.popBackStack() },
+            )
+        }
         composable(Route.Backup.path) { BackupScreen(userId = userId, contentPadding = contentPadding) }
         composable(Route.Profile.path) {
             ProfileScreen(

@@ -275,6 +275,9 @@ class SeedDataTopUpTest {
         override suspend fun searchVisible(userId: Long, q: String, limit: Int): List<WordEntity> =
             visible(userId).filter { it.text.contains(q) || it.definition.contains(q) }.take(limit)
 
+        override suspend fun visibleByTags(userId: Long, tags: String): List<WordEntity> =
+            visible(userId).filter { it.tags == tags }
+
         override suspend fun count(): Int = words.size
         override suspend fun countShared(): Int = words.count { it.ownerUserId == null }
         override suspend fun countInDeck(deckId: Long): Int = words.count { it.deckId == deckId }

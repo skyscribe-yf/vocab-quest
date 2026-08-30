@@ -152,6 +152,15 @@ interface WordDao {
     )
     suspend fun searchVisible(userId: Long, q: String, limit: Int): List<WordEntity>
 
+    /** All words visible to the learner whose `tags` exactly match a textbook unit (new or learned). */
+    @Query(
+        """SELECT * FROM words w
+           WHERE (w.ownerUserId IS NULL OR w.ownerUserId = :userId)
+             AND w.tags = :tags
+           ORDER BY w.difficulty ASC, w.id ASC"""
+    )
+    suspend fun visibleByTags(userId: Long, tags: String): List<WordEntity>
+
     @Query("SELECT COUNT(*) FROM words") suspend fun count(): Int
     @Query("SELECT COUNT(*) FROM words WHERE ownerUserId IS NULL") suspend fun countShared(): Int
     @Query("SELECT COUNT(*) FROM words WHERE deckId = :deckId") suspend fun countInDeck(deckId: Long): Int

@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -83,6 +84,7 @@ fun HomeScreen(
     onLearn: () -> Unit,
     onReview: () -> Unit,
     onWordIsles: () -> Unit,
+    onSpellCheck: () -> Unit,
     onFamilyPlay: () -> Unit,
     onExplore: () -> Unit,
     onOpenWord: (Long) -> Unit,
@@ -231,6 +233,7 @@ fun HomeScreen(
             Row(Modifier.fillMaxWidth().widthIn(max = 720.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 QuickAction(stringResource(R.string.quick_learn), Icons.Filled.MenuBook, RewardPalette.sky, onLearn, Modifier.weight(1f))
                 QuickAction(stringResource(R.string.quick_review), Icons.Filled.Repeat, RewardPalette.coral, onReview, Modifier.weight(1f))
+                QuickAction(stringResource(R.string.quick_spell_check), Icons.Filled.Spellcheck, RewardPalette.grass, onSpellCheck, Modifier.weight(1f))
                 QuickAction(stringResource(R.string.quick_explore), Icons.Filled.Explore, RewardPalette.grape, onExplore, Modifier.weight(1f))
             }
         }

@@ -165,6 +165,10 @@ class WordRepository @Inject constructor(
 
     suspend fun ownedDecks(userId: Long): List<DeckEntity> = deckDao.ownedNow(userId)
 
+    /** All visible words belonging to a textbook unit (`tags` match), for check-one-unit mode. */
+    suspend fun wordsByTags(userId: Long, tags: String): List<WordEntity> =
+        wordDao.visibleByTags(userId, tags)
+
     suspend fun saveCustomWords(
         userId: Long,
         drafts: List<CustomWordDraft>,
