@@ -39,6 +39,9 @@ interface LearnerEventDao {
 
     @Query("DELETE FROM learner_events")
     suspend fun deleteAll()
+
+    @Query("DELETE FROM learner_events WHERE userId = :userId")
+    suspend fun deleteForUser(userId: Long)
 }
 
 @Dao

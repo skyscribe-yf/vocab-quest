@@ -19,6 +19,7 @@ interface UserDao {
     @Query("DELETE FROM users WHERE id = :id") suspend fun delete(id: Long)
     @Query("DELETE FROM users") suspend fun deleteAll()
     @Query("UPDATE users SET totalXp = totalXp + :xp WHERE id = :userId") suspend fun addXp(userId: Long, xp: Long)
+    @Query("UPDATE users SET totalXp = 0, streakDays = 0, lastStreakDay = 0 WHERE id = :userId") suspend fun resetStats(userId: Long)
     @Query(
         """UPDATE users SET streakDays = :streak, lastStreakDay = :day WHERE id = :userId"""
     ) suspend fun setStreak(userId: Long, streak: Int, day: Int)
@@ -443,6 +444,7 @@ interface ReviewLogDao {
     ): List<ReviewLogEntity>
 
     @Query("DELETE FROM review_log") suspend fun deleteAll()
+    @Query("DELETE FROM review_log WHERE userId = :userId") suspend fun deleteForUser(userId: Long)
 }
 
 @Dao
@@ -452,6 +454,7 @@ interface AchievementDao {
     @Query("SELECT COUNT(*) FROM achievements WHERE userId = :userId") suspend fun count(userId: Long): Int
     @Query("SELECT EXISTS(SELECT 1 FROM achievements WHERE userId = :userId AND key = :key)") suspend fun has(userId: Long, key: String): Boolean
     @Query("DELETE FROM achievements") suspend fun deleteAll()
+    @Query("DELETE FROM achievements WHERE userId = :userId") suspend fun deleteForUser(userId: Long)
 }
 
 @Dao
@@ -503,6 +506,9 @@ interface SessionCompletionReceiptDao {
 
     @Query("DELETE FROM session_completion_receipts")
     suspend fun deleteAll()
+
+    @Query("DELETE FROM session_completion_receipts WHERE userId = :userId")
+    suspend fun deleteForUser(userId: Long)
 }
 
 @Dao

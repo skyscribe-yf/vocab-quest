@@ -248,6 +248,12 @@ class ProfileViewModel @Inject constructor(
         settings.setSettingsGuideWanted(wanted)
     }
 
+    /** Wipes this learner's learning record (progress, XP, streak, badges, Word Isles stars). */
+    fun resetLearning(userId: Long) = viewModelScope.launch {
+        if (activeUserId != userId) return@launch
+        reviewRepo.resetAllLearning(userId)
+    }
+
     fun setMimoVoice(voice: MimoVoice) = viewModelScope.launch {
         _state.update { state -> state.copy(mimoVoiceCacheCleared = false) }
         settings.setMimoVoice(voice)

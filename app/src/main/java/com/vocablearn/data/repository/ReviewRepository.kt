@@ -390,7 +390,25 @@ class ReviewRepository @Inject constructor(
     suspend fun achievementCount(userId: Long): Int = achievementDao.count(userId)
     suspend fun todayReviews(userId: Long): Int = reviewLogDao.countSince(userId, startOfTodayMs())
     suspend fun todayCorrect(userId: Long): Int = reviewLogDao.correctSince(userId, startOfTodayMs())
-    suspend fun resetProgress(userId: Long) = progressDao.resetForUser(userId)
+    /**
+     * Wipes one learner's learning record: SM-2 states, review history, badges, XP/streak,
+     * Word Isles stars + any in-flight trail, session receipts, and the P2P event log.
+     * Rewards (stars/boosts/flair), settings, decks, and words stay; quest claims already
+     * settled for today keep their ownership so nothing can be double-claimed.
+     * // ponytail: P2P family peers keep their copy of pre-reset events; a reset is a
+     * local-device operation and is not synced.
+     */
+    suspend fun resetAllLearning(userId: Long) = transactionRunner.inTransaction {
+        progressDao.resetForUser(userId)
+        reviewLogDao.deleteForUser(userId)
+        achievementDao.deleteForUser(userId)
+        userRepo.resetStats(userId)
+        database.trailDao().deleteSessionForInvalidation(userId)
+        database.trailDao().deleteStepsForUser(userId)
+        database.trailDao().deleteIslandProgressForUser(userId)
+        sessionCompletionReceiptDao.deleteForUser(userId)
+        learnerEventDao.deleteForUser(userId)
+    }
 
     /** The forgetting-curve-driven "what should I learn next" recommendation. */
     suspend fun recommendNext(userId: Long, totalWords: Int): NextStep {

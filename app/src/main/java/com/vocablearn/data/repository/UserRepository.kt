@@ -74,6 +74,9 @@ class UserRepository @Inject constructor(
 
     suspend fun delete(id: Long) = userDao.delete(id)
 
+    /** Zeroes the learning counters carried on the user row (XP + streak). */
+    suspend fun resetStats(userId: Long) = userDao.resetStats(userId)
+
     suspend fun addXp(userId: Long, xp: Long, source: String = "xp") {
         if (xp == 0L) return
         userDao.addXp(userId, xp)
