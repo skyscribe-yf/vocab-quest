@@ -8,9 +8,7 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,21 +20,24 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -69,8 +70,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import com.vocablearn.ui.components.SelectChip
 import com.vocablearn.R
+import com.vocablearn.ui.components.SectionHeader
 import com.vocablearn.ui.components.WordEditorFields
+import com.vocablearn.ui.theme.Sizes
+import com.vocablearn.ui.theme.Spacing
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -105,10 +110,10 @@ fun ScanScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(
-                start = 20.dp,
-                top = contentPadding.calculateTopPadding() + 16.dp,
-                end = 20.dp,
-                bottom = contentPadding.calculateBottomPadding() + 16.dp,
+                start = Spacing.xl,
+                top = contentPadding.calculateTopPadding() + Spacing.lg,
+                end = Spacing.xl,
+                bottom = contentPadding.calculateBottomPadding() + Spacing.lg,
             )
             .imePadding()
             .verticalScroll(rememberScrollState()),
@@ -116,7 +121,7 @@ fun ScanScreen(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 720.dp)
+                .widthIn(max = Sizes.contentMaxWidth)
                 .fillMaxWidth(),
         ) {
             when (state.phase) {
@@ -127,7 +132,7 @@ fun ScanScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() },
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(Spacing.md))
                     if (state.cameraPermissionGranted) {
                         CameraPreview(
                             lifecycleOwner = lifecycleOwner,
@@ -135,18 +140,19 @@ fun ScanScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(240.dp)
-                                .clip(RoundedCornerShape(16.dp)),
+                                .clip(MaterialTheme.shapes.large),
                         )
                     } else {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                             ),
-                            shape = RoundedCornerShape(16.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            shape = MaterialTheme.shapes.large,
                         ) {
                             Column(
-                                modifier = Modifier.padding(20.dp),
+                                modifier = Modifier.padding(Spacing.xl),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Icon(
@@ -154,13 +160,14 @@ fun ScanScreen(
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                Spacer(Modifier.height(8.dp))
+                                Spacer(Modifier.height(Spacing.sm))
                                 Text(stringResource(R.string.scan_camera_permission))
-                                Spacer(Modifier.height(8.dp))
+                                Spacer(Modifier.height(Spacing.md))
                                 OutlinedButton(
                                     onClick = {
                                         permissionLauncher.launch(Manifest.permission.CAMERA)
                                     },
+                                    modifier = Modifier.heightIn(min = Sizes.touchTarget),
                                 ) {
                                     Text(stringResource(R.string.scan_grant_permission))
                                 }
@@ -169,31 +176,27 @@ fun ScanScreen(
                     }
 
                     if (state.detectedWords.isNotEmpty()) {
-                        Spacer(Modifier.height(16.dp))
-                        Text(
-                            stringResource(R.string.scan_choose_words),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.semantics { heading() },
-                        )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(Spacing.lg))
+                        SectionHeader(stringResource(R.string.scan_choose_words))
+                        Spacer(Modifier.height(Spacing.md))
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                         ) {
                             state.detectedWords.forEach { word ->
-                                FilterChip(
+                                SelectChip(
                                     selected = word in state.selectedWords,
                                     onClick = { viewModel.toggleSelected(word) },
-                                    label = { Text(word) },
+                                    label = word,
+                                    maxLines = 1,
                                 )
                             }
                         }
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(Spacing.lg))
                         Button(
                             onClick = viewModel::reviewSelected,
                             enabled = state.selectedWords.isNotEmpty(),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         ) {
                             Text(
                                 if (state.selectedWords.size == 1) {
@@ -211,38 +214,36 @@ fun ScanScreen(
                         }
                     }
 
-                    Spacer(Modifier.height(24.dp))
-                    Text(
-                        stringResource(R.string.scan_import_csv),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Spacing.xxl))
+                    SectionHeader(stringResource(R.string.scan_import_csv))
+                    Spacer(Modifier.height(Spacing.md))
                     Button(
                         onClick = {
                             csvLauncher.launch(
                                 arrayOf("text/csv", "text/comma-separated-values", "*/*"),
                             )
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = com.vocablearn.ui.theme.RewardPalette.grass,
                         ),
+                        shape = MaterialTheme.shapes.large,
                     ) {
                         Icon(Icons.AutoMirrored.Filled.InsertDriveFile, contentDescription = null)
-                        Text("  " + stringResource(R.string.scan_pick_csv), fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.size(Spacing.sm))
+                        Text(stringResource(R.string.scan_pick_csv), fontWeight = FontWeight.Bold)
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Spacing.sm))
                     Text(
                         stringResource(R.string.scan_csv_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     state.csvResultMessage?.let { message ->
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(Spacing.sm))
                         Text(
                             message,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = com.vocablearn.ui.theme.RewardPalette.grass,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.semantics {
@@ -251,11 +252,14 @@ fun ScanScreen(
                         )
                     }
                     state.error?.let { error ->
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(Spacing.sm))
                         ErrorMessage(error)
                     }
-                    Spacer(Modifier.height(24.dp))
-                    OutlinedButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
+                    Spacer(Modifier.height(Spacing.xxl))
+                    OutlinedButton(
+                        onClick = onDone,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = Sizes.touchTarget),
+                    ) {
                         Text(stringResource(R.string.done))
                     }
                 }
@@ -263,55 +267,47 @@ fun ScanScreen(
                 ScanPhase.REVIEW,
                 ScanPhase.SAVING,
                 -> {
-                    Text(
-                        stringResource(R.string.scan_finish_cards),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.semantics { heading() },
+                    SectionHeader(
+                        title = stringResource(R.string.scan_finish_cards),
+                        subtitle = stringResource(R.string.scan_finish_blurb),
                     )
-                    Text(
-                        stringResource(R.string.scan_finish_blurb),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(Spacing.lg))
                     state.drafts.forEachIndexed { index, draft ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
+                            shape = MaterialTheme.shapes.large,
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            ),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         ) {
                             WordEditorFields(
                                 draft = draft,
                                 onDraftChange = { viewModel.updateDraft(index, it) },
-                                modifier = Modifier.padding(16.dp),
+                                modifier = Modifier.padding(Spacing.lg),
                                 showDefinitionError = state.error != null,
                             )
                         }
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(Spacing.md))
                     }
 
-                    Text(
-                        stringResource(R.string.scan_choose_deck),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.semantics { heading() },
-                    )
+                    SectionHeader(stringResource(R.string.scan_choose_deck))
                     if (state.ownedDecks.isNotEmpty()) {
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(Spacing.md))
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                         ) {
                             state.ownedDecks.forEach { deck ->
-                                FilterChip(
+                                SelectChip(
                                     selected = state.selectedDeckId == deck.id,
                                     onClick = { viewModel.selectDeck(deck.id) },
-                                    label = { Text(deck.name) },
+                                    label = deck.name,
                                 )
                             }
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Spacing.md))
                     OutlinedTextField(
                         value = state.newDeckName,
                         onValueChange = viewModel::updateNewDeckName,
@@ -319,31 +315,35 @@ fun ScanScreen(
                         supportingText = { Text(stringResource(R.string.scan_new_deck_support)) },
                         singleLine = true,
                         enabled = !state.loading,
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     state.error?.let { error ->
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(Spacing.sm))
                         ErrorMessage(error)
                     }
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(Spacing.lg))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     ) {
                         OutlinedButton(
                             onClick = viewModel::backToCapture,
                             enabled = !state.loading,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).heightIn(min = Sizes.touchTarget),
                         ) {
                             Text(stringResource(R.string.back))
                         }
                         Button(
                             onClick = { viewModel.saveDrafts(userId) },
                             enabled = !state.loading,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                         ) {
                             if (state.loading) {
-                                CircularProgressIndicator()
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                )
                             } else {
                                 Text(stringResource(R.string.save_cards))
                             }
@@ -358,8 +358,9 @@ fun ScanScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics { heading() },
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(Spacing.lg))
                     Card(
+                        shape = MaterialTheme.shapes.extraLarge,
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                         ),
@@ -368,20 +369,24 @@ fun ScanScreen(
                         Text(
                             state.resultMessage.orEmpty(),
                             style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier
-                                .padding(20.dp)
+                                .padding(Spacing.xxl)
                                 .semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(Spacing.lg))
                     Button(
                         onClick = viewModel::resetAfterResult,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     ) {
                         Text(stringResource(R.string.scan_more))
                     }
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
+                    Spacer(Modifier.height(Spacing.sm))
+                    OutlinedButton(
+                        onClick = onDone,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = Sizes.touchTarget),
+                    ) {
                         Text(stringResource(R.string.done))
                     }
                 }
@@ -399,6 +404,7 @@ private fun ErrorMessage(message: String) {
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
     )
 }
+
 
 @Composable
 private fun CameraPreview(

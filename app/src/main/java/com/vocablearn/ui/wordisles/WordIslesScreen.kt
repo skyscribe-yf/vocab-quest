@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -22,9 +23,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -38,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -46,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,13 +62,20 @@ import com.vocablearn.data.repository.TrailUnavailableReason
 import com.vocablearn.domain.wordisles.WordIsland
 import com.vocablearn.domain.wordisles.WordIsles
 import com.vocablearn.ui.components.WordSpeaker
+import com.vocablearn.ui.components.practice.LoadingLabel
 import com.vocablearn.ui.components.practice.PracticeQuestionView
+import com.vocablearn.ui.components.practice.ResultChip
+import com.vocablearn.ui.components.practice.SessionDoneCard
+import com.vocablearn.ui.components.practice.SessionProgressHeader
+import com.vocablearn.ui.components.practice.SessionResultCard
 import com.vocablearn.ui.i18n.displayNameText
 import com.vocablearn.ui.i18n.labelText
 import com.vocablearn.ui.i18n.landmarkLabel
 import com.vocablearn.ui.i18n.titleText
 import com.vocablearn.ui.theme.LocalAppThemePalette
 import com.vocablearn.ui.theme.RewardPalette
+import com.vocablearn.ui.theme.Sizes
+import com.vocablearn.ui.theme.Spacing
 import com.vocablearn.ui.theme.VocabQuestTheme
 
 @Composable
@@ -88,7 +98,7 @@ fun WordIslesScreen(
         modifier = modifier
             .fillMaxSize()
             .padding(contentPadding)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = Spacing.xl, vertical = Spacing.lg),
         contentAlignment = Alignment.TopCenter,
     ) {
         when (state.phase) {
@@ -140,16 +150,13 @@ fun WordIslesScreen(
 
 @Composable
 private fun LoadingView(modifier: Modifier = Modifier) {
-    Column(
+    Box(
         modifier = modifier
-            .widthIn(max = 720.dp)
+            .widthIn(max = Sizes.contentMaxWidth)
             .fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator()
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.wi_loading_map), style = MaterialTheme.typography.titleMedium)
+        LoadingLabel(stringResource(R.string.wi_loading_map))
     }
 }
 
@@ -166,32 +173,28 @@ private fun WordIslesMap(
     val palette = LocalAppThemePalette.current
     LazyColumn(
         modifier = modifier
-            .widthIn(max = 720.dp)
+            .widthIn(max = Sizes.contentMaxWidth)
             .fillMaxSize()
             .imePadding(),
-        contentPadding = PaddingValues(bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = Spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         item {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(
                     text = stringResource(R.string.wi_title),
                     modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
                     color = palette.accent,
                 )
                 Text(
                     text = stringResource(R.string.wi_blurb),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Spacer(Modifier.height(8.dp))
-                Text(
+                ResultChip(
                     text = stringResource(R.string.wi_stars_collected, state.totalStars),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = palette.accent,
-                    fontWeight = FontWeight.Bold,
+                    accent = RewardPalette.gold,
                 )
             }
         }
@@ -233,17 +236,17 @@ private fun WordIslesMapScene(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
+            .clip(MaterialTheme.shapes.extraLarge)
             .background(
                 Brush.verticalGradient(
                     colors = listOf(palette.mapSkyTop, palette.mapSeaBottom),
                 ),
             )
-            .padding(horizontal = 16.dp, vertical = 20.dp),
+            .padding(horizontal = Spacing.lg, vertical = Spacing.xl),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             islands.forEachIndexed { index, island ->
@@ -251,8 +254,8 @@ private fun WordIslesMapScene(
                     Box(
                         Modifier
                             .width(6.dp)
-                            .height(28.dp)
-                            .clip(RoundedCornerShape(3.dp))
+                            .heightIn(min = Spacing.huge)
+                            .clip(RoundedCornerShape(50))
                             .background(palette.path.copy(alpha = 0.85f)),
                     )
                 }
@@ -324,22 +327,38 @@ private fun IslandMapNode(
                 stateDescription = status
             },
         colors = CardDefaults.cardColors(containerColor = fill),
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.large,
     ) {
-        Text(
-            text = island.island.emoji,
+        Row(
             modifier = Modifier
-                .padding(start = 16.dp, top = 16.dp)
-                .clearAndSetSemantics {},
-            fontSize = 40.sp,
-        )
-        Text(
-            text = displayName,
-            modifier = Modifier.padding(horizontal = 16.dp),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = palette.accent,
-        )
+                .fillMaxWidth()
+                .padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.lg),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            Text(
+                text = island.island.emoji,
+                modifier = Modifier.clearAndSetSemantics {},
+                fontSize = 40.sp,
+            )
+            Text(
+                text = displayName,
+                style = MaterialTheme.typography.titleLarge,
+                color = palette.accent,
+                modifier = Modifier.weight(1f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (isAvailable) {
+                // The whole tile is the action — this chevron is only the affordance hint.
+                Text(
+                    text = "›",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = palette.accent,
+                    modifier = Modifier.clearAndSetSemantics { },
+                )
+            }
+        }
         if (isAvailable) {
             Text(
                 text = stringResource(
@@ -348,14 +367,15 @@ private fun IslandMapNode(
                     restored.size,
                     island.island.landmarkLabels.size,
                 ),
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
             )
         }
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             island.island.landmarkLabels.forEach { label ->
                 val lit = label in restored
@@ -370,13 +390,23 @@ private fun IslandMapNode(
         }
         Text(
             text = subtitle,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            modifier = Modifier.padding(
+                start = Spacing.lg,
+                end = Spacing.lg,
+                bottom = Spacing.lg,
+            ),
             style = MaterialTheme.typography.labelLarge,
             color = if (isAvailable) palette.accent else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
+/**
+ * "You have a trail waiting" — kicker, island name, how far in, then resume/abandon. Tinted
+ * (primaryContainer) because it is an invitation to act, so it outranks the map below it.
+ */
 @Composable
 private fun ResumeTrailCard(
     trail: TrailSession,
@@ -396,48 +426,75 @@ private fun ResumeTrailCard(
     val abandonCd = stringResource(R.string.cd_abandon_trail)
     Card(
         modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(Spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(
                 text = stringResource(R.string.wi_trail_waiting),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 2,
             )
             Text(
-                stringResource(
-                    R.string.wi_island_question,
-                    islandName,
+                text = islandName,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(
+                    R.string.wi_question_of,
                     questionNumber,
                     WordIsles.TRAIL_QUESTION_COUNT,
                 ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 2,
+            )
+            LinearProgressIndicator(
+                progress = { questionNumber.toFloat() / WordIsles.TRAIL_QUESTION_COUNT },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 8.dp)
+                    .clip(RoundedCornerShape(50))
+                    .clearAndSetSemantics { },
+                color = RewardPalette.gold,
+                trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.18f),
+                gapSize = 0.dp,
+                drawStopIndicator = {},
             )
             Button(
                 onClick = onResume,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = 52.dp)
                     .semantics { contentDescription = resumeCd },
+                shape = MaterialTheme.shapes.large,
             ) {
                 Text(
-                    stringResource(
+                    text = stringResource(
                         R.string.wi_resume,
                         questionNumber,
                         WordIsles.TRAIL_QUESTION_COUNT,
                     ),
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
                 )
             }
             OutlinedButton(
                 onClick = onAbandon,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = Sizes.touchTarget)
                     .semantics { contentDescription = abandonCd },
+                shape = MaterialTheme.shapes.large,
             ) {
-                Text(stringResource(R.string.wi_abandon_trail))
+                Text(stringResource(R.string.wi_abandon_trail), maxLines = 2)
             }
         }
     }
@@ -458,28 +515,20 @@ private fun QuestionView(
     val questionNumber = trail.currentPosition + 1
     WordIslesScrollColumn(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xl),
     ) {
         Text(
             text = islandName,
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
         )
-        Text(
-            text = stringResource(
+        SessionProgressHeader(
+            label = stringResource(
                 R.string.wi_question_of,
                 questionNumber,
                 WordIsles.TRAIL_QUESTION_COUNT,
             ),
-            style = MaterialTheme.typography.labelLarge,
-        )
-        LinearProgressIndicator(
-            progress = { questionNumber.toFloat() / WordIsles.TRAIL_QUESTION_COUNT },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(10.dp),
-            color = RewardPalette.gold,
+            progress = questionNumber.toFloat() / WordIsles.TRAIL_QUESTION_COUNT,
         )
         PracticeQuestionView(
             question = question,
@@ -500,11 +549,7 @@ private fun FeedbackView(
     val trail = state.activeTrail ?: return
     val feedback = state.feedback ?: return
     val isFinalQuestion = trail.currentPosition == trail.steps.lastIndex
-    val color = if (feedback.correct) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
+    val accent = if (feedback.correct) RewardPalette.grass else RewardPalette.coral
     val nextCd = when {
         state.advancing -> stringResource(R.string.cd_loading_next)
         isFinalQuestion -> stringResource(R.string.cd_finish_trail)
@@ -513,46 +558,46 @@ private fun FeedbackView(
     WordIslesScrollColumn(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(
-            text = if (feedback.correct) {
+        SessionResultCard(
+            emoji = if (feedback.correct) "🎉" else "💪",
+            title = if (feedback.correct) {
                 stringResource(R.string.wi_correct)
             } else {
                 stringResource(R.string.wi_try_again_feedback)
             },
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = color,
-        )
-        Text(
-            text = stringResource(R.string.xp_plus, feedback.xpEarned),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold,
-        )
-        if (!feedback.correct) {
-            Text(
-                text = stringResource(R.string.answer_prefix, state.question?.answer.orEmpty()),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
-        Button(
-            onClick = onNext,
-            enabled = !state.advancing,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .semantics { contentDescription = nextCd },
+            accent = accent,
         ) {
-            Text(
-                when {
-                    state.advancing -> stringResource(R.string.wi_loading_next)
-                    isFinalQuestion -> stringResource(R.string.wi_finish)
-                    else -> stringResource(R.string.wi_next)
-                },
-            )
+            ResultChip(stringResource(R.string.xp_plus, feedback.xpEarned), RewardPalette.gold)
+            if (!feedback.correct) {
+                Text(
+                    text = stringResource(R.string.answer_prefix, state.question?.answer.orEmpty()),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(Spacing.sm))
+            Button(
+                onClick = onNext,
+                enabled = !state.advancing,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp)
+                    .semantics { contentDescription = nextCd },
+                colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.White),
+                shape = MaterialTheme.shapes.large,
+            ) {
+                Text(
+                    text = when {
+                        state.advancing -> stringResource(R.string.wi_loading_next)
+                        isFinalQuestion -> stringResource(R.string.wi_finish)
+                        else -> stringResource(R.string.wi_next)
+                    },
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                )
+            }
         }
     }
 }
@@ -569,30 +614,28 @@ private fun SettlingView(
     WordIslesScrollColumn(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        CircularProgressIndicator()
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.wi_finishing),
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = message.ifBlank { recovering },
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (canRetry) {
-            Button(
-                onClick = onRetry,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .semantics { contentDescription = tryFinishCd },
-            ) {
-                Text(stringResource(R.string.wi_try_again))
+        WordIslesMessageCard(
+            emoji = "⏳",
+            title = stringResource(R.string.wi_finishing),
+            message = message.ifBlank { recovering },
+            busy = true,
+        ) {
+            if (canRetry) {
+                Button(
+                    onClick = onRetry,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .semantics { contentDescription = tryFinishCd },
+                    shape = MaterialTheme.shapes.large,
+                ) {
+                    Text(
+                        stringResource(R.string.wi_try_again),
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                    )
+                }
             }
         }
     }
@@ -611,44 +654,43 @@ private fun ResultsView(
     WordIslesScrollColumn(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        Text("🏆", modifier = Modifier.clearAndSetSemantics {}, fontSize = 72.sp)
-        Text(
-            text = stringResource(R.string.wi_trail_complete),
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = stringResource(
-                if (state.resultStars == 1) R.string.wi_earned_stars_one else R.string.wi_earned_stars_other,
-                state.resultStars,
-            ),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Text(
-            text = stringResource(R.string.wi_trail_xp, state.resultTrailXp),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        if (landmarks.isNotEmpty()) {
-            Text(
-                text = stringResource(R.string.wi_landmarks_restored, landmarks.joinToString()),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyLarge,
+        SessionDoneCard(message = stringResource(R.string.wi_trail_complete)) {
+            ResultChip(
+                text = stringResource(
+                    if (state.resultStars == 1) {
+                        R.string.wi_earned_stars_one
+                    } else {
+                        R.string.wi_earned_stars_other
+                    },
+                    state.resultStars,
+                ),
+                accent = RewardPalette.gold,
             )
-        }
-        SessionRewards(session = session)
-        Button(
-            onClick = onBackHome,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .semantics { contentDescription = backHome },
-        ) {
-            Text(backHome)
+            ResultChip(
+                text = stringResource(R.string.wi_trail_xp, state.resultTrailXp),
+                accent = RewardPalette.gold,
+            )
+            if (landmarks.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.wi_landmarks_restored, landmarks.joinToString()),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+            SessionRewards(session = session)
+            Spacer(Modifier.height(Spacing.lg))
+            Button(
+                onClick = onBackHome,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp)
+                    .semantics { contentDescription = backHome },
+                shape = MaterialTheme.shapes.large,
+            ) {
+                Text(backHome, fontWeight = FontWeight.Bold, maxLines = 2)
+            }
         }
     }
 }
@@ -661,22 +703,23 @@ private fun SessionRewards(
     if (session == null) return
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         if (session.bonusXp > 0) {
-            Text(stringResource(R.string.wi_session_bonus, session.bonusXp))
+            ResultChip(stringResource(R.string.wi_session_bonus, session.bonusXp), RewardPalette.gold)
         }
         session.unlockedBadge?.let { badge ->
-            Text(stringResource(R.string.wi_badge_unlocked, badge.labelText()))
+            ResultChip(stringResource(R.string.wi_badge_unlocked, badge.labelText()), RewardPalette.grape)
         }
         if (session.dailyGoalMet) {
-            Text(stringResource(R.string.wi_daily_goal_complete))
+            ResultChip(stringResource(R.string.wi_daily_goal_complete), RewardPalette.grass)
         }
         session.completedQuests.forEach { quest ->
-            Text(stringResource(R.string.wi_quest_complete, quest.titleText()))
+            ResultChip(stringResource(R.string.wi_quest_complete, quest.titleText()), RewardPalette.sky)
         }
         if (session.questComboMet) {
-            Text(stringResource(R.string.wi_all_quests_complete))
+            ResultChip(stringResource(R.string.wi_all_quests_complete), RewardPalette.grape)
         }
     }
 }
@@ -703,52 +746,44 @@ private fun UnavailableView(
     WordIslesScrollColumn(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("🗺️", modifier = Modifier.clearAndSetSemantics {}, fontSize = 64.sp)
-        Text(
-            text = stringResource(R.string.wi_adventure_paused),
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = message,
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Spacer(Modifier.height(20.dp))
-        if (reason == TrailUnavailableReason.NOT_ENOUGH_CARDS) {
-            Button(
-                onClick = onLearn,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .semantics { contentDescription = learnCd },
-            ) {
-                Text(stringResource(R.string.learn_words))
-            }
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = onReview,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .semantics { contentDescription = reviewCd },
-            ) {
-                Text(stringResource(R.string.review_words))
-            }
-            Spacer(Modifier.height(8.dp))
-        }
-        Button(
-            onClick = onBackHome,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .semantics { contentDescription = backHome },
+        WordIslesMessageCard(
+            emoji = "🗺️",
+            title = stringResource(R.string.wi_adventure_paused),
+            message = message,
         ) {
-            Text(backHome)
+            if (reason == TrailUnavailableReason.NOT_ENOUGH_CARDS) {
+                Button(
+                    onClick = onLearn,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .semantics { contentDescription = learnCd },
+                    shape = MaterialTheme.shapes.large,
+                ) {
+                    Text(stringResource(R.string.learn_words), fontWeight = FontWeight.Bold, maxLines = 2)
+                }
+                OutlinedButton(
+                    onClick = onReview,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Sizes.touchTarget)
+                        .semantics { contentDescription = reviewCd },
+                    shape = MaterialTheme.shapes.large,
+                ) {
+                    Text(stringResource(R.string.review_words), maxLines = 2)
+                }
+            }
+            OutlinedButton(
+                onClick = onBackHome,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Sizes.touchTarget)
+                    .semantics { contentDescription = backHome },
+                shape = MaterialTheme.shapes.large,
+            ) {
+                Text(backHome, maxLines = 2)
+            }
         }
     }
 }
@@ -773,38 +808,95 @@ private fun ErrorView(
     WordIslesScrollColumn(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            text = stringResource(R.string.wi_needs_check),
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = message,
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Spacer(Modifier.height(20.dp))
-        Button(
-            onClick = onRetry,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .semantics { contentDescription = checkTrailCd },
+        WordIslesMessageCard(
+            emoji = "🧭",
+            title = stringResource(R.string.wi_needs_check),
+            message = message,
         ) {
-            Text(stringResource(R.string.wi_check_trail))
+            Button(
+                onClick = onRetry,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp)
+                    .semantics { contentDescription = checkTrailCd },
+                shape = MaterialTheme.shapes.large,
+            ) {
+                Text(stringResource(R.string.wi_check_trail), fontWeight = FontWeight.Bold, maxLines = 2)
+            }
+            OutlinedButton(
+                onClick = onBackHome,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Sizes.touchTarget)
+                    .semantics { contentDescription = backHome },
+                shape = MaterialTheme.shapes.large,
+            ) {
+                Text(backHome, maxLines = 2)
+            }
         }
-        OutlinedButton(
-            onClick = onBackHome,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .semantics { contentDescription = backHome },
+    }
+}
+
+/**
+ * Shared "something needs the learner's attention" card: medallion, title, message, actions.
+ * Keeps the error / paused / finishing states looking like one family instead of three ad-hoc
+ * text stacks.
+ */
+@Composable
+private fun WordIslesMessageCard(
+    emoji: String,
+    title: String,
+    message: String,
+    modifier: Modifier = Modifier,
+    busy: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(Spacing.xxl),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Text(backHome)
+            Box(
+                Modifier
+                    .size(Spacing.huge * 2)
+                    .clip(RoundedCornerShape(50))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(emoji, fontSize = 40.sp, modifier = Modifier.clearAndSetSemantics { })
+            }
+            Text(
+                text = title,
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            if (busy) {
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 8.dp)
+                        .clip(RoundedCornerShape(50))
+                        .clearAndSetSemantics { },
+                    color = RewardPalette.gold,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                )
+            }
+            content()
         }
     }
 }
@@ -813,12 +905,12 @@ private fun ErrorView(
 private fun WordIslesScrollColumn(
     modifier: Modifier = Modifier,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
-    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(16.dp),
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(Spacing.lg),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier = modifier
-            .widthIn(max = 720.dp)
+            .widthIn(max = Sizes.contentMaxWidth)
             .fillMaxSize()
             .imePadding()
             .verticalScroll(rememberScrollState()),
@@ -845,8 +937,9 @@ private fun AbandonConfirmation(
                 onClick = onConfirm,
                 enabled = !abandoning,
                 modifier = Modifier
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = Sizes.touchTarget)
                     .semantics { contentDescription = confirmCd },
+                shape = MaterialTheme.shapes.large,
             ) {
                 Text(
                     if (abandoning) {
@@ -854,6 +947,7 @@ private fun AbandonConfirmation(
                     } else {
                         stringResource(R.string.wi_abandon)
                     },
+                    maxLines = 2,
                 )
             }
         },
@@ -862,10 +956,11 @@ private fun AbandonConfirmation(
                 onClick = onDismiss,
                 enabled = !abandoning,
                 modifier = Modifier
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = Sizes.touchTarget)
                     .semantics { contentDescription = keepCd },
+                shape = MaterialTheme.shapes.large,
             ) {
-                Text(stringResource(R.string.wi_keep_trail))
+                Text(stringResource(R.string.wi_keep_trail), maxLines = 2)
             }
         },
     )

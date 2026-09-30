@@ -47,7 +47,10 @@ import com.vocablearn.R
 import com.vocablearn.domain.AvatarCatalog
 import com.vocablearn.domain.LocalAvatar
 import com.vocablearn.domain.reward.FlairFrame
+import com.vocablearn.ui.theme.LocalRewardInk
+import com.vocablearn.ui.theme.RewardPalette
 import com.vocablearn.ui.theme.VocabQuestTheme
+import com.vocablearn.ui.theme.forFill
 import java.io.File
 
 /** A consistent, frame-aware presentation of the avatar stored on a learner profile. */
@@ -124,7 +127,7 @@ fun AvatarPickerDialog(
                                 .clip(CircleShape)
                                 .background(
                                     if (selected) MaterialTheme.colorScheme.primaryContainer
-                                    else MaterialTheme.colorScheme.surfaceVariant,
+                                    else MaterialTheme.colorScheme.surfaceContainerHigh,
                                 )
                                 .border(
                                     if (selected) 3.dp else 1.dp,
@@ -148,7 +151,7 @@ fun AvatarPickerDialog(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(20.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .clickable(onClick = onPickLocalImage)
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -176,10 +179,12 @@ fun AvatarPickerDialog(
     )
 }
 
+/** Ring colour per owned frame; unowned frames use theme roles, not ad-hoc literals. */
+@Composable
 private fun flairFrameColor(frameKey: String?): Color? = when (frameKey) {
     FlairFrame.BRONZE.key -> Color(0xFF9A6A44)
-    FlairFrame.SILVER.key -> Color(0xFF6E7482)
-    FlairFrame.GOLD.key -> Color(0xFFB87808)
+    FlairFrame.SILVER.key -> MaterialTheme.colorScheme.outline
+    FlairFrame.GOLD.key -> LocalRewardInk.current.forFill(RewardPalette.gold)
     FlairFrame.RAINBOW.key -> Color(0xFF7460B8)
     else -> null
 }

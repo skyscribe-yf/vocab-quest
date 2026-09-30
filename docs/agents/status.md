@@ -5,6 +5,12 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 
 ## Current
 
+- **UI design language pass:** every screen restyled against
+  [`ui-design-language.md`](ui-design-language.md) — full M3 color roles (no default purple chrome),
+  complete type scale, shared shape/spacing tokens, readable reward ink, and shared building blocks
+  (`SelectChip`, `SectionHeader`, session chrome). Theme/palette decisions live in `ui/theme/`;
+  new screens should read that doc before inventing spacing, radius or color.
+
 - **Shipped 0.3.0:** [Curriculum study path](../plans/2026-08-23-curriculum-study-path.md) — unit picker + scoped Learn,
   seed examples for all Zhejiang packs, 26 unit passages, backup snapshot **v10**. Spec:
   [curriculum-study-path-design](../specs/2026-08-23-curriculum-study-path-design.md).
@@ -54,3 +60,4 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 | Spell check OCR | Cloud LLM OCR optional (MiMo `mimo-v2.5`, OpenAI-compatible) via `MIMO_API_KEY`; no on-device fallback in that mode | Local OCR / more providers if needed |
 | Spell check unit picker | Textbook units only; "My Words" excluded | Owned-word scan path |
 | Spell check wrong-word save | Persisted per word (not one batch transaction); dedupe via by-name deck reuse | Batch transaction when profiles grow |
+| Learning reset (Profile) | Local-device only; P2P family peers keep their copy of pre-reset events | Cross-device reset protocol if families need it |

@@ -11,6 +11,7 @@ implementation plans. Prefer this index over directory wandering.
 | [agents/architecture.md](agents/architecture.md) | Packages, DI, navigation, reuse map |
 | [agents/build-and-test.md](agents/build-and-test.md) | Gradle verify, unit + androidTest coverage |
 | [agents/operating-rules.md](agents/operating-rules.md) | Skill routing + numbered coding rules |
+| [agents/ui-design-language.md](agents/ui-design-language.md) | Theme tokens, shape/spacing rhythm, screen craft rules |
 | [agents/status.md](agents/status.md) | Known simplifications / ponytails |
 
 ## Design specs by topic (`docs/specs/`)

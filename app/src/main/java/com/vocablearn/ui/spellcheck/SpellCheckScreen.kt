@@ -12,6 +12,7 @@ import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,12 +24,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -41,9 +45,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -63,6 +67,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -77,12 +82,22 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocablearn.ui.components.SelectChip
 import com.vocablearn.R
 import com.vocablearn.domain.curriculum.CurriculumPack
+import com.vocablearn.domain.curriculum.CurriculumUnit
 import com.vocablearn.domain.curriculum.UnitCatalog
+import com.vocablearn.ui.components.practice.LoadingLabel
+import com.vocablearn.ui.components.practice.SessionDoneCard
+import com.vocablearn.ui.components.practice.SessionProgressHeader
+import com.vocablearn.ui.components.practice.SessionResultCard
 import com.vocablearn.ui.i18n.labelText
 import com.vocablearn.ui.i18n.titleText
+import com.vocablearn.ui.theme.LocalRewardInk
 import com.vocablearn.ui.theme.RewardPalette
+import com.vocablearn.ui.theme.Sizes
+import com.vocablearn.ui.theme.Spacing
+import com.vocablearn.ui.theme.forFill
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -108,10 +123,10 @@ fun SpellCheckScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(
-                start = 20.dp,
-                top = contentPadding.calculateTopPadding() + 16.dp,
-                end = 20.dp,
-                bottom = contentPadding.calculateBottomPadding() + 16.dp,
+                start = Spacing.xl,
+                top = contentPadding.calculateTopPadding() + Spacing.lg,
+                end = Spacing.xl,
+                bottom = contentPadding.calculateBottomPadding() + Spacing.lg,
             )
             .imePadding()
             .verticalScroll(rememberScrollState()),
@@ -119,8 +134,9 @@ fun SpellCheckScreen(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 720.dp)
+                .widthIn(max = Sizes.contentMaxWidth)
                 .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             when (state.phase) {
                 SpellCheckPhase.SETUP -> SetupPhase(
@@ -140,6 +156,31 @@ fun SpellCheckScreen(
     }
 }
 
+/** Every phase wears the same header: a quiet product kicker over the phase's own title. */
+@Composable
+private fun PhaseChrome(title: String, subtitle: String? = null) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        PhaseKicker()
+        PhaseTitle(title)
+        subtitle?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PhaseKicker() {
+    Text(
+        stringResource(R.string.quick_spell_check).uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
 @Composable
 private fun PhaseTitle(text: String) {
     Text(
@@ -150,54 +191,77 @@ private fun PhaseTitle(text: String) {
     )
 }
 
+/** Sub-heading inside a phase (e.g. the scanned word list). Quieter than the phase title. */
+@Composable
+private fun SubTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.semantics { heading() },
+    )
+}
+
 @Composable
 private fun SetupPhase(onScan: () -> Unit, onPickUnit: () -> Unit) {
-    PhaseTitle(stringResource(R.string.spell_check_title))
-    Spacer(Modifier.height(8.dp))
-    Text(
-        stringResource(R.string.spell_check_setup_blurb),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    PhaseChrome(
+        title = stringResource(R.string.spell_check_title),
+        subtitle = stringResource(R.string.spell_check_setup_blurb),
     )
-    Spacer(Modifier.height(16.dp))
     SourceCard(
         icon = Icons.Filled.CameraAlt,
-        color = RewardPalette.grass,
+        accent = RewardPalette.grass,
         title = stringResource(R.string.spell_check_scan),
         blurb = stringResource(R.string.spell_check_scan_hint),
         onClick = onScan,
     )
-    Spacer(Modifier.height(12.dp))
     SourceCard(
         icon = Icons.Filled.MenuBook,
-        color = RewardPalette.sky,
+        accent = RewardPalette.sky,
         title = stringResource(R.string.spell_check_pick_unit),
         blurb = stringResource(R.string.spell_check_pick_unit_hint),
         onClick = onPickUnit,
     )
 }
 
+/** An invitation to act: tinted icon circle, title, one line of why — the whole tile taps. */
 @Composable
 private fun SourceCard(
     icon: ImageVector,
-    color: Color,
+    accent: Color,
     title: String,
     blurb: String,
     onClick: () -> Unit,
 ) {
+    val ink = LocalRewardInk.current.forFill(accent)
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 88.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = MaterialTheme.shapes.extraLarge,
     ) {
         Row(
-            modifier = Modifier.padding(20.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Spacing.xl),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(40.dp))
-            Column {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(accent.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(26.dp))
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+            ) {
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(
                     blurb,
@@ -209,6 +273,7 @@ private fun SourceCard(
     }
 }
 
+/** A word tile. Selected/unselected are explicit container roles, never just a tint shift. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ScanPhase(
@@ -216,68 +281,75 @@ private fun ScanPhase(
     viewModel: SpellCheckViewModel,
     onRequestPermission: () -> Unit,
 ) {
-    PhaseTitle(stringResource(R.string.spell_check_scan))
-    Spacer(Modifier.height(12.dp))
+    PhaseChrome(title = stringResource(R.string.spell_check_scan))
     if (state.cameraPermissionGranted) {
         CapturePreview(
             onCaptured = viewModel::recognize,
-            modifier = Modifier.fillMaxWidth().height(280.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(300.dp),
         )
     } else {
         Text(
             stringResource(R.string.scan_camera_permission),
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(8.dp))
-        OutlinedButton(onClick = onRequestPermission) {
+        OutlinedButton(
+            onClick = onRequestPermission,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = Sizes.touchTarget),
+        ) {
             Text(stringResource(R.string.scan_grant_permission))
         }
     }
     if (state.scanning) {
-        Spacer(Modifier.height(12.dp))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            Text(stringResource(R.string.spell_check_scanning))
-        }
+        LoadingLabel(
+            text = stringResource(R.string.spell_check_scanning),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
     state.ocrError?.let { error ->
-        Spacer(Modifier.height(12.dp))
         Text(
             error,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
     if (state.detectedWords.isNotEmpty()) {
-        Spacer(Modifier.height(16.dp))
-        PhaseTitle(stringResource(R.string.spell_check_choose_words))
-        Spacer(Modifier.height(8.dp))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            state.detectedWords.forEach { word ->
-                FilterChip(
-                    selected = word in state.selectedWords,
-                    onClick = { viewModel.toggleSelected(word) },
-                    label = { Text(word) },
-                )
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            SubTitle(stringResource(R.string.spell_check_choose_words))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                state.detectedWords.forEach { word ->
+                    SelectChip(
+                        selected = word in state.selectedWords,
+                        label = word,
+                        onClick = { viewModel.toggleSelected(word) },
+                    )
+                }
+            }
+            Button(
+                onClick = viewModel::proceedToEdit,
+                enabled = state.selectedWords.isNotEmpty() && !state.scanning,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp),
+            ) {
+                Text(stringResource(R.string.spell_check_next), fontWeight = FontWeight.Bold)
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Button(
-            onClick = viewModel::proceedToEdit,
-            enabled = state.selectedWords.isNotEmpty() && !state.scanning,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.spell_check_next), fontWeight = FontWeight.Bold)
-        }
     }
-    Spacer(Modifier.height(16.dp))
-    OutlinedButton(onClick = viewModel::backToSetup, modifier = Modifier.fillMaxWidth()) {
+    OutlinedButton(
+        onClick = viewModel::backToSetup,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.touchTarget),
+    ) {
         Text(stringResource(R.string.back))
     }
 }
@@ -285,54 +357,68 @@ private fun ScanPhase(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun UnitPickPhase(viewModel: SpellCheckViewModel, userId: Long) {
-    PhaseTitle(stringResource(R.string.spell_check_pick_unit))
-    Spacer(Modifier.height(12.dp))
+    PhaseChrome(title = stringResource(R.string.spell_check_pick_unit))
+    // Local-only: marks the tapped unit while its words load. Selection itself is decided by
+    // pickUnit below — this just makes the tap land somewhere visible.
+    var picked by remember { mutableStateOf<CurriculumUnit?>(null) }
     listOf(CurriculumPack.G7S1, CurriculumPack.G7S2, CurriculumPack.G8S1).forEach { pack ->
-        Text(
-            pack.labelText(),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
-        )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            UnitCatalog.all.filter { it.pack == pack }.forEach { unit ->
-                FilterChip(
-                    selected = false,
-                    onClick = { viewModel.pickUnit(userId, unit) },
-                    label = { Text(unit.titleText()) },
-                )
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            SubTitle(pack.labelText())
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                UnitCatalog.all.filter { it.pack == pack }.forEach { unit ->
+                    SelectChip(
+                        selected = unit == picked,
+                        label = unit.titleText(),
+                        onClick = {
+                            picked = unit
+                            viewModel.pickUnit(userId, unit)
+                        },
+                    )
+                }
             }
         }
     }
-    Spacer(Modifier.height(16.dp))
-    OutlinedButton(onClick = viewModel::backToSetup, modifier = Modifier.fillMaxWidth()) {
+    OutlinedButton(
+        onClick = viewModel::backToSetup,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.touchTarget),
+    ) {
         Text(stringResource(R.string.back))
     }
 }
 
 @Composable
 private fun EditPhase(state: SpellCheckUiState, viewModel: SpellCheckViewModel) {
-    PhaseTitle(stringResource(R.string.spell_check_edit_title))
+    PhaseChrome(title = stringResource(R.string.spell_check_edit_title))
     if (state.loading) {
-        Spacer(Modifier.height(12.dp))
-        CircularProgressIndicator()
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = RewardPalette.gold)
+        }
     }
     state.drafts.forEachIndexed { index, draft ->
-        Spacer(Modifier.height(12.dp))
-        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        ) {
             Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                ) {
                     OutlinedTextField(
                         value = draft.text,
                         onValueChange = { viewModel.updateDraft(index, draft.copy(text = it)) },
                         label = { Text(stringResource(R.string.word_editor_word)) },
                         singleLine = true,
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = { viewModel.removeDraft(index) }) {
@@ -348,49 +434,61 @@ private fun EditPhase(state: SpellCheckUiState, viewModel: SpellCheckViewModel) 
                     onValueChange = { viewModel.updateDraft(index, draft.copy(definition = it)) },
                     label = { Text(stringResource(R.string.word_editor_definition)) },
                     minLines = 1,
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = draft.phonetic,
-                        onValueChange = { viewModel.updateDraft(index, draft.copy(phonetic = it)) },
-                        label = { Text(stringResource(R.string.word_editor_pronunciation)) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
-                    )
-                    OutlinedTextField(
-                        value = draft.partOfSpeech,
-                        onValueChange = { viewModel.updateDraft(index, draft.copy(partOfSpeech = it)) },
-                        label = { Text(stringResource(R.string.word_editor_pos)) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                OutlinedTextField(
+                    value = draft.phonetic,
+                    onValueChange = { viewModel.updateDraft(index, draft.copy(phonetic = it)) },
+                    label = { Text(stringResource(R.string.word_editor_pronunciation)) },
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.large,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = draft.partOfSpeech,
+                    onValueChange = { viewModel.updateDraft(index, draft.copy(partOfSpeech = it)) },
+                    label = { Text(stringResource(R.string.word_editor_pos)) },
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.large,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
-    Spacer(Modifier.height(12.dp))
-    OutlinedButton(onClick = viewModel::addDraft, modifier = Modifier.fillMaxWidth()) {
-        Icon(Icons.Filled.Add, contentDescription = null)
-        Text("  " + stringResource(R.string.spell_check_add_word))
+    OutlinedButton(
+        onClick = viewModel::addDraft,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.touchTarget),
+    ) {
+        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(Spacing.sm))
+        Text(stringResource(R.string.spell_check_add_word))
     }
     state.error?.let { error ->
-        Spacer(Modifier.height(8.dp))
         Text(
             error,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
         )
     }
-    Spacer(Modifier.height(16.dp))
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(onClick = viewModel::backToSetup, modifier = Modifier.weight(1f)) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        OutlinedButton(
+            onClick = viewModel::backToSetup,
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 52.dp),
+        ) {
             Text(stringResource(R.string.back))
         }
         Button(
             onClick = viewModel::startCheck,
             enabled = state.drafts.isNotEmpty() && !state.loading,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 52.dp),
         ) {
             Text(
                 stringResource(R.string.spell_check_start, state.drafts.size),
@@ -403,105 +501,101 @@ private fun EditPhase(state: SpellCheckUiState, viewModel: SpellCheckViewModel) 
 @Composable
 private fun QuizPhase(state: SpellCheckUiState, viewModel: SpellCheckViewModel, userId: Long) {
     val card = state.current ?: return
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+    PhaseChrome(title = stringResource(R.string.spell_check_round, state.round))
+    SessionProgressHeader(
+        label = stringResource(R.string.spell_check_remaining, state.remaining),
+        progress = (state.total - state.remaining).toFloat() / state.total.coerceAtLeast(1),
+    )
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = MaterialTheme.shapes.extraLarge,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Spacing.xxl),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Text(
-                stringResource(R.string.spell_check_round, state.round),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = RewardPalette.gold,
+                card.definition,
+                style = MaterialTheme.typography.headlineMedium,
+                textAlign = TextAlign.Center,
             )
-            Text(
-                stringResource(R.string.spell_check_remaining, state.remaining),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (card.phonetic.isNotBlank() || card.partOfSpeech.isNotBlank()) {
+                Text(
+                    listOf(card.phonetic, card.partOfSpeech).filter(String::isNotBlank).joinToString(" "),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
-        Spacer(Modifier.height(8.dp))
-        LinearProgressIndicator(
-            progress = {
-                (state.total - state.remaining).toFloat() / state.total.coerceAtLeast(1)
-            },
-            modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50)),
-            color = RewardPalette.gold,
-        )
-        Spacer(Modifier.height(24.dp))
-        Text(
-            card.definition,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-        )
-        if (card.phonetic.isNotBlank() || card.partOfSpeech.isNotBlank()) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                listOf(card.phonetic, card.partOfSpeech).filter(String::isNotBlank).joinToString(" "),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Spacer(Modifier.height(24.dp))
-        OutlinedTextField(
-            value = state.input,
-            onValueChange = viewModel::updateInput,
-            label = { Text(stringResource(R.string.word_editor_word)) },
-            singleLine = true,
-            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                capitalization = KeyboardCapitalization.None,
-                autoCorrectEnabled = false,
-                keyboardType = KeyboardType.Ascii,
-            ),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(12.dp))
-        Button(
-            onClick = { viewModel.submitAnswer(userId) },
-            enabled = state.input.isNotBlank(),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.check), fontWeight = FontWeight.Bold)
-        }
+    }
+    OutlinedTextField(
+        value = state.input,
+        onValueChange = viewModel::updateInput,
+        label = { Text(stringResource(R.string.word_editor_word)) },
+        singleLine = true,
+        shape = MaterialTheme.shapes.large,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Ascii,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Button(
+        onClick = { viewModel.submitAnswer(userId) },
+        enabled = state.input.isNotBlank(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp),
+    ) {
+        Text(stringResource(R.string.check), fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 private fun GradedPhase(state: SpellCheckUiState, viewModel: SpellCheckViewModel) {
     val correct = state.lastCorrect == true
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    PhaseKicker()
+    SessionResultCard(
+        emoji = if (correct) "✓" else "✗",
+        title = if (correct) {
+            stringResource(R.string.spell_check_correct_short)
+        } else {
+            state.lastNote.orEmpty()
+        },
+        accent = if (correct) RewardPalette.grass else RewardPalette.coral,
     ) {
-        Text(
-            if (correct) "✓" else "✗",
-            style = MaterialTheme.typography.displayLarge,
-            fontWeight = FontWeight.Bold,
-            color = if (correct) RewardPalette.grass else MaterialTheme.colorScheme.error,
-        )
-        Text(
-            if (correct) stringResource(R.string.spell_check_correct_short) else state.lastNote.orEmpty(),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-        )
-        if (correct && state.lastNote != null) {
-            Text(
-                state.lastNote,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
+        if (correct) {
+            state.lastNote?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        } else {
+            // The wrong word is already on its way into the Wrong Words deck (see the
+            // view model's persistWrong) — say where it went, not just that it was wrong.
+            ResultRow(
+                glyph = "💾",
+                text = stringResource(R.string.spell_check_saved_note),
+                accent = RewardPalette.grass,
             )
         }
-        Spacer(Modifier.height(8.dp))
-        Button(
-            onClick = viewModel::nextQuestion,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.spell_check_next_word), fontWeight = FontWeight.Bold)
-        }
+    }
+    Button(
+        onClick = viewModel::nextQuestion,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp),
+    ) {
+        Text(stringResource(R.string.spell_check_next_word), fontWeight = FontWeight.Bold)
     }
 }
 
@@ -511,38 +605,68 @@ private fun SummaryPhase(
     viewModel: SpellCheckViewModel,
     onDone: () -> Unit,
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("🏆", style = MaterialTheme.typography.displayMedium)
-        PhaseTitle(stringResource(R.string.spell_check_summary_title))
-        Text(
-            stringResource(
+    PhaseKicker()
+    SessionDoneCard(message = stringResource(R.string.spell_check_summary_title)) {
+        ResultRow(
+            glyph = "📝",
+            text = stringResource(
                 R.string.spell_check_stats,
                 state.total,
                 state.correctFirstTry,
                 state.wrongCount,
             ),
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
+            accent = RewardPalette.gold,
         )
         state.savedNote?.let { note ->
+            ResultRow(glyph = "💾", text = note, accent = RewardPalette.grass)
+        }
+    }
+    Button(
+        onClick = viewModel::restart,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp),
+    ) {
+        Text(stringResource(R.string.spell_check_again), fontWeight = FontWeight.Bold)
+    }
+    OutlinedButton(
+        onClick = onDone,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.touchTarget),
+    ) {
+        Text(stringResource(R.string.spell_check_done))
+    }
+}
+
+/** One line of result detail: tinted glyph medallion, then the message. */
+@Composable
+private fun ResultRow(glyph: String, text: String, accent: Color) {
+    val ink = LocalRewardInk.current.forFill(accent)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(Spacing.lg),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(50))
+                .background(accent.copy(alpha = 0.16f)),
+            contentAlignment = Alignment.Center,
+        ) {
             Text(
-                note,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
+                glyph,
+                style = MaterialTheme.typography.titleMedium,
+                color = ink,
+                modifier = Modifier.clearAndSetSemantics { },
             )
         }
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = viewModel::restart, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.spell_check_again), fontWeight = FontWeight.Bold)
-        }
-        Spacer(Modifier.height(8.dp))
-        OutlinedButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.spell_check_done))
-        }
+        Text(text, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -565,7 +689,7 @@ private fun CapturePreview(
             cameraExecutor.shutdown()
         }
     }
-    Box(modifier.clip(RoundedCornerShape(16.dp))) {
+    Box(modifier.clip(MaterialTheme.shapes.large)) {
         AndroidView(
             factory = { ctx ->
                 val previewView = PreviewView(ctx)
@@ -634,7 +758,8 @@ private fun CapturePreview(
             },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(16.dp),
+                .padding(Spacing.lg)
+                .heightIn(min = 52.dp),
             colors = ButtonDefaults.buttonColors(containerColor = RewardPalette.grass),
         ) {
             Text(stringResource(R.string.spell_check_capture), fontWeight = FontWeight.Bold)

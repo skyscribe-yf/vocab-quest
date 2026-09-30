@@ -4,6 +4,16 @@ All notable changes to Vocab Quest are documented in this file.
 
 ## Unreleased
 
+### UI
+
+- Full design-language pass across every screen: complete Material 3 color roles (no more default
+  purple chrome in navigation, chips, sheets), a full type scale, and one corner/spacing system.
+- Readable "reward ink" variants so gold XP/star text passes contrast on light surfaces.
+- Shared building blocks: `SelectChip`, `SectionHeader`, `LoadingLabel`, `SessionProgressHeader`,
+  `SessionResultCard`/`ResultChip`/`SessionDoneCard` for Learn, Review, Word Isles trails and
+  Spell Check; Home hero header and a wrapping quick-action grid (fixes clipped tile labels).
+- Rules recorded in [docs/agents/ui-design-language.md](docs/agents/ui-design-language.md).
+
 ## 0.3.0
 
 ### Curriculum

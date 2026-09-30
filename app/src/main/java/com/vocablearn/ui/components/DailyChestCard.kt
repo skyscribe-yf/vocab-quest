@@ -1,5 +1,8 @@
 package com.vocablearn.ui.components
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
@@ -18,7 +22,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,6 +35,8 @@ import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.ChestLoot
 import com.vocablearn.ui.i18n.labelText
 import com.vocablearn.ui.theme.RewardPalette
+import com.vocablearn.ui.theme.Sizes
+import com.vocablearn.ui.theme.Spacing
 
 /** Home-screen banner offering today's unclaimed daily chest. */
 @Composable
@@ -36,16 +45,26 @@ fun DailyChestCard(
     modifier: Modifier = Modifier,
 ) {
     Card(
-        modifier = modifier.fillMaxWidth().widthIn(max = 720.dp),
-        colors = CardDefaults.cardColors(containerColor = RewardPalette.gold.copy(alpha = 0.18f)),
+        modifier = modifier.fillMaxWidth().widthIn(max = Sizes.contentMaxWidth),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = MaterialTheme.shapes.extraLarge,
+        border = BorderStroke(1.dp, RewardPalette.gold.copy(alpha = 0.35f)),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            modifier = Modifier.fillMaxWidth().padding(Spacing.lg),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("🎁", fontSize = 40.sp)
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(RewardPalette.gold.copy(alpha = 0.20f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("🎁", fontSize = 26.sp, modifier = Modifier.clearAndSetSemantics { })
+            }
+            Spacer(Modifier.width(Spacing.md))
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     stringResource(R.string.daily_chest_title),
                     style = MaterialTheme.typography.titleMedium,
@@ -57,8 +76,12 @@ fun DailyChestCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Spacer(Modifier.width(8.dp))
-            Button(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp)) {
+            Spacer(Modifier.width(Spacing.sm))
+            Button(
+                onClick = onOpen,
+                modifier = Modifier.heightIn(min = 48.dp),
+                shape = MaterialTheme.shapes.large,
+            ) {
                 Text(stringResource(R.string.open), fontWeight = FontWeight.Bold)
             }
         }

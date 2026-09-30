@@ -1,6 +1,8 @@
 package com.vocablearn.ui.explore
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -9,21 +11,26 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -50,9 +58,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocablearn.ui.components.SelectChip
 import com.vocablearn.R
+import com.vocablearn.ui.components.EmptyState
+import com.vocablearn.ui.components.SectionHeader
 import com.vocablearn.ui.components.WordEditorFields
 import com.vocablearn.ui.components.WordSpeaker
+import com.vocablearn.ui.components.practice.LoadingLabel
+import com.vocablearn.ui.theme.Sizes
+import com.vocablearn.ui.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -120,21 +134,31 @@ fun WordDetailScreen(
 
         val word = state.word
         if (word == null) {
-            if (state.loading) {
-                Text(stringResource(R.string.loading_ellipsis), Modifier.padding(20.dp))
-            } else {
-                Text(stringResource(R.string.word_not_found), Modifier.padding(20.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(Spacing.xl),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (state.loading) {
+                    LoadingLabel(stringResource(R.string.loading_ellipsis))
+                } else {
+                    EmptyState(
+                        stringResource(R.string.word_not_found),
+                        stringResource(R.string.word_not_found_hint),
+                    )
+                }
             }
             return@Column
         }
 
         Column(
             Modifier
-                .widthIn(max = 720.dp)
+                .widthIn(max = Sizes.contentMaxWidth)
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 8.dp)
+                .padding(horizontal = Spacing.xl, vertical = Spacing.md)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             if (state.editing) {
                 val draft = state.draft
@@ -151,21 +175,16 @@ fun WordDetailScreen(
                         showDefinitionError = state.error != null,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Text(
-                        stringResource(R.string.deck),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.semantics { heading() },
-                    )
+                    SectionHeader(stringResource(R.string.deck))
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
                         state.ownedDecks.forEach { deck ->
-                            FilterChip(
+                            SelectChip(
                                 selected = state.selectedDeckId == deck.id,
                                 onClick = { viewModel.selectDeck(deck.id) },
-                                label = { Text(deck.name) },
+                                label = deck.name,
                             )
                         }
                     }
@@ -180,19 +199,19 @@ fun WordDetailScreen(
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                     ) {
                         OutlinedButton(
                             onClick = viewModel::cancelEdit,
                             enabled = !state.saving,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).heightIn(min = Sizes.touchTarget),
                         ) {
                             Text(stringResource(R.string.cancel))
                         }
                         Button(
                             onClick = { viewModel.saveEdit(userId) },
                             enabled = !state.saving,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                         ) {
                             Text(
                                 if (state.saving) {
@@ -206,11 +225,12 @@ fun WordDetailScreen(
                     OutlinedButton(
                         onClick = { showDeleteConfirmation = true },
                         enabled = !state.saving,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = Sizes.touchTarget),
                     ) {
                         Icon(Icons.Filled.Delete, contentDescription = null)
+                        Spacer(Modifier.size(Spacing.sm))
                         Text(
-                            "  " + stringResource(R.string.delete_this_word),
+                            stringResource(R.string.delete_this_word),
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -218,7 +238,7 @@ fun WordDetailScreen(
                 return@Column
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(
                     word.text,
                     style = MaterialTheme.typography.displaySmall,
@@ -233,13 +253,42 @@ fun WordDetailScreen(
                 }
             }
 
+            if (word.partOfSpeech.isNotBlank() || word.phonetic.isNotBlank()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                ) {
+                    if (word.partOfSpeech.isNotBlank()) {
+                        Text(
+                            word.partOfSpeech,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    if (word.phonetic.isNotBlank()) {
+                        Text(
+                            word.phonetic,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
             if (state.canEdit) {
                 AssistChip(
                     onClick = viewModel::beginEdit,
                     label = { Text(stringResource(R.string.your_custom_word)) },
+                    shape = RoundedCornerShape(50),
                     leadingIcon = {
                         Icon(Icons.Filled.Edit, contentDescription = null)
                     },
+                    colors = AssistChipDefaults.assistChipColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        leadingIconContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
                 )
             } else {
                 Text(
@@ -253,44 +302,58 @@ fun WordDetailScreen(
                 )
             }
 
-            if (word.partOfSpeech.isNotBlank()) {
-                Text(word.partOfSpeech, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            }
-
-            if (word.phonetic.isNotBlank()) {
-                Text(word.phonetic, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-
             Text(word.definition, style = MaterialTheme.typography.titleMedium)
 
             if (word.example.isNotBlank()) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    stringResource(R.string.example),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text("\"${word.example}\"", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (word.exampleTranslation.isNotBlank()) {
-                    Text(word.exampleTranslation, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-
-            if (word.tags.isNotBlank()) {
-                Spacer(Modifier.height(4.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    word.tags.split(",").map { it.trim() }.filter { it.isNotBlank() }.forEach { tag ->
-                        AssistChip(onClick = {}, label = { Text(tag) })
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.large)
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .padding(Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                ) {
+                    Text(
+                        stringResource(R.string.example),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text("\"${word.example}\"", style = MaterialTheme.typography.bodyLarge)
+                    if (word.exampleTranslation.isNotBlank()) {
+                        Text(
+                            word.exampleTranslation,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
 
-            Spacer(Modifier.height(4.dp))
+            if (word.tags.isNotBlank()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                ) {
+                    word.tags.split(",").map { it.trim() }.filter { it.isNotBlank() }.forEach { tag ->
+                        AssistChip(
+                            onClick = {},
+                            label = { Text(tag) },
+                            shape = RoundedCornerShape(50),
+                            colors = AssistChipDefaults.assistChipColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                        )
+                    }
+                }
+            }
+
             val stars = "★".repeat(word.difficulty.coerceIn(1, 5)) +
                 "☆".repeat(5 - word.difficulty.coerceIn(1, 5))
             Text(
                 stringResource(R.string.difficulty_stars, stars),
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             state.message?.let { message ->
                 Text(
@@ -304,3 +367,5 @@ fun WordDetailScreen(
 }
 
 private fun com.vocablearn.data.local.WordEntity.builtInWord(): Boolean = source == "seed"
+
+/** Deck picker chip in edit mode — same selected treatment as the Explore pickers. */
