@@ -38,6 +38,12 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
   process death / profile switch).
 - Profile settings beginners' guide is re-enableable via `SettingsManager.settingsGuideWanted`
   (default on for first visit).
+- **Family races award points only.** `RaceCoordinator` scores answers but never calls
+  `submitReview` / `finishSession`, so a race does not move SM-2 due dates, award XP or stars,
+  advance the streak, or settle quests — matching
+  [local-family-p2p-design](../specs/2026-07-23-local-family-p2p-design.md) §Locked decisions 5.
+  `RaceDoesNotTouchLearningProgressTest` guards this. Race question *selection* still reads the
+  due/new queues.
 - Unit tests cover domain, repository, and ViewModel logic; instrumentation covers migrations,
   DAOs, backup/restore, and key Compose flows.
 

@@ -1,8 +1,5 @@
 package com.vocablearn.domain.race
 
-import com.vocablearn.data.repository.ReviewRepository
-import com.vocablearn.data.repository.RewardRepository
-import io.mockk.mockk
 import java.io.File
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -26,13 +23,7 @@ class RaceDoesNotTouchLearningProgressTest {
 
     @Test
     fun `RaceCoordinator never writes learning data`() {
-        val source = File(
-            "src/main/java/com/vocablearn/data/p2p/RaceCoordinator.kt",
-        ).takeIf { it.exists() }
-            ?: File("app/src/main/java/com/vocablearn/data/p2p/RaceCoordinator.kt")
-
-        assertTrue("RaceCoordinator source must be readable at ${source.absolutePath}", source.exists())
-        val text = source.readText()
+        val text = raceCoordinatorSource()
 
         assertFalse(
             "a race must not grade reviews (writes SM-2 state, XP, stars)",
@@ -50,14 +41,23 @@ class RaceDoesNotTouchLearningProgressTest {
 
     @Test
     fun `reading the learner's queue to pick race words is still allowed`() {
-        val source = File("app/src/main/java/com/vocablearn/data/p2p/RaceCoordinator.kt")
-        val text = source.readText()
+        val text = raceCoordinatorSource()
 
         assertTrue(
             "race question selection still needs the due/new queues",
             text.contains("reviewQueue(") && text.contains("newQueue("),
         )
     }
+
+    /** Unit tests run with the module directory as CWD; tolerate both layouts. */
+    private fun resolve(vararg candidates: String): File =
+        candidates.map(::File).firstOrNull { it.exists() }
+            ?: error("none of ${candidates.toList()} exist (cwd=${File(".").absolutePath})")
+
+    private fun raceCoordinatorSource(): String = resolve(
+        "src/main/java/com/vocablearn/data/p2p/RaceCoordinator.kt",
+        "app/src/main/java/com/vocablearn/data/p2p/RaceCoordinator.kt",
+    ).readText()
 
     @Test
     fun `race point scoring is independent of the scheduler`() {
@@ -74,25 +74,14 @@ class RaceDoesNotTouchLearningProgressTest {
 
     @Test
     fun `the p2p spec still states the isolation decision`() {
-        val spec = File("docs/specs/2026-07-23-local-family-p2p-design.md")
-            .takeIf { it.exists() }
-            ?: File("../docs/specs/2026-07-23-local-family-p2p-design.md")
-        assertTrue("P2P design spec must exist", spec.exists())
-        val text = spec.readText()
+        val text = resolve(
+            "../docs/specs/2026-07-23-local-family-p2p-design.md",
+            "docs/specs/2026-07-23-local-family-p2p-design.md",
+        ).readText()
 
         assertTrue(
             "the spec must keep the 'race points only' decision that this code depends on",
             text.contains("race points only"),
         )
-    }
-
-    @Suppress("unused")
-    private fun unusedRepositoryTypesAreNotInjectedHere(
-        reviewRepo: ReviewRepository,
-        rewardRepo: RewardRepository,
-    ) = Unit
-
-    private companion object {
-        val repositoryMocks = mockk<ReviewRepository>(relaxed = true)
     }
 }
