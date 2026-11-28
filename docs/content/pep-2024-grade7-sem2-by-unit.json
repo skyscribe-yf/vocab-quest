@@ -1,0 +1,3767 @@
+{
+  "source": "七下英语电子课本.pdf — PEP 义务教育教科书·英语七年级下册 (2024) appendix Vocabulary in Each Unit",
+  "source_path": "~/tmp/七下英语电子课本.pdf",
+  "pdf_pages": "106-114",
+  "units": {
+    "1": {
+      "title": "Animal Friends",
+      "count_words": 44,
+      "count_names": 4,
+      "entries": [
+        {
+          "text": "fox",
+          "phonetic": "/fɒks/",
+          "pos": "n",
+          "definition_zh": "狐狸",
+          "page": 2,
+          "kind": "word"
+        },
+        {
+          "text": "giraffe",
+          "phonetic": "/dʒəˈrɑːf/",
+          "pos": "n",
+          "definition_zh": "长颈鹿",
+          "page": 2,
+          "kind": "word"
+        },
+        {
+          "text": "eagle",
+          "phonetic": "/ˈiːɡl/",
+          "pos": "n",
+          "definition_zh": "雕；鹰",
+          "page": 2,
+          "kind": "word"
+        },
+        {
+          "text": "wolf",
+          "phonetic": "/wʊlf/",
+          "pos": "n",
+          "definition_zh": "狼",
+          "page": 2,
+          "kind": "word"
+        },
+        {
+          "text": "penguin",
+          "phonetic": "/ˈpeŋɡwɪn/",
+          "pos": "n",
+          "definition_zh": "企鹅",
+          "page": 2,
+          "kind": "word"
+        },
+        {
+          "text": "care",
+          "phonetic": "/keə(r)/",
+          "pos": "n/v",
+          "definition_zh": "照顾；护理；关心；在乎",
+          "page": 2,
+          "kind": "word"
+        },
+        {
+          "text": "take care of",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "照顾；处理",
+          "page": 2,
+          "kind": "word"
+        },
+        {
+          "text": "sandwich",
+          "phonetic": "/ˈsænwɪtʃ; ˈsænwɪdʒ/",
+          "pos": "n",
+          "definition_zh": "三明治",
+          "page": 3,
+          "kind": "word"
+        },
+        {
+          "text": "snake",
+          "phonetic": "/sneɪk/",
+          "pos": "n",
+          "definition_zh": "蛇",
+          "page": 5,
+          "kind": "word"
+        },
+        {
+          "text": "scary",
+          "phonetic": "/ˈskeəri/",
+          "pos": "adj",
+          "definition_zh": "吓人的；恐怖的",
+          "page": 5,
+          "kind": "word"
+        },
+        {
+          "text": "neck",
+          "phonetic": "/nek/",
+          "pos": "n",
+          "definition_zh": "脖子",
+          "page": 5,
+          "kind": "word"
+        },
+        {
+          "text": "uess",
+          "phonetic": "/ɡes/",
+          "pos": "v",
+          "definition_zh": "猜测；估计",
+          "page": 5,
+          "kind": "word"
+        },
+        {
+          "text": "hark",
+          "phonetic": "/ʃɑːk/",
+          "pos": "n",
+          "definition_zh": "鲨鱼",
+          "page": 5,
+          "kind": "word"
+        },
+        {
+          "text": "whale",
+          "phonetic": "/weɪl/",
+          "pos": "n",
+          "definition_zh": "鲸",
+          "page": 5,
+          "kind": "word"
+        },
+        {
+          "text": "huge",
+          "phonetic": "/hjuːdʒ/",
+          "pos": "adj",
+          "definition_zh": "巨大的；极多的",
+          "page": 5,
+          "kind": "word"
+        },
+        {
+          "text": "dangerous",
+          "phonetic": "/ˈdeɪndʒərəs/",
+          "pos": "adj",
+          "definition_zh": "危险的； 有危害的",
+          "page": 5,
+          "kind": "word"
+        },
+        {
+          "text": "save",
+          "phonetic": "/seɪv/",
+          "pos": "v",
+          "definition_zh": "救；储蓄；保存",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "luck",
+          "phonetic": "/lʌk/",
+          "pos": "n",
+          "definition_zh": "幸运；运气",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "Thai",
+          "phonetic": "/taɪ/",
+          "pos": "adj/n",
+          "definition_zh": "泰国的；泰国人的；泰国人；泰语 p. 6",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "trunk",
+          "phonetic": "/trʌŋk/",
+          "pos": "n",
+          "definition_zh": "象鼻",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "pick",
+          "phonetic": "/pɪk/",
+          "pos": "v",
+          "definition_zh": "捡；摘",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "pick up",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "拿起；举起",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "carry",
+          "phonetic": "/ˈkæri/",
+          "pos": "v",
+          "definition_zh": "拿；提 p. 6",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "playful",
+          "phonetic": "/ˈpleɪfl/",
+          "pos": "adj",
+          "definition_zh": "爱嬉戏的；爱玩的",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "swimmer",
+          "phonetic": "/ˈswɪmə(r)/",
+          "pos": "n",
+          "definition_zh": "游泳者",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "one another",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "互相",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "look after",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "照顾",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "culture",
+          "phonetic": "/ˈkʌltʃə(r)/",
+          "pos": "n",
+          "definition_zh": "文化；文明",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "however",
+          "phonetic": "/haʊˈevə(r)/",
+          "pos": "adv",
+          "definition_zh": "然而；不过",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "danger",
+          "phonetic": "/ˈdeɪndʒə(r)/",
+          "pos": "n",
+          "definition_zh": "危险",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "in danger",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "处于危险之中",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "forest",
+          "phonetic": "/ˈfɒrɪst/",
+          "pos": "n",
+          "definition_zh": "森林",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "cut down",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "砍伐；减少",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "too many",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "太多",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "kill",
+          "phonetic": "/kɪl/",
+          "pos": "v",
+          "definition_zh": "杀死；弄死",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "made of",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "由……制成的",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "ivory",
+          "phonetic": "/ˈaɪvəri/",
+          "pos": "n",
+          "definition_zh": "象牙",
+          "page": 6,
+          "kind": "word"
+        },
+        {
+          "text": "friendly",
+          "phonetic": "/ˈfrendli/",
+          "pos": "adj",
+          "definition_zh": "友好的",
+          "page": 7,
+          "kind": "word"
+        },
+        {
+          "text": "quite",
+          "phonetic": "/kwaɪt/",
+          "pos": "adv",
+          "definition_zh": "相当；完全",
+          "page": 7,
+          "kind": "word"
+        },
+        {
+          "text": "quite a",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "相当；非常 p. 7",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "not … at all",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "一点也不；完全不",
+          "page": 7,
+          "kind": "word"
+        },
+        {
+          "text": "fur",
+          "phonetic": "/fɜː(r)/",
+          "pos": "n",
+          "definition_zh": "（动物浓厚的）软毛",
+          "page": 7,
+          "kind": "word"
+        },
+        {
+          "text": "blind",
+          "phonetic": "/blaɪnd/",
+          "pos": "adj",
+          "definition_zh": "瞎的；失明的",
+          "page": 7,
+          "kind": "word"
+        },
+        {
+          "text": "hearing",
+          "phonetic": "/ˈhɪərɪŋ/",
+          "pos": "n",
+          "definition_zh": "听力；听觉",
+          "page": 7,
+          "kind": "word"
+        },
+        {
+          "text": "Antarctica",
+          "phonetic": "/ænˈtɑːktɪkə/",
+          "pos": "",
+          "definition_zh": "南极洲",
+          "page": 3,
+          "kind": "name"
+        },
+        {
+          "text": "Africa",
+          "phonetic": "/ˈæfrɪkə/",
+          "pos": "",
+          "definition_zh": "非洲",
+          "page": 5,
+          "kind": "name"
+        },
+        {
+          "text": "Malee",
+          "phonetic": "/mɑːˈliː/",
+          "pos": "",
+          "definition_zh": "马莉",
+          "page": 6,
+          "kind": "name"
+        },
+        {
+          "text": "Thailand",
+          "phonetic": "/ˈtaɪlænd/",
+          "pos": "",
+          "definition_zh": "泰国",
+          "page": 6,
+          "kind": "name"
+        }
+      ]
+    },
+    "2": {
+      "title": "No Rules, No Order",
+      "count_words": 55,
+      "count_names": 4,
+      "entries": [
+        {
+          "text": "rule",
+          "phonetic": "/ruːl/",
+          "pos": "n",
+          "definition_zh": "规则；规章 p. 9",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "order",
+          "phonetic": "/ˈɔːdə(r)/",
+          "pos": "n/v",
+          "definition_zh": "秩序；命令；点菜；命令",
+          "page": 9,
+          "kind": "word"
+        },
+        {
+          "text": "follow",
+          "phonetic": "/ˈfɒləʊ/",
+          "pos": "v",
+          "definition_zh": "遵循；跟随",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "late for",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "迟到",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "arrive",
+          "phonetic": "/əˈraɪv/",
+          "pos": "v",
+          "definition_zh": "到达",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "on time",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "准时",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "hallway",
+          "phonetic": "/ˈhɔːlweɪ/",
+          "pos": "n",
+          "definition_zh": "走廊",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "uniform",
+          "phonetic": "/ˈjuːnɪfɔːm/",
+          "pos": "n",
+          "definition_zh": "校服；制服",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "litter",
+          "phonetic": "/ˈlɪtə(r)/",
+          "pos": "v/n",
+          "definition_zh": "乱扔；垃圾",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "polite",
+          "phonetic": "/pəˈlaɪt/",
+          "pos": "adj",
+          "definition_zh": "有礼貌的",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "treat",
+          "phonetic": "/triːt/",
+          "pos": "v/n",
+          "definition_zh": "对待；招待；治疗；款待",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "respect",
+          "phonetic": "/rɪˈspekt/",
+          "pos": "n/v",
+          "definition_zh": "& 尊敬",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "if",
+          "phonetic": "/ɪf/",
+          "pos": "conj",
+          "definition_zh": "如果",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "jacket",
+          "phonetic": "/ˈdʒækɪt/",
+          "pos": "n",
+          "definition_zh": "夹克衫；短上衣",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "have to",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "不得不",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "everything",
+          "phonetic": "/ˈevriθɪŋ/",
+          "pos": "pron",
+          "definition_zh": "每件事；一切",
+          "page": 11,
+          "kind": "word"
+        },
+        {
+          "text": "lend",
+          "phonetic": "/lend/",
+          "pos": "v",
+          "definition_zh": "借给；借出",
+          "page": 11,
+          "kind": "word"
+        },
+        {
+          "text": "sweet",
+          "phonetic": "/swiːt/",
+          "pos": "n/adj",
+          "definition_zh": "糖果；甜的",
+          "page": 11,
+          "kind": "word"
+        },
+        {
+          "text": "snack",
+          "phonetic": "/snæk/",
+          "pos": "n",
+          "definition_zh": "点心；小吃",
+          "page": 11,
+          "kind": "word"
+        },
+        {
+          "text": "of course",
+          "phonetic": "/kɔːs/",
+          "pos": "",
+          "definition_zh": "当然",
+          "page": 11,
+          "kind": "word"
+        },
+        {
+          "text": "mobile",
+          "phonetic": "/ˈməʊbaɪl/",
+          "pos": "adj",
+          "definition_zh": "可移动的",
+          "page": 11,
+          "kind": "word"
+        },
+        {
+          "text": "mobile phone",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "手机",
+          "page": 11,
+          "kind": "word"
+        },
+        {
+          "text": "turn off",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "关掉（水、电或煤气）",
+          "page": 11,
+          "kind": "word"
+        },
+        {
+          "text": "queue",
+          "phonetic": "/kjuː/",
+          "pos": "n",
+          "definition_zh": "队",
+          "page": 13,
+          "kind": "word"
+        },
+        {
+          "text": "jump the queue",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "插队",
+          "page": 13,
+          "kind": "word"
+        },
+        {
+          "text": "feed",
+          "phonetic": "/fiːd/",
+          "pos": "v",
+          "definition_zh": "喂养；饲养",
+          "page": 13,
+          "kind": "word"
+        },
+        {
+          "text": "leave",
+          "phonetic": "/liːv/",
+          "pos": "v",
+          "definition_zh": "离开；留下",
+          "page": 13,
+          "kind": "word"
+        },
+        {
+          "text": "absent",
+          "phonetic": "/ˈæbsənt/",
+          "pos": "adj",
+          "definition_zh": "缺席的；不在的",
+          "page": 13,
+          "kind": "word"
+        },
+        {
+          "text": "absent from",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "缺席；不在",
+          "page": 13,
+          "kind": "word"
+        },
+        {
+          "text": "shh",
+          "phonetic": "/ʃ/",
+          "pos": "interj",
+          "definition_zh": "嘘（用以让别人安静下来）",
+          "page": 13,
+          "kind": "word"
+        },
+        {
+          "text": "quietly",
+          "phonetic": "/ˈkwaɪətli/",
+          "pos": "adv",
+          "definition_zh": "轻声地； 安静地",
+          "page": 13,
+          "kind": "word"
+        },
+        {
+          "text": "belt",
+          "phonetic": "/belt/",
+          "pos": "n",
+          "definition_zh": "安全带；腰带；皮带",
+          "page": 13,
+          "kind": "word"
+        },
+        {
+          "text": "noise",
+          "phonetic": "/nɔɪz/",
+          "pos": "n",
+          "definition_zh": "声音；噪声",
+          "page": 13,
+          "kind": "word"
+        },
+        {
+          "text": "unhappy",
+          "phonetic": "/ʌnˈhæpi/",
+          "pos": "adj",
+          "definition_zh": "不快乐的",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "Dr",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "博士；医生",
+          "page": 14,
+          "kind": "name"
+        },
+        {
+          "text": "make sb's/the bed",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "整理床铺；铺床",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "either",
+          "phonetic": "/ˈaɪðə(r); ˈiːðə(r)/",
+          "pos": "adv",
+          "definition_zh": "也（用于否定词组后）",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "practise",
+          "phonetic": "/ˈpræktɪs/",
+          "pos": "v",
+          "definition_zh": "训练；练习",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "hang",
+          "phonetic": "/hæŋ/",
+          "pos": "v",
+          "definition_zh": "悬挂",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "hang out",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "闲逛；常去某处",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "weekday",
+          "phonetic": "/ˈwiːkdeɪ/",
+          "pos": "n",
+          "definition_zh": "工作日；（星期一至星期五的任何一天）",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "awful",
+          "phonetic": "/ˈɔːfl/",
+          "pos": "adj",
+          "definition_zh": "糟糕的；讨厌的",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "become",
+          "phonetic": "/bɪˈkʌm/",
+          "pos": "v",
+          "definition_zh": "变成；成为",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "better",
+          "phonetic": "/ˈbetə(r)/",
+          "pos": "adj",
+          "definition_zh": "较好的",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "a dv",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "较好地",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "person",
+          "phonetic": "/ˈpɜːsn/",
+          "pos": "n",
+          "definition_zh": "人",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "focus",
+          "phonetic": "/ˈfəʊkəs/",
+          "pos": "v",
+          "definition_zh": "集中（注意力、 精力等） ；聚焦",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "focus on",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "集中（注意力、精力等）于",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "build",
+          "phonetic": "/bɪld/",
+          "pos": "v",
+          "definition_zh": "创建；建造",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "spirit",
+          "phonetic": "/ˈspɪrɪt/",
+          "pos": "n",
+          "definition_zh": "精神；情绪",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "think about",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "思考；考虑",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "relax",
+          "phonetic": "/rɪˈlæks/",
+          "pos": "v",
+          "definition_zh": "放松；休息",
+          "page": 14,
+          "kind": "word"
+        },
+        {
+          "text": "advice",
+          "phonetic": "/ədˈvaɪs/",
+          "pos": "n",
+          "definition_zh": "建议；意见",
+          "page": 15,
+          "kind": "word"
+        },
+        {
+          "text": "understand",
+          "phonetic": "/ˌʌndəˈstænd/",
+          "pos": "v",
+          "definition_zh": "理解；领会",
+          "page": 15,
+          "kind": "word"
+        },
+        {
+          "text": "untidy",
+          "phonetic": "/ʌnˈtaɪdi/",
+          "pos": "adj",
+          "definition_zh": "不整洁的",
+          "page": 15,
+          "kind": "word"
+        },
+        {
+          "text": "Mary",
+          "phonetic": "/ˈmeəri/",
+          "pos": "",
+          "definition_zh": "玛丽",
+          "page": 10,
+          "kind": "name"
+        },
+        {
+          "text": "To n y",
+          "phonetic": "/ˈtəʊni/",
+          "pos": "",
+          "definition_zh": "托尼",
+          "page": 10,
+          "kind": "word"
+        },
+        {
+          "text": "Anne",
+          "phonetic": "/æn/",
+          "pos": "",
+          "definition_zh": "安妮",
+          "page": 11,
+          "kind": "name"
+        },
+        {
+          "text": "Eric",
+          "phonetic": "/ˈerɪk/",
+          "pos": "",
+          "definition_zh": "埃里克",
+          "page": 15,
+          "kind": "name"
+        }
+      ]
+    },
+    "3": {
+      "title": "Keep Fit",
+      "count_words": 54,
+      "count_names": 1,
+      "entries": [
+        {
+          "text": "fit",
+          "phonetic": "/fɪt/",
+          "pos": "adj/v",
+          "definition_zh": "健康的；健壮的；适合",
+          "page": 17,
+          "kind": "word"
+        },
+        {
+          "text": "baseball",
+          "phonetic": "/ˈbeɪsbɔːl/",
+          "pos": "n",
+          "definition_zh": "棒球（运动）",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "glove",
+          "phonetic": "/ɡlʌv/",
+          "pos": "n",
+          "definition_zh": "（手指分开的）手套",
+          "page": 18,
+          "kind": "word"
+        },
+        {
+          "text": "mat",
+          "phonetic": "/mæt/",
+          "pos": "n",
+          "definition_zh": "（运动用的）垫子",
+          "page": 18,
+          "kind": "word"
+        },
+        {
+          "text": "rope",
+          "phonetic": "/rəʊp/",
+          "pos": "n",
+          "definition_zh": "绳子；粗绳",
+          "page": 18,
+          "kind": "word"
+        },
+        {
+          "text": "jump rope",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "跳绳用的绳子； 跳绳（运动）",
+          "page": 18,
+          "kind": "word"
+        },
+        {
+          "text": "racket",
+          "phonetic": "/ˈrækɪt/",
+          "pos": "n",
+          "definition_zh": "（网球、羽毛球等的）；球拍",
+          "page": 18,
+          "kind": "word"
+        },
+        {
+          "text": "hardly",
+          "phonetic": "/ˈhɑːdli/",
+          "pos": "adv",
+          "definition_zh": "几乎不； 几乎没有",
+          "page": 18,
+          "kind": "word"
+        },
+        {
+          "text": "ever",
+          "phonetic": "/ˈevə(r)/",
+          "pos": "adv",
+          "definition_zh": "在任何时候； 从来；曾经",
+          "page": 18,
+          "kind": "word"
+        },
+        {
+          "text": "hardly ever",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "几乎从不",
+          "page": 18,
+          "kind": "word"
+        },
+        {
+          "text": "once",
+          "phonetic": "/wʌns/",
+          "pos": "adv/conj",
+          "definition_zh": "一次；曾经；一旦",
+          "page": 18,
+          "kind": "word"
+        },
+        {
+          "text": "twice",
+          "phonetic": "/twaɪs/",
+          "pos": "adv",
+          "definition_zh": "两次；两倍",
+          "page": 18,
+          "kind": "word"
+        },
+        {
+          "text": "mine",
+          "phonetic": "/maɪn/",
+          "pos": "pron",
+          "definition_zh": "我的（所有物）",
+          "page": 19,
+          "kind": "word"
+        },
+        {
+          "text": "hers",
+          "phonetic": "/hɜːz; ɜːz/",
+          "pos": "pron",
+          "definition_zh": "她的（所有物）",
+          "page": 19,
+          "kind": "word"
+        },
+        {
+          "text": "maybe",
+          "phonetic": "/ˈmeɪbi/",
+          "pos": "adv",
+          "definition_zh": "也许；大概",
+          "page": 19,
+          "kind": "word"
+        },
+        {
+          "text": "well-used",
+          "phonetic": "/ˌwelˈjuːzd/",
+          "pos": "adj",
+          "definition_zh": "使用得多的",
+          "page": 19,
+          "kind": "word"
+        },
+        {
+          "text": "practice",
+          "phonetic": "/ˈpræktɪs/",
+          "pos": "n",
+          "definition_zh": "练习；实践",
+          "page": 19,
+          "kind": "word"
+        },
+        {
+          "text": "perfect",
+          "phonetic": "/ˈpɜːfɪkt/",
+          "pos": "adj",
+          "definition_zh": "完美的；极好的",
+          "page": 19,
+          "kind": "word"
+        },
+        {
+          "text": "seldom",
+          "phonetic": "/ˈseldəm/",
+          "pos": "adv",
+          "definition_zh": "很少；不常",
+          "page": 19,
+          "kind": "word"
+        },
+        {
+          "text": "badminton",
+          "phonetic": "/ˈbædmɪntən/",
+          "pos": "n",
+          "definition_zh": "羽毛球运动",
+          "page": 19,
+          "kind": "word"
+        },
+        {
+          "text": "double",
+          "phonetic": "/ˈdʌbl/",
+          "pos": "n/adj",
+          "definition_zh": "双打（doubles）； 两倍；成双的；两倍的",
+          "page": 19,
+          "kind": "word"
+        },
+        {
+          "text": "sometime",
+          "phonetic": "/ˈsʌmtaɪm/",
+          "pos": "adv",
+          "definition_zh": "在某个时候",
+          "page": 19,
+          "kind": "word"
+        },
+        {
+          "text": "volleyball",
+          "phonetic": "/ˈvɒlibɔːl/",
+          "pos": "n",
+          "definition_zh": "排球（运动）",
+          "page": 20,
+          "kind": "word"
+        },
+        {
+          "text": "theirs",
+          "phonetic": "/ðeəz/",
+          "pos": "pron",
+          "definition_zh": "他们的，她们的， 它们的（所有物）",
+          "page": 20,
+          "kind": "word"
+        },
+        {
+          "text": "jog",
+          "phonetic": "/dʒɒɡ/",
+          "pos": "v",
+          "definition_zh": "慢跑",
+          "page": 20,
+          "kind": "word"
+        },
+        {
+          "text": "few",
+          "phonetic": "/fjuː/",
+          "pos": "adj",
+          "definition_zh": "（表示否定的）很少的； 几乎没有的",
+          "page": 20,
+          "kind": "word"
+        },
+        {
+          "text": "a few",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "少数；几个",
+          "page": 20,
+          "kind": "word"
+        },
+        {
+          "text": "excuse",
+          "phonetic": "/ɪkˈskjuːz/",
+          "pos": "v",
+          "definition_zh": "原谅；宽恕",
+          "page": 20,
+          "kind": "word"
+        },
+        {
+          "text": "excuse me",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "劳驾；请原谅",
+          "page": 20,
+          "kind": "word"
+        },
+        {
+          "text": "over there",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "在那边",
+          "page": 21,
+          "kind": "word"
+        },
+        {
+          "text": "just",
+          "phonetic": "/dʒʌst/",
+          "pos": "adv",
+          "definition_zh": "只是；正好",
+          "page": 21,
+          "kind": "word"
+        },
+        {
+          "text": "T-shirt",
+          "phonetic": "/ˈtiː ʃɜːt/",
+          "pos": "n",
+          "definition_zh": "T 恤衫",
+          "page": 21,
+          "kind": "word"
+        },
+        {
+          "text": "belong",
+          "phonetic": "/bɪˈlɒŋ/",
+          "pos": "v",
+          "definition_zh": "应在（某处）",
+          "page": 21,
+          "kind": "word"
+        },
+        {
+          "text": "belong to",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "属于（某人）",
+          "page": 21,
+          "kind": "word"
+        },
+        {
+          "text": "working",
+          "phonetic": "/ˈwɜːkɪŋ/",
+          "pos": "adj",
+          "definition_zh": "工作的",
+          "page": 21,
+          "kind": "word"
+        },
+        {
+          "text": "working day",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "工作日",
+          "page": 21,
+          "kind": "word"
+        },
+        {
+          "text": "full of",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "有许多；充满",
+          "page": 21,
+          "kind": "word"
+        },
+        {
+          "text": "energy",
+          "phonetic": "/ˈenədʒi/",
+          "pos": "n",
+          "definition_zh": "精力；能量",
+          "page": 21,
+          "kind": "word"
+        },
+        {
+          "text": "group",
+          "phonetic": "/ɡruːp/",
+          "pos": "n",
+          "definition_zh": "组；群",
+          "page": 21,
+          "kind": "word"
+        },
+        {
+          "text": "skateboard",
+          "phonetic": "/ˈskeɪtbɔːd/",
+          "pos": "n",
+          "definition_zh": "滑板",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "encourage",
+          "phonetic": "/ɪnˈkʌrɪdʒ/",
+          "pos": "v",
+          "definition_zh": "鼓励；激励",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "trick",
+          "phonetic": "/trɪk/",
+          "pos": "n",
+          "definition_zh": "技巧；戏法",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "succeed",
+          "phonetic": "/səkˈsiːd/",
+          "pos": "v",
+          "definition_zh": "成功；达到目标",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "skateboarding",
+          "phonetic": "/ˈskeɪtbɔːdɪŋ/",
+          "pos": "n",
+          "definition_zh": "滑板运动",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "goal",
+          "phonetic": "/ɡəʊl/",
+          "pos": "n",
+          "definition_zh": "目标；目的",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "sit -up",
+          "phonetic": "/ˈsɪtʌp/",
+          "pos": "n",
+          "definition_zh": "仰卧起坐",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "work out",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "锻炼",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "app",
+          "phonetic": "/æp/",
+          "pos": "n",
+          "definition_zh": "应用程序",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "progress",
+          "phonetic": "/ˈprəʊɡres/",
+          "pos": "n",
+          "definition_zh": "进步；进展",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "match",
+          "phonetic": "/mætʃ/",
+          "pos": "n",
+          "definition_zh": "比赛；竞赛",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "team",
+          "phonetic": "/tiːm/",
+          "pos": "n",
+          "definition_zh": "队；组",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "urs",
+          "phonetic": "/ˈaʊəz; ɑːz/",
+          "pos": "pron",
+          "definition_zh": "我们的（所有物）",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "lose",
+          "phonetic": "/luːz/",
+          "pos": "v",
+          "definition_zh": "输掉；丢失",
+          "page": 22,
+          "kind": "word"
+        },
+        {
+          "text": "teenager",
+          "phonetic": "/ˈtiːneɪdʒə(r)/",
+          "pos": "n",
+          "definition_zh": "青少年（13 岁至 19 岁之间）",
+          "page": 23,
+          "kind": "word"
+        },
+        {
+          "text": "Steve",
+          "phonetic": "/stiːv/",
+          "pos": "",
+          "definition_zh": "史蒂夫",
+          "page": null,
+          "kind": "name"
+        }
+      ]
+    },
+    "4": {
+      "title": "Eat Well",
+      "count_words": 57,
+      "count_names": 1,
+      "entries": [
+        {
+          "text": "watermelon",
+          "phonetic": "/ˈwɔːtəˌmelən/",
+          "pos": "n",
+          "definition_zh": "西瓜",
+          "page": 26,
+          "kind": "word"
+        },
+        {
+          "text": "cabbage",
+          "phonetic": "/ˈkæbɪdʒ/",
+          "pos": "n",
+          "definition_zh": "卷心菜",
+          "page": 26,
+          "kind": "word"
+        },
+        {
+          "text": "mutton",
+          "phonetic": "/ˈmʌtn/",
+          "pos": "n",
+          "definition_zh": "羊肉",
+          "page": 26,
+          "kind": "word"
+        },
+        {
+          "text": "cookie",
+          "phonetic": "/ˈkʊki/",
+          "pos": "n",
+          "definition_zh": "曲奇饼",
+          "page": 26,
+          "kind": "word"
+        },
+        {
+          "text": "onion",
+          "phonetic": "/ˈʌnjən/",
+          "pos": "n",
+          "definition_zh": "洋葱；葱头",
+          "page": 26,
+          "kind": "word"
+        },
+        {
+          "text": "dumpling",
+          "phonetic": "/ˈdʌmplɪŋ/",
+          "pos": "n",
+          "definition_zh": "饺子",
+          "page": 26,
+          "kind": "word"
+        },
+        {
+          "text": "coffee",
+          "phonetic": "/ˈkɒfi/",
+          "pos": "n",
+          "definition_zh": "咖啡",
+          "page": 26,
+          "kind": "word"
+        },
+        {
+          "text": "bean",
+          "phonetic": "/biːn/",
+          "pos": "n",
+          "definition_zh": "豆",
+          "page": 26,
+          "kind": "word"
+        },
+        {
+          "text": "chip",
+          "phonetic": "/tʃɪp/",
+          "pos": "n",
+          "definition_zh": "炸薯条",
+          "page": 26,
+          "kind": "word"
+        },
+        {
+          "text": "fish and chips",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "炸鱼薯条",
+          "page": 26,
+          "kind": "word"
+        },
+        {
+          "text": "salad",
+          "phonetic": "/ˈsæləd/",
+          "pos": "n",
+          "definition_zh": "沙拉；色拉",
+          "page": 26,
+          "kind": "word"
+        },
+        {
+          "text": "porridge",
+          "phonetic": "/ˈpɒrɪdʒ/",
+          "pos": "n",
+          "definition_zh": "粥；麦片粥",
+          "page": 26,
+          "kind": "word"
+        },
+        {
+          "text": "waiter",
+          "phonetic": "/ˈweɪtə(r)/",
+          "pos": "n",
+          "definition_zh": "（男）服务员",
+          "page": 27,
+          "kind": "word"
+        },
+        {
+          "text": "What about …? ……",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "怎么样？",
+          "page": 27,
+          "kind": "word"
+        },
+        {
+          "text": "taste",
+          "phonetic": "/teɪst/",
+          "pos": "v/n",
+          "definition_zh": "有……味道；尝；味道",
+          "page": 27,
+          "kind": "word"
+        },
+        {
+          "text": "anything",
+          "phonetic": "/ˈeniθɪŋ/",
+          "pos": "pron",
+          "definition_zh": "某事物； 任何事物",
+          "page": 27,
+          "kind": "word"
+        },
+        {
+          "text": "dish",
+          "phonetic": "/dɪʃ/",
+          "pos": "n",
+          "definition_zh": "一道菜；盘子",
+          "page": 27,
+          "kind": "word"
+        },
+        {
+          "text": "choice",
+          "phonetic": "/tʃɔɪs/",
+          "pos": "n",
+          "definition_zh": "选择",
+          "page": 28,
+          "kind": "word"
+        },
+        {
+          "text": "meal",
+          "phonetic": "/miːl/",
+          "pos": "n",
+          "definition_zh": "一餐所吃的食物；一餐",
+          "page": 28,
+          "kind": "word"
+        },
+        {
+          "text": "pork",
+          "phonetic": "/pɔːk/",
+          "pos": "n",
+          "definition_zh": "猪肉",
+          "page": 28,
+          "kind": "word"
+        },
+        {
+          "text": "strawberry",
+          "phonetic": "/ˈstrɔːbəri/",
+          "pos": "n",
+          "definition_zh": "草莓",
+          "page": 28,
+          "kind": "word"
+        },
+        {
+          "text": "menu",
+          "phonetic": "/ˈmenjuː/",
+          "pos": "n",
+          "definition_zh": "菜单",
+          "page": 28,
+          "kind": "word"
+        },
+        {
+          "text": "customer",
+          "phonetic": "/ˈkʌstəmə(r)/",
+          "pos": "n",
+          "definition_zh": "顾客",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "serve",
+          "phonetic": "/sɜːv/",
+          "pos": "v",
+          "definition_zh": "提供；服务",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "waitress",
+          "phonetic": "/ˈweɪtrəs/",
+          "pos": "n",
+          "definition_zh": "女服务员",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "sir",
+          "phonetic": "/sɜː(r)/",
+          "pos": "n",
+          "definition_zh": "先生",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "go with",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "搭配；相配",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "instead",
+          "phonetic": "/ɪnˈsted/",
+          "pos": "adv",
+          "definition_zh": "反而；代替",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "pear",
+          "phonetic": "/peə(r)/",
+          "pos": "n",
+          "definition_zh": "梨",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "too much",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "太多",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "sugar",
+          "phonetic": "/ˈʃʊɡə(r)/",
+          "pos": "n",
+          "definition_zh": "糖",
+          "page": 29,
+          "kind": "word"
+        },
+        {
+          "text": "improve",
+          "phonetic": "/ɪmˈpruːv/",
+          "pos": "v",
+          "definition_zh": "改进；改善",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "habit",
+          "phonetic": "/ˈhæbɪt/",
+          "pos": "n",
+          "definition_zh": "习惯",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "fast food",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "快餐",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "salt",
+          "phonetic": "/sɔːlt; sɒlt/",
+          "pos": "n",
+          "definition_zh": "盐",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "fat",
+          "phonetic": "/fæt/",
+          "pos": "n/adj",
+          "definition_zh": "脂肪；肥胖的",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "put on",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "增加；穿上",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "weight",
+          "phonetic": "/weɪt/",
+          "pos": "n",
+          "definition_zh": "体重；重量",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "hamburger",
+          "phonetic": "/ˈhæmbɜːɡə(r)/",
+          "pos": "n",
+          "definition_zh": "汉堡包",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "cause",
+          "phonetic": "/kɔːz/",
+          "pos": "v",
+          "definition_zh": "造成；导致",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "heart",
+          "phonetic": "/hɑːt/",
+          "pos": "n",
+          "definition_zh": "心脏；中心",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "balanced",
+          "phonetic": "/ˈbælənst/",
+          "pos": "adj",
+          "definition_zh": "均衡的； 平衡的",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "too … to",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "太……以至于不能",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "sleepy",
+          "phonetic": "/ˈsliːpi/",
+          "pos": "adj",
+          "definition_zh": "困倦的；想睡的",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "after all",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "毕竟；终归",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "away",
+          "phonetic": "/əˈweɪ/",
+          "pos": "adv",
+          "definition_zh": "离开；在别处",
+          "page": 30,
+          "kind": "word"
+        },
+        {
+          "text": "poor",
+          "phonetic": "/pɔː(r); pʊə(r)/",
+          "pos": "adj",
+          "definition_zh": "不好的； 贫穷的；可怜的",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "result",
+          "phonetic": "/rɪˈzʌlt/",
+          "pos": "n",
+          "definition_zh": "后果；结果",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "article",
+          "phonetic": "/ˈɑːtɪkl/",
+          "pos": "n",
+          "definition_zh": "文章；冠词",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "common",
+          "phonetic": "/ˈkɒmən/",
+          "pos": "adj",
+          "definition_zh": "共同的； 普遍的",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "among",
+          "phonetic": "/əˈmʌŋ/",
+          "pos": "prep",
+          "definition_zh": "在……中； ……之一",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "soft",
+          "phonetic": "/sɒft/",
+          "pos": "adj",
+          "definition_zh": "柔和的；柔软的",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "soft drink",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "软饮料（不含酒精）",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "enough",
+          "phonetic": "/ɪˈnʌf/",
+          "pos": "adj/adv/pron",
+          "definition_zh": "足够的；充足的；足够地；充分地；足够；充分",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "thirsty",
+          "phonetic": "/ˈθɜːsti/",
+          "pos": "adj",
+          "definition_zh": "渴的",
+          "page": 31,
+          "kind": "word"
+        },
+        {
+          "text": "Gongbao chicken",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "宫保鸡丁",
+          "page": 27,
+          "kind": "word"
+        },
+        {
+          "text": "America",
+          "phonetic": "/əˈmerɪkə/",
+          "pos": "",
+          "definition_zh": "美国；美洲",
+          "page": 27,
+          "kind": "name"
+        },
+        {
+          "text": "Dongpo pork",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "东坡肉",
+          "page": null,
+          "kind": "word"
+        }
+      ]
+    },
+    "5": {
+      "title": "Here and Now",
+      "count_words": 60,
+      "count_names": 4,
+      "entries": [
+        {
+          "text": "right now",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "现在；立刻",
+          "page": 34,
+          "kind": "word"
+        },
+        {
+          "text": "ride",
+          "phonetic": "/raɪd/",
+          "pos": "v/n",
+          "definition_zh": "骑；旅程",
+          "page": 34,
+          "kind": "word"
+        },
+        {
+          "text": "moment",
+          "phonetic": "/ˈməʊmənt/",
+          "pos": "n",
+          "definition_zh": "某个时刻； 片刻；瞬间",
+          "page": 34,
+          "kind": "word"
+        },
+        {
+          "text": "at the moment",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "现在；此刻",
+          "page": 34,
+          "kind": "word"
+        },
+        {
+          "text": "work on",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "做；从事",
+          "page": 34,
+          "kind": "word"
+        },
+        {
+          "text": "dragon",
+          "phonetic": "/ˈdræɡən/",
+          "pos": "n",
+          "definition_zh": "龙",
+          "page": 35,
+          "kind": "word"
+        },
+        {
+          "text": "festival",
+          "phonetic": "/ˈfestɪvl/",
+          "pos": "n",
+          "definition_zh": "节日",
+          "page": 35,
+          "kind": "word"
+        },
+        {
+          "text": "hold",
+          "phonetic": "/həʊld/",
+          "pos": "v",
+          "definition_zh": "拿着；抓住",
+          "page": 35,
+          "kind": "word"
+        },
+        {
+          "text": "hold on",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "别挂断电话；等一等",
+          "page": 35,
+          "kind": "word"
+        },
+        {
+          "text": "voice",
+          "phonetic": "/vɔɪs/",
+          "pos": "n",
+          "definition_zh": "嗓音；声音",
+          "page": 35,
+          "kind": "word"
+        },
+        {
+          "text": "race",
+          "phonetic": "/reɪs/",
+          "pos": "n",
+          "definition_zh": "比赛；竞赛",
+          "page": 35,
+          "kind": "word"
+        },
+        {
+          "text": "darling",
+          "phonetic": "/ˈdɑːlɪŋ/",
+          "pos": "n",
+          "definition_zh": "亲爱的；宝贝",
+          "page": 35,
+          "kind": "word"
+        },
+        {
+          "text": "somebody",
+          "phonetic": "/ˈsʌmbədi/",
+          "pos": "pron",
+          "definition_zh": "某人； 有人",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "could",
+          "phonetic": "/kʊd; kəd/",
+          "pos": "modal",
+          "definition_zh": "能；可以",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "message",
+          "phonetic": "/ˈmesɪdʒ/",
+          "pos": "n",
+          "definition_zh": "消息；信息",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "take a message",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "捎个口信",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "leave a message",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "留个口信",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "call back",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "回电话",
+          "page": 36,
+          "kind": "word"
+        },
+        {
+          "text": "kick",
+          "phonetic": "/kɪk/",
+          "pos": "v",
+          "definition_zh": "踢；踹",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "wow",
+          "phonetic": "/waʊ/",
+          "pos": "interj",
+          "definition_zh": "哇；呀",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "online",
+          "phonetic": "/ˌɒnˈlaɪn/",
+          "pos": "adj",
+          "definition_zh": "在线的",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "shuttlecock",
+          "phonetic": "/ˈʃʌtlkɒk/",
+          "pos": "n",
+          "definition_zh": "羽毛球",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "sight",
+          "phonetic": "/saɪt/",
+          "pos": "n",
+          "definition_zh": "名胜；风景；视力",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "exam",
+          "phonetic": "/ɪɡˈzæm/",
+          "pos": "n",
+          "definition_zh": "考试",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "hope",
+          "phonetic": "/həʊp/",
+          "pos": "v/n",
+          "definition_zh": "& 希望",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "forward",
+          "phonetic": "/ˈfɔːwəd/",
+          "pos": "adv",
+          "definition_zh": "向前",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "look forward to",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "盼望",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "skate",
+          "phonetic": "/skeɪt/",
+          "pos": "v",
+          "definition_zh": "滑冰",
+          "page": 37,
+          "kind": "word"
+        },
+        {
+          "text": "happen",
+          "phonetic": "/ˈhæpən/",
+          "pos": "v",
+          "definition_zh": "发生",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "zone",
+          "phonetic": "/zəʊn/",
+          "pos": "n",
+          "definition_zh": "地区；地带；区域",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "time zone",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "时区",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "around the world",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "世界各地",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "rush",
+          "phonetic": "/rʌʃ/",
+          "pos": "v/n",
+          "definition_zh": "& 冲；奔",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "in a hurry",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "匆忙",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "shine",
+          "phonetic": "/ʃaɪn/",
+          "pos": "v/n",
+          "definition_zh": "发光；照耀；光亮",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "brightly",
+          "phonetic": "/ˈbraɪtli/",
+          "pos": "adv",
+          "definition_zh": "明亮地",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "colourful",
+          "phonetic": "/ˈkʌləfl/",
+          "pos": "adj",
+          "definition_zh": "色彩鲜艳的",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "slowly",
+          "phonetic": "/ˈsləʊli/",
+          "pos": "adv",
+          "definition_zh": "缓慢地",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "such",
+          "phonetic": "/sʌtʃ/",
+          "pos": "adj/pron",
+          "definition_zh": "这样的；那样的；这样（那样）的人或事物",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "such as",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "例如",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "painting",
+          "phonetic": "/ˈpeɪntɪŋ/",
+          "pos": "n",
+          "definition_zh": "绘画作品； 绘画；油画",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "market",
+          "phonetic": "/ˈmɑːkɪt/",
+          "pos": "n",
+          "definition_zh": "市场",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "side",
+          "phonetic": "/saɪd/",
+          "pos": "n",
+          "definition_zh": "边；侧",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "side by side",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "并排；并肩地",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "subway",
+          "phonetic": "/ˈsʌbweɪ/",
+          "pos": "n",
+          "definition_zh": "地铁",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "bright",
+          "phonetic": "/braɪt/",
+          "pos": "adj",
+          "definition_zh": "鲜艳的；明亮的； 聪明的",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "drop",
+          "phonetic": "/drɒp/",
+          "pos": "v/n",
+          "definition_zh": "把……送至；落下；滴；下降",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "drop off （",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "开车）把某人送到某处",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "passenger",
+          "phonetic": "/ˈpæsɪndʒə(r)/",
+          "pos": "n",
+          "definition_zh": "乘客",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "central",
+          "phonetic": "/ˈsentrəl/",
+          "pos": "adj",
+          "definition_zh": "中心的；中央的",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "explain",
+          "phonetic": "/ɪkˈspleɪn/",
+          "pos": "v",
+          "definition_zh": "解释；说明",
+          "page": 39,
+          "kind": "word"
+        },
+        {
+          "text": "take part in",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "参加",
+          "page": 39,
+          "kind": "word"
+        },
+        {
+          "text": "tour",
+          "phonetic": "/tʊə(r)/",
+          "pos": "n/v",
+          "definition_zh": "& 旅行；旅游",
+          "page": 39,
+          "kind": "word"
+        },
+        {
+          "text": "sunshine",
+          "phonetic": "/ˈsʌnʃaɪn/",
+          "pos": "n",
+          "definition_zh": "阳光",
+          "page": 39,
+          "kind": "word"
+        },
+        {
+          "text": "ive",
+          "phonetic": "/draɪv/",
+          "pos": "v",
+          "definition_zh": "开车；驾驶",
+          "page": 39,
+          "kind": "word"
+        },
+        {
+          "text": "rush hour （",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "上下班时的）交通高峰期",
+          "page": 39,
+          "kind": "word"
+        },
+        {
+          "text": "Adam",
+          "phonetic": "/ˈædəm/",
+          "pos": "",
+          "definition_zh": "亚当",
+          "page": 34,
+          "kind": "name"
+        },
+        {
+          "text": "Dragon Boat Festival",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "端午节",
+          "page": 35,
+          "kind": "word"
+        },
+        {
+          "text": "Beth",
+          "phonetic": "/beθ/",
+          "pos": "",
+          "definition_zh": "贝丝",
+          "page": 37,
+          "kind": "name"
+        },
+        {
+          "text": "Nairobi",
+          "phonetic": "/naɪˈrəʊbi/",
+          "pos": "",
+          "definition_zh": "内罗毕（肯尼亚首都）",
+          "page": null,
+          "kind": "name"
+        },
+        {
+          "text": "New York",
+          "phonetic": "/ˌnjuːˈjɔːk/",
+          "pos": "",
+          "definition_zh": "纽约",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "Kenya",
+          "phonetic": "/ˈkenjə/",
+          "pos": "",
+          "definition_zh": "肯尼亚",
+          "page": 38,
+          "kind": "name"
+        },
+        {
+          "text": "USA",
+          "phonetic": "/ˌjuːesˈeɪ/",
+          "pos": "",
+          "definition_zh": "美国",
+          "page": 38,
+          "kind": "word"
+        },
+        {
+          "text": "Central Park",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "中央公园",
+          "page": 38,
+          "kind": "word"
+        }
+      ]
+    },
+    "6": {
+      "title": "Rain or Shine",
+      "count_words": 59,
+      "count_names": 3,
+      "entries": [
+        {
+          "text": "rain or shine",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "不论是雨或是晴； 不管发生什么事",
+          "page": 41,
+          "kind": "word"
+        },
+        {
+          "text": "affect",
+          "phonetic": "/əˈfekt/",
+          "pos": "v",
+          "definition_zh": "影响",
+          "page": 41,
+          "kind": "word"
+        },
+        {
+          "text": "dry",
+          "phonetic": "/draɪ/",
+          "pos": "adj",
+          "definition_zh": "干的；干旱的",
+          "page": 42,
+          "kind": "word"
+        },
+        {
+          "text": "lightning",
+          "phonetic": "/ˈlaɪtnɪŋ/",
+          "pos": "n",
+          "definition_zh": "闪电",
+          "page": 42,
+          "kind": "word"
+        },
+        {
+          "text": "stormy",
+          "phonetic": "/ˈstɔːmi/",
+          "pos": "adj",
+          "definition_zh": "有暴风雨（或暴风雪）的",
+          "page": 42,
+          "kind": "word"
+        },
+        {
+          "text": "north",
+          "phonetic": "/nɔːθ/",
+          "pos": "n",
+          "definition_zh": "北部；北；北方",
+          "page": 42,
+          "kind": "word"
+        },
+        {
+          "text": "west",
+          "phonetic": "/west/",
+          "pos": "n",
+          "definition_zh": "西部；西；西方",
+          "page": 42,
+          "kind": "word"
+        },
+        {
+          "text": "south",
+          "phonetic": "/saʊθ/",
+          "pos": "n",
+          "definition_zh": "南部；南；南方",
+          "page": 42,
+          "kind": "word"
+        },
+        {
+          "text": "east",
+          "phonetic": "/iːst/",
+          "pos": "n",
+          "definition_zh": "东部；东；东方",
+          "page": 42,
+          "kind": "word"
+        },
+        {
+          "text": "stay in",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "待在家里；没有外出",
+          "page": 42,
+          "kind": "word"
+        },
+        {
+          "text": "lucky",
+          "phonetic": "/ˈlʌki/",
+          "pos": "adj",
+          "definition_zh": "运气好的； 带来好运的",
+          "page": 43,
+          "kind": "word"
+        },
+        {
+          "text": "lucky you",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "你真幸运",
+          "page": 43,
+          "kind": "word"
+        },
+        {
+          "text": "sunbathe",
+          "phonetic": "/ˈsʌnbeɪð/",
+          "pos": "v",
+          "definition_zh": "沐日光浴； 晒太阳",
+          "page": 43,
+          "kind": "word"
+        },
+        {
+          "text": "some day",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "将来；有朝一日",
+          "page": 43,
+          "kind": "word"
+        },
+        {
+          "text": "temperature",
+          "phonetic": "/ˈtemprətʃə(r)/",
+          "pos": "n",
+          "definition_zh": "温度",
+          "page": 44,
+          "kind": "word"
+        },
+        {
+          "text": "snowman",
+          "phonetic": "/ˈsnəʊmæn/",
+          "pos": "n",
+          "definition_zh": "雪人",
+          "page": 44,
+          "kind": "word"
+        },
+        {
+          "text": "heavily",
+          "phonetic": "/ˈhevɪli/",
+          "pos": "adv",
+          "definition_zh": "大量地；沉重地",
+          "page": 44,
+          "kind": "word"
+        },
+        {
+          "text": "snowy",
+          "phonetic": "/ˈsnəʊi/",
+          "pos": "adj",
+          "definition_zh": "下雪的；雪白的",
+          "page": 45,
+          "kind": "word"
+        },
+        {
+          "text": "beach volleyball",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "沙滩排球",
+          "page": 45,
+          "kind": "word"
+        },
+        {
+          "text": "high",
+          "phonetic": "/haɪ/",
+          "pos": "adv/adj",
+          "definition_zh": "& 高",
+          "page": 45,
+          "kind": "word"
+        },
+        {
+          "text": "freezing",
+          "phonetic": "/ˈfriːzɪŋ/",
+          "pos": "adj",
+          "definition_zh": "极冷的；冰冻的",
+          "page": 45,
+          "kind": "word"
+        },
+        {
+          "text": "tourist",
+          "phonetic": "/ˈtʊərɪst/",
+          "pos": "n",
+          "definition_zh": "旅行者；观光客",
+          "page": 45,
+          "kind": "word"
+        },
+        {
+          "text": "mount",
+          "phonetic": "/maʊnt/",
+          "pos": "n",
+          "definition_zh": "（在现代英语里；仅用于地名）；山；山峰",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "cloud",
+          "phonetic": "/klaʊd/",
+          "pos": "n",
+          "definition_zh": "云；云彩",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "feel like",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "感觉像",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "magical",
+          "phonetic": "/ˈmædʒɪkl/",
+          "pos": "adj",
+          "definition_zh": "魔法的；神奇的",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "rock",
+          "phonetic": "/rɒk/",
+          "pos": "n",
+          "definition_zh": "岩石",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "rest",
+          "phonetic": "/rest/",
+          "pos": "n",
+          "definition_zh": "休息；剩余部分",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "area",
+          "phonetic": "/ˈeəriə/",
+          "pos": "n",
+          "definition_zh": "场地；地区",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "rest area",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "休息区",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "make progress",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "取得进展",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "although",
+          "phonetic": "/ɔːlˈðəʊ/",
+          "pos": "conj",
+          "definition_zh": "虽然；尽管",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "still",
+          "phonetic": "/stɪl/",
+          "pos": "adv",
+          "definition_zh": "还；仍然",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "in high spirits",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "情绪高涨；兴高采烈",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "experience",
+          "phonetic": "/ɪkˈspɪəriəns/",
+          "pos": "n/v",
+          "definition_zh": "经历；经验；经历",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "through",
+          "phonetic": "/θruː/",
+          "pos": "prep",
+          "definition_zh": "穿过；凭借",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "glad",
+          "phonetic": "/ɡlæd/",
+          "pos": "adj",
+          "definition_zh": "高兴的",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "peak",
+          "phonetic": "/piːk/",
+          "pos": "n",
+          "definition_zh": "山顶；顶点",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "grey",
+          "phonetic": "/ɡreɪ/",
+          "pos": "adj",
+          "definition_zh": "灰色的",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "because of",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "因为",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "fog",
+          "phonetic": "/fɒɡ/",
+          "pos": "n",
+          "definition_zh": "雾",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "ground",
+          "phonetic": "/ɡraʊnd/",
+          "pos": "n",
+          "definition_zh": "地面",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "wet",
+          "phonetic": "/wet/",
+          "pos": "adj",
+          "definition_zh": "湿的",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "tiring",
+          "phonetic": "/ˈtaɪərɪŋ/",
+          "pos": "adj",
+          "definition_zh": "令人疲倦的； 累人的",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "seem",
+          "phonetic": "/siːm/",
+          "pos": "v",
+          "definition_zh": "似乎；好像",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "sunlight",
+          "phonetic": "/ˈsʌnlaɪt/",
+          "pos": "n",
+          "definition_zh": "阳光；日光",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "at the top",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "在顶部；在顶端",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "thought",
+          "phonetic": "/θɔːt/",
+          "pos": "n",
+          "definition_zh": "想法",
+          "page": 47,
+          "kind": "word"
+        },
+        {
+          "text": "mountain",
+          "phonetic": "/ˈmaʊntən/",
+          "pos": "n",
+          "definition_zh": "山；高山",
+          "page": 47,
+          "kind": "word"
+        },
+        {
+          "text": "at the start",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "开始；起初",
+          "page": 47,
+          "kind": "word"
+        },
+        {
+          "text": "end",
+          "phonetic": "/end/",
+          "pos": "n",
+          "definition_zh": "末尾；结束",
+          "page": 47,
+          "kind": "word"
+        },
+        {
+          "text": "at the end",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "最后；在末尾",
+          "page": 47,
+          "kind": "word"
+        },
+        {
+          "text": "storm",
+          "phonetic": "/stɔːm/",
+          "pos": "n",
+          "definition_zh": "暴风雨；暴风雪",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "pour",
+          "phonetic": "/pɔː(r)/",
+          "pos": "v",
+          "definition_zh": "倾倒；倒出",
+          "page": 47,
+          "kind": "word"
+        },
+        {
+          "text": "wind",
+          "phonetic": "/wɪnd/",
+          "pos": "n",
+          "definition_zh": "风",
+          "page": 47,
+          "kind": "word"
+        },
+        {
+          "text": "shout",
+          "phonetic": "/ʃaʊt/",
+          "pos": "v/n",
+          "definition_zh": "& 喊叫；呼唤",
+          "page": 47,
+          "kind": "word"
+        },
+        {
+          "text": "run after",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "追逐",
+          "page": 47,
+          "kind": "word"
+        },
+        {
+          "text": "Anna",
+          "phonetic": "/ˈænə/",
+          "pos": "",
+          "definition_zh": "安娜",
+          "page": 43,
+          "kind": "name"
+        },
+        {
+          "text": "John",
+          "phonetic": "/dʒɒn/",
+          "pos": "",
+          "definition_zh": "约翰",
+          "page": 43,
+          "kind": "name"
+        },
+        {
+          "text": "Stockholm",
+          "phonetic": "/ˈstɒkhəʊm/",
+          "pos": "",
+          "definition_zh": "斯德哥尔摩；（瑞典首都）",
+          "page": 43,
+          "kind": "name"
+        },
+        {
+          "text": "Mount Huangshan",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "黄山",
+          "page": 46,
+          "kind": "word"
+        },
+        {
+          "text": "Bright Peak",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "光明顶",
+          "page": 46,
+          "kind": "word"
+        }
+      ]
+    },
+    "7": {
+      "title": "A Day to Remember",
+      "count_words": 50,
+      "count_names": 0,
+      "entries": [
+        {
+          "text": "meet up",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "碰头；相聚",
+          "page": 50,
+          "kind": "word"
+        },
+        {
+          "text": "museum",
+          "phonetic": "/mjuˈziːəm/",
+          "pos": "n",
+          "definition_zh": "博物馆",
+          "page": 50,
+          "kind": "word"
+        },
+        {
+          "text": "exhibition",
+          "phonetic": "/ˌeksɪˈbɪʃn/",
+          "pos": "n",
+          "definition_zh": "展览",
+          "page": 50,
+          "kind": "word"
+        },
+        {
+          "text": "direction",
+          "phonetic": "/dɪˈrekʃn; daɪˈrekʃn/",
+          "pos": "n",
+          "definition_zh": "方向",
+          "page": 50,
+          "kind": "word"
+        },
+        {
+          "text": "trip",
+          "phonetic": "/trɪp/",
+          "pos": "n",
+          "definition_zh": "旅行",
+          "page": 51,
+          "kind": "word"
+        },
+        {
+          "text": "wastewater",
+          "phonetic": "/ˈweɪstwɔːtə(r)/",
+          "pos": "n",
+          "definition_zh": "废水",
+          "page": 51,
+          "kind": "word"
+        },
+        {
+          "text": "plant",
+          "phonetic": "/plɑːnt/",
+          "pos": "n",
+          "definition_zh": "工厂",
+          "page": 51,
+          "kind": "word"
+        },
+        {
+          "text": "into",
+          "phonetic": "/ˈɪntuː; ˈɪntə/",
+          "pos": "prep",
+          "definition_zh": "到……里面； 进入",
+          "page": 51,
+          "kind": "word"
+        },
+        {
+          "text": "remove",
+          "phonetic": "/rɪˈmuːv/",
+          "pos": "v",
+          "definition_zh": "移开；拿走",
+          "page": 51,
+          "kind": "word"
+        },
+        {
+          "text": "piece",
+          "phonetic": "/piːs/",
+          "pos": "n",
+          "definition_zh": "片；块",
+          "page": 51,
+          "kind": "word"
+        },
+        {
+          "text": "waste",
+          "phonetic": "/weɪst/",
+          "pos": "n/v",
+          "definition_zh": "废弃物；浪费",
+          "page": 51,
+          "kind": "word"
+        },
+        {
+          "text": "machine",
+          "phonetic": "/məˈʃiːn/",
+          "pos": "n",
+          "definition_zh": "机器",
+          "page": 51,
+          "kind": "word"
+        },
+        {
+          "text": "germ",
+          "phonetic": "/dʒɜːm/",
+          "pos": "n",
+          "definition_zh": "微生物；细菌",
+          "page": 51,
+          "kind": "word"
+        },
+        {
+          "text": "step",
+          "phonetic": "/step/",
+          "pos": "n",
+          "definition_zh": "步骤；脚步",
+          "page": 51,
+          "kind": "word"
+        },
+        {
+          "text": "used to",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "过去常常（做）",
+          "page": 51,
+          "kind": "word"
+        },
+        {
+          "text": "ealize",
+          "phonetic": "/ˈrɪəlaɪz/",
+          "pos": "v",
+          "definition_zh": "认识到；实现",
+          "page": 51,
+          "kind": "word"
+        },
+        {
+          "text": "inside",
+          "phonetic": "/ˌɪnˈsaɪd/",
+          "pos": "prep/adv",
+          "definition_zh": "在……里面；在里面",
+          "page": 52,
+          "kind": "word"
+        },
+        {
+          "text": "go on a trip",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "去旅行",
+          "page": 52,
+          "kind": "word"
+        },
+        {
+          "text": "process",
+          "phonetic": "/ˈprəʊses/",
+          "pos": "n",
+          "definition_zh": "过程",
+          "page": 52,
+          "kind": "word"
+        },
+        {
+          "text": "theatre",
+          "phonetic": "/ˈθɪətə(r)/",
+          "pos": "n",
+          "definition_zh": "戏院；剧场； 电影院",
+          "page": 52,
+          "kind": "word"
+        },
+        {
+          "text": "factory",
+          "phonetic": "/ˈfæktri; ˈfæktəri/",
+          "pos": "n",
+          "definition_zh": "工厂",
+          "page": 52,
+          "kind": "word"
+        },
+        {
+          "text": "terrible",
+          "phonetic": "/ˈterəbl/",
+          "pos": "adj",
+          "definition_zh": "糟糕的",
+          "page": 53,
+          "kind": "word"
+        },
+        {
+          "text": "actor",
+          "phonetic": "/ˈæktə(r)/",
+          "pos": "n",
+          "definition_zh": "演员",
+          "page": 53,
+          "kind": "word"
+        },
+        {
+          "text": "gun",
+          "phonetic": "/ɡʌn/",
+          "pos": "n",
+          "definition_zh": "枪",
+          "page": 53,
+          "kind": "word"
+        },
+        {
+          "text": "try on",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "试穿",
+          "page": 53,
+          "kind": "word"
+        },
+        {
+          "text": "along",
+          "phonetic": "/əˈlɒŋ/",
+          "pos": "prep",
+          "definition_zh": "沿着；顺着",
+          "page": 53,
+          "kind": "word"
+        },
+        {
+          "text": "road",
+          "phonetic": "/rəʊd/",
+          "pos": "n",
+          "definition_zh": "道路",
+          "page": 53,
+          "kind": "word"
+        },
+        {
+          "text": "create",
+          "phonetic": "/kriˈeɪt/",
+          "pos": "v",
+          "definition_zh": "创造",
+          "page": 53,
+          "kind": "word"
+        },
+        {
+          "text": "record",
+          "phonetic": "/rɪˈkɔːd/",
+          "pos": "v/n",
+          "definition_zh": "记录；记录",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "skill",
+          "phonetic": "/skɪl/",
+          "pos": "n",
+          "definition_zh": "技能",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "write down",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "写下；记下",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "explore",
+          "phonetic": "/ɪkˈsplɔː(r)/",
+          "pos": "v",
+          "definition_zh": "探索",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "tent",
+          "phonetic": "/tent/",
+          "pos": "n",
+          "definition_zh": "帐篷",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "cucumber",
+          "phonetic": "/ˈkjuːkʌmbə(r)/",
+          "pos": "n",
+          "definition_zh": "黄瓜",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "from … to …",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "从……到……",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "straight",
+          "phonetic": "/streɪt/",
+          "pos": "adv/adj",
+          "definition_zh": "直接； 立即； 笔直地；直的",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "fill",
+          "phonetic": "/fɪl/",
+          "pos": "v",
+          "definition_zh": "装满；盛满",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "basket",
+          "phonetic": "/ˈbɑːskɪt/",
+          "pos": "n",
+          "definition_zh": "篮子；筐",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "teach",
+          "phonetic": "/tiːtʃ/",
+          "pos": "v",
+          "definition_zh": "教",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "branch",
+          "phonetic": "/brɑːntʃ/",
+          "pos": "n",
+          "definition_zh": "分支；树枝",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "leaf",
+          "phonetic": "/liːf/",
+          "pos": "n",
+          "definition_zh": "叶；叶子",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "finally",
+          "phonetic": "/ˈfaɪnəli/",
+          "pos": "adv",
+          "definition_zh": "终于",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "think of",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "考虑；想起",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "grain",
+          "phonetic": "/ɡreɪn/",
+          "pos": "n",
+          "definition_zh": "谷物；谷粒",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "fresh",
+          "phonetic": "/freʃ/",
+          "pos": "adj",
+          "definition_zh": "新鲜的",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "certainly",
+          "phonetic": "/ˈsɜːtnli/",
+          "pos": "adv",
+          "definition_zh": "肯定地",
+          "page": 54,
+          "kind": "word"
+        },
+        {
+          "text": "diary",
+          "phonetic": "/ˈdaɪəri/",
+          "pos": "n",
+          "definition_zh": "日记；日记本",
+          "page": 55,
+          "kind": "word"
+        },
+        {
+          "text": "entry",
+          "phonetic": "/ˈentri/",
+          "pos": "n",
+          "definition_zh": "（日记的）一则；入口",
+          "page": 55,
+          "kind": "word"
+        },
+        {
+          "text": "agree",
+          "phonetic": "/əˈɡriː/",
+          "pos": "v",
+          "definition_zh": "赞成；同意",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "agree with",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "赞成；同意",
+          "page": 55,
+          "kind": "word"
+        }
+      ]
+    },
+    "8": {
+      "title": "Once upon a Time",
+      "count_words": 66,
+      "count_names": 1,
+      "entries": [
+        {
+          "text": "upon",
+          "phonetic": "/əˈpɒn/",
+          "pos": "prep",
+          "definition_zh": "在……上",
+          "page": 57,
+          "kind": "word"
+        },
+        {
+          "text": "once upon a time",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "从前；很久以前",
+          "page": 57,
+          "kind": "word"
+        },
+        {
+          "text": "bite",
+          "phonetic": "/baɪt/",
+          "pos": "v",
+          "definition_zh": "咬；咬伤",
+          "page": 58,
+          "kind": "word"
+        },
+        {
+          "text": "bite through",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "咬穿",
+          "page": 58,
+          "kind": "word"
+        },
+        {
+          "text": "net",
+          "phonetic": "/net/",
+          "pos": "n",
+          "definition_zh": "网；网状物",
+          "page": 58,
+          "kind": "word"
+        },
+        {
+          "text": "hunter",
+          "phonetic": "/ˈhʌntə(r)/",
+          "pos": "n",
+          "definition_zh": "猎人；搜寻者",
+          "page": 58,
+          "kind": "word"
+        },
+        {
+          "text": "promise",
+          "phonetic": "/ˈprɒmɪs/",
+          "pos": "v/n",
+          "definition_zh": "承诺；保证；承诺；诺言",
+          "page": 58,
+          "kind": "word"
+        },
+        {
+          "text": "long ago",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "很久以前",
+          "page": 58,
+          "kind": "word"
+        },
+        {
+          "text": "war",
+          "phonetic": "/wɔː(r)/",
+          "pos": "n",
+          "definition_zh": "战争",
+          "page": 58,
+          "kind": "word"
+        },
+        {
+          "text": "neighbour",
+          "phonetic": "/ˈneɪbə(r)/",
+          "pos": "n",
+          "definition_zh": "邻居",
+          "page": 58,
+          "kind": "word"
+        },
+        {
+          "text": "wise",
+          "phonetic": "/waɪz/",
+          "pos": "adj",
+          "definition_zh": "明智的；高明的",
+          "page": 58,
+          "kind": "word"
+        },
+        {
+          "text": "emperor",
+          "phonetic": "/ˈempərə(r)/",
+          "pos": "n",
+          "definition_zh": "皇帝",
+          "page": 59,
+          "kind": "word"
+        },
+        {
+          "text": "lie",
+          "phonetic": "/laɪ/",
+          "pos": "v/n",
+          "definition_zh": "撒谎；谎言",
+          "page": 59,
+          "kind": "word"
+        },
+        {
+          "text": "pretend",
+          "phonetic": "/prɪˈtend/",
+          "pos": "v",
+          "definition_zh": "假装；伪装",
+          "page": 59,
+          "kind": "word"
+        },
+        {
+          "text": "official",
+          "phonetic": "/əˈfɪʃl/",
+          "pos": "n",
+          "definition_zh": "官员；高级职员",
+          "page": 59,
+          "kind": "word"
+        },
+        {
+          "text": "silly",
+          "phonetic": "/ˈsɪli/",
+          "pos": "adj",
+          "definition_zh": "愚蠢的；傻的",
+          "page": 59,
+          "kind": "word"
+        },
+        {
+          "text": "decide",
+          "phonetic": "/dɪˈsaɪd/",
+          "pos": "v",
+          "definition_zh": "决定",
+          "page": 59,
+          "kind": "word"
+        },
+        {
+          "text": "praise",
+          "phonetic": "/preɪz/",
+          "pos": "v/n",
+          "definition_zh": "& 赞美；表扬",
+          "page": 59,
+          "kind": "word"
+        },
+        {
+          "text": "afraid",
+          "phonetic": "/əˈfreɪd/",
+          "pos": "adj",
+          "definition_zh": "害怕的；担心的",
+          "page": 59,
+          "kind": "word"
+        },
+        {
+          "text": "suddenly",
+          "phonetic": "/ˈsʌdənli/",
+          "pos": "adv",
+          "definition_zh": "突然地； 出乎意料地",
+          "page": 59,
+          "kind": "word"
+        },
+        {
+          "text": "at first",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "起初；最初",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "truth",
+          "phonetic": "/truːθ/",
+          "pos": "n",
+          "definition_zh": "真相；事实",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "tell the truth",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "说实话",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "make money",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "赚钱",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "true",
+          "phonetic": "/truː/",
+          "pos": "adj",
+          "definition_zh": "符合事实的；真正的",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "hate",
+          "phonetic": "/heɪt/",
+          "pos": "v",
+          "definition_zh": "不喜欢；厌恶；讨厌",
+          "page": 60,
+          "kind": "word"
+        },
+        {
+          "text": "get out",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "逃脱；离开",
+          "page": 61,
+          "kind": "word"
+        },
+        {
+          "text": "king",
+          "phonetic": "/kɪŋ/",
+          "pos": "n",
+          "definition_zh": "君主；国王",
+          "page": 61,
+          "kind": "word"
+        },
+        {
+          "text": "artist",
+          "phonetic": "/ˈɑːtɪst/",
+          "pos": "n",
+          "definition_zh": "美术家；艺术家",
+          "page": 61,
+          "kind": "word"
+        },
+        {
+          "text": "quickly",
+          "phonetic": "/ˈkwɪkli/",
+          "pos": "adv",
+          "definition_zh": "快速地；很快",
+          "page": 61,
+          "kind": "word"
+        },
+        {
+          "text": "smile",
+          "phonetic": "/smaɪl/",
+          "pos": "v/n",
+          "definition_zh": "微笑；微笑；笑容",
+          "page": 61,
+          "kind": "word"
+        },
+        {
+          "text": "all over",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "到处；遍及",
+          "page": 61,
+          "kind": "word"
+        },
+        {
+          "text": "ugly",
+          "phonetic": "/ˈʌɡli/",
+          "pos": "adj",
+          "definition_zh": "丑陋的；难看的",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "duckling",
+          "phonetic": "/ˈdʌklɪŋ/",
+          "pos": "n",
+          "definition_zh": "小鸭子",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "real",
+          "phonetic": "/rɪəl/",
+          "pos": "adj",
+          "definition_zh": "真的；真正的",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "laugh at",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "嘲笑",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "go away",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "走开",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "search",
+          "phonetic": "/sɜːtʃ/",
+          "pos": "v",
+          "definition_zh": "寻找；搜寻",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "earch for",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "寻找",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "hen",
+          "phonetic": "/hen/",
+          "pos": "n",
+          "definition_zh": "母鸡",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "hopefully",
+          "phonetic": "/ˈhəʊpfəli/",
+          "pos": "adv",
+          "definition_zh": "有希望地",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "lay",
+          "phonetic": "/leɪ/",
+          "pos": "v",
+          "definition_zh": "下（蛋） ； 放置；搁",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "swan",
+          "phonetic": "/swɒn/",
+          "pos": "n",
+          "definition_zh": "天鹅",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "feather",
+          "phonetic": "/ˈfeðə/",
+          "pos": "n",
+          "definition_zh": "羽毛",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "to sb's surprise",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "出乎某人的意料",
+          "page": 62,
+          "kind": "word"
+        },
+        {
+          "text": "size",
+          "phonetic": "/saɪz/",
+          "pos": "n",
+          "definition_zh": "大小；尺寸",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "believe",
+          "phonetic": "/bɪˈliːv/",
+          "pos": "v",
+          "definition_zh": "相信；认为",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "only if",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "只有",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "fisherman",
+          "phonetic": "/ˈfɪʃəmən/",
+          "pos": "n",
+          "definition_zh": "渔夫",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "ishing",
+          "phonetic": "/ˈfɪʃɪŋ/",
+          "pos": "n",
+          "definition_zh": "钓鱼；捕鱼",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "come out",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "出现；盛开",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "genie",
+          "phonetic": "/ˈdʒiːni/",
+          "pos": "n",
+          "definition_zh": "妖怪；鬼",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "die",
+          "phonetic": "/daɪ/",
+          "pos": "v",
+          "definition_zh": "死亡；消失",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "make a promise",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "许下诺言",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "omeone",
+          "phonetic": "/ˈsʌmwʌn/",
+          "pos": "pron",
+          "definition_zh": "某人；有人",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "set",
+          "phonetic": "/set/",
+          "pos": "v",
+          "definition_zh": "使处于某种状况；使开始",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "set … free",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "释放",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "rich",
+          "phonetic": "/rɪtʃ/",
+          "pos": "adj",
+          "definition_zh": "富有的；富含……的",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "powerful",
+          "phonetic": "/ˈpaʊəfl/",
+          "pos": "adj",
+          "definition_zh": "强大的； 有影响力的",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "anyone",
+          "phonetic": "/ˈeniwʌn/",
+          "pos": "pron",
+          "definition_zh": "任何人； 某个人",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "instead of",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "而不是；代替",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "succeed in doing sth",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "成功做成某事",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "himself",
+          "phonetic": "/hɪmˈself/",
+          "pos": "pron",
+          "definition_zh": "他自己； 他本人",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "in the end",
+          "phonetic": "",
+          "pos": "",
+          "definition_zh": "最后；终究",
+          "page": 63,
+          "kind": "word"
+        },
+        {
+          "text": "Hans",
+          "phonetic": "/hænz/",
+          "pos": "",
+          "definition_zh": "Christian",
+          "page": null,
+          "kind": "word"
+        },
+        {
+          "text": "Andersen",
+          "phonetic": "/ˈændəsən/",
+          "pos": "",
+          "definition_zh": "汉斯 · 克里斯蒂安 · 安徒生",
+          "page": null,
+          "kind": "name"
+        },
+        {
+          "text": "purr",
+          "phonetic": "/pɜː(r)/",
+          "pos": "v",
+          "definition_zh": "（猫愉快时）发出呜呜声",
+          "page": 62,
+          "kind": "word"
+        }
+      ]
+    }
+  }
+}

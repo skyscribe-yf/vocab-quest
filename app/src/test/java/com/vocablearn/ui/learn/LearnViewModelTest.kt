@@ -7,15 +7,20 @@ import com.vocablearn.data.repository.ReviewResult
 import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.SessionResult
 import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.domain.curriculum.LearnScope
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.practice.PracticeStyle
 import com.vocablearn.domain.practice.WordCard
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.testutil.fakeAppContext
+import com.vocablearn.ui.components.WordListener
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -94,7 +99,15 @@ class LearnViewModelTest {
 
         harness.viewModel.answerChoice(first.answer)
         advanceUntilIdle()
-        coVerify { harness.reviewRepo.submitReview(USER_ID, any(), ReviewGrade.GOOD, xpBoostActive = false) }
+        coVerify {
+            harness.reviewRepo.submitReview(
+                USER_ID,
+                any(),
+                ReviewGrade.GOOD,
+                xpBoostActive = false,
+                mode = PracticeMode.CHINESE_MEANING_CHOICE,
+            )
+        }
 
         harness.viewModel.next()
         advanceUntilIdle()
@@ -139,7 +152,7 @@ class LearnViewModelTest {
         coEvery { harness.reviewRepo.finishSession(USER_ID, any(), completionKey = any()) } coAnswers { finish.await() }
         coEvery { harness.rewardRepo.openSessionChest(USER_ID, any(), 1) } returns null
         // The other user's session load, entered mid-flight below.
-        coEvery { harness.reviewRepo.newQueue(OTHER_USER_ID, 10) } returns emptyList()
+        coEvery { harness.reviewRepo.newQueue(OTHER_USER_ID, 10, LearnScope.Textbook("grade7,starter1")) } returns emptyList()
         coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.XP_BOOST) } returns 0
         coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.HINT_TOKEN) } returns 0
 
@@ -162,10 +175,7 @@ class LearnViewModelTest {
         coVerify(exactly = 1) { harness.rewardRepo.openSessionChest(USER_ID, any(), 1) }
         // The now-stale completion must not clobber the new user's freshly loaded state.
         assertEquals(LearnPhase.DONE, harness.viewModel.state.value.phase)
-        assertEquals(
-            "No new words right now — explore or import some!",
-            harness.viewModel.state.value.finishedMessage,
-        )
+        assertTrue(harness.viewModel.state.value.emptyUnit)
     }
 
     @Test
@@ -208,7 +218,7 @@ class LearnViewModelTest {
         coEvery { harness.rewardRepo.boostCount(USER_ID, BoostType.HINT_TOKEN) } coAnswers { hintCountA.await() }
         coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.XP_BOOST) } returns 0
         coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.HINT_TOKEN) } returns 1
-        coEvery { harness.reviewRepo.newQueue(OTHER_USER_ID, 10) } returns listOf(word(2L, "beta"))
+        coEvery { harness.reviewRepo.newQueue(OTHER_USER_ID, 10, LearnScope.Textbook("grade7,starter1")) } returns listOf(word(2L, "beta"))
         coEvery { harness.wordRepo.distractorPool(OTHER_USER_ID, any(), any()) } returns
             listOf(word(101L, "one"), word(102L, "two"), word(103L, "three")).map { it.toDistractorCard() }
         coEvery { harness.settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
@@ -232,7 +242,7 @@ class LearnViewModelTest {
         coEvery { harness.rewardRepo.boostCount(USER_ID, BoostType.HINT_TOKEN) } returns 5
         coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.XP_BOOST) } returns 0
         coEvery { harness.rewardRepo.boostCount(OTHER_USER_ID, BoostType.HINT_TOKEN) } returns 1
-        coEvery { harness.reviewRepo.newQueue(OTHER_USER_ID, 10) } returns listOf(word(2L, "beta"))
+        coEvery { harness.reviewRepo.newQueue(OTHER_USER_ID, 10, LearnScope.Textbook("grade7,starter1")) } returns listOf(word(2L, "beta"))
         coEvery { harness.wordRepo.distractorPool(OTHER_USER_ID, any(), any()) } returns
             listOf(word(101L, "one"), word(102L, "two"), word(103L, "three")).map { it.toDistractorCard() }
         coEvery { harness.settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
@@ -256,6 +266,45 @@ class LearnViewModelTest {
         assertFalse(harness.viewModel.state.value.hintPending)
     }
 
+    @Test
+    fun `answerSpeech surfaces near-miss coaching in SPEAK mode`() = runTest(dispatcher) {
+        mockkObject(WordListener)
+        every { WordListener.isRecognitionAvailable(any()) } returns true
+        try {
+            // Production reps (>= 2) so PracticeModeSelector picks SPEAK, not first-exposure MC.
+            val harness = learnHarness(newWords = listOf(word(1L, "alpha").copy(repetitions = 3)))
+            coEvery { harness.settings.practiceStyleNow(USER_ID) } returns PracticeStyle.SPEAK
+
+            harness.viewModel.start(USER_ID)
+            advanceUntilIdle()
+            harness.viewModel.beginQuiz()
+            val question = harness.viewModel.state.value.question!!
+            assertEquals(PracticeMode.SPEAK, question.mode)
+
+            // "alph" is one edit from "alpha" -> CLOSE (near-miss), not WRONG.
+            harness.viewModel.answerSpeech(listOf("alph"))
+            advanceUntilIdle()
+            assertEquals(
+                "So close! Listen carefully and try saying it again.",
+                harness.viewModel.state.value.speechCoaching,
+            )
+        } finally {
+            unmockkObject(WordListener)
+        }
+    }
+
+    @Test
+    fun `answerChoice never sets speech coaching`() = runTest(dispatcher) {
+        val harness = learnHarness(newWords = listOf(word(1L, "alpha")))
+        harness.viewModel.start(USER_ID)
+        advanceUntilIdle()
+        harness.viewModel.beginQuiz()
+        val question = harness.viewModel.state.value.question!!
+        harness.viewModel.answerChoice(question.answer)
+        advanceUntilIdle()
+        assertNull(harness.viewModel.state.value.speechCoaching)
+    }
+
     private fun learnHarness(
         newWords: List<WordWithProgress>,
         distractorCards: List<WordCard> =
@@ -266,10 +315,13 @@ class LearnViewModelTest {
         val settings = mockk<SettingsManager>()
         val rewardRepo = mockk<RewardRepository>()
 
-        coEvery { reviewRepo.newQueue(USER_ID, 10) } returns newWords
+        coEvery { reviewRepo.newQueue(USER_ID, 10, LearnScope.Textbook("grade7,starter1")) } returns newWords
+        coEvery { settings.currentUnitIdNow(USER_ID) } returns "g7s1_starter1"
+        coEvery { settings.currentUnitIdNow(OTHER_USER_ID) } returns "g7s1_starter1"
         coEvery { settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
+        coEvery { settings.phoneticHintEnabledNow(any()) } returns false
         coEvery { wordRepo.distractorPool(USER_ID, any(), any()) } returns distractorCards
-        coEvery { reviewRepo.submitReview(any(), any(), any(), xpBoostActive = any()) } returns
+        coEvery { reviewRepo.submitReview(any(), any(), any(), xpBoostActive = any(), mode = any()) } returns
             ReviewResult(xpEarned = 5L, unlockedBadge = null)
         coEvery { rewardRepo.boostCount(USER_ID, BoostType.XP_BOOST) } returns 0
         coEvery { rewardRepo.boostCount(USER_ID, BoostType.HINT_TOKEN) } returns 0

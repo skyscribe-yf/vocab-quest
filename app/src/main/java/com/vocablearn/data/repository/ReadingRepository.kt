@@ -31,8 +31,11 @@ class ReadingRepository @Inject constructor(
         settings.completedPassageIds(userId)
 
     suspend fun listPassages(userId: Long): List<PassageListItem> {
+        val current = settings.currentUnitIdNow(userId)
         val completed = settings.completedPassageIdsNow(userId)
-        return PassageCatalog.all.map { passage ->
+        return PassageCatalog.all
+            .sortedByDescending { it.unitId == current }
+            .map { passage ->
             val available = passage.targetWords.count { text ->
                 wordRepo.findVisibleByText(userId, text) != null
             }

@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import com.vocablearn.ui.theme.RewardPalette
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -18,7 +19,13 @@ import kotlin.random.Random
 @Composable
 fun ConfettiOverlay(
     modifier: Modifier = Modifier,
-    colors: List<Color> = listOf(Color(0xFFFF6B6B), Color(0xFFFFC93C), Color(0xFF5BC97A), Color(0xFF9B6BFF), Color(0xFF59C3FF)),
+    colors: List<Color> = listOf(
+        RewardPalette.coral,
+        RewardPalette.gold,
+        RewardPalette.grass,
+        RewardPalette.grape,
+        RewardPalette.sky,
+    ),
     particleCount: Int = 30,
     durationMs: Int = 2000,
     onFinished: () -> Unit = {},

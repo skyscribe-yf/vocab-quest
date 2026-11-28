@@ -5,11 +5,15 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.vocablearn.R
+import com.vocablearn.domain.curriculum.CurriculumPack
+import com.vocablearn.domain.curriculum.CurriculumUnit
+import com.vocablearn.domain.curriculum.UnitCatalog
 import com.vocablearn.domain.Badge
 import com.vocablearn.domain.NextStep
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.practice.PracticeStyle
+import com.vocablearn.domain.practice.SpeechCoachingHint
 import com.vocablearn.domain.quest.DailyQuest
 import com.vocablearn.domain.quest.QuestType
 import com.vocablearn.domain.reward.BoostType
@@ -167,6 +171,17 @@ fun PracticeMode.instructionRes(): Int = when (this) {
 fun PracticeMode.instructionText(): String = stringResource(instructionRes())
 
 @StringRes
+fun SpeechCoachingHint.labelRes(): Int = when (this) {
+    SpeechCoachingHint.CLOSE -> R.string.speech_coach_close
+    SpeechCoachingHint.WRONG -> R.string.speech_coach_wrong
+}
+
+@Composable
+fun SpeechCoachingHint.labelText(): String = stringResource(labelRes())
+
+fun Context.speechCoachingLabel(hint: SpeechCoachingHint): String = getString(hint.labelRes())
+
+@StringRes
 fun ReviewGrade.labelRes(): Int = when (this) {
     ReviewGrade.AGAIN -> R.string.grade_again
     ReviewGrade.HARD -> R.string.grade_hard
@@ -302,3 +317,49 @@ fun CustomDeckInvalidReason.labelRes(): Int = when (this) {
 
 fun Context.customDeckInvalidMessage(reason: CustomDeckInvalidReason): String =
     getString(reason.labelRes())
+
+@StringRes
+fun CurriculumPack.labelRes(): Int = when (this) {
+    CurriculumPack.G7S1 -> R.string.curriculum_pack_g7s1
+    CurriculumPack.G7S2 -> R.string.curriculum_pack_g7s2
+    CurriculumPack.G8S1 -> R.string.curriculum_pack_g8s1
+    CurriculumPack.MY_WORDS -> R.string.curriculum_pack_my_words
+}
+
+@StringRes
+fun CurriculumUnit.titleRes(): Int = when (id) {
+    "g7s1_starter1" -> R.string.curriculum_unit_g7s1_starter1
+    "g7s1_starter2" -> R.string.curriculum_unit_g7s1_starter2
+    "g7s1_starter3" -> R.string.curriculum_unit_g7s1_starter3
+    "g7s1_u1" -> R.string.curriculum_unit_g7s1_u1
+    "g7s1_u2" -> R.string.curriculum_unit_g7s1_u2
+    "g7s1_u3" -> R.string.curriculum_unit_g7s1_u3
+    "g7s1_u4" -> R.string.curriculum_unit_g7s1_u4
+    "g7s1_u5" -> R.string.curriculum_unit_g7s1_u5
+    "g7s1_u6" -> R.string.curriculum_unit_g7s1_u6
+    "g7s1_u7" -> R.string.curriculum_unit_g7s1_u7
+    "g7s2_u1" -> R.string.curriculum_unit_g7s2_u1
+    "g7s2_u2" -> R.string.curriculum_unit_g7s2_u2
+    "g7s2_u3" -> R.string.curriculum_unit_g7s2_u3
+    "g7s2_u4" -> R.string.curriculum_unit_g7s2_u4
+    "g7s2_u5" -> R.string.curriculum_unit_g7s2_u5
+    "g7s2_u6" -> R.string.curriculum_unit_g7s2_u6
+    "g7s2_u7" -> R.string.curriculum_unit_g7s2_u7
+    "g7s2_u8" -> R.string.curriculum_unit_g7s2_u8
+    "g8s1_u1" -> R.string.curriculum_unit_g8s1_u1
+    "g8s1_u2" -> R.string.curriculum_unit_g8s1_u2
+    "g8s1_u3" -> R.string.curriculum_unit_g8s1_u3
+    "g8s1_u4" -> R.string.curriculum_unit_g8s1_u4
+    "g8s1_u5" -> R.string.curriculum_unit_g8s1_u5
+    "g8s1_u6" -> R.string.curriculum_unit_g8s1_u6
+    "g8s1_u7" -> R.string.curriculum_unit_g8s1_u7
+    "g8s1_u8" -> R.string.curriculum_unit_g8s1_u8
+    UnitCatalog.MY_WORDS_ID -> R.string.curriculum_unit_my_words
+    else -> R.string.curriculum_unit_g7s1_starter1
+}
+
+@Composable
+fun CurriculumUnit.titleText(): String = stringResource(titleRes())
+
+@Composable
+fun CurriculumPack.labelText(): String = stringResource(labelRes())

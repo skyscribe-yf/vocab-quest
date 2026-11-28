@@ -28,7 +28,7 @@ class BackupSnapshotTest {
         assertTrue(restored.activeTrailSteps.isEmpty())
         assertTrue(restored.completionReceipts.isEmpty())
         assertEquals(
-            8,
+            10,
             BackupRepository.Snapshot(
                 exportedAt = 10L,
                 users = emptyList(),
@@ -56,7 +56,7 @@ class BackupSnapshotTest {
         assertTrue(restored.rewardEquippedFlair.isEmpty())
         assertTrue(restored.rewardChestClaims.isEmpty())
         assertEquals(
-            8,
+            10,
             BackupRepository.Snapshot(
                 exportedAt = 10L,
                 users = emptyList(),
@@ -234,6 +234,144 @@ class BackupSnapshotTest {
 
         assertEquals(null, normalized.decks.single().ownerUserId)
         assertEquals(null, normalized.words.single().ownerUserId)
+    }
+
+    @Test
+    fun versionEightSnapshotDecodesWithDefaultSettings() {
+        val v8Json =
+            """{"version":8,"exportedAt":10,"users":[],"decks":[],"words":[],"progress":[],"reviewLogs":[],"achievements":[]}"""
+
+        val restored = Json.decodeFromString<BackupRepository.Snapshot>(v8Json)
+
+        assertEquals(8, restored.version)
+        assertEquals(SettingsSnapshot(), restored.settings)
+    }
+
+    @Test
+    fun versionNineSnapshotRoundTripsSettingsPayload() {
+        val snapshot = BackupRepository.Snapshot(
+            version = 9,
+            exportedAt = 10L,
+            users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
+            decks = emptyList(),
+            words = emptyList(),
+            progress = emptyList(),
+            reviewLogs = emptyList(),
+            achievements = emptyList(),
+            settings = SettingsSnapshot(
+                reminderEnabled = true,
+                reminderHour = 20,
+                settingsGuideWanted = false,
+                currentUserId = 7L,
+                users = listOf(
+                    UserSettingsPayload(
+                        userId = 7L,
+                        dailyGoal = 20,
+                        practiceStyle = "TYPED",
+                        phoneticHintEnabled = true,
+                        completedPassageIds = listOf("passage-1"),
+                        questHighWaterDay = 20_015,
+                        settlementOwners = mapOf("settlement_goal_owner_7_20015" to "trail-a"),
+                    ),
+                ),
+            ),
+        )
+
+        val encoded = Json.encodeToString(BackupRepository.Snapshot.serializer(), snapshot)
+        val decoded = Json.decodeFromString<BackupRepository.Snapshot>(encoded)
+
+        assertEquals(9, decoded.version)
+        assertEquals(snapshot.settings, decoded.settings)
+    }
+
+    @Test
+    fun versionEightSnapshotWithCraftedSettingsNormalizesToDefault() {
+        val snapshot = BackupRepository.Snapshot(
+            version = 8,
+            exportedAt = 10L,
+            users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
+            decks = emptyList(),
+            words = emptyList(),
+            progress = emptyList(),
+            reviewLogs = emptyList(),
+            achievements = emptyList(),
+            settings = SettingsSnapshot(
+                users = listOf(UserSettingsPayload(userId = 7L, dailyGoal = 999)),
+            ),
+        )
+
+        val normalized = normalizeSnapshotForRestore(snapshot)
+
+        assertEquals(SettingsSnapshot(), normalized.settings)
+    }
+
+    @Test
+    fun versionNineSettingsAreUntouchedByNormalization() {
+        val settings = SettingsSnapshot(
+            users = listOf(UserSettingsPayload(userId = 7L, dailyGoal = 15)),
+        )
+        val snapshot = BackupRepository.Snapshot(
+            version = 9,
+            exportedAt = 10L,
+            users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
+            decks = emptyList(),
+            words = emptyList(),
+            progress = emptyList(),
+            reviewLogs = emptyList(),
+            achievements = emptyList(),
+            settings = settings,
+        )
+
+        val normalized = normalizeSnapshotForRestore(snapshot)
+
+        assertEquals(settings, normalized.settings)
+    }
+
+    @Test
+    fun versionNineCraftedCurrentUnitIsCleared() {
+        val snapshot = BackupRepository.Snapshot(
+            version = 9,
+            exportedAt = 10L,
+            users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
+            decks = emptyList(),
+            words = emptyList(),
+            progress = emptyList(),
+            reviewLogs = emptyList(),
+            achievements = emptyList(),
+            settings = SettingsSnapshot(
+                users = listOf(
+                    UserSettingsPayload(userId = 7L, dailyGoal = 15, currentUnitId = "g8s1_u1"),
+                ),
+            ),
+        )
+
+        val normalized = normalizeSnapshotForRestore(snapshot)
+
+        assertEquals(null, normalized.settings.users.single().currentUnitId)
+    }
+
+    @Test
+    fun versionTenKeepsCurrentUnitId() {
+        val settings = SettingsSnapshot(
+            users = listOf(
+                UserSettingsPayload(userId = 7L, dailyGoal = 15, currentUnitId = "g8s1_u1"),
+            ),
+        )
+        val snapshot = BackupRepository.Snapshot(
+            version = 10,
+            exportedAt = 10L,
+            users = listOf(UserEntity(id = 7L, name = "Learner", avatarSeed = "seed")),
+            decks = emptyList(),
+            words = emptyList(),
+            progress = emptyList(),
+            reviewLogs = emptyList(),
+            achievements = emptyList(),
+            settings = settings,
+        )
+
+        val normalized = normalizeSnapshotForRestore(snapshot)
+
+        assertEquals(settings, normalized.settings)
     }
 
     private fun trailSnapshot(version: Int) = BackupRepository.Snapshot(

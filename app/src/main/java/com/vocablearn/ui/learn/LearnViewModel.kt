@@ -10,6 +10,7 @@ import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.WordRepository
 import com.vocablearn.data.repository.toCard
+import com.vocablearn.domain.curriculum.UnitCatalog
 import com.vocablearn.domain.Xp
 import com.vocablearn.domain.practice.AnswerCheck
 import com.vocablearn.domain.practice.InputKind
@@ -27,6 +28,7 @@ import com.vocablearn.domain.reward.RewardEconomy
 import com.vocablearn.ui.components.WordListener
 import com.vocablearn.ui.i18n.badgeLabel
 import com.vocablearn.ui.i18n.questTitle
+import com.vocablearn.ui.i18n.speechCoachingLabel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.UUID
@@ -56,6 +58,8 @@ data class LearnUiState(
     val question: PracticeQuestion? = null,
     val correct: Boolean = false,
     val correctAnswer: String = "",
+    /** Short SPEAK-mode coaching for the last miss/near-miss (null otherwise). See ASR coaching. */
+    val speechCoaching: String? = null,
     val xpThisSession: Long = 0,
     val correctCount: Int = 0,
     val lastStars: Int = 0,
@@ -72,6 +76,7 @@ data class LearnUiState(
     val hintRevealed: String? = null,
     val hintPending: Boolean = false,
     val sessionChestLoot: ChestLoot? = null,
+    val emptyUnit: Boolean = false,
 )
 
 /**
@@ -120,7 +125,8 @@ class LearnViewModel @Inject constructor(
         chineseChoiceModeCount = 0
         _state.value = LearnUiState()
         viewModelScope.launch {
-            val loaded = reviewRepo.newQueue(userId, 10)
+            val unit = UnitCatalog.resolve(settings.currentUnitIdNow(userId))
+            val loaded = reviewRepo.newQueue(userId, 10, UnitCatalog.scopeFor(unit))
             if (!isCurrent(session)) return@launch
             queue.addAll(loaded)
             if (queue.isEmpty()) {
@@ -128,6 +134,7 @@ class LearnViewModel @Inject constructor(
                     loading = false,
                     phase = LearnPhase.DONE,
                     finishedMessage = appContext.getString(R.string.learn_empty),
+                    emptyUnit = true,
                 )
                 return@launch
             }
@@ -144,6 +151,7 @@ class LearnViewModel @Inject constructor(
         if (!isCurrent(session)) return
         val card = queue.getOrNull(i) ?: return
         val style = settings.practiceStyleNow(session.userId)
+        val showPhonetic = settings.phoneticHintEnabledNow(session.userId)
         if (!isCurrent(session)) return
         val pool = wordRepo.distractorPool(userId, card.wordId, 40)
         if (!isCurrent(session)) return
@@ -154,7 +162,7 @@ class LearnViewModel @Inject constructor(
         if (mode == PracticeMode.SPEAK && !WordListener.isRecognitionAvailable(appContext)) {
             mode = PracticeMode.TYPED_RECALL
         }
-        val question = PracticeQuestionFactory.build(card.toCard(), pool, mode)
+        val question = PracticeQuestionFactory.build(card.toCard(), pool, mode, showPhonetic = showPhonetic)
         answerSubmitted = false
         hintUsedForCurrentCard = false
         _state.value = LearnUiState(
@@ -213,25 +221,28 @@ class LearnViewModel @Inject constructor(
         val question = _state.value.question ?: return
         val match = SpeechMatch.match(hypotheses, question.answer)
         val grade = PracticeGrading.gradeFor(match)
-        gradeAnswer(match != AnswerCheck.Match.WRONG, grade, question.answer)
+        val coaching = SpeechMatch.coachingHintFor(match)?.let { appContext.speechCoachingLabel(it) }
+        gradeAnswer(match != AnswerCheck.Match.WRONG, grade, question.answer, coaching)
     }
 
-    private fun gradeAnswer(correct: Boolean, grade: ReviewGrade, answer: String) {
+    private fun gradeAnswer(correct: Boolean, grade: ReviewGrade, answer: String, speechCoaching: String? = null) {
         val session = currentSession()
         if (!isCurrent(session) || answerSubmitted) return
         val card = queue.getOrNull(_state.value.index) ?: return
+        val mode = _state.value.question?.mode
         answerSubmitted = true
         _state.value = _state.value.copy(answering = true)
         if (!grade.correct) allCorrect = false
         viewModelScope.launch {
             try {
-                val result = reviewRepo.submitReview(session.userId, card, grade, xpBoostActive = _state.value.xpBoostActive)
+                val result = reviewRepo.submitReview(session.userId, card, grade, xpBoostActive = _state.value.xpBoostActive, mode = mode)
                 if (!isCurrent(session)) return@launch
                 val starsEarned = if (correct) RewardEconomy.starsForCorrectAnswer() else 0
                 _state.value = _state.value.copy(
                     phase = LearnPhase.RESULT,
                     correct = correct,
                     correctAnswer = answer,
+                    speechCoaching = speechCoaching,
                     xpThisSession = _state.value.xpThisSession + result.xpEarned,
                     correctCount = _state.value.correctCount + if (correct) 1 else 0,
                     lastStars = starsEarned,

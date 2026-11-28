@@ -33,4 +33,19 @@ class SpeechMatchTest {
             SpeechMatch.match(listOf(" Analyze! "), "analyze"),
         )
     }
+
+    @Test
+    fun exactMatchNeedsNoCoaching() {
+        assertEquals(null, SpeechMatch.coachingHintFor(AnswerCheck.Match.EXACT))
+    }
+
+    @Test
+    fun closeMatchMapsToStableCoachingKey() {
+        assertEquals(SpeechCoachingHint.CLOSE, SpeechMatch.coachingHintFor(AnswerCheck.Match.CLOSE))
+    }
+
+    @Test
+    fun wrongMatchMapsToStableCoachingKey() {
+        assertEquals(SpeechCoachingHint.WRONG, SpeechMatch.coachingHintFor(AnswerCheck.Match.WRONG))
+    }
 }

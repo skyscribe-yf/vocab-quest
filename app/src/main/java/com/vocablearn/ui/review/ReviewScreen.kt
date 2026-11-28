@@ -8,14 +8,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,13 +26,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -43,10 +41,17 @@ import com.vocablearn.R
 import com.vocablearn.ui.components.ChestLootDialog
 import com.vocablearn.ui.components.ConfettiOverlay
 import com.vocablearn.ui.components.WordSpeaker
+import com.vocablearn.ui.components.practice.LoadingLabel
 import com.vocablearn.ui.components.practice.PracticeQuestionView
+import com.vocablearn.ui.components.practice.ResultChip
+import com.vocablearn.ui.components.practice.SessionDoneCard
+import com.vocablearn.ui.components.practice.SessionProgressHeader
+import com.vocablearn.ui.components.practice.SessionResultCard
 import com.vocablearn.ui.components.practice.XpBoostOfferDialog
 import com.vocablearn.ui.i18n.labelText
 import com.vocablearn.ui.theme.RewardPalette
+import com.vocablearn.ui.theme.Sizes
+import com.vocablearn.ui.theme.Spacing
 
 @Composable
 fun ReviewScreen(
@@ -70,24 +75,19 @@ fun ReviewScreen(
     val speaker = remember { WordSpeaker(context) }
     DisposableEffect(Unit) { onDispose { speaker.shutdown() } }
 
-    Box(Modifier.fillMaxSize().padding(contentPadding).padding(20.dp)) {
+    Box(Modifier.fillMaxSize().padding(contentPadding).padding(Spacing.xl)) {
         if (state.loading) {
-            Text(stringResource(R.string.review_loading), Modifier.align(Alignment.Center))
+            LoadingLabel(stringResource(R.string.review_loading), Modifier.align(Alignment.Center))
             return@Box
         }
         Column(
-            Modifier.fillMaxSize().align(Alignment.Center).widthIn(max = 640.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.fillMaxSize().align(Alignment.Center).widthIn(max = Sizes.practiceMaxWidth),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
             if (state.phase != ReviewPhase.DONE) {
-                LinearProgressIndicator(
-                    progress = { (state.index + 1f) / state.total.coerceAtLeast(1) },
-                    modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50)),
-                    color = RewardPalette.gold,
-                )
-                Text(
-                    stringResource(R.string.review_card_of, state.index + 1, state.total),
-                    style = MaterialTheme.typography.labelMedium,
+                SessionProgressHeader(
+                    label = stringResource(R.string.review_card_of, state.index + 1, state.total),
+                    progress = (state.index + 1f) / state.total.coerceAtLeast(1),
                 )
             }
 
@@ -106,39 +106,55 @@ fun ReviewScreen(
                     )
                 }
                 ReviewPhase.GRADED -> {
-                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(
-                            state.lastGrade?.labelText() ?: "",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            stringResource(R.string.xp_plus, state.lastXp),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = RewardPalette.gold,
-                        )
-                        if (state.lastStars > 0) {
-                            Text(
-                                stringResource(R.string.stars_plus, state.lastStars),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = RewardPalette.gold,
-                            )
-                        }
-                        Text(state.lastHint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (!state.lastCorrect && state.correctAnswer.isNotBlank()) {
-                            Text(
-                                stringResource(R.string.answer_prefix, state.correctAnswer),
-                                style = MaterialTheme.typography.bodyLarge,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Button(
-                            onClick = viewModel::next,
-                            enabled = !state.finishing,
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                    val accent = if (state.lastCorrect) RewardPalette.grass else RewardPalette.coral
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        SessionResultCard(
+                            emoji = if (state.lastCorrect) "🎉" else "💪",
+                            title = state.lastGrade?.labelText().orEmpty(),
+                            accent = accent,
                         ) {
-                            Text(stringResource(R.string.next_arrow), fontWeight = FontWeight.Bold)
+                            if (state.lastXp > 0) {
+                                ResultChip(stringResource(R.string.xp_plus, state.lastXp), RewardPalette.gold)
+                            }
+                            if (state.lastStars > 0) {
+                                ResultChip(stringResource(R.string.stars_plus, state.lastStars), RewardPalette.gold)
+                            }
+                            if (state.lastHint.isNotBlank()) {
+                                Text(
+                                    state.lastHint,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                            state.speechCoaching?.let {
+                                Text(
+                                    it,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (!state.lastCorrect && state.correctAnswer.isNotBlank()) {
+                                Text(
+                                    stringResource(R.string.answer_prefix, state.correctAnswer),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                            Spacer(Modifier.height(Spacing.sm))
+                            Button(
+                                onClick = viewModel::next,
+                                enabled = !state.finishing,
+                                modifier = Modifier.heightIn(min = 52.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = accent,
+                                    contentColor = Color.White,
+                                ),
+                                shape = MaterialTheme.shapes.large,
+                            ) {
+                                Text(stringResource(R.string.next_arrow), fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
@@ -148,24 +164,20 @@ fun ReviewScreen(
                             .fillMaxWidth()
                             .verticalScroll(rememberScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.md),
                     ) {
-                        Text("🏆", fontSize = 80.sp)
-                        Text(state.finishedMessage, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                        if (state.sessionBonus > 0) {
-                            Text(
-                                stringResource(R.string.bonus_xp, state.sessionBonus),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = RewardPalette.gold,
-                            )
-                        }
-                        Spacer(Modifier.height(16.dp))
-                        Button(onClick = onDone, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
-                            Text(
-                                stringResource(R.string.back_home),
-                                color = androidx.compose.ui.graphics.Color.White,
-                                fontWeight = FontWeight.Bold,
-                            )
+                        SessionDoneCard(message = state.finishedMessage) {
+                            if (state.sessionBonus > 0) {
+                                ResultChip(stringResource(R.string.bonus_xp, state.sessionBonus), RewardPalette.gold)
+                            }
+                            Spacer(Modifier.height(Spacing.lg))
+                            Button(
+                                onClick = onDone,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                                shape = MaterialTheme.shapes.large,
+                            ) {
+                                Text(stringResource(R.string.back_home), fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }

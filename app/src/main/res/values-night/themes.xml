@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark-mode window background: matches Compose SurfaceDark so cold start in dark mode
+         does not flash white between the splash screen and the first Compose frame. -->
+    <style name="Theme.VocabQuest" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/surface_dark</item>
+    </style>
+</resources>

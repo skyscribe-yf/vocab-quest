@@ -3,6 +3,8 @@ package com.vocablearn.data.repository
 import androidx.room.withTransaction
 import com.vocablearn.data.local.DeckDao
 import com.vocablearn.data.local.DeckEntity
+import com.vocablearn.data.local.ProgressDao
+import com.vocablearn.data.local.ReviewLogDao
 import com.vocablearn.data.local.VocabDatabase
 import com.vocablearn.data.local.WordDao
 import com.vocablearn.data.local.WordEntity
@@ -92,12 +94,13 @@ sealed interface CustomDeckWriteOutcome {
 class WordRepository @Inject constructor(
     private val wordDao: WordDao,
     private val deckDao: DeckDao,
+    private val progressDao: ProgressDao,
+    private val reviewLogDao: ReviewLogDao,
+    private val transactionRunner: TrailTransactionRunner,
     private val database: VocabDatabase,
 ) {
     fun observeAllWords(userId: Long): Flow<List<WordEntity>> = wordDao.observeVisible(userId)
     fun observeDecks(userId: Long): Flow<List<DeckEntity>> = deckDao.observeVisible(userId)
-    fun observeDeckWords(userId: Long, deckId: Long): Flow<List<WordEntity>> =
-        wordDao.observeVisibleByDeck(userId, deckId)
     fun observeWord(userId: Long, id: Long): Flow<WordEntity?> = wordDao.observeVisibleById(userId, id)
 
     suspend fun getWord(userId: Long, id: Long): WordEntity? = wordDao.visibleById(userId, id)
@@ -121,17 +124,26 @@ class WordRepository @Inject constructor(
     suspend fun totalWords(userId: Long): Int = wordDao.countVisible(userId)
     suspend fun totalSharedWords(): Int = wordDao.countShared()
 
-    internal suspend fun createSharedSeedDeck(
+    /**
+     * Returns the id of the shared built-in deck for [name], creating it on first run.
+     * Idempotent across app upgrades: an existing deck is matched by its stable syncId and
+     * reused rather than duplicated, so a partial or already-seeded install can safely top up.
+     */
+    internal suspend fun ensureSharedSeedDeck(
         name: String,
         description: String = "",
-    ): Long = deckDao.insert(
-        DeckEntity(
-            name = name,
-            description = description,
-            builtIn = true,
-            syncId = SyncIds.builtinDeck(name),
-        ),
-    )
+    ): Long {
+        val syncId = SyncIds.builtinDeck(name)
+        deckDao.bySyncId(syncId)?.let { return it.id }
+        return deckDao.insert(
+            DeckEntity(
+                name = name,
+                description = description,
+                builtIn = true,
+                syncId = syncId,
+            ),
+        )
+    }
 
     /** Seeds shared built-in words, skipping rows already present after a partial first launch. */
     internal suspend fun addSharedSeedWords(words: List<WordEntity>): Int {
@@ -139,7 +151,79 @@ class WordRepository @Inject constructor(
         return ids.count { it > 0 }
     }
 
+    /**
+     * Renames shared seed rows whose headword was corrupted by PDF extraction, in place.
+     * Keeps `wordId` (and therefore SM-2 progress + review history), and re-keys `syncId` so
+     * the stored corpus and the bundled one agree again. Idempotent — a second run finds
+     * nothing to rename.
+     *
+     * Some corrected headwords collide with a word that already exists (the malformed fragment
+     * was a second sense of a real word). Their progress moves onto the surviving row before
+     * the duplicate is dropped.
+     */
+    internal suspend fun renameLegacySeedHeadwords(renames: Map<String, String>): Int =
+        transactionRunner.inTransaction {
+            var renamed = 0
+            renames.forEach { (legacy, canonical) ->
+                val existing = wordDao.bySyncId(SyncIds.builtinWord(legacy)) ?: return@forEach
+                if (existing.ownerUserId != null) return@forEach
+                val canonicalSyncId = SyncIds.builtinWord(canonical)
+                val survivor = wordDao.bySyncId(canonicalSyncId)
+                when {
+                    survivor == null -> wordDao.update(
+                        existing.copy(text = canonical, syncId = canonicalSyncId),
+                    )
+
+                    survivor.id == existing.id -> wordDao.update(existing.copy(text = canonical))
+
+                    else -> {
+                        progressDao.reassignWord(existing.id, survivor.id)
+                        reviewLogDao.reassignWord(existing.id, survivor.id)
+                        wordDao.delete(existing.id)
+                    }
+                }
+                renamed += 1
+            }
+            renamed
+        }
+
+    /**
+     * Refreshes example fields on existing shared seed rows to the bundled corpus — but only
+     * for rows still carrying the retired template generator's filler (or blank examples).
+     * Hand-tuned/user-set examples are never stomped.
+     */
+    internal suspend fun refreshSeedExamples(seeds: List<WordEntity>): Int {
+        var updated = 0
+        seeds.forEach { seed ->
+            val existing = wordDao.bySyncId(seed.syncId) ?: return@forEach
+            if (!isLegacyTemplateExample(existing.example)) return@forEach
+            if (existing.example != seed.example || existing.exampleTranslation != seed.exampleTranslation) {
+                wordDao.update(existing.copy(example = seed.example, exampleTranslation = seed.exampleTranslation))
+                updated += 1
+            }
+        }
+        return updated
+    }
+
+    /** Blank or one of the retired `fill_seed_examples.py` template shapes. */
+    private fun isLegacyTemplateExample(example: String): Boolean {
+        val e = example.trim()
+        return e.isBlank() ||
+            (e.startsWith("There is a ") && e.endsWith(" on my desk.")) ||
+            (e.startsWith("Please ") && e.endsWith(" with your partner.")) ||
+            e.startsWith("The teacher smiled and said") ||
+            (e.startsWith("We practised ") && e.endsWith(" in English class today.")) ||
+            e.endsWith(" can sit with us today.") ||
+            (e.startsWith("The ") && e.endsWith(" picture is on the wall.")) ||
+            (e.startsWith("The boy said ") && e.endsWith(" when the bell rang.")) ||
+            (e.startsWith("We marked ") && e.endsWith(" on the classroom map."))
+    }
+
     suspend fun ownedDecks(userId: Long): List<DeckEntity> = deckDao.ownedNow(userId)
+
+    /** All visible words belonging to a textbook unit (`tags` match), for check-one-unit mode. */
+    suspend fun wordsByTags(userId: Long, tags: String): List<WordEntity> =
+        wordDao.visibleByTags(userId, tags)
 
     suspend fun saveCustomWords(
         userId: Long,
@@ -314,6 +398,14 @@ class WordRepository @Inject constructor(
 
     suspend fun deckWordCount(userId: Long, deckId: Long): Int =
         deckDao.visibleWordCount(userId, deckId)
+
+    /** Deck browsing is unbounded — a blank [query] lists the whole deck, unlike [search]'s limit. */
+    suspend fun deckWords(userId: Long, deckId: Long, query: String = ""): List<WordEntity> =
+        wordDao.visibleByDeck(userId, deckId, query)
+
+    /** Words of one deck the learner has started, matching [ReviewRepository.learnedCount]'s definition. */
+    suspend fun deckLearnedCount(userId: Long, deckId: Long): Int =
+        wordDao.deckLearnedCount(userId, deckId)
 
     private companion object {
         const val DEFAULT_SCAN_DECK = "My Scans"

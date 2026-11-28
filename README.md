@@ -94,6 +94,7 @@ Agent prompts live under `docs/agents/`; design specs / plans under `docs/specs/
 
 ## Status
 
-Initial scaffold — all seven features have a working implementation. Room schemas are exported
-and migrations are covered by instrumentation tests. Goal-aware review reminders are scheduled
-with WorkManager. Future work: multi-module split, complete DataStore backup, and screenshot tests.
+**0.3.0** — curriculum study path: pick a PEP 2024 unit, learn its unseen words, examples
+on the Zhejiang seed corpus, 26 unit passages, backup snapshot v10. **0.2.0** shipped the
+production-readiness pack. Room schemas exported with instrumentation-tested migrations.
+Future work: multi-module split and screenshot tests.

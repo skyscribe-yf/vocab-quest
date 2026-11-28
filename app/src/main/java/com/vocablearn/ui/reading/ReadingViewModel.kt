@@ -106,7 +106,7 @@ class ReadingViewModel @Inject constructor(
         val target = _state.value.targets.firstOrNull { it.wordId == question.wordId } ?: return
         _state.value = _state.value.copy(answering = true)
         viewModelScope.launch {
-            val result = reviewRepo.submitReview(userId, target, grade)
+            val result = reviewRepo.submitReview(userId, target, grade, mode = question.mode)
             _state.value = _state.value.copy(
                 phase = ReadingPhase.GRADED,
                 lastCorrect = correct,

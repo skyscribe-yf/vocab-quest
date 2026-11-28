@@ -136,7 +136,7 @@ internal class MimoTtsCache(
             ?: return
         var totalBytes = files.sumOf(File::length)
         while (files.size > MAX_FILES || totalBytes > MAX_BYTES) {
-            val oldest = files.removeFirst()
+            val oldest = files.removeAt(0)
             totalBytes -= oldest.length()
             if (oldest.delete()) {
                 val key = oldest.nameWithoutExtension

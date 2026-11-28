@@ -24,6 +24,9 @@ import com.vocablearn.domain.NextStepRecommender
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.Sm2
 import com.vocablearn.domain.Xp
+import com.vocablearn.domain.curriculum.LearnScope
+import com.vocablearn.domain.curriculum.UnitCatalog
+import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.quest.DailyQuest
 import com.vocablearn.domain.reward.BoostRules
 import com.vocablearn.domain.reward.BoostType
@@ -94,6 +97,18 @@ class ReviewRepository @Inject constructor(
     suspend fun newQueue(userId: Long, limit: Int = 10): List<WordWithProgress> =
         progressDao.newQueue(userId, limit)
 
+    suspend fun newQueue(userId: Long, limit: Int, scope: LearnScope): List<WordWithProgress> =
+        when (scope) {
+            is LearnScope.Textbook -> progressDao.newQueueByTags(userId, scope.tags, limit)
+            LearnScope.MyWords -> progressDao.newQueueOwned(userId, limit)
+        }
+
+    suspend fun newRemaining(userId: Long, scope: LearnScope): Int =
+        when (scope) {
+            is LearnScope.Textbook -> progressDao.newCountByTags(userId, scope.tags)
+            LearnScope.MyWords -> progressDao.newCountOwned(userId)
+        }
+
     suspend fun dueCount(userId: Long): Int = progressDao.dueCount(userId, System.currentTimeMillis())
     suspend fun nextDueAt(userId: Long): Long? = progressDao.nextDueAt(userId, System.currentTimeMillis())
     suspend fun dueForecast(userId: Long, days: Int = 14): List<DayCount> =
@@ -110,20 +125,24 @@ class ReviewRepository @Inject constructor(
         word: WordWithProgress,
         grade: ReviewGrade,
         xpBoostActive: Boolean = false,
+        mode: PracticeMode? = null,
     ): ReviewResult =
         database.withTransaction {
-            submitReviewInTransaction(userId, word, grade, xpBoostActive)
+            submitReviewInTransaction(userId, word, grade, xpBoostActive, mode)
         }
 
     /**
      * Shared atomic grading core for regular sessions and Word Isles trails.
      * Callers must already be executing in the same [VocabDatabase] transaction.
+     * [mode] is a mode-weighted XP hint (design §P3) — omit it for call sites that don't know
+     * the practice mode; XP falls back to the base rate. It never changes SM-2 scheduling.
      */
     internal suspend fun submitReviewInTransaction(
         userId: Long,
         word: WordWithProgress,
         grade: ReviewGrade,
         xpBoostActive: Boolean = false,
+        mode: PracticeMode? = null,
     ): ReviewResult {
         val now = System.currentTimeMillis()
         val current = if (word.state == UserWordProgressEntity.STATE_NEW && word.repetitions == 0) null
@@ -133,7 +152,7 @@ class ReviewRepository @Inject constructor(
         reviewLogDao.insert(ReviewLogEntity(userId = userId, wordId = word.wordId, reviewedAt = now, grade = grade.quality, correct = grade.correct))
 
         val isNew = current == null
-        val xp = BoostRules.applyXpBoost(Xp.forGrade(grade, isNew), xpBoostActive)
+        val xp = BoostRules.applyXpBoost(Xp.forGrade(grade, isNew, mode), xpBoostActive)
         userRepo.addXp(userId, xp, source = "review")
         appendReviewEvents(userId, word, grade, now)
         if (grade.correct) {
@@ -371,15 +390,33 @@ class ReviewRepository @Inject constructor(
     suspend fun achievementCount(userId: Long): Int = achievementDao.count(userId)
     suspend fun todayReviews(userId: Long): Int = reviewLogDao.countSince(userId, startOfTodayMs())
     suspend fun todayCorrect(userId: Long): Int = reviewLogDao.correctSince(userId, startOfTodayMs())
-    suspend fun resetProgress(userId: Long) = progressDao.resetForUser(userId)
+    /**
+     * Wipes one learner's learning record: SM-2 states, review history, badges, XP/streak,
+     * Word Isles stars + any in-flight trail, session receipts, and the P2P event log.
+     * Rewards (stars/boosts/flair), settings, decks, and words stay; quest claims already
+     * settled for today keep their ownership so nothing can be double-claimed.
+     * // ponytail: P2P family peers keep their copy of pre-reset events; a reset is a
+     * local-device operation and is not synced.
+     */
+    suspend fun resetAllLearning(userId: Long) = transactionRunner.inTransaction {
+        progressDao.resetForUser(userId)
+        reviewLogDao.deleteForUser(userId)
+        achievementDao.deleteForUser(userId)
+        userRepo.resetStats(userId)
+        database.trailDao().deleteSessionForInvalidation(userId)
+        database.trailDao().deleteStepsForUser(userId)
+        database.trailDao().deleteIslandProgressForUser(userId)
+        sessionCompletionReceiptDao.deleteForUser(userId)
+        learnerEventDao.deleteForUser(userId)
+    }
 
     /** The forgetting-curve-driven "what should I learn next" recommendation. */
     suspend fun recommendNext(userId: Long, totalWords: Int): NextStep {
         val due = dueCount(userId)
-        val learned = learnedCount(userId)
-        val newAvailable = (totalWords - learned).coerceAtLeast(0)
+        val scope = UnitCatalog.scopeFor(UnitCatalog.resolve(settings.currentUnitIdNow(userId)))
+        val newAvailable = newRemaining(userId, scope)
         val atRisk = isStreakAtRisk(userId)
-        return NextStepRecommender.recommend(due, newAvailable, nextDueAt(userId), System.currentTimeMillis(), atRisk)
+        return NextStepRecommender.recommend(due, newAvailable, nextDueAt(userId), atRisk)
     }
 
     private suspend fun appendReviewEvents(

@@ -30,5 +30,10 @@ Foreground same-LAN family discovery, explicit pairing, full two-way learner syn
 - Settings: DataStore remains UI source of truth; Room gets LWW mirror for sync.
 - SyncEngine owner/deck remapping and reconnect/session-key hardening.
 - Instrumentation: Compose Family Play flows; backup v8 round-trip coverage.
-- Physical two-device smoke on one Wi-Fi.
+- Physical two-device smoke on one Wi-Fi — see checklist in
+  [`docs/agents/build-and-test.md#p2p-soft-launch-smoke`](../agents/build-and-test.md#p2p-soft-launch-smoke).
+  **Status:** checklist written; physical run deferred to a human with two real devices (no
+  emulator pair available in this environment). Code review of `RaceScoring` / `RaceCoordinator`
+  / `EventProjector` found no obvious blocker: race points are scored separately from
+  `Sm2`/`Xp` and never feed grading.
 - When targeting API 37: `ACCESS_LOCAL_NETWORK` gate.

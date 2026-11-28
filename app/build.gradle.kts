@@ -8,6 +8,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.dagger.hilt.android")
     id("com.google.devtools.ksp")
+    id("androidx.baselineprofile")
 }
 
 val mimoApiKey = rootProject.file(".env")
@@ -30,8 +31,8 @@ android {
         applicationId = "com.vocablearn"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -157,6 +158,11 @@ dependencies {
 
     // Coil (word illustration images, if any)
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // Baseline profiles: installs the compiled profile at first run so release builds skip
+    // JIT warm-up on the startup + home scroll path.
+    implementation("androidx.profileinstaller:profileinstaller:1.3.1")
+    baselineProfile(project(":baselineprofile"))
 
     // Debug tooling
     debugImplementation("androidx.compose.ui:ui-tooling")

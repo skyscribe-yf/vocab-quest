@@ -9,6 +9,7 @@ import com.vocablearn.data.repository.ReviewResult
 import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.SessionResult
 import com.vocablearn.data.repository.WordRepository
+import com.vocablearn.domain.curriculum.LearnScope
 import com.vocablearn.domain.Badge
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.Xp
@@ -109,7 +110,7 @@ class QuestCompletionViewModelTest {
         advanceUntilIdle()
         assertEquals(LearnPhase.DONE, harness.viewModel.state.value.phase)
         assertEquals(LEARN_MESSAGE, harness.viewModel.state.value.finishedMessage)
-        coVerify(exactly = 1) { harness.repository.newQueue(USER_ID, 10) }
+        coVerify(exactly = 1) { harness.repository.newQueue(USER_ID, 10, LearnScope.Textbook("grade7,starter1")) }
     }
 
     @Test
@@ -134,7 +135,7 @@ class QuestCompletionViewModelTest {
         assertEquals(ANSWER_XP, harness.viewModel.state.value.xpThisSession)
         assertEquals(ANSWER_XP, harness.viewModel.state.value.lastXp)
         coVerify(exactly = 1) {
-            harness.repository.submitReview(USER_ID, word, ReviewGrade.GOOD)
+            harness.repository.submitReview(USER_ID, word, ReviewGrade.GOOD, xpBoostActive = any(), mode = any())
         }
     }
 
@@ -161,7 +162,7 @@ class QuestCompletionViewModelTest {
         assertEquals(ANSWER_XP, harness.viewModel.state.value.xpThisSession)
         assertEquals(1, harness.viewModel.state.value.correctCount)
         coVerify(exactly = 1) {
-            harness.repository.submitReview(USER_ID, word, ReviewGrade.GOOD)
+            harness.repository.submitReview(USER_ID, word, ReviewGrade.GOOD, xpBoostActive = any(), mode = any())
         }
     }
 
@@ -375,7 +376,7 @@ class QuestCompletionViewModelTest {
         harness.viewModel.next()
         advanceUntilIdle()
 
-        coVerify(exactly = 1) { harness.repository.newQueue(OTHER_USER_ID, 10) }
+        coVerify(exactly = 1) { harness.repository.newQueue(OTHER_USER_ID, 10, LearnScope.Textbook("grade7,starter1")) }
         coVerify(exactly = 1) { harness.repository.finishSession(OTHER_USER_ID, true, any()) }
     }
 
@@ -389,16 +390,17 @@ class QuestCompletionViewModelTest {
         val rewardRepository = mockk<RewardRepository>()
         coEvery { reviewRepository.reviewQueue(USER_ID, 30) } returns listOf(word)
         coEvery { reviewRepository.reviewQueue(OTHER_USER_ID, 30) } returns listOf(word)
-        coEvery { reviewRepository.submitReview(USER_ID, word, ReviewGrade.GOOD) } coAnswers {
+        coEvery { reviewRepository.submitReview(USER_ID, word, ReviewGrade.GOOD, xpBoostActive = any(), mode = any()) } coAnswers {
             submitResult()
         }
-        coEvery { reviewRepository.submitReview(OTHER_USER_ID, word, ReviewGrade.GOOD) } coAnswers {
+        coEvery { reviewRepository.submitReview(OTHER_USER_ID, word, ReviewGrade.GOOD, xpBoostActive = any(), mode = any()) } coAnswers {
             submitResult()
         }
         coEvery { reviewRepository.finishSession(USER_ID, true, any()) } coAnswers { finishResult() }
         coEvery { reviewRepository.finishSession(OTHER_USER_ID, true, any()) } coAnswers { finishResult() }
         coEvery { settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
         coEvery { settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
+        coEvery { settings.phoneticHintEnabledNow(any()) } returns false
         coEvery { wordRepository.distractorPool(any(), WORD_ID, 40) } returns emptyList()
         coEvery { rewardRepository.boostCount(any(), any()) } returns 0
         coEvery { rewardRepository.tryConsumeBoost(any(), any()) } returns true
@@ -424,18 +426,21 @@ class QuestCompletionViewModelTest {
         val wordRepository = mockk<WordRepository>()
         val settings = mockk<SettingsManager>()
         val rewardRepository = mockk<RewardRepository>()
-        coEvery { reviewRepository.newQueue(USER_ID, 10) } returns listOf(word)
-        coEvery { reviewRepository.newQueue(OTHER_USER_ID, 10) } returns listOf(word)
-        coEvery { reviewRepository.submitReview(USER_ID, word, ReviewGrade.GOOD) } coAnswers {
+        coEvery { reviewRepository.newQueue(USER_ID, 10, LearnScope.Textbook("grade7,starter1")) } returns listOf(word)
+        coEvery { reviewRepository.newQueue(OTHER_USER_ID, 10, LearnScope.Textbook("grade7,starter1")) } returns listOf(word)
+        coEvery { settings.currentUnitIdNow(USER_ID) } returns "g7s1_starter1"
+        coEvery { settings.currentUnitIdNow(OTHER_USER_ID) } returns "g7s1_starter1"
+        coEvery { reviewRepository.submitReview(USER_ID, word, ReviewGrade.GOOD, xpBoostActive = any(), mode = any()) } coAnswers {
             submitResult()
         }
-        coEvery { reviewRepository.submitReview(OTHER_USER_ID, word, ReviewGrade.GOOD) } coAnswers {
+        coEvery { reviewRepository.submitReview(OTHER_USER_ID, word, ReviewGrade.GOOD, xpBoostActive = any(), mode = any()) } coAnswers {
             submitResult()
         }
         coEvery { reviewRepository.finishSession(USER_ID, true, any()) } coAnswers { finishResult() }
         coEvery { reviewRepository.finishSession(OTHER_USER_ID, true, any()) } coAnswers { finishResult() }
         coEvery { settings.practiceStyleNow(USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
         coEvery { settings.practiceStyleNow(OTHER_USER_ID) } returns PracticeStyle.MULTIPLE_CHOICE
+        coEvery { settings.phoneticHintEnabledNow(any()) } returns false
         coEvery { wordRepository.distractorPool(any(), WORD_ID, 40) } returns emptyList()
         coEvery { rewardRepository.boostCount(any(), any()) } returns 0
         coEvery { rewardRepository.tryConsumeBoost(any(), any()) } returns true

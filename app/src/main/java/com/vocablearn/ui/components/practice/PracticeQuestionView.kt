@@ -5,18 +5,23 @@ import android.app.Activity
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -34,14 +39,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +65,7 @@ import com.vocablearn.ui.components.WordListener
 import com.vocablearn.ui.components.WordSpeaker
 import com.vocablearn.ui.i18n.instructionText
 import com.vocablearn.ui.theme.RewardPalette
+import com.vocablearn.ui.theme.Spacing
 
 @Composable
 fun PracticeQuestionView(
@@ -109,23 +118,15 @@ fun PracticeQuestionView(
         }
         when (question.inputKind) {
             InputKind.CHOICE -> {
-                question.options.forEach { option ->
+                question.options.forEachIndexed { index, option ->
                     val isHintedAnswer = hint != null && option == hint
-                    Button(
-                        onClick = { onChoice(option) },
+                    ChoiceButton(
+                        label = option,
+                        letter = ('A' + index).toString(),
                         enabled = enabled,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        border = if (isHintedAnswer) BorderStroke(2.dp, RewardPalette.gold) else null,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                    ) {
-                        Text(option, textAlign = TextAlign.Center)
-                    }
+                        highlighted = isHintedAnswer,
+                        onClick = { onChoice(option) },
+                    )
                 }
             }
 
@@ -149,31 +150,83 @@ fun PracticeQuestionView(
     }
 }
 
+/**
+ * One multiple-choice option. A letter badge plus a left-aligned label keeps long definitions
+ * scannable and survives translation better than centered text of varying length.
+ */
+@Composable
+private fun ChoiceButton(
+    label: String,
+    letter: String,
+    enabled: Boolean,
+    highlighted: Boolean,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp),
+        shape = MaterialTheme.shapes.large,
+        border = BorderStroke(
+            width = if (highlighted) 2.dp else 1.dp,
+            color = if (highlighted) RewardPalette.gold else MaterialTheme.colorScheme.outlineVariant,
+        ),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
+    ) {
+        Box(
+            Modifier
+                .size(28.dp)
+                .clip(RoundedCornerShape(50))
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                letter,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clearAndSetSemantics { },
+            )
+        }
+        Spacer(Modifier.width(Spacing.md))
+        Text(
+            label,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Start,
+        )
+    }
+}
+
 @Composable
 private fun PromptCard(question: PracticeQuestion, speaker: WordSpeaker) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        shape = MaterialTheme.shapes.extraLarge,
     ) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.padding(Spacing.xxl),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Text(
-                text = question.mode.instructionText(),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                text = question.mode.instructionText().uppercase(),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(8.dp))
             question.audioWord?.let { audioWord ->
                 PronunciationButton(
                     onPlayPronunciation = { speaker.speak(audioWord) },
                 )
             }
             if (question.promptText.isNotBlank()) {
-                if (question.audioWord != null) {
-                    Spacer(Modifier.height(8.dp))
-                }
                 Text(
                     text = question.promptText,
                     style = MaterialTheme.typography.headlineSmall,
@@ -182,12 +235,14 @@ private fun PromptCard(question: PracticeQuestion, speaker: WordSpeaker) {
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
-            if (question.subPrompt.isNotBlank()) {
-                Spacer(Modifier.height(6.dp))
+            if (question.subPrompt.isNotBlank() || question.phonetic.isNotBlank()) {
                 Text(
-                    text = question.subPrompt,
+                    text = listOf(question.subPrompt, question.phonetic)
+                        .filter { it.isNotBlank() }
+                        .joinToString("  "),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                    textAlign = TextAlign.Center,
                 )
             }
         }
@@ -325,43 +380,47 @@ private fun TextAnswer(
     enabled: Boolean,
     onSubmit: (String) -> Unit,
 ) {
-    var value by rememberSaveable(question.wordId, question.mode, question.inputKind) {
-        mutableStateOf("")
-    }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = { value = it },
-            enabled = enabled,
-            modifier = Modifier.weight(1f),
-            singleLine = true,
-            label = { Text(stringResource(R.string.your_answer)) },
-            keyboardOptions = KeyboardOptions(
-                imeAction = ImeAction.Done,
-                autoCorrectEnabled = false,
-            ),
-            keyboardActions = KeyboardActions(
-                onDone = {
+    // Remount with non-saveable state so a prior answer cannot be restored across prompts.
+    key(question.wordId, question.mode, question.inputKind) {
+        var value by remember { mutableStateOf("") }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedTextField(
+                value = value,
+                onValueChange = { value = it },
+                enabled = enabled,
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                label = { Text(stringResource(R.string.your_answer)) },
+                keyboardOptions = KeyboardOptions(
+                    imeAction = ImeAction.Done,
+                    autoCorrectEnabled = false,
+                    // Ascii maps to TYPE_TEXT_FLAG_NO_SUGGESTIONS: hides the IME
+                    // suggestion strip / auto-complete so kids type the answer themselves.
+                    keyboardType = KeyboardType.Ascii,
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (enabled && value.isNotBlank()) {
+                            onSubmit(value)
+                        }
+                    },
+                ),
+            )
+            Button(
+                onClick = {
                     if (enabled && value.isNotBlank()) {
                         onSubmit(value)
                     }
                 },
-            ),
-        )
-        Button(
-            onClick = {
-                if (enabled && value.isNotBlank()) {
-                    onSubmit(value)
-                }
-            },
-            enabled = enabled,
-            modifier = Modifier.heightIn(min = 56.dp),
-        ) {
-            Text(stringResource(R.string.check), fontWeight = FontWeight.Bold)
+                enabled = enabled,
+                modifier = Modifier.heightIn(min = 56.dp),
+            ) {
+                Text(stringResource(R.string.check), fontWeight = FontWeight.Bold)
+            }
         }
     }
 }

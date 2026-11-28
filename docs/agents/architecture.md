@@ -27,6 +27,7 @@ Dependencies flow **inward**. `domain/` is pure Kotlin — **no Android imports*
 | `wordisles/` | Island unlock + trail star rules (landmarks cosmetic) |
 | `quest/` | Daily quest lineup / refresh schedule |
 | `theme/` | `AppThemeId` unlock by total Word Isles stars |
+| `curriculum/` | PEP unit catalog, learn scopes (textbook tags vs My words) |
 
 ## `data/`
 

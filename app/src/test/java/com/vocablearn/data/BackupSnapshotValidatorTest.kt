@@ -23,6 +23,7 @@ import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.practice.PracticeQuestion
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
 import org.junit.Test
 
@@ -65,9 +66,137 @@ class BackupSnapshotValidatorTest {
 
     @Test
     fun rejectsUnsupportedFutureSnapshotVersion() {
-        val snapshot = snapshot(version = 9)
+        val snapshot = snapshot(version = 11)
 
         assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun acceptsVersionTenSnapshot() {
+        BackupSnapshotValidator.validate(snapshot(version = 10))
+    }
+
+    @Test
+    fun rejectsSettingsForUnknownUserAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(users = listOf(UserSettingsPayload(userId = 99L))),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsSettingsCurrentUserReferencingUnknownUserAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(currentUserId = 99L),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsDuplicateUserSettingsRowsAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(
+                users = listOf(
+                    UserSettingsPayload(userId = USER_ID, dailyGoal = 10),
+                    UserSettingsPayload(userId = USER_ID, dailyGoal = 20),
+                ),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsInvalidPracticeStyleAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(
+                users = listOf(UserSettingsPayload(userId = USER_ID, practiceStyle = "NOT_A_STYLE")),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsNonPositiveDailyGoalAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(
+                users = listOf(UserSettingsPayload(userId = USER_ID, dailyGoal = 0)),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsSettlementOwnerKeyBelongingToAnotherUserAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(
+                users = listOf(
+                    UserSettingsPayload(
+                        userId = USER_ID,
+                        settlementOwners = mapOf("settlement_goal_owner_99_20015" to "trail-a"),
+                    ),
+                ),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsMalformedQuestLineupJsonAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(
+                users = listOf(UserSettingsPayload(userId = USER_ID, questLineupJson = "not json")),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun acceptsValidSettingsPayloadAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(
+                reminderEnabled = true,
+                reminderHour = 19,
+                settingsGuideWanted = false,
+                currentUserId = USER_ID,
+                users = listOf(
+                    UserSettingsPayload(
+                        userId = USER_ID,
+                        dailyGoal = 20,
+                        practiceStyle = "TYPED",
+                        phoneticHintEnabled = true,
+                        completedPassageIds = listOf("passage-1"),
+                        questHighWaterDay = 20_015,
+                        settlementOwners = mapOf(
+                            "settlement_goal_owner_${USER_ID}_20015" to "trail-a",
+                            "settlement_quest_owner_${USER_ID}_20015_0" to "trail-a",
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+        BackupSnapshotValidator.validate(snapshot)
+    }
+
+    @Test
+    fun settingsPayloadNormalizesToDefaultBelowVersionNine() {
+        val snapshot = snapshot(version = 8).copy(
+            settings = SettingsSnapshot(
+                users = listOf(UserSettingsPayload(userId = USER_ID, dailyGoal = 99)),
+            ),
+        )
+
+        val normalized = normalizeSnapshotForRestore(snapshot)
+
+        assertEquals(SettingsSnapshot(), normalized.settings)
+        BackupSnapshotValidator.validate(normalized)
     }
 
     @Test

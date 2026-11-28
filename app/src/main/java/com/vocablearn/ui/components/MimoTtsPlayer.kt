@@ -50,6 +50,8 @@ internal class MimoTtsPlayer(
         AndroidMimoNetworkAvailability(context.applicationContext),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
+    private val cacheKeyModel: String = MimoTtsRequest.MODEL_ID,
+    private val cacheKeyFormat: String = MimoTtsRequest.AUDIO_FORMAT,
 ) : RemoteWordSpeaker {
     private val appContext = context.applicationContext
     private val audioManager = appContext.getSystemService(AudioManager::class.java)
@@ -89,9 +91,9 @@ internal class MimoTtsPlayer(
             val voice = voiceProvider.currentVoice()
             val cacheKey = MimoTtsCacheKey.forRequest(
                 text = text,
-                model = MimoTtsRequest.MODEL_ID,
+                model = cacheKeyModel,
                 voice = voice,
-                format = MimoTtsRequest.AUDIO_FORMAT,
+                format = cacheKeyFormat,
             )
             val cachedEntry = withContext(ioDispatcher) { cache.find(cacheKey) }
             if (cachedEntry != null) {

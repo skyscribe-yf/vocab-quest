@@ -19,6 +19,7 @@ interface UserDao {
     @Query("DELETE FROM users WHERE id = :id") suspend fun delete(id: Long)
     @Query("DELETE FROM users") suspend fun deleteAll()
     @Query("UPDATE users SET totalXp = totalXp + :xp WHERE id = :userId") suspend fun addXp(userId: Long, xp: Long)
+    @Query("UPDATE users SET totalXp = 0, streakDays = 0, lastStreakDay = 0 WHERE id = :userId") suspend fun resetStats(userId: Long)
     @Query(
         """UPDATE users SET streakDays = :streak, lastStreakDay = :day WHERE id = :userId"""
     ) suspend fun setStreak(userId: Long, streak: Int, day: Int)
@@ -68,6 +69,8 @@ interface DeckDao {
         minimumWords: Int,
     ): List<DeckEntity>
     @Query("SELECT * FROM decks WHERE id = :id") suspend fun byId(id: Long): DeckEntity?
+    /** Looks up a deck by its stable sync identity — used to make shared seed decks idempotent. */
+    @Query("SELECT * FROM decks WHERE syncId = :syncId LIMIT 1") suspend fun bySyncId(syncId: String): DeckEntity?
     @Query(
         """SELECT * FROM decks
            WHERE id = :id AND (ownerUserId IS NULL OR ownerUserId = :userId)"""
@@ -100,6 +103,8 @@ interface WordDao {
     @Query("DELETE FROM words") suspend fun deleteAll()
 
     @Query("SELECT * FROM words WHERE id = :id") suspend fun byId(id: Long): WordEntity?
+    @Query("SELECT * FROM words WHERE syncId = :syncId LIMIT 1")
+    suspend fun bySyncId(syncId: String): WordEntity?
     @Query("SELECT * FROM words WHERE id = :id") fun observeById(id: Long): Flow<WordEntity?>
     @Query("SELECT * FROM words ORDER BY text ASC") fun observeAll(): Flow<List<WordEntity>>
     @Query("SELECT * FROM words WHERE deckId = :deckId ORDER BY text ASC") fun observeByDeck(deckId: Long): Flow<List<WordEntity>>
@@ -113,9 +118,14 @@ interface WordDao {
         """SELECT * FROM words
            WHERE deckId = :deckId
              AND (ownerUserId IS NULL OR ownerUserId = :userId)
+             AND (
+               :q = ''
+               OR text LIKE '%' || :q || '%' OR definition LIKE '%' || :q || '%'
+               OR tags LIKE '%' || :q || '%' OR example LIKE '%' || :q || '%'
+             )
            ORDER BY text ASC, id ASC"""
     )
-    fun observeVisibleByDeck(userId: Long, deckId: Long): Flow<List<WordEntity>>
+    suspend fun visibleByDeck(userId: Long, deckId: Long, q: String): List<WordEntity>
     @Query(
         """SELECT * FROM words
            WHERE id = :id AND (ownerUserId IS NULL OR ownerUserId = :userId)"""
@@ -148,9 +158,26 @@ interface WordDao {
     )
     suspend fun searchVisible(userId: Long, q: String, limit: Int): List<WordEntity>
 
+    /** All words visible to the learner whose `tags` exactly match a textbook unit (new or learned). */
+    @Query(
+        """SELECT * FROM words w
+           WHERE (w.ownerUserId IS NULL OR w.ownerUserId = :userId)
+             AND w.tags = :tags
+           ORDER BY w.difficulty ASC, w.id ASC"""
+    )
+    suspend fun visibleByTags(userId: Long, tags: String): List<WordEntity>
+
     @Query("SELECT COUNT(*) FROM words") suspend fun count(): Int
     @Query("SELECT COUNT(*) FROM words WHERE ownerUserId IS NULL") suspend fun countShared(): Int
     @Query("SELECT COUNT(*) FROM words WHERE deckId = :deckId") suspend fun countInDeck(deckId: Long): Int
+    @Query(
+        """SELECT COUNT(*) FROM user_word_progress p
+           INNER JOIN words w ON w.id = p.wordId
+           WHERE p.userId = :userId
+             AND w.deckId = :deckId
+             AND (w.ownerUserId IS NULL OR w.ownerUserId = :userId)"""
+    )
+    suspend fun deckLearnedCount(userId: Long, deckId: Long): Int
     @Query("SELECT * FROM words WHERE text = :text LIMIT 1") suspend fun byText(text: String): WordEntity?
     @Query(
         """SELECT * FROM words
@@ -257,6 +284,52 @@ interface ProgressDao {
     )
     suspend fun newQueue(userId: Long, limit: Int): List<WordWithProgress>
 
+    /** Unseen shared words whose `tags` exactly match a textbook unit. */
+    @Query(
+        """SELECT w.id AS wordId, w.text AS text, w.phonetic AS phonetic, w.partOfSpeech AS partOfSpeech,
+                  w.definition AS definition, w.example AS example, w.exampleTranslation AS exampleTranslation,
+                  w.difficulty AS difficulty, 2.5 AS easeFactor, 0 AS intervalDays, 0 AS repetitions,
+                  0 AS state, 0 AS dueAt, 0 AS lapses
+           FROM words w
+           LEFT JOIN user_word_progress p ON p.wordId = w.id AND p.userId = :userId
+           WHERE w.ownerUserId IS NULL
+             AND w.tags = :tags
+             AND p.wordId IS NULL
+           ORDER BY w.difficulty ASC, w.id ASC LIMIT :limit"""
+    )
+    suspend fun newQueueByTags(userId: Long, tags: String, limit: Int): List<WordWithProgress>
+
+    /** Unseen custom words owned by this learner. */
+    @Query(
+        """SELECT w.id AS wordId, w.text AS text, w.phonetic AS phonetic, w.partOfSpeech AS partOfSpeech,
+                  w.definition AS definition, w.example AS example, w.exampleTranslation AS exampleTranslation,
+                  w.difficulty AS difficulty, 2.5 AS easeFactor, 0 AS intervalDays, 0 AS repetitions,
+                  0 AS state, 0 AS dueAt, 0 AS lapses
+           FROM words w
+           LEFT JOIN user_word_progress p ON p.wordId = w.id AND p.userId = :userId
+           WHERE w.ownerUserId = :userId
+             AND p.wordId IS NULL
+           ORDER BY w.difficulty ASC, w.id ASC LIMIT :limit"""
+    )
+    suspend fun newQueueOwned(userId: Long, limit: Int): List<WordWithProgress>
+
+    @Query(
+        """SELECT COUNT(*) FROM words w
+           LEFT JOIN user_word_progress p ON p.wordId = w.id AND p.userId = :userId
+           WHERE w.ownerUserId IS NULL
+             AND w.tags = :tags
+             AND p.wordId IS NULL"""
+    )
+    suspend fun newCountByTags(userId: Long, tags: String): Int
+
+    @Query(
+        """SELECT COUNT(*) FROM words w
+           LEFT JOIN user_word_progress p ON p.wordId = w.id AND p.userId = :userId
+           WHERE w.ownerUserId = :userId
+             AND p.wordId IS NULL"""
+    )
+    suspend fun newCountOwned(userId: Long): Int
+
     @Query("SELECT COUNT(*) FROM user_word_progress WHERE userId = :userId AND dueAt <= :now")
     suspend fun dueCount(userId: Long, now: Long): Int
 
@@ -279,6 +352,28 @@ interface ProgressDao {
 
     @Query("DELETE FROM user_word_progress WHERE userId = :userId") suspend fun resetForUser(userId: Long)
     @Query("DELETE FROM user_word_progress") suspend fun deleteAll()
+
+    /**
+     * Moves [fromWordId] progress onto [toWordId] for every learner, used when a duplicated
+     * seed row is folded into its canonical word. A learner who already has progress on the
+     * surviving word keeps that row (it is the authoritative one); the duplicate's row is
+     * dropped so the composite primary key never conflicts.
+     */
+    @Transaction
+    suspend fun reassignWord(fromWordId: Long, toWordId: Long) {
+        deleteProgressShadowedBy(toWordId = toWordId, fromWordId = fromWordId)
+        moveWordProgress(fromWordId = fromWordId, toWordId = toWordId)
+    }
+
+    @Query(
+        """DELETE FROM user_word_progress
+           WHERE wordId = :fromWordId
+             AND userId IN (SELECT userId FROM user_word_progress WHERE wordId = :toWordId)"""
+    )
+    suspend fun deleteProgressShadowedBy(toWordId: Long, fromWordId: Long)
+
+    @Query("UPDATE user_word_progress SET wordId = :toWordId WHERE wordId = :fromWordId")
+    suspend fun moveWordProgress(fromWordId: Long, toWordId: Long)
 }
 
 /** Aggregate row: a day bucket (epoch days) and a count. */
@@ -384,6 +479,11 @@ interface ReviewLogDao {
     ): List<ReviewLogEntity>
 
     @Query("DELETE FROM review_log") suspend fun deleteAll()
+    @Query("DELETE FROM review_log WHERE userId = :userId") suspend fun deleteForUser(userId: Long)
+
+    /** Re-points review history when a duplicated seed row is folded into its canonical word. */
+    @Query("UPDATE review_log SET wordId = :toWordId WHERE wordId = :fromWordId")
+    suspend fun reassignWord(fromWordId: Long, toWordId: Long)
 }
 
 @Dao
@@ -393,6 +493,7 @@ interface AchievementDao {
     @Query("SELECT COUNT(*) FROM achievements WHERE userId = :userId") suspend fun count(userId: Long): Int
     @Query("SELECT EXISTS(SELECT 1 FROM achievements WHERE userId = :userId AND key = :key)") suspend fun has(userId: Long, key: String): Boolean
     @Query("DELETE FROM achievements") suspend fun deleteAll()
+    @Query("DELETE FROM achievements WHERE userId = :userId") suspend fun deleteForUser(userId: Long)
 }
 
 @Dao
@@ -444,6 +545,9 @@ interface SessionCompletionReceiptDao {
 
     @Query("DELETE FROM session_completion_receipts")
     suspend fun deleteAll()
+
+    @Query("DELETE FROM session_completion_receipts WHERE userId = :userId")
+    suspend fun deleteForUser(userId: Long)
 }
 
 @Dao

@@ -11,6 +11,7 @@ implementation plans. Prefer this index over directory wandering.
 | [agents/architecture.md](agents/architecture.md) | Packages, DI, navigation, reuse map |
 | [agents/build-and-test.md](agents/build-and-test.md) | Gradle verify, unit + androidTest coverage |
 | [agents/operating-rules.md](agents/operating-rules.md) | Skill routing + numbered coding rules |
+| [agents/ui-design-language.md](agents/ui-design-language.md) | Theme tokens, shape/spacing rhythm, screen craft rules |
 | [agents/status.md](agents/status.md) | Known simplifications / ponytails |
 
 ## Design specs by topic (`docs/specs/`)
@@ -30,6 +31,9 @@ are historical task checklists for the same topics.
 | Ship readiness (i18n, deep-link, WOTD) | [ship-readiness-design](specs/2026-07-21-ship-readiness-design.md) | [plan](plans/2026-07-21-ship-readiness.md) |
 | Local family P2P + personalized races | [local-family-p2p-design](specs/2026-07-23-local-family-p2p-design.md) | — |
 | Advanced skills (listening / speak / reading) | [advanced-skills-design](specs/2026-07-23-advanced-skills-reading-speaking-listening-design.md) | [plan](plans/2026-07-23-advanced-skills-reading-speaking-listening.md) |
+| English learning production readiness | [production-readiness-design](specs/2026-07-23-english-learning-production-readiness-design.md) | [plan](plans/2026-07-23-english-learning-production-readiness.md) |
+| Curriculum study path (units + examples + passages) | [curriculum-study-path-design](specs/2026-08-23-curriculum-study-path-design.md) | [plan](plans/2026-08-23-curriculum-study-path.md) |
+| Spell check (scan OCR / unit → typing quiz, wrong words to library) | [spell-check-design](specs/2026-08-30-spell-check-design.md) | — |
 
 ## Layout
 

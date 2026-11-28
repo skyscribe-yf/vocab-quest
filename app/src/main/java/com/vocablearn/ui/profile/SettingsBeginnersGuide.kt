@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -23,8 +26,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -33,6 +38,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vocablearn.R
 import com.vocablearn.ui.theme.LocalAppThemePalette
+import com.vocablearn.ui.theme.Sizes
+import com.vocablearn.ui.theme.Spacing
 
 /** Anchors on Profile settings that the beginners' guide walks through. */
 enum class SettingsGuideStep(
@@ -59,7 +66,7 @@ enum class SettingsGuideStep(
 fun Modifier.settingsGuideHighlight(active: Boolean): Modifier {
     if (!active) return this
     val accent = LocalAppThemePalette.current.accent
-    return border(BorderStroke(3.dp, accent), RoundedCornerShape(16.dp))
+    return border(BorderStroke(3.dp, accent), MaterialTheme.shapes.medium)
 }
 
 @Composable
@@ -86,29 +93,56 @@ fun SettingsBeginnersGuideOverlay(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.45f))
+            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f))
             .semantics { contentDescription = overlayCd },
         contentAlignment = Alignment.Center,
     ) {
+        // Scrim blocker behind the Card — consumes taps outside the Card
+        // without intercepting the Card's own buttons (ponytail: sibling Box, not parent clickable).
+        Box(
+            Modifier
+                .fillMaxSize()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {},
+                ),
+        )
         Card(
             modifier = Modifier
-                .widthIn(max = 720.dp)
+                .widthIn(max = Sizes.contentMaxWidth)
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(16.dp),
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         ) {
             Column(
-                Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                Modifier.padding(Spacing.xxl),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 Text(
-                    stringResource(R.string.guide_settings_progress, stepIndex + 1, stepCount),
+                    stringResource(R.string.guide_settings_progress, stepIndex + 1, stepCount).uppercase(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // Step progress reads as "how much of this tour is left" without a second label.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth((stepIndex + 1).toFloat() / stepCount)
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(LocalAppThemePalette.current.accent),
+                    )
+                }
                 Text(
                     stringResource(step.titleRes),
                     style = MaterialTheme.typography.titleLarge,
@@ -117,18 +151,18 @@ fun SettingsBeginnersGuideOverlay(
                 )
                 Text(
                     stringResource(step.bodyRes),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
                 Row(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (!isLast) {
                         TextButton(
                             onClick = onSkip,
                             modifier = Modifier
-                                .heightIn(min = 48.dp)
+                                .heightIn(min = Sizes.touchTarget)
                                 .semantics { contentDescription = skipCd },
                         ) {
                             Text(stringResource(R.string.guide_settings_skip))
@@ -138,9 +172,9 @@ fun SettingsBeginnersGuideOverlay(
                     Button(
                         onClick = if (isLast) onDone else onNext,
                         modifier = Modifier
-                            .heightIn(min = 48.dp)
+                            .heightIn(min = 52.dp)
                             .semantics { contentDescription = if (isLast) doneCd else nextCd },
-                        shape = RoundedCornerShape(20.dp),
+                        shape = MaterialTheme.shapes.large,
                     ) {
                         Text(nextLabel, fontWeight = FontWeight.Bold)
                     }

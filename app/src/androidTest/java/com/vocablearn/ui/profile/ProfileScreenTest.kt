@@ -2,9 +2,14 @@ package com.vocablearn.ui.profile
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vocablearn.R
 import com.vocablearn.data.local.UserEntity
@@ -49,7 +54,15 @@ class ProfileScreenTest {
         }
 
         val openFamily = composeRule.activity.getString(R.string.cd_open_family_progress)
-        composeRule.onNodeWithContentDescription(openFamily).performClick()
+        // LazyColumn only composes visible rows — scroll the list until the node exists.
+        composeRule
+            .onNode(hasScrollToNodeAction())
+            .performScrollToNode(hasContentDescription(openFamily))
+        composeRule.waitForIdle()
+        composeRule
+            .onNodeWithContentDescription(openFamily)
+            .assertHasClickAction()
+            .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.runOnIdle { assertEquals(1, familyProgressCalls) }
     }
 

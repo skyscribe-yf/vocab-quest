@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.vocablearn.R
 import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.repository.CustomWordDraft
 import com.vocablearn.ui.theme.VocabQuestTheme
@@ -45,10 +47,13 @@ class ScanScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Finish your cards").assertIsDisplayed()
-        composeRule.onNodeWithText("Definition *").assertIsDisplayed()
-        composeRule.onNodeWithText("My Scans").assertIsDisplayed()
-        composeRule.onNodeWithText("Save cards").assertIsDisplayed()
+        val finishCards = composeRule.activity.getString(R.string.scan_finish_cards)
+        val definitionLabel = composeRule.activity.getString(R.string.word_editor_definition)
+        val saveCards = composeRule.activity.getString(R.string.save_cards)
+        composeRule.onNodeWithText(finishCards).assertIsDisplayed()
+        composeRule.onNodeWithText(definitionLabel).assertIsDisplayed()
+        composeRule.onNodeWithText("My Scans").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(saveCards).performScrollTo().assertIsDisplayed()
     }
 
     private companion object {

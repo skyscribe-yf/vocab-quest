@@ -183,6 +183,10 @@ class HomeViewModelTest {
         coEvery { reviewRepository.todayCorrect(USER_ID) } returns 0
         coEvery { reviewRepository.dueForecast(USER_ID, 14) } returns emptyList()
         coEvery { settings.dailyGoalNow(USER_ID) } returns SettingsManager.DEFAULT_GOAL
+        coEvery { settings.currentUnitIdNow(USER_ID) } returns "g7s1_starter1"
+        coEvery {
+            reviewRepository.newRemaining(USER_ID, com.vocablearn.domain.curriculum.LearnScope.Textbook("grade7,starter1"))
+        } returns 4
         coEvery { rewardRepository.isDailyChestClaimed(USER_ID, any()) } returns false
 
         return HomeHarness(
@@ -225,8 +229,6 @@ class HomeViewModelTest {
         )
         private val nextStep = NextStep(
             action = NextStep.Action.EXPLORE,
-            title = "Explore",
-            detail = "Browse words",
             count = 0,
             priority = 3,
         )

@@ -25,6 +25,7 @@ fun NavGraph(
     userId: Long,
     contentPadding: PaddingValues,
     onSignOut: () -> Unit,
+    onSwitchUser: (Long) -> Unit = {},
 ) {
     NavHost(navController = navController, startDestination = Route.Home.path) {
         composable(Route.Home.path) {
@@ -34,12 +35,23 @@ fun NavGraph(
                 onLearn = { navController.navigate(Route.Learn.path) },
                 onReview = { navController.navigate(Route.Review.path) },
                 onWordIsles = { navController.navigate(Route.WordIsles.path) },
+                onSpellCheck = { navController.navigate(Route.SpellCheck.path) },
                 onFamilyPlay = { navController.navigate(Route.FamilyPlay.path) },
                 onExplore = { navController.navigate(Route.Explore.path) },
                 onOpenWord = { id -> navController.navigate("word/$id") },
             )
         }
-        composable(Route.Learn.path) { LearnScreen(userId = userId, contentPadding = contentPadding, onDone = { navController.popBackStack() }) }
+        composable(Route.Learn.path) {
+            LearnScreen(
+                userId = userId,
+                contentPadding = contentPadding,
+                onDone = { navController.popBackStack() },
+                onChangeUnit = {
+                    navController.popBackStack()
+                    navController.navigate(Route.Explore.path)
+                },
+            )
+        }
         composable(Route.Review.path) { ReviewScreen(userId = userId, contentPadding = contentPadding, onDone = { navController.popBackStack() }) }
         composable(Route.WordIsles.path) {
             WordIslesScreen(
@@ -67,6 +79,13 @@ fun NavGraph(
             )
         }
         composable(Route.Scan.path) { ScanScreen(userId = userId, contentPadding = contentPadding, onDone = { navController.popBackStack() }) }
+        composable(Route.SpellCheck.path) {
+            com.vocablearn.ui.spellcheck.SpellCheckScreen(
+                userId = userId,
+                contentPadding = contentPadding,
+                onDone = { navController.popBackStack() },
+            )
+        }
         composable(Route.Backup.path) { BackupScreen(userId = userId, contentPadding = contentPadding) }
         composable(Route.Profile.path) {
             ProfileScreen(
@@ -76,6 +95,8 @@ fun NavGraph(
                 onOpenRewards = { navController.navigate(Route.Rewards.path) },
                 onFamilyProgress = { navController.navigate(Route.FamilyProgress.path) },
                 onFamilyPlay = { navController.navigate(Route.FamilyPlay.path) },
+                // ponytail: back stack is kept across a switch; screens reload via userId.
+                onSwitchUser = onSwitchUser,
             )
         }
         composable(Route.Rewards.path) {
