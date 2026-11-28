@@ -50,7 +50,6 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 | Word Isles art | Compose shapes + emoji/glyph landmark slots | Illustrated atlas painters |
 | Light themes | Tint Isles + Home/nav accents; unlock from Isles stars only | Broader chrome if needed |
 | Settings receipts | Per-day ownership keys retained indefinitely | Prune when settings growth hurts |
-| Explore learned count | Global learned count in places | Per-deck JOIN when needed |
 | Screenshot tests | None | Add golden / screenshot suite |
 | DataStore in backup | Session-only keys outside v10 payload | Extend `SettingsSnapshot` if new prefs must round-trip |
 | Current unit sync | DataStore only; not in Room `LearnerSettings` / P2P LWW | Mirror if families need the same selected unit |

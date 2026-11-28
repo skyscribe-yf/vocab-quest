@@ -17,14 +17,6 @@ enum class ReviewGrade(val quality: Int, val label: String) {
     val correct: Boolean get() = quality >= 3
 }
 
-/** Result of scheduling one review: the updated progress plus the XP earned. */
-data class SchedulingResult(
-    val progress: UserWordProgressEntity,
-    val xpEarned: Long,
-    /** Human-readable hint, e.g. "Next review in 3 days". */
-    val nextHint: String,
-)
-
 object Sm2 {
     private const val DAY_MS = 86_400_000L
     private const val MIN_EASE = 1.3
@@ -72,14 +64,6 @@ object Sm2 {
         p.lastReviewedAt = now
         p.dueAt = now + p.intervalDays * DAY_MS
         return p
-    }
-
-    fun nextHint(intervalDays: Int): String = when {
-        intervalDays <= 0 -> "Next review today"
-        intervalDays == 1 -> "Next review tomorrow"
-        intervalDays < 7 -> "Next review in $intervalDays days"
-        intervalDays < 30 -> "Next review in ${(intervalDays / 7.0).roundToInt()} weeks"
-        else -> "Next review in ${(intervalDays / 30.0).roundToInt()} months"
     }
 }
 

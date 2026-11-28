@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.local.WordEntity
-import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.WordRepository
 import com.vocablearn.domain.curriculum.CurriculumUnit
 import com.vocablearn.domain.curriculum.UnitCatalog
@@ -40,7 +39,6 @@ data class ExploreUiState(
 @HiltViewModel
 class ExploreViewModel @Inject constructor(
     private val wordRepo: WordRepository,
-    private val reviewRepo: ReviewRepository,
     private val settings: SettingsManager,
 ) : ViewModel() {
 
@@ -69,14 +67,14 @@ class ExploreViewModel @Inject constructor(
             wordRepo.observeDecks(userId).collectLatest { decks ->
                 val withProgress = decks.map { deck ->
                     val total = wordRepo.deckWordCount(userId, deck.id)
-                    val learned = reviewRepo.learnedCount(userId) // ponytail: per-deck learned count needs a JOIN query; for v1 use global count
+                    val learned = wordRepo.deckLearnedCount(userId, deck.id)
                     DeckWithProgress(deck, total, learned.coerceAtMost(total))
                 }
                 val wotd = wordRepo.wordOfTheDay(userId)
                 val query = _state.value.query
                 val selectedDeckId = _state.value.selectedDeckId
                 val results = if (selectedDeckId != null) {
-                    wordRepo.search(userId, "", 50).filter { it.deckId == selectedDeckId }
+                    wordRepo.deckWords(userId, selectedDeckId, "")
                 } else {
                     wordRepo.search(userId, query.ifBlank { "" }, 50)
                 }
@@ -132,7 +130,7 @@ class ExploreViewModel @Inject constructor(
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
             val results = if (deckId != null) {
-                wordRepo.search(userId, "", 50).filter { it.deckId == deckId }
+                wordRepo.deckWords(userId, deckId, "")
             } else {
                 wordRepo.search(userId, _state.value.query.ifBlank { "" }, 50)
             }

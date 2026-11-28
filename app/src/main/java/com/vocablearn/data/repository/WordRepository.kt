@@ -3,6 +3,8 @@ package com.vocablearn.data.repository
 import androidx.room.withTransaction
 import com.vocablearn.data.local.DeckDao
 import com.vocablearn.data.local.DeckEntity
+import com.vocablearn.data.local.ProgressDao
+import com.vocablearn.data.local.ReviewLogDao
 import com.vocablearn.data.local.VocabDatabase
 import com.vocablearn.data.local.WordDao
 import com.vocablearn.data.local.WordEntity
@@ -92,12 +94,13 @@ sealed interface CustomDeckWriteOutcome {
 class WordRepository @Inject constructor(
     private val wordDao: WordDao,
     private val deckDao: DeckDao,
+    private val progressDao: ProgressDao,
+    private val reviewLogDao: ReviewLogDao,
+    private val transactionRunner: TrailTransactionRunner,
     private val database: VocabDatabase,
 ) {
     fun observeAllWords(userId: Long): Flow<List<WordEntity>> = wordDao.observeVisible(userId)
     fun observeDecks(userId: Long): Flow<List<DeckEntity>> = deckDao.observeVisible(userId)
-    fun observeDeckWords(userId: Long, deckId: Long): Flow<List<WordEntity>> =
-        wordDao.observeVisibleByDeck(userId, deckId)
     fun observeWord(userId: Long, id: Long): Flow<WordEntity?> = wordDao.observeVisibleById(userId, id)
 
     suspend fun getWord(userId: Long, id: Long): WordEntity? = wordDao.visibleById(userId, id)
@@ -147,6 +150,42 @@ class WordRepository @Inject constructor(
         val ids = wordDao.insertAll(words)
         return ids.count { it > 0 }
     }
+
+    /**
+     * Renames shared seed rows whose headword was corrupted by PDF extraction, in place.
+     * Keeps `wordId` (and therefore SM-2 progress + review history), and re-keys `syncId` so
+     * the stored corpus and the bundled one agree again. Idempotent — a second run finds
+     * nothing to rename.
+     *
+     * Some corrected headwords collide with a word that already exists (the malformed fragment
+     * was a second sense of a real word). Their progress moves onto the surviving row before
+     * the duplicate is dropped.
+     */
+    internal suspend fun renameLegacySeedHeadwords(renames: Map<String, String>): Int =
+        transactionRunner.inTransaction {
+            var renamed = 0
+            renames.forEach { (legacy, canonical) ->
+                val existing = wordDao.bySyncId(SyncIds.builtinWord(legacy)) ?: return@forEach
+                if (existing.ownerUserId != null) return@forEach
+                val canonicalSyncId = SyncIds.builtinWord(canonical)
+                val survivor = wordDao.bySyncId(canonicalSyncId)
+                when {
+                    survivor == null -> wordDao.update(
+                        existing.copy(text = canonical, syncId = canonicalSyncId),
+                    )
+
+                    survivor.id == existing.id -> wordDao.update(existing.copy(text = canonical))
+
+                    else -> {
+                        progressDao.reassignWord(existing.id, survivor.id)
+                        reviewLogDao.reassignWord(existing.id, survivor.id)
+                        wordDao.delete(existing.id)
+                    }
+                }
+                renamed += 1
+            }
+            renamed
+        }
 
     /**
      * Refreshes example fields on existing shared seed rows to the bundled corpus — but only
@@ -359,6 +398,14 @@ class WordRepository @Inject constructor(
 
     suspend fun deckWordCount(userId: Long, deckId: Long): Int =
         deckDao.visibleWordCount(userId, deckId)
+
+    /** Deck browsing is unbounded — a blank [query] lists the whole deck, unlike [search]'s limit. */
+    suspend fun deckWords(userId: Long, deckId: Long, query: String = ""): List<WordEntity> =
+        wordDao.visibleByDeck(userId, deckId, query)
+
+    /** Words of one deck the learner has started, matching [ReviewRepository.learnedCount]'s definition. */
+    suspend fun deckLearnedCount(userId: Long, deckId: Long): Int =
+        wordDao.deckLearnedCount(userId, deckId)
 
     private companion object {
         const val DEFAULT_SCAN_DECK = "My Scans"

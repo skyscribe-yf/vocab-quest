@@ -118,9 +118,14 @@ interface WordDao {
         """SELECT * FROM words
            WHERE deckId = :deckId
              AND (ownerUserId IS NULL OR ownerUserId = :userId)
+             AND (
+               :q = ''
+               OR text LIKE '%' || :q || '%' OR definition LIKE '%' || :q || '%'
+               OR tags LIKE '%' || :q || '%' OR example LIKE '%' || :q || '%'
+             )
            ORDER BY text ASC, id ASC"""
     )
-    fun observeVisibleByDeck(userId: Long, deckId: Long): Flow<List<WordEntity>>
+    suspend fun visibleByDeck(userId: Long, deckId: Long, q: String): List<WordEntity>
     @Query(
         """SELECT * FROM words
            WHERE id = :id AND (ownerUserId IS NULL OR ownerUserId = :userId)"""
@@ -165,6 +170,14 @@ interface WordDao {
     @Query("SELECT COUNT(*) FROM words") suspend fun count(): Int
     @Query("SELECT COUNT(*) FROM words WHERE ownerUserId IS NULL") suspend fun countShared(): Int
     @Query("SELECT COUNT(*) FROM words WHERE deckId = :deckId") suspend fun countInDeck(deckId: Long): Int
+    @Query(
+        """SELECT COUNT(*) FROM user_word_progress p
+           INNER JOIN words w ON w.id = p.wordId
+           WHERE p.userId = :userId
+             AND w.deckId = :deckId
+             AND (w.ownerUserId IS NULL OR w.ownerUserId = :userId)"""
+    )
+    suspend fun deckLearnedCount(userId: Long, deckId: Long): Int
     @Query("SELECT * FROM words WHERE text = :text LIMIT 1") suspend fun byText(text: String): WordEntity?
     @Query(
         """SELECT * FROM words
@@ -339,6 +352,28 @@ interface ProgressDao {
 
     @Query("DELETE FROM user_word_progress WHERE userId = :userId") suspend fun resetForUser(userId: Long)
     @Query("DELETE FROM user_word_progress") suspend fun deleteAll()
+
+    /**
+     * Moves [fromWordId] progress onto [toWordId] for every learner, used when a duplicated
+     * seed row is folded into its canonical word. A learner who already has progress on the
+     * surviving word keeps that row (it is the authoritative one); the duplicate's row is
+     * dropped so the composite primary key never conflicts.
+     */
+    @Transaction
+    suspend fun reassignWord(fromWordId: Long, toWordId: Long) {
+        deleteProgressShadowedBy(toWordId = toWordId, fromWordId = fromWordId)
+        moveWordProgress(fromWordId = fromWordId, toWordId = toWordId)
+    }
+
+    @Query(
+        """DELETE FROM user_word_progress
+           WHERE wordId = :fromWordId
+             AND userId IN (SELECT userId FROM user_word_progress WHERE wordId = :toWordId)"""
+    )
+    suspend fun deleteProgressShadowedBy(toWordId: Long, fromWordId: Long)
+
+    @Query("UPDATE user_word_progress SET wordId = :toWordId WHERE wordId = :fromWordId")
+    suspend fun moveWordProgress(fromWordId: Long, toWordId: Long)
 }
 
 /** Aggregate row: a day bucket (epoch days) and a count. */
@@ -445,6 +480,10 @@ interface ReviewLogDao {
 
     @Query("DELETE FROM review_log") suspend fun deleteAll()
     @Query("DELETE FROM review_log WHERE userId = :userId") suspend fun deleteForUser(userId: Long)
+
+    /** Re-points review history when a duplicated seed row is folded into its canonical word. */
+    @Query("UPDATE review_log SET wordId = :toWordId WHERE wordId = :fromWordId")
+    suspend fun reassignWord(fromWordId: Long, toWordId: Long)
 }
 
 @Dao

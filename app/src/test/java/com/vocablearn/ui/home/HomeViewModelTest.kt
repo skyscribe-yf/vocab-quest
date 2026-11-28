@@ -229,8 +229,6 @@ class HomeViewModelTest {
         )
         private val nextStep = NextStep(
             action = NextStep.Action.EXPLORE,
-            title = "Explore",
-            detail = "Browse words",
             count = 0,
             priority = 3,
         )

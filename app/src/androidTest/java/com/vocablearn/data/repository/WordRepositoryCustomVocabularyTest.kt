@@ -29,7 +29,14 @@ class WordRepositoryCustomVocabularyTest {
             ApplicationProvider.getApplicationContext(),
             VocabDatabase::class.java,
         ).build()
-        repository = WordRepository(database.wordDao(), database.deckDao(), database)
+        repository = WordRepository(
+            database.wordDao(),
+            database.deckDao(),
+            database.progressDao(),
+            database.reviewLogDao(),
+            RoomTrailTransactionRunner(database),
+            database,
+        )
     }
 
     @After

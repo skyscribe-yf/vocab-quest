@@ -34,8 +34,6 @@ class HomeScreenTest {
                 user = UserEntity(id = USER_ID, name = "Ada", avatarSeed = "fox"),
                 nextStep = NextStep(
                     action = NextStep.Action.REVIEW_DUE,
-                    title = "",
-                    detail = "",
                     count = 3,
                     priority = 0,
                 ),
