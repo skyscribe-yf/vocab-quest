@@ -160,6 +160,16 @@ fun ProfileScreen(
         viewModel.setSettingsGuideWanted(false)
     }
 
+    // Hoisted above the LazyColumn: LazyListScope is not a composable context (no remember),
+    // and these derived lists only change when their state inputs change.
+    val otherUsers = remember(state.allUsers, userId) { state.allUsers.filter { it.id != userId } }
+    val lockedBadges = remember(state.achievements) {
+        val unlockedKeys = state.achievements.map { it.key }.toSet()
+        Badge.entries
+            .filter { it.key !in unlockedKeys }
+            .map { badge -> BadgeGridItem(badge = badge, unlocked = false, unlockedDate = null) }
+    }
+
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
@@ -533,7 +543,6 @@ fun ProfileScreen(
                 }
             }
 
-            val otherUsers = state.allUsers.filter { it.id != userId }
             if (otherUsers.isNotEmpty()) {
                 item {
                     Card(
@@ -625,12 +634,7 @@ fun ProfileScreen(
                         fontWeight = FontWeight.Bold,
                     )
                     Spacer(Modifier.height(Spacing.sm))
-                    val unlockedKeys = state.achievements.map { it.key }.toSet()
-                    BadgeGrid(
-                        Badge.entries
-                            .filter { it.key !in unlockedKeys }
-                            .map { badge -> BadgeGridItem(badge = badge, unlocked = false, unlockedDate = null) },
-                    )
+                    BadgeGrid(lockedBadges)
                 }
             }
 

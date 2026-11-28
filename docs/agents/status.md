@@ -50,7 +50,6 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 | Word Isles art | Compose shapes + emoji/glyph landmark slots | Illustrated atlas painters |
 | Light themes | Tint Isles + Home/nav accents; unlock from Isles stars only | Broader chrome if needed |
 | Settings receipts | Per-day ownership keys retained indefinitely | Prune when settings growth hurts |
-| Explore learned count | Global learned count in places | Per-deck JOIN when needed |
 | Screenshot tests | None | Add golden / screenshot suite |
 | DataStore in backup | Session-only keys outside v10 payload | Extend `SettingsSnapshot` if new prefs must round-trip |
 | Current unit sync | DataStore only; not in Room `LearnerSettings` / P2P LWW | Mirror if families need the same selected unit |
@@ -61,3 +60,4 @@ Load this before planning refactors or "finishing" deferred work. Mark new ceili
 | Spell check unit picker | Textbook units only; "My Words" excluded | Owned-word scan path |
 | Spell check wrong-word save | Persisted per word (not one batch transaction); dedupe via by-name deck reuse | Batch transaction when profiles grow |
 | Learning reset (Profile) | Local-device only; P2P family peers keep their copy of pre-reset events | Cross-device reset protocol if families need it |
+| Baseline profile | Generated on the Gradle-managed `pixel2Api30` emulator (`./gradlew :app:generateBaselineProfile`); the ColorOS test phone can't run it — it denies shell `pm grant` and `/data/misc/profiles` access, which the BaselineProfileRule needs. The `:baselineprofile` module targets SDK 32 so storage permissions stay install-time. | Use a stock emulator/device for regeneration |

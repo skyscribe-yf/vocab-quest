@@ -51,14 +51,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -81,6 +81,7 @@ import com.vocablearn.ui.components.StreakFlame
 import com.vocablearn.ui.components.StatCard
 import com.vocablearn.ui.components.XpBar
 import com.vocablearn.ui.i18n.detailText
+import com.vocablearn.ui.i18n.nextDueHint
 import com.vocablearn.ui.i18n.titleRes
 import com.vocablearn.ui.i18n.titleText
 import com.vocablearn.ui.theme.LocalAppThemePalette
@@ -256,12 +257,19 @@ fun HomeScreen(
     // Overlays
     if (showConfetti) {
         ConfettiOverlay(onFinished = { showConfetti = false })
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        // Scrim + inverse ink so the level-up line stays readable over the home surface in both
+        // light and dark themes (matches the BadgeUnlockScreen celebration treatment).
+        Box(
+            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f)),
+            contentAlignment = Alignment.Center,
+        ) {
             Text(
                 stringResource(R.string.home_level_up, levelUpLevel),
-                fontSize = 48.sp,
+                style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.inverseOnSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = Spacing.xl),
             )
         }
     }
@@ -460,6 +468,7 @@ private fun ThisUnitCard(
 
 @Composable
 private fun NextStepCard(next: NextStep, onLearn: () -> Unit, onReview: () -> Unit, onExplore: () -> Unit) {
+    val context = LocalContext.current
     val action = when (next.action) {
         NextStep.Action.REVIEW_DUE -> onReview
         NextStep.Action.LEARN_NEW -> onLearn
@@ -511,7 +520,7 @@ private fun NextStepCard(next: NextStep, onLearn: () -> Unit, onReview: () -> Un
                 )
             }
             val caughtUpHint = if (next.action == NextStep.Action.ALL_CAUGHT_UP) {
-                next.detail.removePrefix("Next review ").substringBefore('.').trim()
+                next.nextDueAt?.let { context.nextDueHint(it - System.currentTimeMillis()) }
             } else {
                 null
             }
@@ -660,10 +669,11 @@ private fun ForecastBars(forecast: List<com.vocablearn.data.local.DayCount>) {
         return
     }
     val ink = LocalRewardInk.current
+    val today = remember { (System.currentTimeMillis() / 86_400_000L).toInt() }
     val maxCount = forecast.maxOf { it.cnt }.coerceAtLeast(1)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         forecast.take(7).forEach { dc ->
-            val daysAway = dc.dayBucket - (System.currentTimeMillis() / 86_400_000L).toInt()
+            val daysAway = dc.dayBucket - today
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(R.string.home_forecast_day, daysAway),

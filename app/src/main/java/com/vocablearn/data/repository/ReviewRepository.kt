@@ -416,7 +416,7 @@ class ReviewRepository @Inject constructor(
         val scope = UnitCatalog.scopeFor(UnitCatalog.resolve(settings.currentUnitIdNow(userId)))
         val newAvailable = newRemaining(userId, scope)
         val atRisk = isStreakAtRisk(userId)
-        return NextStepRecommender.recommend(due, newAvailable, nextDueAt(userId), System.currentTimeMillis(), atRisk)
+        return NextStepRecommender.recommend(due, newAvailable, nextDueAt(userId), atRisk)
     }
 
     private suspend fun appendReviewEvents(

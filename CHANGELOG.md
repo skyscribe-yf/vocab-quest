@@ -4,6 +4,21 @@ All notable changes to Vocab Quest are documented in this file.
 
 ## Unreleased
 
+### Performance
+
+- Baseline profile wired end-to-end (`:baselineprofile` module, `androidx.baselineprofile` 1.3.3,
+  profileinstaller). Measured on a OnePlus 8T (Android 14) release build: cold start median
+  **578 ms → ~520 ms (-10%)** and much tighter spread (535–657 ms → 510–554 ms). The generated
+  profile lives in `app/src/release/generated/baselineProfiles/baseline-prof.txt`; regenerate with
+  `./gradlew :app:generateBaselineProfile` (runs on the Gradle-managed `pixel2Api30` emulator).
+- Startup hygiene: StrictMode (thread disk/network + leaked closables) in debug builds; the window
+  background now matches the Compose surface color (light + `values-night`) so no white flash
+  shows between splash exit and the first frame.
+- Recomposition fixes: memoized the Word Isles unlock set and landmark labels, the Home forecast
+  "today" bucket, and the Profile derived lists (other learners, locked badges).
+- Contrast fix: the Home level-up overlay draws on a scrim with inverse ink instead of white text
+  over the light home surface.
+
 ### UI
 
 - Full design-language pass across every screen: complete Material 3 color roles (no more default

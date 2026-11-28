@@ -22,6 +22,7 @@ class SeedData @Inject constructor(private val wordRepo: WordRepository) {
      * rows (built-in deck delete is not wired); new installs only get the grade packs.
      */
     suspend fun ensureSeedLibrary() {
+        wordRepo.renameLegacySeedHeadwords(ZhejiangGradeSeedWords.legacyHeadwordRenames)
         val grade7Sem1 = wordRepo.ensureSharedSeedDeck(
             "Grade 7 · Zhejiang (Sem 1)",
             "PEP 2024 Grade 7 Sem 1 unit vocabulary.",

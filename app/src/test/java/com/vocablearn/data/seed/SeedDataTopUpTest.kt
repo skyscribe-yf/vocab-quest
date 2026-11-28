@@ -1,12 +1,19 @@
 package com.vocablearn.data.seed
 
+import com.vocablearn.data.local.DayCount
+import com.vocablearn.data.local.DeckCount
 import com.vocablearn.data.local.DeckDao
 import com.vocablearn.data.local.DeckEntity
+import com.vocablearn.data.local.ProgressDao
+import com.vocablearn.data.local.ReviewLogDao
+import com.vocablearn.data.local.ReviewLogEntity
+import com.vocablearn.data.local.UserWordProgressEntity
 import com.vocablearn.data.local.VocabDatabase
 import com.vocablearn.data.local.WordDao
 import com.vocablearn.data.local.WordEntity
 import com.vocablearn.data.local.WordWithProgress
 import com.vocablearn.data.p2p.SyncIds
+import com.vocablearn.data.repository.TrailTransactionRunner
 import com.vocablearn.data.repository.WordRepository
 import io.mockk.mockk
 import kotlinx.coroutines.flow.Flow
@@ -117,10 +124,106 @@ class SeedDataTopUpTest {
 
     private data class Progress(val repetitions: Int, val intervalDays: Int)
 
+    /** Runs the block inline — the fakes hold no real Room transaction. */
+    private object DirectTransactionRunner : TrailTransactionRunner {
+        override suspend fun <T> inTransaction(block: suspend () -> T): T = block()
+    }
+
+    /**
+     * Minimal in-memory stand-ins for the two DAOs the legacy-headword rename touches.
+     * Seeding only renames shared rows, so progress/history movement is exercised in
+     * [SeedLegacyHeadwordRenameTest].
+     */
+    private class FakeProgressDao : ProgressDao {
+        val rows = mutableListOf<UserWordProgressEntity>()
+
+        override suspend fun reassignWord(fromWordId: Long, toWordId: Long) {
+            rows.removeAll { it.wordId == fromWordId }
+        }
+
+        override suspend fun deleteProgressShadowedBy(toWordId: Long, fromWordId: Long) = Unit
+        override suspend fun moveWordProgress(fromWordId: Long, toWordId: Long) = Unit
+
+        override suspend fun upsert(progress: UserWordProgressEntity) {
+            rows += progress
+        }
+
+        override suspend fun upsertAll(progress: List<UserWordProgressEntity>) {
+            rows += progress
+        }
+
+        override suspend fun get(userId: Long, wordId: Long): UserWordProgressEntity? = null
+        override fun observeAllForUser(userId: Long): Flow<List<UserWordProgressEntity>> =
+            flowOf(rows.filter { it.userId == userId })
+
+        override suspend fun dueQueue(userId: Long, now: Long, limit: Int): List<WordWithProgress> = emptyList()
+        override suspend fun reviewQueue(userId: Long, now: Long, limit: Int): List<WordWithProgress> = emptyList()
+        override suspend fun newQueue(userId: Long, limit: Int): List<WordWithProgress> = emptyList()
+        override suspend fun newQueueByTags(userId: Long, tags: String, limit: Int): List<WordWithProgress> = emptyList()
+        override suspend fun newQueueOwned(userId: Long, limit: Int): List<WordWithProgress> = emptyList()
+        override suspend fun newCountByTags(userId: Long, tags: String): Int = 0
+        override suspend fun newCountOwned(userId: Long): Int = 0
+        override suspend fun dueCount(userId: Long, now: Long): Int = 0
+        override suspend fun countByState(userId: Long, state: Int): Int = 0
+        override suspend fun learnedCount(userId: Long): Int = 0
+        override suspend fun nextDueAt(userId: Long, now: Long): Long? = null
+        override suspend fun dueForecast(userId: Long, now: Long, days: Int): List<DayCount> = emptyList()
+        override suspend fun resetForUser(userId: Long) = Unit
+        override suspend fun deleteAll() = Unit
+    }
+
+    private class FakeReviewLogDao : ReviewLogDao {
+        val rows = mutableListOf<ReviewLogEntity>()
+
+        override suspend fun reassignWord(fromWordId: Long, toWordId: Long) {
+            rows.replaceAll { if (it.wordId == fromWordId) it.copy(wordId = toWordId) else it }
+        }
+
+        override suspend fun insert(log: ReviewLogEntity): Long {
+            rows += log
+            return log.id
+        }
+
+        override suspend fun countSince(userId: Long, since: Long): Int = 0
+        override suspend fun correctSince(userId: Long, since: Long): Int = 0
+        override suspend fun countForQuestDay(userId: Long, startInclusive: Long, endExclusive: Long): Int = 0
+        override suspend fun correctForQuestDay(userId: Long, startInclusive: Long, endExclusive: Long): Int = 0
+        override suspend fun perDeckCountSince(userId: Long, since: Long): List<DeckCount> = emptyList()
+        override suspend fun perDeckCountForQuestDay(
+            userId: Long,
+            startInclusive: Long,
+            endExclusive: Long,
+        ): List<DeckCount> = emptyList()
+
+        override suspend fun newWordsSince(userId: Long, since: Long): Int = 0
+        override suspend fun newWordsForQuestDay(
+            userId: Long,
+            startInclusive: Long,
+            endExclusive: Long,
+        ): Int = 0
+
+        override suspend fun recent(userId: Long, limit: Int): List<ReviewLogEntity> = emptyList()
+        override suspend fun between(
+            userId: Long,
+            startInclusive: Long,
+            endExclusive: Long,
+        ): List<ReviewLogEntity> = emptyList()
+
+        override suspend fun deleteAll() = Unit
+        override suspend fun deleteForUser(userId: Long) = Unit
+    }
+
     private fun harness(): Harness {
         val wordDao = FakeWordDao()
         val deckDao = FakeDeckDao()
-        val repository = WordRepository(wordDao, deckDao, mockk<VocabDatabase>(relaxed = true))
+        val repository = WordRepository(
+            wordDao,
+            deckDao,
+            FakeProgressDao(),
+            FakeReviewLogDao(),
+            DirectTransactionRunner,
+            mockk<VocabDatabase>(relaxed = true),
+        )
         val seedData = SeedData(repository)
         return Harness(wordDao, deckDao, repository, seedData)
     }
@@ -253,11 +356,11 @@ class SeedDataTopUpTest {
         private fun visible(userId: Long): List<WordEntity> =
             words.filter { it.ownerUserId == null || it.ownerUserId == userId }.sortedBy { it.text }
 
-        override fun observeVisibleByDeck(userId: Long, deckId: Long): Flow<List<WordEntity>> = flowOf(
-            words.filter {
-                it.deckId == deckId && (it.ownerUserId == null || it.ownerUserId == userId)
-            }.sortedBy { it.text },
-        )
+        override suspend fun visibleByDeck(userId: Long, deckId: Long, q: String): List<WordEntity> =
+            visible(userId).filter {
+                it.deckId == deckId &&
+                    (q.isEmpty() || it.text.contains(q) || it.definition.contains(q))
+            }
 
         override fun observeVisibleById(userId: Long, id: Long): Flow<WordEntity?> = flowOf(
             words.find { it.id == id && (it.ownerUserId == null || it.ownerUserId == userId) },
@@ -281,6 +384,7 @@ class SeedDataTopUpTest {
         override suspend fun count(): Int = words.size
         override suspend fun countShared(): Int = words.count { it.ownerUserId == null }
         override suspend fun countInDeck(deckId: Long): Int = words.count { it.deckId == deckId }
+        override suspend fun deckLearnedCount(userId: Long, deckId: Long): Int = 0
         override suspend fun byText(text: String): WordEntity? = words.find { it.text == text }
         override suspend fun visibleByText(userId: Long, text: String): WordEntity? =
             visible(userId).find { it.text.equals(text, ignoreCase = true) }
