@@ -169,7 +169,11 @@ private fun WordIslesMap(
     onAbandon: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val availableIslands = WordIsles.availableIslands(state.totalStars).toSet()
+    // Memoized: the unlock set only changes when the star total changes, not on every
+    // recomposition of the map (scroll, animation frames, sibling state).
+    val availableIslands = remember(state.totalStars) {
+        WordIsles.availableIslands(state.totalStars).toSet()
+    }
     val palette = LocalAppThemePalette.current
     LazyColumn(
         modifier = modifier
@@ -284,8 +288,10 @@ private fun IslandMapNode(
 ) {
     val palette = LocalAppThemePalette.current
     val context = androidx.compose.ui.platform.LocalContext.current
-    val restored = WordIsles.restoredLandmarks(island.island, island.stars)
-    val restoredLabels = restored.map { label -> context.landmarkLabel(label) }
+    val restored = remember(island.island, island.stars) {
+        WordIsles.restoredLandmarks(island.island, island.stars)
+    }
+    val restoredLabels = remember(restored) { restored.map { label -> context.landmarkLabel(label) } }
     val unlockRemaining = (island.island.unlockAtTotalStars - totalStars).coerceAtLeast(0)
     val displayName = island.island.displayNameText()
     val status = if (isStarting) {

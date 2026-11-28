@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
@@ -164,7 +165,7 @@ fun LoginScreen(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 shape = MaterialTheme.shapes.large,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(LoginTags.NAME_FIELD),
             )
             Spacer(Modifier.height(Spacing.md))
             Button(
@@ -172,7 +173,8 @@ fun LoginScreen(
                 enabled = newName.isNotBlank(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 52.dp),
+                    .heightIn(min = 52.dp)
+                    .testTag(LoginTags.START_BUTTON),
                 shape = MaterialTheme.shapes.large,
                 colors = ButtonDefaults.buttonColors(
                     // M3's default disabled pair washes the label out; keep it readable so the
@@ -228,4 +230,10 @@ private fun UserRow(user: UserEntity, onClick: () -> Unit) {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/** Test tags for the login entry points so the baseline-profile generator can create a learner. */
+object LoginTags {
+    const val NAME_FIELD = "login_name_field"
+    const val START_BUTTON = "login_start_button"
 }
