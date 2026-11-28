@@ -1,10 +1,8 @@
 plugins {
     id("com.android.test")
-    id("org.jetbrains.kotlin.android")
     id("androidx.baselineprofile")
 }
 
-import com.android.build.api.dsl.ManagedVirtualDevice
 
 android {
     namespace = "com.vocablearn.baselineprofile"
@@ -25,17 +23,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     // Generates profiles for the app module.
     targetProjectPath = ":app"
 
     testOptions {
         managedDevices {
-            devices {
-                create<ManagedVirtualDevice>("pixel2Api30") {
+            localDevices {
+                create("pixel2Api30") {
                     device = "Pixel 2"
                     apiLevel = 30
                     systemImageSource = "aosp"
