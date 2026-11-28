@@ -39,7 +39,7 @@ class FamilyProgressRepositoryTest {
         )
         coEvery { reviewLogDao.newWordsForQuestDay(1L, any(), any()) } returns 2
         coEvery { progressDao.learnedCount(1L) } returns 12
-        coEvery { progressDao.countByState(1L, UserWordProgressEntity.STATE_REVIEW) } returns 5
+        coEvery { progressDao.countMastered(1L, UserWordProgressEntity.STATE_REVIEW, any(), any()) } returns 5
         coEvery { progressDao.dueCount(1L, clock.millis()) } returns 3
 
         val snapshot = FamilyProgressRepository(userDao, reviewLogDao, progressDao, clock)
@@ -78,7 +78,7 @@ class FamilyProgressRepositoryTest {
         coEvery { reviewLogDao.between(2L, any(), any()) } returns emptyList()
         coEvery { reviewLogDao.newWordsForQuestDay(2L, any(), any()) } returns 0
         coEvery { progressDao.learnedCount(2L) } returns 0
-        coEvery { progressDao.countByState(2L, UserWordProgressEntity.STATE_REVIEW) } returns 0
+        coEvery { progressDao.countMastered(2L, UserWordProgressEntity.STATE_REVIEW, any(), any()) } returns 0
         coEvery { progressDao.dueCount(2L, clock.millis()) } returns 0
 
         val learner = FamilyProgressRepository(userDao, reviewLogDao, progressDao, clock)
@@ -108,8 +108,8 @@ class FamilyProgressRepositoryTest {
         coEvery { reviewLogDao.newWordsForQuestDay(2L, any(), any()) } returns 0
         coEvery { progressDao.learnedCount(1L) } returns 4
         coEvery { progressDao.learnedCount(2L) } returns 0
-        coEvery { progressDao.countByState(1L, UserWordProgressEntity.STATE_REVIEW) } returns 2
-        coEvery { progressDao.countByState(2L, UserWordProgressEntity.STATE_REVIEW) } returns 0
+        coEvery { progressDao.countMastered(1L, UserWordProgressEntity.STATE_REVIEW, any(), any()) } returns 2
+        coEvery { progressDao.countMastered(2L, UserWordProgressEntity.STATE_REVIEW, any(), any()) } returns 0
         coEvery { progressDao.dueCount(1L, clock.millis()) } returns 1
         coEvery { progressDao.dueCount(2L, clock.millis()) } returns 0
 

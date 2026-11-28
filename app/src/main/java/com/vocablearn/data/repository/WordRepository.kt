@@ -110,10 +110,33 @@ class WordRepository @Inject constructor(
         wordDao.wordWithProgress(userId, wordId)
     suspend fun search(userId: Long, query: String, limit: Int = 50): List<WordEntity> =
         wordDao.searchVisible(userId, query, limit)
-    suspend fun distractorPool(userId: Long, excludeId: Long, limit: Int = 40): List<WordCard> =
-        wordDao.searchVisible(userId, "", limit)
+    /**
+     * Distractor candidates for [excludeId]: words from the same textbook unit and of similar
+     * difficulty first, topped up from anywhere else the learner can see when the unit is too
+     * small to fill a choice set.
+     */
+    suspend fun distractorPool(userId: Long, excludeId: Long, limit: Int = 40): List<WordCard> {
+        val target = wordDao.visibleById(userId, excludeId)
+        val difficulty = target?.difficulty ?: DEFAULT_DIFFICULTY
+        val unitCandidates = wordDao.distractorCandidatesInUnit(
+            userId = userId,
+            excludeId = excludeId,
+            tags = target?.tags.orEmpty(),
+            difficulty = difficulty,
+            limit = limit,
+        )
+        val pool = if (unitCandidates.size >= limit) {
+            unitCandidates
+        } else {
+            val seen = unitCandidates.mapTo(mutableSetOf()) { it.id }
+            unitCandidates + wordDao
+                .distractorCandidates(userId, excludeId, difficulty, limit)
+                .filter { seen.add(it.id) }
+        }
+        return pool.take(limit)
             .filter { it.id != excludeId }
             .map { it.toCard() }
+    }
 
     suspend fun wordOfTheDay(userId: Long, epochDay: Int = LocalDate.now().toEpochDay().toInt()): WordEntity? {
         val count = wordDao.countVisible(userId)
@@ -409,6 +432,8 @@ class WordRepository @Inject constructor(
 
     private companion object {
         const val DEFAULT_SCAN_DECK = "My Scans"
+        /** Matches `WordEntity.difficulty`'s default, used when the target row is missing. */
+        const val DEFAULT_DIFFICULTY = 3
     }
 }
 

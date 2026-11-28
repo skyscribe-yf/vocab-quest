@@ -165,9 +165,15 @@ class SeedDataTopUpTest {
         override suspend fun newCountOwned(userId: Long): Int = 0
         override suspend fun dueCount(userId: Long, now: Long): Int = 0
         override suspend fun countByState(userId: Long, state: Int): Int = 0
+        override suspend fun countMastered(
+            userId: Long,
+            state: Int,
+            minRepetitions: Int,
+            minIntervalDays: Int,
+        ): Int = 0
         override suspend fun learnedCount(userId: Long): Int = 0
         override suspend fun nextDueAt(userId: Long, now: Long): Long? = null
-        override suspend fun dueForecast(userId: Long, now: Long, days: Int): List<DayCount> = emptyList()
+        override suspend fun upcomingDueInstants(userId: Long, now: Long): List<Long> = emptyList()
         override suspend fun resetForUser(userId: Long) = Unit
         override suspend fun deleteAll() = Unit
     }
@@ -377,6 +383,21 @@ class SeedDataTopUpTest {
 
         override suspend fun searchVisible(userId: Long, q: String, limit: Int): List<WordEntity> =
             visible(userId).filter { it.text.contains(q) || it.definition.contains(q) }.take(limit)
+
+        override suspend fun distractorCandidatesInUnit(
+            userId: Long,
+            excludeId: Long,
+            tags: String,
+            difficulty: Int,
+            limit: Int,
+        ): List<WordEntity> = emptyList()
+
+        override suspend fun distractorCandidates(
+            userId: Long,
+            excludeId: Long,
+            difficulty: Int,
+            limit: Int,
+        ): List<WordEntity> = emptyList()
 
         override suspend fun visibleByTags(userId: Long, tags: String): List<WordEntity> =
             visible(userId).filter { it.tags == tags }

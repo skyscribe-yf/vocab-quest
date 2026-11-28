@@ -34,6 +34,13 @@ interface LearnerEventDao {
     @Query("SELECT * FROM learner_events ORDER BY createdAt ASC, eventId ASC")
     suspend fun all(): List<LearnerEventEntity>
 
+    /**
+     * Sync-manifest fields only, skipping payloadJson (which the manifest never reads and
+     * which dominates the table's size as review history grows).
+     */
+    @Query("SELECT eventId, kind, lamport, deviceId, createdAt FROM learner_events")
+    suspend fun manifestRows(): List<LearnerEventManifestRow>
+
     @Query("SELECT EXISTS(SELECT 1 FROM learner_events WHERE eventId = :eventId)")
     suspend fun exists(eventId: String): Boolean
 

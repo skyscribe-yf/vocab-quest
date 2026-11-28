@@ -18,6 +18,7 @@ import com.vocablearn.domain.reward.StarSource
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import java.time.Clock
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -109,6 +110,7 @@ class ReviewRepositoryGradingTest {
             rewardRepo = rewardRepo,
             learnerEventDao = learnerEventDao,
             identityStore = identityStore,
+            clock = Clock.systemDefaultZone(),
         )
         return Harness(repository, userRepo, rewardRepo)
     }

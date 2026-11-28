@@ -64,8 +64,20 @@ object SyncMerge {
     }
 
     /**
-     * LWW on (lamport, deviceId). Tombstones always win over live records with
-     * the same syncId when the tombstone's lamport is greater or equal.
+     * Orders [items] by [keyOf] and drops everything up to and including [resumeAfter], so a
+     * caller can stream them as keyset pages. No cursor returns everything, in order.
+     */
+    fun <T> orderForPaging(items: List<T>, keyOf: (T) -> String, resumeAfter: String?): List<T> {
+        val sorted = items.sortedBy(keyOf)
+        if (resumeAfter == null) return sorted
+        val from = sorted.indexOfFirst { keyOf(it) > resumeAfter }
+        return if (from < 0) emptyList() else sorted.subList(from, sorted.size)
+    }
+
+    /**
+     * LWW on (lamport, deviceId). Equal counters fall back to the lexicographically smaller
+     * device id, so a tombstone at the same counter as a live write can lose to it; a delete
+     * only reliably wins with a strictly greater counter.
      */
     fun shouldApplyRemote(
         localLamport: Long?,
@@ -76,16 +88,11 @@ object SyncMerge {
         remoteDeleted: Boolean,
     ): Boolean {
         if (localLamport == null) return true
-        val remoteWins = LamportClock.wins(
+        return LamportClock.wins(
             localCounter = localLamport,
             localDeviceId = localDeviceId.orEmpty(),
             remoteCounter = remoteLamport,
             remoteDeviceId = remoteDeviceId,
         )
-        if (!remoteWins) return false
-        // Delete-wins: once deleted at a winning version, stay deleted unless a
-        // strictly newer live write arrives (handled by remoteWins above).
-        if (localDeleted && !remoteDeleted && !remoteWins) return false
-        return true
     }
 }

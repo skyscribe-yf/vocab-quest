@@ -21,6 +21,7 @@ import com.vocablearn.data.p2p.protocol.SyncAckMessage
 import com.vocablearn.data.p2p.protocol.SyncBatchMessage
 import com.vocablearn.data.p2p.protocol.SyncManifestMessage
 import com.vocablearn.data.p2p.protocol.P2pProtocol
+import com.vocablearn.data.p2p.protocol.ProtocolLimits
 import com.vocablearn.domain.sync.SyncManifestEntry
 import com.vocablearn.domain.sync.SyncMerge
 import com.vocablearn.domain.sync.SyncRecordKind
@@ -81,7 +82,7 @@ class SyncEngine @Inject constructor(
         learnerSettingsDao.all().forEach { s ->
             entries += SyncManifestEntry(s.syncId, SyncRecordKind.LEARNER_SETTINGS, s.lamport, s.deviceId.ifBlank { deviceId }, s.updatedAt)
         }
-        learnerEventDao.all().forEach { e ->
+        learnerEventDao.manifestRows().forEach { e ->
             val kind = runCatching { SyncRecordKind.valueOf(e.kind) }.getOrNull() ?: return@forEach
             entries += SyncManifestEntry(e.eventId, kind, e.lamport, e.deviceId, e.createdAt)
         }
@@ -109,7 +110,9 @@ class SyncEngine @Inject constructor(
     suspend fun recordsNeededByRemote(remote: SyncManifestMessage): SyncBatchMessage {
         val localEntries = buildManifest().entries.associateBy { it.syncId }
         val remoteMap = remote.entries.associateBy { it.syncId }
-        val toSend = localEntries.values.filter { ours ->
+        // "local"/"remote" are from the asking device's point of view: send our record when the
+        // copy the remote already has would lose to it (or is missing).
+        val needed = localEntries.values.filter { ours ->
             val theirs = remoteMap[ours.syncId]
             theirs == null || SyncMerge.shouldApplyRemote(
                 localLamport = theirs.lamport,
@@ -119,14 +122,19 @@ class SyncEngine @Inject constructor(
                 remoteDeviceId = ours.deviceId,
                 remoteDeleted = ours.deleted,
             )
-        }.take(200)
-        val records = toSend.mapNotNull { loadRecord(it) }
+        }
+        // Keyset pagination: a batch is capped by ProtocolLimits.MAX_BATCH_RECORDS, so the
+        // receiver keeps asking (hasMore) with the last syncId as cursor until the stream ends.
+        val ordered = SyncMerge.orderForPaging(needed, { it.syncId }, remote.resumeAfter)
+        val page = ordered.take(ProtocolLimits.MAX_BATCH_RECORDS)
+        val records = page.mapNotNull { loadRecord(it) }
         return SyncBatchMessage(
             messageId = UUID.randomUUID().toString(),
             sentAt = System.currentTimeMillis(),
             deviceId = identity.ensureDeviceId(),
             recordsJson = records.map { P2pProtocol.json.encodeToString(SyncRecord.serializer(), it) },
-            cursor = UUID.randomUUID().toString(),
+            cursor = page.lastOrNull()?.syncId,
+            hasMore = ordered.size > page.size,
         )
     }
 

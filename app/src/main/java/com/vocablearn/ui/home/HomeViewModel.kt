@@ -9,7 +9,6 @@ import com.vocablearn.data.repository.QuestRepository
 import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.UserRepository
-import com.vocablearn.data.repository.WordRepository
 import com.vocablearn.domain.curriculum.UnitCatalog
 import com.vocablearn.domain.Badge
 import com.vocablearn.domain.NextStep
@@ -38,12 +37,13 @@ data class HomeUiState(
     val dueToday: Int = 0,
     val learned: Int = 0,
     val mastered: Int = 0,
-    val totalWords: Int = 0,
     val todayReviews: Int = 0,
     val todayCorrect: Int = 0,
     val dailyDone: Int = 0,
     val dailyGoal: Int = SettingsManager.DEFAULT_GOAL,
     val forecast: List<DayCount> = emptyList(),
+    /** Local epoch day the forecast was computed against; the chart renders relative offsets from it. */
+    val todayEpochDay: Int = 0,
     val quests: List<QuestProgress> = emptyList(),
     val questEpochDay: Int? = null,
     val questsUnavailable: Boolean = false,
@@ -57,7 +57,6 @@ data class HomeUiState(
 class HomeViewModel @Inject constructor(
     private val userRepo: UserRepository,
     private val reviewRepo: ReviewRepository,
-    private val wordRepo: WordRepository,
     private val settings: SettingsManager,
     private val questRepo: QuestRepository,
     private val rewardRepo: RewardRepository,
@@ -107,8 +106,6 @@ class HomeViewModel @Inject constructor(
                 }
                 if (activeUserId != userId) return@collect
                 lastLevel = currentLevel
-                val total = wordRepo.totalWords(userId)
-                val next = reviewRepo.recommendNext(userId, total)
                 val previousState = _state.value
                 // Same local-day computation quests use, shared with the daily chest below so
                 // both features agree on what "today" means (see RewardRepository.currentEpochDay).
@@ -132,31 +129,28 @@ class HomeViewModel @Inject constructor(
                 }
                 val dailyChestAvailable = !rewardRepo.isDailyChestClaimed(userId, today)
                 val currentUnitId = settings.currentUnitIdNow(userId)
-                val currentUnitUnseen = reviewRepo.newRemaining(
-                    userId,
-                    UnitCatalog.scopeFor(UnitCatalog.resolve(currentUnitId)),
-                )
+                val baseline = reviewRepo.dashboardBaseline(userId)
                 if (activeUserId != userId) return@collect
                 val loadedState = HomeUiState(
                     loading = false,
                     user = user,
-                    nextStep = next,
-                    dueToday = reviewRepo.dueCount(userId),
-                    learned = reviewRepo.learnedCount(userId),
-                    mastered = reviewRepo.masteredCount(userId),
-                    totalWords = total,
-                    todayReviews = reviewRepo.todayReviews(userId),
-                    todayCorrect = reviewRepo.todayCorrect(userId),
-                    dailyDone = reviewRepo.todayReviews(userId),
+                    nextStep = baseline.nextStep,
+                    dueToday = baseline.dueToday,
+                    learned = baseline.learned,
+                    mastered = baseline.mastered,
+                    todayReviews = baseline.todayReviews,
+                    todayCorrect = baseline.todayCorrect,
+                    dailyDone = baseline.todayReviews,
                     dailyGoal = settings.dailyGoalNow(userId),
-                    forecast = reviewRepo.dueForecast(userId, 14),
+                    forecast = baseline.forecast,
+                    todayEpochDay = today,
                     quests = quests,
                     questEpochDay = questEpochDay,
                     questsUnavailable = questsUnavailable,
                     dailyChestAvailable = dailyChestAvailable,
                     dailyChestEpochDay = today,
                     currentUnitId = currentUnitId,
-                    currentUnitUnseen = currentUnitUnseen,
+                    currentUnitUnseen = baseline.currentUnitUnseen,
                 )
                 if (activeUserId != userId) return@collect
                 _state.value = loadedState

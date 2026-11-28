@@ -28,6 +28,7 @@ import com.vocablearn.domain.curriculum.LearnScope
 import com.vocablearn.domain.curriculum.UnitCatalog
 import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.quest.DailyQuest
+import com.vocablearn.domain.quest.QuestDay
 import com.vocablearn.domain.reward.BoostRules
 import com.vocablearn.domain.reward.BoostType
 import com.vocablearn.domain.reward.RewardEconomy
@@ -38,6 +39,9 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.coroutines.flow.Flow
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -49,6 +53,18 @@ data class SessionResult(
     val dailyGoalMet: Boolean = false,
     val completedQuests: List<DailyQuest> = emptyList(),
     val questComboMet: Boolean = false,
+)
+
+/** One Home-dashboard refresh, computed from a single pass over the learner's data. */
+data class DashboardBaseline(
+    val nextStep: NextStep,
+    val dueToday: Int,
+    val learned: Int,
+    val mastered: Int,
+    val todayReviews: Int,
+    val todayCorrect: Int,
+    val forecast: List<DayCount>,
+    val currentUnitUnseen: Int,
 )
 
 /** Frozen before a durable session mutates DataStore so recovery can replay the same claims. */
@@ -80,8 +96,8 @@ class ReviewRepository @Inject constructor(
     private val rewardRepo: RewardRepository,
     private val learnerEventDao: LearnerEventDao,
     private val identityStore: DeviceIdentityStore,
+    private val clock: Clock,
 ) {
-    private val dayMs = 86_400_000L
     private val receiptJson = Json { ignoreUnknownKeys = false }
     private val eventJson = Json { encodeDefaults = true }
 
@@ -111,10 +127,31 @@ class ReviewRepository @Inject constructor(
 
     suspend fun dueCount(userId: Long): Int = progressDao.dueCount(userId, System.currentTimeMillis())
     suspend fun nextDueAt(userId: Long): Long? = progressDao.nextDueAt(userId, System.currentTimeMillis())
-    suspend fun dueForecast(userId: Long, days: Int = 14): List<DayCount> =
-        progressDao.dueForecast(userId, System.currentTimeMillis(), days)
+    /**
+     * Words due per local calendar day for the next [days] days. Bucketing happens here, not in
+     * SQL, because `dueAt / 86400000` splits days on UTC boundaries — a UTC+8 learner would see
+     * their forecast shifted by eight hours (and DST days would be wrong even at UTC).
+     */
+    suspend fun dueForecast(userId: Long, days: Int = 14): List<DayCount> {
+        val zone = ZoneId.systemDefault()
+        val today = todayDay().epochDay
+        val endDay = today + days
+        return progressDao.upcomingDueInstants(userId, clock.millis())
+            .groupingBy { Instant.ofEpochMilli(it).atZone(zone).toLocalDate().toEpochDay().toInt() }
+            .eachCount()
+            .asSequence()
+            .filter { it.key in today until endDay }
+            .sortedBy { it.key }
+            .map { (day, count) -> DayCount(dayBucket = day, cnt = count) }
+            .toList()
+    }
 
-    suspend fun masteredCount(userId: Long): Int = progressDao.countByState(userId, UserWordProgressEntity.STATE_REVIEW)
+    suspend fun masteredCount(userId: Long): Int = progressDao.countMastered(
+        userId = userId,
+        state = UserWordProgressEntity.STATE_REVIEW,
+        minRepetitions = Sm2.MASTERED_MIN_REPETITIONS,
+        minIntervalDays = Sm2.MASTERED_MIN_INTERVAL_DAYS,
+    )
     suspend fun learnedCount(userId: Long): Int = progressDao.learnedCount(userId)
     suspend fun newRemaining(totalWords: Int, userId: Long): Int =
         (totalWords - learnedCount(userId)).coerceAtLeast(0)
@@ -147,15 +184,31 @@ class ReviewRepository @Inject constructor(
         val now = System.currentTimeMillis()
         val current = if (word.state == UserWordProgressEntity.STATE_NEW && word.repetitions == 0) null
                       else progressDao.get(userId, word.wordId)
-        val updated = Sm2.schedule(current, userId, word.wordId, grade, now)
+        val effectiveGrade = promoteToEasyIfMastered(current, grade)
+        val updated = Sm2.schedule(
+            current = current,
+            userId = userId,
+            wordId = word.wordId,
+            grade = effectiveGrade,
+            now = now,
+            difficulty = word.difficulty,
+        )
         progressDao.upsert(updated)
-        reviewLogDao.insert(ReviewLogEntity(userId = userId, wordId = word.wordId, reviewedAt = now, grade = grade.quality, correct = grade.correct))
+        reviewLogDao.insert(
+            ReviewLogEntity(
+                userId = userId,
+                wordId = word.wordId,
+                reviewedAt = now,
+                grade = effectiveGrade.quality,
+                correct = effectiveGrade.correct,
+            ),
+        )
 
         val isNew = current == null
-        val xp = BoostRules.applyXpBoost(Xp.forGrade(grade, isNew, mode), xpBoostActive)
+        val xp = BoostRules.applyXpBoost(Xp.forGrade(effectiveGrade, isNew, mode), xpBoostActive)
         userRepo.addXp(userId, xp, source = "review")
-        appendReviewEvents(userId, word, grade, now)
-        if (grade.correct) {
+        appendReviewEvents(userId, word, effectiveGrade, now)
+        if (effectiveGrade.correct) {
             rewardRepo.grantStars(
                 userId,
                 RewardEconomy.starsForCorrectAnswer(),
@@ -167,6 +220,24 @@ class ReviewRepository @Inject constructor(
         // Check badge unlocks
         val badge: Badge? = checkBadgeUnlocks(userId)
         return ReviewResult(xp, badge)
+    }
+
+    /**
+     * A clean recall of a word the scheduler already considers well-retained earns EASY rather
+     * than GOOD, so its interval grows at 1.3x instead of the base rate. Without this the
+     * quality-5 branch of [Sm2.schedule] was unreachable: every correct answer was GOOD, so
+     * `ReviewGrade.EASY` never occurred and its interval bonus was dead code.
+     *
+     * Only GOOD is promoted — HARD means a near-miss and must keep its shorter interval.
+     */
+    private fun promoteToEasyIfMastered(
+        current: UserWordProgressEntity?,
+        grade: ReviewGrade,
+    ): ReviewGrade {
+        if (grade != ReviewGrade.GOOD || current == null) return grade
+        val retained = current.repetitions >= Sm2.MASTERED_MIN_REPETITIONS &&
+            current.intervalDays >= Sm2.MASTERED_MIN_INTERVAL_DAYS
+        return if (retained) ReviewGrade.EASY else grade
     }
 
     /** Ends a session. A [completionKey] makes both Room and DataStore-backed rewards recoverable. */
@@ -300,7 +371,7 @@ class ReviewRepository @Inject constructor(
     }
 
     private suspend fun prepareCrossStoreClaimPlan(userId: Long): CrossStoreClaimPlan {
-        val goalEpochDay = UserRepository.todayEpochDay()
+        val goalEpochDay = todayDay().epochDay
         val goalEligible = todayReviews(userId) >= settings.dailyGoalNow(userId)
         val questPlan = questRepo.prepareCompletedClaims(userId)
         return CrossStoreClaimPlan(
@@ -388,8 +459,9 @@ class ReviewRepository @Inject constructor(
     }
 
     suspend fun achievementCount(userId: Long): Int = achievementDao.count(userId)
-    suspend fun todayReviews(userId: Long): Int = reviewLogDao.countSince(userId, startOfTodayMs())
-    suspend fun todayCorrect(userId: Long): Int = reviewLogDao.correctSince(userId, startOfTodayMs())
+    suspend fun todayReviews(userId: Long): Int = reviewLogDao.countSince(userId, todayDay().startMillis)
+    suspend fun todayCorrect(userId: Long): Int = reviewLogDao.correctSince(userId, todayDay().startMillis)
+
     /**
      * Wipes one learner's learning record: SM-2 states, review history, badges, XP/streak,
      * Word Isles stars + any in-flight trail, session receipts, and the P2P event log.
@@ -411,12 +483,35 @@ class ReviewRepository @Inject constructor(
     }
 
     /** The forgetting-curve-driven "what should I learn next" recommendation. */
-    suspend fun recommendNext(userId: Long, totalWords: Int): NextStep {
-        val due = dueCount(userId)
+    suspend fun recommendNext(userId: Long): NextStep = dashboardBaseline(userId).nextStep
+
+    /**
+     * Everything the Home dashboard needs from this repository, in one pass. The dashboard is
+     * re-read on every resume and at least every 15 minutes, and it previously asked for the
+     * same numbers from several places: `recommendNext` internally ran its own due/new/due-at
+     * lookups, the ViewModel then asked for the same ones again, and `todayReviews` — which
+     * walks the review log for today — was queried twice (review count + daily-goal ring).
+     */
+    suspend fun dashboardBaseline(userId: Long): DashboardBaseline {
         val scope = UnitCatalog.scopeFor(UnitCatalog.resolve(settings.currentUnitIdNow(userId)))
-        val newAvailable = newRemaining(userId, scope)
-        val atRisk = isStreakAtRisk(userId)
-        return NextStepRecommender.recommend(due, newAvailable, nextDueAt(userId), atRisk)
+        val due = dueCount(userId)
+        val newInUnit = newRemaining(userId, scope)
+        val reviews = todayReviews(userId)
+        return DashboardBaseline(
+            nextStep = NextStepRecommender.recommend(
+                dueReviews = due,
+                newAvailable = newInUnit,
+                nextDueAt = nextDueAt(userId),
+                isStreakAtRisk = isStreakAtRisk(userId),
+            ),
+            dueToday = due,
+            learned = learnedCount(userId),
+            mastered = masteredCount(userId),
+            todayReviews = reviews,
+            todayCorrect = todayCorrect(userId),
+            forecast = dueForecast(userId, 14),
+            currentUnitUnseen = newInUnit,
+        )
     }
 
     private suspend fun appendReviewEvents(
@@ -463,16 +558,10 @@ class ReviewRepository @Inject constructor(
     private suspend fun isStreakAtRisk(userId: Long): Boolean {
         val user = userRepo.get(userId) ?: return false
         if (user.streakDays == 0) return false
-        val today = UserRepository.todayEpochDay()
-        return user.lastStreakDay < today
+        return user.lastStreakDay < todayDay().epochDay
     }
 
-    private fun startOfTodayMs(): Long {
-        val cal = java.util.Calendar.getInstance()
-        cal.set(java.util.Calendar.HOUR_OF_DAY, 0); cal.set(java.util.Calendar.MINUTE, 0)
-        cal.set(java.util.Calendar.SECOND, 0); cal.set(java.util.Calendar.MILLISECOND, 0)
-        return cal.timeInMillis
-    }
+    private fun todayDay(): QuestDay = QuestDay.from(clock, ZoneId.systemDefault())
 
     private data class RoomSessionReward(
         val bonusXp: Long,

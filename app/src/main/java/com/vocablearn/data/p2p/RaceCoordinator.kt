@@ -13,7 +13,6 @@ import com.vocablearn.data.repository.WordRepository
 import com.vocablearn.data.repository.toCard
 import com.vocablearn.domain.practice.AnswerCheck
 import com.vocablearn.domain.practice.InputKind
-import com.vocablearn.domain.practice.PracticeGrading
 import com.vocablearn.domain.practice.PracticeQuestion
 import com.vocablearn.domain.race.RaceAnswerReport
 import com.vocablearn.domain.race.RaceLevel
@@ -263,28 +262,34 @@ class RaceCoordinator @Inject constructor(
 
     suspend fun answerChoice(option: String) {
         val q = _state.value.question ?: return
-        val correct = option == q.answer
-        submitLocalAnswer(correct, PracticeGrading.gradeForChoice(correct))
+        submitLocalAnswer(correct = option == q.answer)
     }
 
     suspend fun answerText(text: String) {
         val q = _state.value.question ?: return
         val match = AnswerCheck.match(text, q.answer)
-        submitLocalAnswer(match != AnswerCheck.Match.WRONG, PracticeGrading.gradeFor(match))
+        submitLocalAnswer(correct = match != AnswerCheck.Match.WRONG)
     }
 
     suspend fun timeout() {
-        submitLocalAnswer(correct = false, grade = com.vocablearn.domain.ReviewGrade.AGAIN)
+        submitLocalAnswer(correct = false)
     }
 
-    private suspend fun submitLocalAnswer(correct: Boolean, grade: com.vocablearn.domain.ReviewGrade) {
+    /**
+     * Scores one race answer. Deliberately writes no learning data: per
+     * `docs/specs/2026-07-23-local-family-p2p-design.md` §Locked product decisions 5,
+     * "speed affects race points only; SM-2 / XP / stars / quests / streaks use normal learning
+     * rewards". A timed race must not move due dates, award XP/stars, advance the streak, or
+     * settle quests — otherwise rushing answers would distort the forgetting curve and the
+     * reward economy.
+     */
+    private suspend fun submitLocalAnswer(correct: Boolean) {
         val s = _state.value
         val raceId = s.raceId ?: return
-        val card = localCards.getOrNull(s.questionIndex) ?: return
+        if (localCards.getOrNull(s.questionIndex) == null) return
         if (answers.containsKey(s.questionIndex)) return
         val elapsed = (System.currentTimeMillis() - s.questionStartedAt).coerceAtLeast(0L)
         val points = RaceScoring.pointsFor(correct, elapsed, s.timeLimitMs)
-        reviewRepo.submitReview(localUserId, card, grade, mode = s.question?.mode)
         val report = RaceAnswerReport(
             raceId = raceId,
             questionIndex = s.questionIndex,
@@ -318,9 +323,6 @@ class RaceCoordinator @Inject constructor(
         if (s.isHost) {
             broadcastStandings(s.questionIndex)
             if (s.questionIndex >= RaceRules.QUESTION_COUNT - 1) finishRace(cancelled = false)
-        } else if (s.questionIndex >= RaceRules.QUESTION_COUNT - 1) {
-            // guests wait for host RaceEndMessage; still finish local session rewards
-            finishLocalSession()
         }
     }
 
@@ -356,7 +358,6 @@ class RaceCoordinator @Inject constructor(
                 players = RaceScoring.rank(msg.standings),
             )
         }
-        if (!msg.cancelled) finishLocalSession()
     }
 
     suspend fun markDisconnected(deviceId: String) {
@@ -397,12 +398,6 @@ class RaceCoordinator @Inject constructor(
                 players = ranked,
             )
         }
-        if (!cancelled) finishLocalSession()
-    }
-
-    private suspend fun finishLocalSession() {
-        val key = SyncIds.raceCompletionKey(_state.value.raceId.orEmpty(), localLearnerSyncId)
-        reviewRepo.finishSession(localUserId, allCorrect = answers.values.all { it.correct }, completionKey = key)
     }
 
     private suspend fun freezeLocalQuestions() {

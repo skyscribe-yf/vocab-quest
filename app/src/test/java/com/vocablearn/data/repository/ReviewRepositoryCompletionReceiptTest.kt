@@ -17,6 +17,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
 import io.mockk.mockk
+import java.time.Clock
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -78,6 +79,7 @@ class ReviewRepositoryCompletionReceiptTest {
             rewardRepo = rewardRepository,
             learnerEventDao = mockk<LearnerEventDao>(relaxed = true),
             identityStore = mockk<DeviceIdentityStore>(relaxed = true),
+            clock = Clock.systemDefaultZone(),
         )
 
         val first = repository.finishSession(USER_ID, allCorrect = false, completionKey = SESSION_KEY)
@@ -139,6 +141,7 @@ class ReviewRepositoryCompletionReceiptTest {
             rewardRepo = mockk<RewardRepository>(),
             learnerEventDao = mockk<LearnerEventDao>(relaxed = true),
             identityStore = mockk<DeviceIdentityStore>(relaxed = true),
+            clock = Clock.systemDefaultZone(),
         )
 
         val recovered = repository.finishSession(USER_ID, allCorrect = false, completionKey = SESSION_KEY)
@@ -207,6 +210,7 @@ class ReviewRepositoryCompletionReceiptTest {
             rewardRepo = mockk<RewardRepository>(),
             learnerEventDao = mockk<LearnerEventDao>(relaxed = true),
             identityStore = mockk<DeviceIdentityStore>(relaxed = true),
+            clock = Clock.systemDefaultZone(),
         )
 
         val result = repository.finishSession(USER_ID, allCorrect = false, completionKey = "trail-b")

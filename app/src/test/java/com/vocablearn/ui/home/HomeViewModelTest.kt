@@ -4,10 +4,10 @@ import com.vocablearn.data.SettingsManager
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.repository.QuestRepository
 import com.vocablearn.data.repository.QuestSnapshot
+import com.vocablearn.data.repository.DashboardBaseline
 import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.UserRepository
-import com.vocablearn.data.repository.WordRepository
 import com.vocablearn.domain.NextStep
 import com.vocablearn.domain.quest.DailyQuest
 import com.vocablearn.domain.quest.QuestProgress
@@ -166,7 +166,6 @@ class HomeViewModelTest {
     private fun homeHarness(clock: Clock): HomeHarness {
         val userRepository = mockk<UserRepository>()
         val reviewRepository = mockk<ReviewRepository>()
-        val wordRepository = mockk<WordRepository>()
         val settings = mockk<SettingsManager>()
         val questRepository = mockk<QuestRepository>()
         // relaxed: isDailyChestClaimed/openDailyChest default their epochDay param via a
@@ -174,19 +173,18 @@ class HomeViewModelTest {
         val rewardRepository = mockk<RewardRepository>(relaxed = true)
 
         every { userRepository.observeUser(USER_ID) } returns flowOf(user)
-        coEvery { wordRepository.totalWords(USER_ID) } returns 10
-        coEvery { reviewRepository.recommendNext(USER_ID, 10) } returns nextStep
-        coEvery { reviewRepository.dueCount(USER_ID) } returns 0
-        coEvery { reviewRepository.learnedCount(USER_ID) } returns 0
-        coEvery { reviewRepository.masteredCount(USER_ID) } returns 0
-        coEvery { reviewRepository.todayReviews(USER_ID) } returns 0
-        coEvery { reviewRepository.todayCorrect(USER_ID) } returns 0
-        coEvery { reviewRepository.dueForecast(USER_ID, 14) } returns emptyList()
+        coEvery { reviewRepository.dashboardBaseline(USER_ID) } returns DashboardBaseline(
+            nextStep = nextStep,
+            dueToday = 0,
+            learned = 0,
+            mastered = 0,
+            todayReviews = 0,
+            todayCorrect = 0,
+            forecast = emptyList(),
+            currentUnitUnseen = 4,
+        )
         coEvery { settings.dailyGoalNow(USER_ID) } returns SettingsManager.DEFAULT_GOAL
         coEvery { settings.currentUnitIdNow(USER_ID) } returns "g7s1_starter1"
-        coEvery {
-            reviewRepository.newRemaining(USER_ID, com.vocablearn.domain.curriculum.LearnScope.Textbook("grade7,starter1"))
-        } returns 4
         coEvery { rewardRepository.isDailyChestClaimed(USER_ID, any()) } returns false
 
         return HomeHarness(
@@ -195,7 +193,6 @@ class HomeViewModelTest {
             viewModel = HomeViewModel(
                 userRepo = userRepository,
                 reviewRepo = reviewRepository,
-                wordRepo = wordRepository,
                 settings = settings,
                 questRepo = questRepository,
                 rewardRepo = rewardRepository,

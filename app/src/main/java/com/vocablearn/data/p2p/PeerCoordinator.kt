@@ -247,6 +247,10 @@ class PeerCoordinator @Inject constructor(
             is SyncBatchMessage -> {
                 val ack = syncEngine.applyBatch(envelope)
                 transport.send(envelope.deviceId, ack)
+                // Paged transfer: the sender capped this batch, so ask for the next page by
+                // re-sending our manifest with its cursor. The sender filters its stream past
+                // that syncId, so the loop ends when a batch arrives with hasMore = false.
+                if (envelope.hasMore) runSyncWith(envelope.deviceId, envelope.cursor)
             }
             is SyncAckMessage -> Unit
             is RaceLobbyMessage -> {
@@ -331,8 +335,8 @@ class PeerCoordinator @Inject constructor(
         transport.send(deviceId, hello)
     }
 
-    private suspend fun runSyncWith(deviceId: String) {
-        val manifest = syncEngine.buildManifest()
+    private suspend fun runSyncWith(deviceId: String, resumeAfter: String? = null) {
+        val manifest = syncEngine.buildManifest().copy(resumeAfter = resumeAfter)
         transport.send(deviceId, manifest)
     }
 }

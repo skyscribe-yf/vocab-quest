@@ -178,7 +178,7 @@ class BackupRepository @Inject constructor(
 
             snap.users.forEach { userDao.insert(it) }
             snap.decks.forEach { deckDao.insert(it) }
-            snap.words.forEach { wordDao.insertAll(listOf(it)) }
+            wordDao.insertAll(snap.words)
             snap.progress.forEach { progressDao.upsertAll(listOf(it)) }
             snap.reviewLogs.forEach { reviewLogDao.insert(it) }
             snap.achievements.forEach { achievementDao.unlock(it) }

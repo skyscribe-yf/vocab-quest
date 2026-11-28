@@ -5,6 +5,7 @@ import com.vocablearn.data.local.ReviewLogDao
 import com.vocablearn.data.local.UserDao
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.local.UserWordProgressEntity
+import com.vocablearn.domain.Sm2
 import com.vocablearn.domain.quest.QuestDay
 import java.time.Clock
 import java.time.LocalDate
@@ -121,7 +122,12 @@ class FamilyProgressRepository @Inject constructor(
             activeDays = days.count { it.hasReviews },
             newWords = reviewLogDao.newWordsForQuestDay(user.id, weekStartMillis, weekEndExclusive),
             learned = progressDao.learnedCount(user.id),
-            mastered = progressDao.countByState(user.id, UserWordProgressEntity.STATE_REVIEW),
+            mastered = progressDao.countMastered(
+                userId = user.id,
+                state = UserWordProgressEntity.STATE_REVIEW,
+                minRepetitions = Sm2.MASTERED_MIN_REPETITIONS,
+                minIntervalDays = Sm2.MASTERED_MIN_INTERVAL_DAYS,
+            ),
             dueNow = progressDao.dueCount(user.id, now),
             days = days,
         )
