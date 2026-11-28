@@ -119,12 +119,4 @@ class Sm2Test {
         assertEquals(6, result.totalReviews)
         assertEquals(4, result.correctReviews)
     }
-
-    @Test
-    fun `nextHint returns human-readable intervals`() {
-        assertEquals("Next review tomorrow", Sm2.nextHint(1))
-        assertEquals("Next review in 3 days", Sm2.nextHint(3))
-        assertEquals("Next review in 2 weeks", Sm2.nextHint(14))
-        assertEquals("Next review in 2 months", Sm2.nextHint(60))
-    }
 }

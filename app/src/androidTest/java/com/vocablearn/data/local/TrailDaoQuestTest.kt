@@ -6,7 +6,9 @@ import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vocablearn.data.SettingsManager
+import com.vocablearn.data.p2p.DeviceIdentityStore
 import com.vocablearn.data.repository.QuestRepository
+import com.vocablearn.data.repository.RewardRepository
 import com.vocablearn.data.repository.ReviewRepository
 import com.vocablearn.data.repository.RoomTrailTransactionRunner
 import com.vocablearn.data.repository.UserRepository
@@ -166,11 +168,17 @@ class TrailDaoQuestTest {
     @Test
     fun keyedReceiptSettlementAwardsNonzeroXpAndSettlingFinalizationAwardsStarsOnce() = runBlocking {
         val settings = SettingsManager.from(ApplicationProvider.getApplicationContext())
+        val transactionRunner = RoomTrailTransactionRunner(database)
         val reviewRepository = ReviewRepository(
             progressDao = database.progressDao(),
             reviewLogDao = database.reviewLogDao(),
             achievementDao = database.achievementDao(),
-            userRepo = UserRepository(database.userDao()),
+            userRepo = UserRepository(
+                database.userDao(),
+                database.learnerSettingsDao(),
+                database.learnerEventDao(),
+                DeviceIdentityStore(database.deviceMetaDao()),
+            ),
             settings = settings,
             questRepo = QuestRepository(
                 reviewLogDao = database.reviewLogDao(),
@@ -181,7 +189,16 @@ class TrailDaoQuestTest {
             ),
             database = database,
             sessionCompletionReceiptDao = database.sessionCompletionReceiptDao(),
-            transactionRunner = RoomTrailTransactionRunner(database),
+            transactionRunner = transactionRunner,
+            rewardRepo = RewardRepository(
+                rewardDao = database.rewardDao(),
+                transactionRunner = transactionRunner,
+                clock = Clock.systemUTC(),
+                learnerEventDao = database.learnerEventDao(),
+                identityStore = DeviceIdentityStore(database.deviceMetaDao()),
+            ),
+            learnerEventDao = database.learnerEventDao(),
+            identityStore = DeviceIdentityStore(database.deviceMetaDao()),
         )
         reviewRepository.finishSession(learnerId, allCorrect = true, completionKey = "stable-trail-key")
         reviewRepository.finishSession(learnerId, allCorrect = true, completionKey = "stable-trail-key")

@@ -18,6 +18,7 @@ import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.practice.PracticeQuestion
 import com.vocablearn.domain.wordisles.WordIsland
 import com.vocablearn.domain.wordisles.WordIsles
+import com.vocablearn.testutil.fakeAppContext
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -59,7 +60,7 @@ class WordIslesViewModelTest {
         val repository = mockk<TrailRepository>()
         coEvery { repository.islandProgress(USER_ID) } returns mapProgress()
         coEvery { repository.loadActiveTrail(USER_ID) } returns null
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -76,7 +77,7 @@ class WordIslesViewModelTest {
         val trail = trail(phase = TrailPhase.QUESTION, currentPosition = 2)
         coEvery { repository.islandProgress(USER_ID) } returns mapProgress()
         coEvery { repository.loadActiveTrail(USER_ID) } returns TrailLoadResult.Active(trail)
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -108,7 +109,7 @@ class WordIslesViewModelTest {
         }
         coEvery { repository.islandProgress(USER_ID) } returns mapProgress()
         coEvery { repository.loadActiveTrail(USER_ID) } returns TrailLoadResult.Active(trail)
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -127,7 +128,7 @@ class WordIslesViewModelTest {
         coEvery { repository.islandProgress(USER_ID) } returns mapProgress()
         coEvery { repository.loadActiveTrail(USER_ID) } returns TrailLoadResult.Active(trail)
         coEvery { repository.abandonTrail(USER_ID) } returns true
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -151,7 +152,7 @@ class WordIslesViewModelTest {
         coEvery {
             repository.getOrCreateTrail(USER_ID, WordIsland.DEFINITION_DOCK.id)
         } returns TrailLoadResult.Unavailable(TrailUnavailableReason.NOT_ENOUGH_CARDS)
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -171,7 +172,7 @@ class WordIslesViewModelTest {
         coEvery {
             repository.getOrCreateTrail(USER_ID, WordIsland.DEFINITION_DOCK.id)
         } returns TrailLoadResult.Active(trail)
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -212,7 +213,7 @@ class WordIslesViewModelTest {
         coEvery {
             repository.answerCurrentQuestion(USER_ID, 0, ReviewGrade.GOOD)
         } coAnswers { answer.await() }
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -247,7 +248,7 @@ class WordIslesViewModelTest {
             TrailLoadResult.Active(nextTrail),
         )
         coEvery { repository.advanceFromFeedback(USER_ID, 0) } returns true
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -276,7 +277,7 @@ class WordIslesViewModelTest {
         coEvery { repository.advanceFromFeedback(USER_ID, 0) } coAnswers {
             if (advanceCalls++ == 0) firstAdvance.await() else secondAdvance.await()
         }
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -303,7 +304,7 @@ class WordIslesViewModelTest {
             repository.islandProgress(USER_ID)
         } throws IllegalStateException("database unavailable") andThen mapProgress()
         coEvery { repository.loadActiveTrail(USER_ID) } returns null
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -325,7 +326,7 @@ class WordIslesViewModelTest {
         coEvery {
             repository.getOrCreateTrail(USER_ID, WordIsland.DEFINITION_DOCK.id)
         } throws IllegalStateException("database unavailable")
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -343,7 +344,7 @@ class WordIslesViewModelTest {
         coEvery { repository.islandProgress(USER_ID) } returns mapProgress()
         coEvery { repository.loadActiveTrail(USER_ID) } returns TrailLoadResult.Active(activeTrail)
         coEvery { repository.abandonTrail(USER_ID) } throws IllegalStateException("database unavailable")
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -362,7 +363,7 @@ class WordIslesViewModelTest {
         coEvery { repository.islandProgress(USER_ID) } returns mapProgress()
         coEvery { repository.loadActiveTrail(USER_ID) } returns TrailLoadResult.Active(feedbackTrail)
         coEvery { repository.advanceFromFeedback(USER_ID, 0) } throws IllegalStateException("database unavailable")
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -389,7 +390,7 @@ class WordIslesViewModelTest {
         coEvery {
             repository.answerCurrentQuestion(USER_ID, 0, ReviewGrade.GOOD)
         } throws IllegalStateException("database unavailable")
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -420,7 +421,7 @@ class WordIslesViewModelTest {
         coEvery { repository.islandProgress(USER_ID) } returns mapProgress()
         coEvery { repository.loadActiveTrail(USER_ID) } returns TrailLoadResult.Active(finalTrail)
         coEvery { repository.completeTrail(USER_ID) } returns completion
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -448,7 +449,7 @@ class WordIslesViewModelTest {
             trailXp = 24L,
             newlyRestoredLandmarks = emptyList(),
         )
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -469,7 +470,7 @@ class WordIslesViewModelTest {
         coEvery { repository.islandProgress(USER_ID) } returns mapProgress()
         coEvery { repository.loadActiveTrail(USER_ID) } returns TrailLoadResult.Active(finalTrail)
         coEvery { repository.completeTrail(USER_ID) } coAnswers { completion.await() }
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -504,7 +505,7 @@ class WordIslesViewModelTest {
             stars = 3,
             session = SessionResult(bonusXp = 10L, unlockedBadge = null),
         )
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -539,7 +540,7 @@ class WordIslesViewModelTest {
             TrailLoadResult.Active(finalTrail),
         )
         coEvery { repository.completeTrail(USER_ID) } throws IllegalStateException("finish interrupted")
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -566,7 +567,7 @@ class WordIslesViewModelTest {
         coEvery { repository.islandProgress(USER_ID) } returns mapProgress()
         coEvery { repository.loadActiveTrail(USER_ID) } returns TrailLoadResult.Active(finalTrail)
         coEvery { repository.completeTrail(USER_ID) } returns TrailCompletionResult.InvalidTrail
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -587,7 +588,7 @@ class WordIslesViewModelTest {
         coEvery { repository.islandProgress(USER_ID) } returns mapProgress()
         coEvery { repository.loadActiveTrail(USER_ID) } returns TrailLoadResult.Active(finalTrail)
         coEvery { repository.completeTrail(USER_ID) } returns TrailCompletionResult.NotReady
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -610,7 +611,7 @@ class WordIslesViewModelTest {
             repository.loadActiveTrail(USER_ID)
         } returns TrailLoadResult.Active(trail(phase = TrailPhase.SETTLING, currentPosition = 4))
         coEvery { repository.resumeSettlingTrail(USER_ID) } coAnswers { recovery.await() }
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         runCurrent()
@@ -646,7 +647,7 @@ class WordIslesViewModelTest {
             stars = 1,
             session = SessionResult(bonusXp = 0L, unlockedBadge = null),
         )
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -669,7 +670,7 @@ class WordIslesViewModelTest {
             repository.loadActiveTrail(USER_ID)
         } returns TrailLoadResult.Active(trail(phase = TrailPhase.SETTLING, currentPosition = 4))
         coEvery { repository.resumeSettlingTrail(USER_ID) } returns TrailCompletionResult.InvalidTrail
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -688,7 +689,7 @@ class WordIslesViewModelTest {
             repository.loadActiveTrail(USER_ID)
         } returns TrailLoadResult.Active(trail(phase = TrailPhase.SETTLING, currentPosition = 4))
         coEvery { repository.resumeSettlingTrail(USER_ID) } returns TrailCompletionResult.NotReady
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -707,7 +708,7 @@ class WordIslesViewModelTest {
         coEvery { repository.loadActiveTrail(USER_ID) } returns null
         coEvery { repository.islandProgress(OTHER_USER_ID) } returns mapProgress(totalStars = 6)
         coEvery { repository.loadActiveTrail(OTHER_USER_ID) } returns null
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         runCurrent()
@@ -738,7 +739,7 @@ class WordIslesViewModelTest {
         } coAnswers { answer.await() }
         coEvery { repository.islandProgress(OTHER_USER_ID) } returns mapProgress(totalStars = 6)
         coEvery { repository.loadActiveTrail(OTHER_USER_ID) } returns null
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -776,7 +777,7 @@ class WordIslesViewModelTest {
         coEvery { repository.advanceFromFeedback(USER_ID, 0) } coAnswers { advance.await() }
         coEvery { repository.islandProgress(OTHER_USER_ID) } returns mapProgress(totalStars = 6)
         coEvery { repository.loadActiveTrail(OTHER_USER_ID) } returns null
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -803,7 +804,7 @@ class WordIslesViewModelTest {
         coEvery { repository.completeTrail(USER_ID) } coAnswers { completion.await() }
         coEvery { repository.islandProgress(OTHER_USER_ID) } returns mapProgress(totalStars = 6)
         coEvery { repository.loadActiveTrail(OTHER_USER_ID) } returns null
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         advanceUntilIdle()
@@ -841,7 +842,7 @@ class WordIslesViewModelTest {
         }
         coEvery { repository.islandProgress(OTHER_USER_ID) } returns mapProgress(totalStars = 6)
         coEvery { repository.loadActiveTrail(OTHER_USER_ID) } returns null
-        val viewModel = WordIslesViewModel(repository)
+        val viewModel = WordIslesViewModel(repository, fakeAppContext())
 
         viewModel.start(USER_ID)
         runCurrent()
@@ -868,11 +869,11 @@ class WordIslesViewModelTest {
         coEvery { repository.islandProgress(USER_ID) } returns mapProgress(totalStars = 3)
         coEvery { repository.loadActiveTrail(USER_ID) } returns TrailLoadResult.Active(persistedTrail)
 
-        WordIslesViewModel(repository).apply {
+        WordIslesViewModel(repository, fakeAppContext()).apply {
             start(USER_ID)
             advanceUntilIdle()
         }
-        val recreatedViewModel = WordIslesViewModel(repository)
+        val recreatedViewModel = WordIslesViewModel(repository, fakeAppContext())
         recreatedViewModel.start(USER_ID)
         advanceUntilIdle()
         recreatedViewModel.resumeTrail()
@@ -891,7 +892,7 @@ class WordIslesViewModelTest {
         coEvery { repository.islandProgress(USER_ID) } returns mapProgress(totalStars = 3)
         coEvery { repository.loadActiveTrail(USER_ID) } returns TrailLoadResult.Active(persistedTrail)
 
-        val recreatedViewModel = WordIslesViewModel(repository)
+        val recreatedViewModel = WordIslesViewModel(repository, fakeAppContext())
         recreatedViewModel.start(USER_ID)
         advanceUntilIdle()
         recreatedViewModel.resumeTrail()
@@ -911,7 +912,7 @@ class WordIslesViewModelTest {
             repository.loadActiveTrail(USER_ID)
         } returns TrailLoadResult.Unavailable(TrailUnavailableReason.INVALID_TRAIL)
 
-        val recreatedViewModel = WordIslesViewModel(repository)
+        val recreatedViewModel = WordIslesViewModel(repository, fakeAppContext())
         recreatedViewModel.start(USER_ID)
         advanceUntilIdle()
 

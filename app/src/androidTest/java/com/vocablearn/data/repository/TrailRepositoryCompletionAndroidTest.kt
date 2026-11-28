@@ -11,6 +11,7 @@ import com.vocablearn.data.local.SessionCompletionReceiptEntity
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.local.VocabDatabase
 import com.vocablearn.data.local.WordEntity
+import com.vocablearn.data.p2p.DeviceIdentityStore
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.Xp
 import com.vocablearn.domain.quest.QuestDay
@@ -80,7 +81,12 @@ class TrailRepositoryCompletionAndroidTest {
             progressDao = database.progressDao(),
             reviewLogDao = database.reviewLogDao(),
             achievementDao = database.achievementDao(),
-            userRepo = UserRepository(database.userDao()),
+            userRepo = UserRepository(
+                database.userDao(),
+                database.learnerSettingsDao(),
+                database.learnerEventDao(),
+                DeviceIdentityStore(database.deviceMetaDao()),
+            ),
             settings = settings,
             questRepo = QuestRepository(
                 reviewLogDao = database.reviewLogDao(),
@@ -92,11 +98,27 @@ class TrailRepositoryCompletionAndroidTest {
             database = database,
             sessionCompletionReceiptDao = database.sessionCompletionReceiptDao(),
             transactionRunner = transactionRunner,
+            rewardRepo = RewardRepository(
+                rewardDao = database.rewardDao(),
+                transactionRunner = transactionRunner,
+                clock = clock,
+                learnerEventDao = database.learnerEventDao(),
+                identityStore = DeviceIdentityStore(database.deviceMetaDao()),
+            ),
+            learnerEventDao = database.learnerEventDao(),
+            identityStore = DeviceIdentityStore(database.deviceMetaDao()),
         )
         trailRepository = TrailRepository(
             trailDao = database.trailDao(),
             reviewRepository = reviewRepository,
-            wordRepository = WordRepository(database.wordDao(), database.deckDao()),
+            wordRepository = WordRepository(
+                database.wordDao(),
+                database.deckDao(),
+                database.progressDao(),
+                database.reviewLogDao(),
+                transactionRunner,
+                database,
+            ),
             settings = settings,
             transactionRunner = transactionRunner,
             clock = clock,

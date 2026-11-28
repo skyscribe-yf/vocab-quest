@@ -2,9 +2,10 @@ package com.vocablearn.ui.components.practice
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -15,6 +16,7 @@ import com.vocablearn.domain.practice.PracticeQuestion
 import com.vocablearn.ui.components.WordSpeaker
 import com.vocablearn.ui.theme.VocabQuestTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,8 +47,12 @@ class PracticeQuestionViewTest {
             composeRule.runOnIdle {
                 question.value = typedQuestion(wordId = 2L, answer = "dog")
             }
+            composeRule.waitForIdle()
 
-            composeRule.onNode(hasSetTextAction()).assertTextEquals("")
+            // OutlinedTextField keeps its label in Text semantics; only EditableText must clear.
+            val editable = composeRule.onNode(hasSetTextAction()).fetchSemanticsNode()
+                .config.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
+            assertTrue("typed answer should clear on question change, was '$editable'", editable.isEmpty())
             composeRule.onNodeWithText("Check").performClick()
             assertEquals(emptyList<String>(), submissions)
         } finally {
@@ -54,12 +60,39 @@ class PracticeQuestionViewTest {
         }
     }
 
-    private fun typedQuestion(wordId: Long, answer: String) = PracticeQuestion(
+    @Test
+    fun hearThenSpellShowsReplayAndDefinition() {
+        val speaker = WordSpeaker(composeRule.activity)
+        try {
+            composeRule.setContent {
+                VocabQuestTheme {
+                    PracticeQuestionView(
+                        question = typedQuestion(wordId = 1L, answer = "cat", prompt = "a small pet"),
+                        speaker = speaker,
+                        onChoice = {},
+                        onSubmitText = {},
+                    )
+                }
+            }
+
+            composeRule.onNodeWithText("Play pronunciation").assertExists()
+            composeRule.onNodeWithText("a small pet").assertExists()
+        } finally {
+            speaker.shutdown()
+        }
+    }
+
+    private fun typedQuestion(
+        wordId: Long,
+        answer: String,
+        prompt: String = "Prompt $wordId",
+    ) = PracticeQuestion(
         mode = PracticeMode.TYPED_RECALL,
         wordId = wordId,
         inputKind = InputKind.TEXT,
-        instruction = "Type the answer",
-        promptText = "Prompt $wordId",
+        instruction = "Listen and type the word",
+        promptText = prompt,
         answer = answer,
+        audioWord = answer,
     )
 }

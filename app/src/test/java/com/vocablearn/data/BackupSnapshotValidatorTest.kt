@@ -2,7 +2,13 @@ package com.vocablearn.data.backup
 
 import com.vocablearn.data.local.ActiveTrailEntity
 import com.vocablearn.data.local.ActiveTrailStepEntity
+import com.vocablearn.data.local.DeckEntity
 import com.vocablearn.data.local.IslandProgressEntity
+import com.vocablearn.data.local.RewardBoostInventoryEntity
+import com.vocablearn.data.local.RewardChestClaimEntity
+import com.vocablearn.data.local.RewardEquippedFlairEntity
+import com.vocablearn.data.local.RewardOwnedFlairEntity
+import com.vocablearn.data.local.RewardStarBalanceEntity
 import com.vocablearn.data.local.SessionCompletionReceiptEntity
 import com.vocablearn.data.local.UserEntity
 import com.vocablearn.data.local.UserWordProgressEntity
@@ -17,6 +23,7 @@ import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.practice.PracticeQuestion
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
 import org.junit.Test
 
@@ -59,18 +66,375 @@ class BackupSnapshotValidatorTest {
 
     @Test
     fun rejectsUnsupportedFutureSnapshotVersion() {
-        val snapshot = snapshot(version = 5)
+        val snapshot = snapshot(version = 11)
 
         assertInvalid { BackupSnapshotValidator.validate(snapshot) }
     }
 
     @Test
-    fun rejectsDuplicateWordTextBeforeRestore() {
+    fun acceptsVersionTenSnapshot() {
+        BackupSnapshotValidator.validate(snapshot(version = 10))
+    }
+
+    @Test
+    fun rejectsSettingsForUnknownUserAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(users = listOf(UserSettingsPayload(userId = 99L))),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsSettingsCurrentUserReferencingUnknownUserAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(currentUserId = 99L),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsDuplicateUserSettingsRowsAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(
+                users = listOf(
+                    UserSettingsPayload(userId = USER_ID, dailyGoal = 10),
+                    UserSettingsPayload(userId = USER_ID, dailyGoal = 20),
+                ),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsInvalidPracticeStyleAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(
+                users = listOf(UserSettingsPayload(userId = USER_ID, practiceStyle = "NOT_A_STYLE")),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsNonPositiveDailyGoalAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(
+                users = listOf(UserSettingsPayload(userId = USER_ID, dailyGoal = 0)),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsSettlementOwnerKeyBelongingToAnotherUserAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(
+                users = listOf(
+                    UserSettingsPayload(
+                        userId = USER_ID,
+                        settlementOwners = mapOf("settlement_goal_owner_99_20015" to "trail-a"),
+                    ),
+                ),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsMalformedQuestLineupJsonAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(
+                users = listOf(UserSettingsPayload(userId = USER_ID, questLineupJson = "not json")),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun acceptsValidSettingsPayloadAtVersionNine() {
+        val snapshot = snapshot(version = 9).copy(
+            settings = SettingsSnapshot(
+                reminderEnabled = true,
+                reminderHour = 19,
+                settingsGuideWanted = false,
+                currentUserId = USER_ID,
+                users = listOf(
+                    UserSettingsPayload(
+                        userId = USER_ID,
+                        dailyGoal = 20,
+                        practiceStyle = "TYPED",
+                        phoneticHintEnabled = true,
+                        completedPassageIds = listOf("passage-1"),
+                        questHighWaterDay = 20_015,
+                        settlementOwners = mapOf(
+                            "settlement_goal_owner_${USER_ID}_20015" to "trail-a",
+                            "settlement_quest_owner_${USER_ID}_20015_0" to "trail-a",
+                        ),
+                    ),
+                ),
+            ),
+        )
+
+        BackupSnapshotValidator.validate(snapshot)
+    }
+
+    @Test
+    fun settingsPayloadNormalizesToDefaultBelowVersionNine() {
+        val snapshot = snapshot(version = 8).copy(
+            settings = SettingsSnapshot(
+                users = listOf(UserSettingsPayload(userId = USER_ID, dailyGoal = 99)),
+            ),
+        )
+
+        val normalized = normalizeSnapshotForRestore(snapshot)
+
+        assertEquals(SettingsSnapshot(), normalized.settings)
+        BackupSnapshotValidator.validate(normalized)
+    }
+
+    @Test
+    fun rejectsStarBalanceForUnknownUserAtVersionSix() {
+        val snapshot = snapshot(version = 6).copy(
+            rewardStarBalances = listOf(RewardStarBalanceEntity(userId = 99L, balance = 10)),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsUnknownBoostTypeAtVersionSix() {
+        val snapshot = snapshot(version = 6).copy(
+            rewardBoostInventory = listOf(
+                RewardBoostInventoryEntity(userId = USER_ID, boostType = "NOT_A_BOOST", count = 1),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsEquippedFrameNotOwnedByThatLearnerAtVersionSix() {
+        val snapshot = snapshot(version = 6).copy(
+            rewardEquippedFlair = listOf(RewardEquippedFlairEntity(userId = USER_ID, frameKey = "frame_gold")),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsEquippedFrameOwnedAsTitleAtVersionSix() {
+        val snapshot = snapshot(version = 6).copy(
+            rewardOwnedFlair = listOf(
+                RewardOwnedFlairEntity(userId = USER_ID, flairKey = "title_word_scout", kind = "title"),
+            ),
+            rewardEquippedFlair = listOf(
+                RewardEquippedFlairEntity(userId = USER_ID, frameKey = "title_word_scout"),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsEquippedTitleOwnedAsFrameAtVersionSix() {
+        val snapshot = snapshot(version = 6).copy(
+            rewardOwnedFlair = listOf(
+                RewardOwnedFlairEntity(userId = USER_ID, flairKey = "frame_gold", kind = "frame"),
+            ),
+            rewardEquippedFlair = listOf(
+                RewardEquippedFlairEntity(userId = USER_ID, titleKey = "frame_gold"),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rewardValidationIsSkippedBelowVersionSix() {
+        val snapshot = snapshot(version = 5).copy(
+            rewardStarBalances = listOf(RewardStarBalanceEntity(userId = 99L, balance = 10)),
+        )
+
+        BackupSnapshotValidator.validate(snapshot)
+    }
+
+    @Test
+    fun acceptsValidRewardStateAtVersionSix() {
+        val snapshot = snapshot(version = 6).copy(
+            rewardStarBalances = listOf(RewardStarBalanceEntity(userId = USER_ID, balance = 40)),
+            rewardBoostInventory = listOf(
+                RewardBoostInventoryEntity(userId = USER_ID, boostType = "HINT_TOKEN", count = 3),
+            ),
+            rewardOwnedFlair = listOf(
+                RewardOwnedFlairEntity(userId = USER_ID, flairKey = "frame_gold", kind = "frame"),
+            ),
+            rewardEquippedFlair = listOf(RewardEquippedFlairEntity(userId = USER_ID, frameKey = "frame_gold")),
+            rewardChestClaims = listOf(RewardChestClaimEntity(userId = USER_ID, claimKey = "daily:2026-07-20")),
+        )
+
+        BackupSnapshotValidator.validate(snapshot)
+    }
+
+    @Test
+    fun rejectsDuplicateWordTextForTheSameOwnerBeforeRestore() {
         val snapshot = snapshot(
             words = listOf(
                 WordEntity(id = WORD_ID, text = "orbit", definition = "A path"),
                 WordEntity(id = 3L, text = "orbit", definition = "A duplicate"),
             ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun acceptsSameWordTextOwnedByDifferentLearners() {
+        val otherUserId = 3L
+        val snapshot = snapshot(
+            users = listOf(
+                UserEntity(id = USER_ID, name = "Learner", avatarSeed = "seed"),
+                UserEntity(id = otherUserId, name = "Sibling", avatarSeed = "sibling"),
+            ),
+            decks = listOf(
+                DeckEntity(id = 10L, name = "Scans", ownerUserId = USER_ID),
+                DeckEntity(id = 11L, name = "Scans", ownerUserId = otherUserId),
+            ),
+            words = listOf(
+                WordEntity(
+                    id = WORD_ID,
+                    text = "orbit",
+                    definition = "First",
+                    deckId = 10L,
+                    ownerUserId = USER_ID,
+                ),
+                WordEntity(
+                    id = 4L,
+                    text = "orbit",
+                    definition = "Second",
+                    deckId = 11L,
+                    ownerUserId = otherUserId,
+                ),
+            ),
+        )
+
+        BackupSnapshotValidator.validate(snapshot)
+    }
+
+    @Test
+    fun rejectsOwnedWordDuplicatingVisibleSharedSpelling() {
+        val snapshot = snapshot(
+            decks = listOf(DeckEntity(id = 10L, name = "Scans", ownerUserId = USER_ID)),
+            words = listOf(
+                WordEntity(id = WORD_ID, text = "orbit", definition = "Shared"),
+                WordEntity(
+                    id = 4L,
+                    text = "orbit",
+                    definition = "Owned duplicate",
+                    deckId = 10L,
+                    ownerUserId = USER_ID,
+                ),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun acceptsLegacyCaseDistinctSharedWordText() {
+        val snapshot = snapshot(
+            version = 4,
+            words = listOf(
+                WordEntity(id = WORD_ID, text = "Orbit", definition = "First"),
+                WordEntity(id = 4L, text = "orbit", definition = "Second"),
+            ),
+        )
+
+        BackupSnapshotValidator.validate(snapshot)
+    }
+
+    @Test
+    fun rejectsOwnedWordWithMissingOwner() {
+        val snapshot = snapshot(
+            words = listOf(
+                WordEntity(
+                    id = WORD_ID,
+                    text = "orbit",
+                    definition = "A path",
+                    ownerUserId = 99L,
+                ),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsVersionFiveOwnedWordWithoutDefinition() {
+        val snapshot = snapshot(
+            decks = listOf(DeckEntity(id = 10L, name = "Scans", ownerUserId = USER_ID)),
+            words = listOf(
+                WordEntity(
+                    id = WORD_ID,
+                    text = "orbit",
+                    definition = " ",
+                    deckId = 10L,
+                    ownerUserId = USER_ID,
+                ),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsOwnedWordInAnotherLearnersDeck() {
+        val siblingId = 3L
+        val snapshot = snapshot(
+            users = listOf(
+                UserEntity(id = USER_ID, name = "Learner", avatarSeed = "seed"),
+                UserEntity(id = siblingId, name = "Sibling", avatarSeed = "sibling"),
+            ),
+            decks = listOf(DeckEntity(id = 10L, name = "Scans", ownerUserId = siblingId)),
+            words = listOf(
+                WordEntity(
+                    id = WORD_ID,
+                    text = "orbit",
+                    definition = "A path",
+                    deckId = 10L,
+                    ownerUserId = USER_ID,
+                ),
+            ),
+        )
+
+        assertInvalid { BackupSnapshotValidator.validate(snapshot) }
+    }
+
+    @Test
+    fun rejectsProgressForAnotherLearnersOwnedWord() {
+        val siblingId = 3L
+        val snapshot = snapshot(
+            users = listOf(
+                UserEntity(id = USER_ID, name = "Learner", avatarSeed = "seed"),
+                UserEntity(id = siblingId, name = "Sibling", avatarSeed = "sibling"),
+            ),
+            decks = listOf(DeckEntity(id = 10L, name = "Scans", ownerUserId = siblingId)),
+            words = listOf(
+                WordEntity(
+                    id = WORD_ID,
+                    text = "orbit",
+                    definition = "A path",
+                    deckId = 10L,
+                    ownerUserId = siblingId,
+                ),
+            ),
+            progress = listOf(UserWordProgressEntity(userId = USER_ID, wordId = WORD_ID)),
         )
 
         assertInvalid { BackupSnapshotValidator.validate(snapshot) }
@@ -195,13 +559,17 @@ class BackupSnapshotValidatorTest {
         activeTrails: List<ActiveTrailEntity> = emptyList(),
         activeTrailSteps: List<ActiveTrailStepEntity> = emptyList(),
         progress: List<UserWordProgressEntity> = emptyList(),
-        version: Int = 4,
+        version: Int = 5,
+        users: List<UserEntity> = listOf(
+            UserEntity(id = USER_ID, name = "Learner", avatarSeed = "seed"),
+        ),
+        decks: List<DeckEntity> = emptyList(),
         words: List<WordEntity> = listOf(WordEntity(id = WORD_ID, text = "orbit", definition = "A path")),
     ) = BackupRepository.Snapshot(
         version = version,
         exportedAt = 1L,
-        users = listOf(UserEntity(id = USER_ID, name = "Learner", avatarSeed = "seed")),
-        decks = emptyList(),
+        users = users,
+        decks = decks,
         words = words,
         progress = progress,
         reviewLogs = emptyList(),

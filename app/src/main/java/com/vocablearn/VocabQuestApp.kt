@@ -1,6 +1,7 @@
 package com.vocablearn
 
 import android.app.Application
+import android.os.StrictMode
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.vocablearn.data.SettingsManager
@@ -28,9 +29,29 @@ class VocabQuestApp : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
-        // Seed the starter library on first launch. Idempotent — no-ops once words exist.
+        if (BuildConfig.DEBUG) {
+            // Debug-only tripwires: main-thread disk/network or leaked closables show up in logcat
+            // instead of silently taxing frame times. Log-only, never crash the debug build.
+            StrictMode.setThreadPolicy(
+                StrictMode.ThreadPolicy.Builder()
+                    .detectDiskReads()
+                    .detectDiskWrites()
+                    .detectNetwork()
+                    .penaltyLog()
+                    .build(),
+            )
+            StrictMode.setVmPolicy(
+                StrictMode.VmPolicy.Builder()
+                    .detectLeakedClosableObjects()
+                    .detectLeakedSqlLiteObjects()
+                    .penaltyLog()
+                    .build(),
+            )
+        }
+        // Seed the starter library on first launch, and top it up on later launches if the
+        // built-in corpus has grown since this install last ran. Idempotent either way.
         appScope.launch {
-            seedData.seedIfEmpty()
+            seedData.ensureSeedLibrary()
             reminderScheduler.ensureChannel()
             if (settings.reminderEnabledNow()) {
                 reminderScheduler.schedule(settings.reminderHourNow())

@@ -156,7 +156,7 @@ class TrailRepository @Inject constructor(
             )
             val question = PracticeQuestionFactory.build(
                 target = card.toCard(),
-                pool = wordRepository.distractorPool(card.wordId, 40),
+                pool = wordRepository.distractorPool(userId, card.wordId, 40),
                 mode = mode,
             )
             ActiveTrailStepEntity(
@@ -222,7 +222,7 @@ class TrailRepository @Inject constructor(
         val step = active.steps[position]
         val word = trailDao.wordWithProgress(userId, step.wordId)
             ?: return@inTransaction invalidateAnswer(userId)
-        val review = reviewRepository.submitReviewInTransaction(userId, word, grade)
+        val review = reviewRepository.submitReviewInTransaction(userId, word, grade, mode = step.question.mode)
         val now = clock.millis()
         check(
             trailDao.markAnsweredIfCurrent(

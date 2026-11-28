@@ -1,6 +1,7 @@
 package com.vocablearn.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,12 +32,15 @@ import com.vocablearn.R
 import com.vocablearn.domain.quest.DailyQuest
 import com.vocablearn.domain.quest.QuestProgress
 import com.vocablearn.domain.quest.QuestType
+import com.vocablearn.ui.i18n.titleText
 import com.vocablearn.ui.theme.RewardPalette
+import com.vocablearn.ui.theme.Spacing
 import com.vocablearn.ui.theme.VocabQuestTheme
 
 @Composable
 fun QuestCard(
     quests: List<QuestProgress>,
+    onQuestClick: (QuestType) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (quests.isEmpty()) return
@@ -46,28 +50,23 @@ fun QuestCard(
             .widthIn(max = 720.dp)
             .fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
+        shape = MaterialTheme.shapes.extraLarge,
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            Text(
-                text = stringResource(R.string.quest_card_title),
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
             quests.forEach { progress ->
-                QuestRow(progress)
+                QuestRow(progress, onClick = { onQuestClick(progress.quest.type) })
             }
         }
     }
 }
 
 @Composable
-private fun QuestRow(progress: QuestProgress) {
+private fun QuestRow(progress: QuestProgress, onClick: () -> Unit) {
     val complete = progress.complete
     val progressState = stringResource(
         if (complete) R.string.quest_progress_complete
@@ -78,19 +77,20 @@ private fun QuestRow(progress: QuestProgress) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(
-                if (complete) RewardPalette.grass.copy(alpha = 0.14f)
+                if (complete) RewardPalette.grass.copy(alpha = 0.12f)
                 else MaterialTheme.colorScheme.surface,
             )
+            .clickable(onClick = onClick)
             .semantics(mergeDescendants = true) {
                 stateDescription = progressState
             }
-            .padding(12.dp),
+            .padding(Spacing.md),
     ) {
         Row(
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Text(
                 text = progress.quest.emoji,
@@ -98,7 +98,7 @@ private fun QuestRow(progress: QuestProgress) {
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(
-                text = progress.quest.title,
+                text = progress.quest.titleText(),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
@@ -111,7 +111,7 @@ private fun QuestRow(progress: QuestProgress) {
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.sm))
         LinearProgressIndicator(
             progress = { progress.fraction },
             modifier = Modifier
@@ -119,10 +119,12 @@ private fun QuestRow(progress: QuestProgress) {
                 .height(8.dp)
                 .clip(RoundedCornerShape(50))
                 .clearAndSetSemantics { },
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            color = if (complete) RewardPalette.grass else MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Spacing.xs))
         Text(
             text = stringResource(
                 R.string.quest_progress,

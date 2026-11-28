@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -116,6 +117,28 @@ class ReviewLogDaoQuestTest {
             reviewLogDao.perDeckCountForQuestDay(userOne, startInclusive, endExclusive)
                 .associate { it.deckId to it.cnt },
         )
+    }
+
+    @Test
+    fun betweenIncludesStartExcludesEndAndScopesByUser() = runBlocking {
+        val userDao = database.userDao()
+        val wordDao = database.wordDao()
+        val userOne = userDao.insert(UserEntity(name = "One", avatarSeed = "one"))
+        val userTwo = userDao.insert(UserEntity(name = "Two", avatarSeed = "two"))
+        val word = wordDao.insert(WordEntity(text = "orbit", definition = "A path"))
+        val startInclusive = 1_000L
+        val endExclusive = 2_000L
+
+        reviewLogDao.insert(log(userOne, word, 999L, correct = true))
+        reviewLogDao.insert(log(userOne, word, startInclusive, correct = true))
+        reviewLogDao.insert(log(userOne, word, 1_500L, correct = false))
+        reviewLogDao.insert(log(userOne, word, endExclusive, correct = true))
+        reviewLogDao.insert(log(userTwo, word, 1_500L, correct = true))
+
+        val rows = reviewLogDao.between(userOne, startInclusive, endExclusive)
+        assertEquals(2, rows.size)
+        assertEquals(listOf(startInclusive, 1_500L), rows.map { it.reviewedAt })
+        assertTrue(rows.all { it.userId == userOne })
     }
 
     private fun log(

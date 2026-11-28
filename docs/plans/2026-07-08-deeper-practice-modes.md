@@ -21,7 +21,7 @@ and Profile. No new dependencies. No Room schema change.
 
 **Tech Stack:** Kotlin, Jetpack Compose, Hilt, Room, DataStore, JUnit 4.
 
-**Design spec:** `docs/superpowers/specs/2026-07-08-deeper-practice-modes-design.md`.
+**Design spec:** `docs/specs/2026-07-08-deeper-practice-modes-design.md`.
 
 **Verify commands:**
 ```bash

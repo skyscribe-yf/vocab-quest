@@ -2,6 +2,10 @@
 <resources>
     <color name="splash_background">#FF5B8DEF</color>
     <color name="ic_launcher_background">#FF5B8DEF</color>
+    <!-- Window backgrounds matching the Compose SurfaceLight/SurfaceDark so no white flash
+         shows between splash exit and the first Compose frame (pre-API-31 path). -->
+    <color name="surface_light">#FFFBF9FF</color>
+    <color name="surface_dark">#FF14131A</color>
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
 </resources>

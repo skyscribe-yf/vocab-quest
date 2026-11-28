@@ -19,9 +19,14 @@ sealed interface Route {
     data object Review : Route { override val path: String = "review" }
     data object WordIsles : Route { override val path: String = "word-isles" }
     data object Explore : Route { override val path: String = "explore" }
+    data object Reading : Route { override val path: String = "reading" }
     data object Scan : Route { override val path: String = "scan" }
+    data object SpellCheck : Route { override val path: String = "spell-check" }
     data object Backup : Route { override val path: String = "backup" }
     data object Profile : Route { override val path: String = "profile" }
+    data object Rewards : Route { override val path: String = "rewards" }
+    data object FamilyPlay : Route { override val path: String = "family-play" }
+    data object FamilyProgress : Route { override val path: String = "family-progress" }
 
     data class WordDetail(val wordId: Long) : Route {
         override val path: String = "word/$wordId"
@@ -31,12 +36,11 @@ sealed interface Route {
 
 enum class TopDestination(
     val route: String,
-    val label: String,
     val icon: ImageVector,
 ) {
-    HOME("home", "Home", Icons.Filled.Home),
-    REVIEW("review", "Review", Icons.Filled.Queue),
-    EXPLORE("explore", "Explore", Icons.Filled.Explore),
-    BACKUP("backup", "Backup", Icons.Filled.SettingsBackupRestore),
-    PROFILE("profile", "Me", Icons.Filled.Person),
+    HOME("home", Icons.Filled.Home),
+    REVIEW("review", Icons.Filled.Queue),
+    EXPLORE("explore", Icons.Filled.Explore),
+    BACKUP("backup", Icons.Filled.SettingsBackupRestore),
+    PROFILE("profile", Icons.Filled.Person),
 }

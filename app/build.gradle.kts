@@ -1,4 +1,5 @@
 import com.android.build.api.dsl.ManagedVirtualDevice
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -7,7 +8,20 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.dagger.hilt.android")
     id("com.google.devtools.ksp")
+    id("androidx.baselineprofile")
 }
+
+val mimoApiKey = rootProject.file(".env")
+    .takeIf { it.isFile }
+    ?.inputStream()
+    ?.use { input ->
+        Properties().apply { load(input) }.getProperty("MIMO_API_KEY").orEmpty()
+    }
+    .orEmpty()
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+    .replace("\n", "\\n")
+    .replace("\r", "\\r")
 
 android {
     namespace = "com.vocablearn"
@@ -17,11 +31,12 @@ android {
         applicationId = "com.vocablearn"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
+        buildConfigField("String", "MIMO_API_KEY", "\"$mimoApiKey\"")
     }
 
     buildFeatures {
@@ -86,6 +101,7 @@ dependencies {
     // Core Android
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("androidx.appcompat:appcompat:1.7.0") // per-app language via AppCompatDelegate
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.6")
     implementation("androidx.activity:activity-compose:1.9.3")
 
@@ -118,6 +134,10 @@ dependencies {
     // Serialization (backup JSON + CSV structures)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 
+    // Optional MiMo cloud TTS: Retrofit request transport + foreground WAV playback.
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("androidx.media3:media3-exoplayer:1.4.1")
+
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
@@ -139,6 +159,11 @@ dependencies {
     // Coil (word illustration images, if any)
     implementation("io.coil-kt:coil-compose:2.7.0")
 
+    // Baseline profiles: installs the compiled profile at first run so release builds skip
+    // JIT warm-up on the startup + home scroll path.
+    implementation("androidx.profileinstaller:profileinstaller:1.3.1")
+    baselineProfile(project(":baselineprofile"))
+
     // Debug tooling
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
@@ -148,6 +173,8 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     testImplementation("io.mockk:mockk:1.13.13")
     testImplementation("app.cash.turbine:turbine:1.2.0")
+    // Contract-test the optional Retrofit request without contacting the MiMo service.
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:core:1.6.1")

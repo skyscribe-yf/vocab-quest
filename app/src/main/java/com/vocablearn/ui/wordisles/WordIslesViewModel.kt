@@ -1,7 +1,9 @@
 package com.vocablearn.ui.wordisles
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vocablearn.R
 import com.vocablearn.data.repository.SessionResult
 import com.vocablearn.data.repository.TrailAnswerResult
 import com.vocablearn.data.repository.TrailCompletionResult
@@ -16,6 +18,7 @@ import com.vocablearn.domain.practice.PracticeGrading
 import com.vocablearn.domain.wordisles.WordIsland
 import com.vocablearn.domain.practice.PracticeQuestion
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -80,6 +83,7 @@ data class WordIslesUiState(
 @HiltViewModel
 class WordIslesViewModel @Inject constructor(
     private val trailRepository: TrailRepository,
+    @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
     private val _state = MutableStateFlow(WordIslesUiState())
     val state: StateFlow<WordIslesUiState> = _state.asStateFlow()
@@ -123,7 +127,7 @@ class WordIslesViewModel @Inject constructor(
                             _state.value = mapState.copy(
                                 phase = WordIslesPhase.SETTLING,
                                 activeTrail = loaded.trail,
-                                settlingMessage = "Finishing your adventure…",
+                                settlingMessage = appContext.getString(R.string.wi_finishing),
                             )
                             recoverSettlingTrail(session)
                         } else {
@@ -320,7 +324,7 @@ class WordIslesViewModel @Inject constructor(
                 it.copy(
                     phase = WordIslesPhase.SETTLING,
                     showAbandonConfirmation = false,
-                    settlingMessage = "Finishing your adventure…",
+                    settlingMessage = appContext.getString(R.string.wi_finishing),
                     canRetrySettlement = false,
                 )
             }
@@ -389,7 +393,7 @@ class WordIslesViewModel @Inject constructor(
         if (_state.value.phase != WordIslesPhase.SETTLING || !_state.value.canRetrySettlement) return
         _state.update {
             it.copy(
-                settlingMessage = "Trying to finish your rewards…",
+                settlingMessage = appContext.getString(R.string.wi_trying_finish_rewards),
                 canRetrySettlement = false,
             )
         }
@@ -432,7 +436,7 @@ class WordIslesViewModel @Inject constructor(
         _state.update {
             it.copy(
                 phase = WordIslesPhase.SETTLING,
-                settlingMessage = "We can recover this completed trail. Tap Try again to finish it.",
+                settlingMessage = appContext.getString(R.string.wi_recover_tap_try),
                 canRetrySettlement = true,
             )
         }

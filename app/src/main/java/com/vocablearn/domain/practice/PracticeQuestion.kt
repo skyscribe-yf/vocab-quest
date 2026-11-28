@@ -8,12 +8,14 @@ data class WordCard(
     val text: String,
     val definition: String,
     val example: String = "",
+    /** Offline contextual Chinese explanation, mapped from WordEntity.exampleTranslation. */
+    val exampleTranslation: String = "",
     val phonetic: String = "",
     val partOfSpeech: String = "",
 )
 
 @Serializable
-enum class InputKind { CHOICE, TEXT }
+enum class InputKind { CHOICE, TEXT, SPEECH }
 
 @Serializable
 data class PracticeQuestion(
@@ -26,4 +28,5 @@ data class PracticeQuestion(
     val options: List<String> = emptyList(),
     val audioWord: String? = null,
     val subPrompt: String = "",
+    val phonetic: String = "",
 )

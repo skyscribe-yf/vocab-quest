@@ -4,6 +4,8 @@ import androidx.room.withTransaction
 import com.vocablearn.data.local.AchievementDao
 import com.vocablearn.data.local.AchievementEntity
 import com.vocablearn.data.local.DayCount
+import com.vocablearn.data.local.LearnerEventDao
+import com.vocablearn.data.local.LearnerEventEntity
 import com.vocablearn.data.local.ProgressDao
 import com.vocablearn.data.local.ReviewLogDao
 import com.vocablearn.data.local.ReviewLogEntity
@@ -13,18 +15,30 @@ import com.vocablearn.data.local.UserWordProgressEntity
 import com.vocablearn.data.local.VocabDatabase
 import com.vocablearn.data.local.WordWithProgress
 import com.vocablearn.data.SettingsManager
+import com.vocablearn.data.p2p.DeviceIdentityStore
+import com.vocablearn.data.p2p.SyncIds
+import com.vocablearn.data.p2p.sync.ReviewEventPayload
 import com.vocablearn.domain.Badge
 import com.vocablearn.domain.NextStep
 import com.vocablearn.domain.NextStepRecommender
 import com.vocablearn.domain.ReviewGrade
 import com.vocablearn.domain.Sm2
 import com.vocablearn.domain.Xp
+import com.vocablearn.domain.curriculum.LearnScope
+import com.vocablearn.domain.curriculum.UnitCatalog
+import com.vocablearn.domain.practice.PracticeMode
 import com.vocablearn.domain.quest.DailyQuest
+import com.vocablearn.domain.reward.BoostRules
+import com.vocablearn.domain.reward.BoostType
+import com.vocablearn.domain.reward.RewardEconomy
+import com.vocablearn.domain.reward.StarSource
+import com.vocablearn.domain.sync.SyncRecordKind
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.coroutines.flow.Flow
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -63,9 +77,13 @@ class ReviewRepository @Inject constructor(
     private val database: VocabDatabase,
     private val sessionCompletionReceiptDao: SessionCompletionReceiptDao,
     private val transactionRunner: TrailTransactionRunner,
+    private val rewardRepo: RewardRepository,
+    private val learnerEventDao: LearnerEventDao,
+    private val identityStore: DeviceIdentityStore,
 ) {
     private val dayMs = 86_400_000L
     private val receiptJson = Json { ignoreUnknownKeys = false }
+    private val eventJson = Json { encodeDefaults = true }
 
     fun observeProgress(userId: Long): Flow<List<UserWordProgressEntity>> = progressDao.observeAllForUser(userId)
     fun observeAchievements(userId: Long): Flow<List<AchievementEntity>> = achievementDao.observeFor(userId)
@@ -79,6 +97,18 @@ class ReviewRepository @Inject constructor(
     suspend fun newQueue(userId: Long, limit: Int = 10): List<WordWithProgress> =
         progressDao.newQueue(userId, limit)
 
+    suspend fun newQueue(userId: Long, limit: Int, scope: LearnScope): List<WordWithProgress> =
+        when (scope) {
+            is LearnScope.Textbook -> progressDao.newQueueByTags(userId, scope.tags, limit)
+            LearnScope.MyWords -> progressDao.newQueueOwned(userId, limit)
+        }
+
+    suspend fun newRemaining(userId: Long, scope: LearnScope): Int =
+        when (scope) {
+            is LearnScope.Textbook -> progressDao.newCountByTags(userId, scope.tags)
+            LearnScope.MyWords -> progressDao.newCountOwned(userId)
+        }
+
     suspend fun dueCount(userId: Long): Int = progressDao.dueCount(userId, System.currentTimeMillis())
     suspend fun nextDueAt(userId: Long): Long? = progressDao.nextDueAt(userId, System.currentTimeMillis())
     suspend fun dueForecast(userId: Long, days: Int = 14): List<DayCount> =
@@ -90,19 +120,29 @@ class ReviewRepository @Inject constructor(
         (totalWords - learnedCount(userId)).coerceAtLeast(0)
 
     /** Submit one review grade; persists SM-2 state, logs the review, awards XP, and unlocks achievements. */
-    suspend fun submitReview(userId: Long, word: WordWithProgress, grade: ReviewGrade): ReviewResult =
+    suspend fun submitReview(
+        userId: Long,
+        word: WordWithProgress,
+        grade: ReviewGrade,
+        xpBoostActive: Boolean = false,
+        mode: PracticeMode? = null,
+    ): ReviewResult =
         database.withTransaction {
-            submitReviewInTransaction(userId, word, grade)
+            submitReviewInTransaction(userId, word, grade, xpBoostActive, mode)
         }
 
     /**
      * Shared atomic grading core for regular sessions and Word Isles trails.
      * Callers must already be executing in the same [VocabDatabase] transaction.
+     * [mode] is a mode-weighted XP hint (design §P3) — omit it for call sites that don't know
+     * the practice mode; XP falls back to the base rate. It never changes SM-2 scheduling.
      */
     internal suspend fun submitReviewInTransaction(
         userId: Long,
         word: WordWithProgress,
         grade: ReviewGrade,
+        xpBoostActive: Boolean = false,
+        mode: PracticeMode? = null,
     ): ReviewResult {
         val now = System.currentTimeMillis()
         val current = if (word.state == UserWordProgressEntity.STATE_NEW && word.repetitions == 0) null
@@ -112,8 +152,17 @@ class ReviewRepository @Inject constructor(
         reviewLogDao.insert(ReviewLogEntity(userId = userId, wordId = word.wordId, reviewedAt = now, grade = grade.quality, correct = grade.correct))
 
         val isNew = current == null
-        val xp = Xp.forGrade(grade, isNew)
-        userRepo.addXp(userId, xp)
+        val xp = BoostRules.applyXpBoost(Xp.forGrade(grade, isNew, mode), xpBoostActive)
+        userRepo.addXp(userId, xp, source = "review")
+        appendReviewEvents(userId, word, grade, now)
+        if (grade.correct) {
+            rewardRepo.grantStars(
+                userId,
+                RewardEconomy.starsForCorrectAnswer(),
+                StarSource.REVIEW_CORRECT,
+                receiptKey = null, // many per session; ledger without receipt is fine
+            )
+        }
 
         // Check badge unlocks
         val badge: Badge? = checkBadgeUnlocks(userId)
@@ -141,7 +190,7 @@ class ReviewRepository @Inject constructor(
         reconcileCompletedCrossStoreClaims(userId)
         val receipt = transactionRunner.inTransaction {
             sessionCompletionReceiptDao.get(userId, completionKey) ?: run {
-                val reward = settleRoomSessionRewards(userId, allCorrect)
+                val reward = settleRoomSessionRewards(userId, allCorrect, completionKey)
                 val created = SessionCompletionReceiptEntity(
                     userId = userId,
                     sessionKey = completionKey,
@@ -162,14 +211,20 @@ class ReviewRepository @Inject constructor(
         )
     }
 
-    private suspend fun settleRoomSessionRewards(userId: Long, allCorrect: Boolean): RoomSessionReward {
+    private suspend fun settleRoomSessionRewards(
+        userId: Long,
+        allCorrect: Boolean,
+        completionKey: String? = null,
+    ): RoomSessionReward {
         var bonus = 0L
         var badge: Badge? = null
         if (allCorrect) {
             bonus += Xp.PERFECT_SESSION
             if (unlockAchievement(userId, Badge.PERFECT_DAY.key)) badge = Badge.PERFECT_DAY
         }
-        val streak = userRepo.touchStreak(userId)
+        val streak = userRepo.touchStreak(userId) {
+            rewardRepo.tryConsumeBoost(userId, BoostType.STREAK_SHIELD)
+        }
         if (streak > 1) {
             bonus += Xp.STREAK_DAY_BONUS
         }
@@ -178,6 +233,14 @@ class ReviewRepository @Inject constructor(
         if (streak >= 7 && unlockAchievement(userId, Badge.ON_FIRE.key) && badge == null) badge = Badge.ON_FIRE
         if (streak >= 3 && unlockAchievement(userId, Badge.HOT_STREAK.key) && badge == null) badge = Badge.HOT_STREAK
         if (bonus > 0) userRepo.addXp(userId, bonus)
+        if (completionKey != null) {
+            rewardRepo.grantStars(
+                userId,
+                RewardEconomy.starsForSessionBonus(),
+                StarSource.SESSION_BONUS,
+                receiptKey = "session-stars:$completionKey",
+            )
+        }
         return RoomSessionReward(bonusXp = bonus, unlockedBadge = badge)
     }
 
@@ -327,15 +390,61 @@ class ReviewRepository @Inject constructor(
     suspend fun achievementCount(userId: Long): Int = achievementDao.count(userId)
     suspend fun todayReviews(userId: Long): Int = reviewLogDao.countSince(userId, startOfTodayMs())
     suspend fun todayCorrect(userId: Long): Int = reviewLogDao.correctSince(userId, startOfTodayMs())
-    suspend fun resetProgress(userId: Long) = progressDao.resetForUser(userId)
+    /**
+     * Wipes one learner's learning record: SM-2 states, review history, badges, XP/streak,
+     * Word Isles stars + any in-flight trail, session receipts, and the P2P event log.
+     * Rewards (stars/boosts/flair), settings, decks, and words stay; quest claims already
+     * settled for today keep their ownership so nothing can be double-claimed.
+     * // ponytail: P2P family peers keep their copy of pre-reset events; a reset is a
+     * local-device operation and is not synced.
+     */
+    suspend fun resetAllLearning(userId: Long) = transactionRunner.inTransaction {
+        progressDao.resetForUser(userId)
+        reviewLogDao.deleteForUser(userId)
+        achievementDao.deleteForUser(userId)
+        userRepo.resetStats(userId)
+        database.trailDao().deleteSessionForInvalidation(userId)
+        database.trailDao().deleteStepsForUser(userId)
+        database.trailDao().deleteIslandProgressForUser(userId)
+        sessionCompletionReceiptDao.deleteForUser(userId)
+        learnerEventDao.deleteForUser(userId)
+    }
 
     /** The forgetting-curve-driven "what should I learn next" recommendation. */
     suspend fun recommendNext(userId: Long, totalWords: Int): NextStep {
         val due = dueCount(userId)
-        val learned = learnedCount(userId)
-        val newAvailable = (totalWords - learned).coerceAtLeast(0)
+        val scope = UnitCatalog.scopeFor(UnitCatalog.resolve(settings.currentUnitIdNow(userId)))
+        val newAvailable = newRemaining(userId, scope)
         val atRisk = isStreakAtRisk(userId)
-        return NextStepRecommender.recommend(due, newAvailable, nextDueAt(userId), System.currentTimeMillis(), atRisk)
+        return NextStepRecommender.recommend(due, newAvailable, nextDueAt(userId), atRisk)
+    }
+
+    private suspend fun appendReviewEvents(
+        userId: Long,
+        word: WordWithProgress,
+        grade: ReviewGrade,
+        now: Long,
+    ) {
+        // XP_EVENT is emitted inside UserRepository.addXp so all XP paths stay idempotent.
+        val deviceId = runCatching { identityStore.ensureDeviceId() }.getOrDefault("local")
+        learnerEventDao.insert(
+            LearnerEventEntity(
+                eventId = UUID.randomUUID().toString(),
+                userId = userId,
+                kind = SyncRecordKind.REVIEW_EVENT.name,
+                payloadJson = eventJson.encodeToString(
+                    ReviewEventPayload(
+                        wordSyncId = SyncIds.word(word.wordId),
+                        wordId = word.wordId,
+                        gradeQuality = grade.quality,
+                        reviewedAt = now,
+                    ),
+                ),
+                createdAt = now,
+                deviceId = deviceId,
+                lamport = now,
+            ),
+        )
     }
 
     private suspend fun checkBadgeUnlocks(userId: Long): Badge? {

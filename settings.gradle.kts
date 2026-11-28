@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "VocabQuest"
 include(":app")
+include(":baselineprofile")
