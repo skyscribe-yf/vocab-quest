@@ -76,4 +76,36 @@ class SyncMergeTest {
             ),
         )
     }
+
+    @Test
+    fun pagingSortsByKeyAndResumesAfterCursor() {
+        data class Row(val id: String)
+        val rows = listOf(Row("c"), Row("a"), Row("e"), Row("b"), Row("d"))
+
+        val ordered = SyncMerge.orderForPaging(rows, { it.id }, resumeAfter = null)
+        assertEquals(listOf("a", "b", "c", "d", "e"), ordered.map { it.id })
+
+        val afterB = SyncMerge.orderForPaging(rows, { it.id }, resumeAfter = "b")
+        assertEquals(listOf("c", "d", "e"), afterB.map { it.id })
+
+        val afterLast = SyncMerge.orderForPaging(rows, { it.id }, resumeAfter = "e")
+        assertTrue(afterLast.isEmpty())
+
+        val pastEnd = SyncMerge.orderForPaging(rows, { it.id }, resumeAfter = "z")
+        assertTrue(pastEnd.isEmpty())
+    }
+
+    @Test
+    fun pagingPagesCoverEveryRecordExactlyOnce() {
+        data class Row(val id: String)
+        val rows = (1..250).map { Row("id${it.toString().padStart(4, '0')}") }
+        val seen = mutableListOf<String>()
+        var cursor: String? = null
+        do {
+            val page = SyncMerge.orderForPaging(rows, { it.id }, cursor).take(200)
+            seen += page.map { it.id }
+            cursor = page.lastOrNull()?.id
+        } while (page.size == 200)
+        assertEquals(rows.map { it.id }, seen)
+    }
 }

@@ -18,15 +18,20 @@ object P2pProtocol {
     const val SERVICE_NAME_PREFIX = "VQ"
 
     val json = Json {
-        ignoreUnknownKeys = false
+        // Forward compatible: family devices update at different times, so a peer running an
+        // older build must be able to skip fields it does not know (e.g. sync pagination).
+        ignoreUnknownKeys = true
         encodeDefaults = true
         explicitNulls = false
     }
 }
 
 object ProtocolLimits {
-    const val MAX_FRAME_BYTES = 256 * 1024
     const val MAX_MANIFEST_ENTRIES = 5_000
+    // A manifest entry serializes to ~150 bytes, so the frame must fit MAX_MANIFEST_ENTRIES
+    // (5_000 x 150 B ~ 750 KB); at the old 256 KB a device past ~1_800 records could not
+    // exchange a manifest at all and its sync died on connect.
+    const val MAX_FRAME_BYTES = 1024 * 1024
     const val MAX_BATCH_RECORDS = 200
     const val MAX_PLAYERS = 4
     const val MAX_DISPLAY_NAME = 40
@@ -78,6 +83,8 @@ data class SyncManifestMessage(
     override val sentAt: Long,
     val deviceId: String,
     val entries: List<SyncManifestEntry>,
+    /** Keyset cursor: the peer resumes its record stream strictly after this syncId. */
+    val resumeAfter: String? = null,
 ) : P2pEnvelope
 
 @Serializable
@@ -87,7 +94,10 @@ data class SyncBatchMessage(
     override val sentAt: Long,
     val deviceId: String,
     val recordsJson: List<String>,
-    val cursor: String,
+    /** Last syncId in this page; null when the stream is exhausted. */
+    val cursor: String? = null,
+    /** True when more records follow this page; the receiver re-sends its manifest to continue. */
+    val hasMore: Boolean = false,
 ) : P2pEnvelope
 
 @Serializable
@@ -96,7 +106,7 @@ data class SyncAckMessage(
     override val messageId: String,
     override val sentAt: Long,
     val deviceId: String,
-    val cursor: String,
+    val cursor: String? = null,
     val ok: Boolean,
 ) : P2pEnvelope
 

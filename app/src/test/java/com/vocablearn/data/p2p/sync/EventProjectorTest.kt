@@ -137,6 +137,55 @@ class EventProjectorTest {
         lamport = createdAt,
     )
 
+
+    @Test
+    fun rebuildKeepsLocalXpWhenEventLogLooksTruncated() = runTest {
+        val learnerEventDao = mockk<LearnerEventDao>()
+        val progressDao = mockk<ProgressDao>(relaxed = true)
+        val userDao = mockk<UserDao>()
+        val rewardDao = mockk<RewardDao>(relaxed = true)
+        coEvery { learnerEventDao.forUserKind(USER_ID, any()) } returns emptyList()
+        coEvery { learnerEventDao.forUserKind(USER_ID, SyncRecordKind.XP_EVENT.name) } returns listOf(
+            event(SyncRecordKind.XP_EVENT, json.encodeToString(XpEventPayload(10, "x")), 1L),
+        )
+        // The device already holds 500 XP but only one event survived: the log is incomplete,
+        // so the rebuild must not zero the learner's progress.
+        coEvery { userDao.byId(USER_ID) } returns
+            UserEntity(id = USER_ID, name = "Kid", avatarSeed = "a", totalXp = 500, streakDays = 0, lastStreakDay = 0)
+
+        EventProjector(learnerEventDao, progressDao, userDao, rewardDao).rebuildUser(USER_ID)
+
+        coVerify(exactly = 0) { userDao.update(any()) }
+    }
+
+    @Test
+    fun rebuildStarsAppliesLowerSumOnlyWhenSpendingIsInTheLog() = runTest {
+        val learnerEventDao = mockk<LearnerEventDao>()
+        val progressDao = mockk<ProgressDao>(relaxed = true)
+        val userDao = mockk<UserDao>(relaxed = true)
+        val rewardDao = mockk<RewardDao>()
+        coEvery { rewardDao.upsertBalance(any()) } returns Unit
+        coEvery { learnerEventDao.forUserKind(USER_ID, any()) } returns emptyList()
+        coEvery { userDao.byId(USER_ID) } returns
+            UserEntity(id = USER_ID, name = "Kid", avatarSeed = "a", totalXp = 0, streakDays = 0, lastStreakDay = 0)
+
+        // No spending in the log but the sum is lower than the local balance: keep the balance.
+        coEvery { learnerEventDao.forUserKind(USER_ID, SyncRecordKind.STAR_EVENT.name) } returns listOf(
+            event(SyncRecordKind.STAR_EVENT, json.encodeToString(StarEventPayload(2, "x")), 1L),
+        )
+        coEvery { rewardDao.balance(USER_ID) } returns RewardStarBalanceEntity(USER_ID, 9)
+        EventProjector(learnerEventDao, progressDao, userDao, rewardDao).rebuildUser(USER_ID)
+        coVerify(exactly = 0) { rewardDao.upsertBalance(any()) }
+
+        // Spending in the log explains the lower sum: apply it.
+        coEvery { learnerEventDao.forUserKind(USER_ID, SyncRecordKind.STAR_EVENT.name) } returns listOf(
+            event(SyncRecordKind.STAR_EVENT, json.encodeToString(StarEventPayload(12, "x")), 1L),
+            event(SyncRecordKind.STAR_EVENT, json.encodeToString(StarEventPayload(-10, "SHOP_SPEND")), 2L),
+        )
+        EventProjector(learnerEventDao, progressDao, userDao, rewardDao).rebuildUser(USER_ID)
+        coVerify { rewardDao.upsertBalance(RewardStarBalanceEntity(USER_ID, 2)) }
+    }
+
     private companion object {
         const val USER_ID = 7L
         const val WORD_ID = 42L

@@ -39,6 +39,18 @@ data class LearnerEventEntity(
     val lamport: Long,
 )
 
+/**
+ * Manifest projection of [LearnerEventEntity]: the fields [com.vocablearn.data.p2p.sync.SyncEngine]
+ * needs to advertise what this device holds, without loading every event's payload.
+ */
+data class LearnerEventManifestRow(
+    val eventId: String,
+    val kind: String,
+    val lamport: Long,
+    val deviceId: String,
+    val createdAt: Long,
+)
+
 @Serializable
 @Entity(
     tableName = "learner_settings",

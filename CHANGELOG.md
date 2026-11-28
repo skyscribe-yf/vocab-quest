@@ -4,6 +4,22 @@ All notable changes to Vocab Quest are documented in this file.
 
 ## Unreleased
 
+### Sync
+
+- Family sync no longer truncates: batches were capped at 200 records with no follow-up request,
+  so a device that needed more kept the truncated set forever (learner events are never pruned,
+  so an active learner crosses 200 events within weeks). Batches now carry `hasMore` + a keyset
+  cursor and the receiver keeps asking until the stream ends.
+- Projection rebuilds can no longer zero out a learner: XP is only ever raised by a rebuild, and
+  a lower star total is applied only when the event log itself contains the spending that
+  explains it.
+- Manifests read events through a projection query (no `payloadJson`), and the frame limit was
+  raised to 1 MiB — a manifest past ~1 800 records used to exceed 256 KB and dropped the
+  connection on connect.
+- `shouldApplyRemote` lost its unreachable delete-wins branch; its doc now states that equal
+  Lamport counters are decided by device id, not by delete-wins.
+- Backup restore inserts all words in one batch instead of row by row.
+
 ### Performance
 
 - Baseline profile wired end-to-end (`:baselineprofile` module, `androidx.baselineprofile` 1.3.3,

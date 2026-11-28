@@ -82,23 +82,30 @@ class EventProjector @Inject constructor(
             total += payload.delta
         }
         val user = userDao.byId(userId) ?: return
-        if (user.totalXp != total) {
-            userDao.update(user.copy(totalXp = total.coerceAtLeast(0L)))
+        // XP only ever grows, so a smaller sum means this device's event log is incomplete
+        // (e.g. a truncated sync); the local total is then the better truth.
+        if (total > user.totalXp) {
+            userDao.update(user.copy(totalXp = total))
         }
     }
 
     private suspend fun rebuildStars(userId: Long) {
         val events = learnerEventDao.forUserKind(userId, SyncRecordKind.STAR_EVENT.name)
         var total = 0
+        var sawSpend = false
         events.forEach { event ->
             val payload = runCatching {
                 json.decodeFromString(StarEventPayload.serializer(), event.payloadJson)
             }.getOrNull() ?: return@forEach
+            if (payload.delta < 0) sawSpend = true
             total += payload.delta
         }
         val balance = total.coerceAtLeast(0)
         val current = rewardDao.balance(userId)?.balance ?: 0
-        if (current != balance) {
+        // Stars can go down (shop spending), so a smaller sum is only trustworthy when this
+        // device's own log contains that spending; otherwise the log is incomplete and the
+        // local balance wins.
+        if (current != balance && (balance >= current || sawSpend)) {
             rewardDao.upsertBalance(RewardStarBalanceEntity(userId, balance))
         }
     }
