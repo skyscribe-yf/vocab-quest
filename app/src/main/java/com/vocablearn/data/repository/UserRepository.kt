@@ -12,10 +12,13 @@ import com.vocablearn.data.p2p.sync.StreakEventPayload
 import com.vocablearn.domain.AvatarCatalog
 import com.vocablearn.domain.LocalAvatar
 import com.vocablearn.data.p2p.sync.XpEventPayload
+import com.vocablearn.domain.quest.QuestDay
 import com.vocablearn.domain.sync.SyncRecordKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -140,7 +143,15 @@ class UserRepository @Inject constructor(
     }
 
     companion object {
-        fun todayEpochDay(): Int = (System.currentTimeMillis() / 86_400_000L).toInt()
+        /**
+         * The learner's local calendar day. Streaks, quests, the daily goal and the daily chest
+         * must all agree on where a day starts, so this delegates to [QuestDay] rather than
+         * bucketing UTC millis — otherwise a UTC+8 learner's day flips at 08:00 local time.
+         */
+        fun todayEpochDay(
+            instant: Instant = Instant.now(),
+            zone: ZoneId = ZoneId.systemDefault(),
+        ): Int = QuestDay.from(instant, zone).epochDay
 
         /** A deterministic emoji avatar from a string seed — no image assets needed. */
         fun avatarFor(seed: String): String = AvatarCatalog.forSeed(seed).emoji

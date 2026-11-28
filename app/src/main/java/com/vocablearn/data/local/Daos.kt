@@ -158,6 +158,45 @@ interface WordDao {
     )
     suspend fun searchVisible(userId: Long, q: String, limit: Int): List<WordEntity>
 
+    /**
+     * Candidate distractor words for one target: same textbook unit first, then anything else
+     * visible to the learner, ordered by how close their difficulty is to [difficulty].
+     *
+     * The old pool was `searchVisible(userId, "", 40)` — an alphabetical slice of the whole
+     * library — so every multiple-choice question offered the same unrelated options
+     * (`a few`, `able`, `absent`, …) and a learner could answer by elimination instead of by
+     * knowing the word. Nearest-difficulty same-unit words make the options plausible.
+     */
+    @Query(
+        """SELECT * FROM words
+           WHERE (ownerUserId IS NULL OR ownerUserId = :userId)
+             AND id != :excludeId
+             AND (:tags = '' OR tags = :tags)
+           ORDER BY ABS(difficulty - :difficulty) ASC, id ASC
+           LIMIT :limit"""
+    )
+    suspend fun distractorCandidatesInUnit(
+        userId: Long,
+        excludeId: Long,
+        tags: String,
+        difficulty: Int,
+        limit: Int,
+    ): List<WordEntity>
+
+    @Query(
+        """SELECT * FROM words
+           WHERE (ownerUserId IS NULL OR ownerUserId = :userId)
+             AND id != :excludeId
+           ORDER BY ABS(difficulty - :difficulty) ASC, id ASC
+           LIMIT :limit"""
+    )
+    suspend fun distractorCandidates(
+        userId: Long,
+        excludeId: Long,
+        difficulty: Int,
+        limit: Int,
+    ): List<WordEntity>
+
     /** All words visible to the learner whose `tags` exactly match a textbook unit (new or learned). */
     @Query(
         """SELECT * FROM words w
@@ -336,19 +375,41 @@ interface ProgressDao {
     @Query("SELECT COUNT(*) FROM user_word_progress WHERE userId = :userId AND state = :state")
     suspend fun countByState(userId: Long, state: Int): Int
 
+    /**
+     * Words a learner has genuinely retained: still in the review state, recalled correctly at
+     * least [minRepetitions] times, and spaced out to at least [minIntervalDays].
+     *
+     * Counting `state = REVIEW` alone marked a word "mastered" after a single correct answer
+     * (the first success already moves it to STATE_REVIEW), so the Home stat read as 1 after
+     * one card and stopped meaning anything.
+     */
+    @Query(
+        """SELECT COUNT(*) FROM user_word_progress
+           WHERE userId = :userId
+             AND state = :state
+             AND repetitions >= :minRepetitions
+             AND intervalDays >= :minIntervalDays"""
+    )
+    suspend fun countMastered(
+        userId: Long,
+        state: Int,
+        minRepetitions: Int,
+        minIntervalDays: Int,
+    ): Int
+
     @Query("SELECT COUNT(*) FROM user_word_progress WHERE userId = :userId")
     suspend fun learnedCount(userId: Long): Int
 
     @Query("SELECT MIN(dueAt) FROM user_word_progress WHERE userId = :userId AND dueAt > :now")
     suspend fun nextDueAt(userId: Long, now: Long): Long?
 
-    /** Words due per day for the next [days] days — feeds the forgetting-curve forecast chart. */
+    /** Upcoming due instants — the repository buckets them into local days for the forecast. */
     @Query(
-        """SELECT (dueAt / 86400000) AS dayBucket, COUNT(*) AS cnt
-           FROM user_word_progress WHERE userId = :userId AND dueAt > :now
-           GROUP BY dayBucket ORDER BY dayBucket ASC LIMIT :days"""
+        """SELECT dueAt FROM user_word_progress
+           WHERE userId = :userId AND dueAt > :now
+           ORDER BY dueAt ASC"""
     )
-    suspend fun dueForecast(userId: Long, now: Long, days: Int): List<DayCount>
+    suspend fun upcomingDueInstants(userId: Long, now: Long): List<Long>
 
     @Query("DELETE FROM user_word_progress WHERE userId = :userId") suspend fun resetForUser(userId: Long)
     @Query("DELETE FROM user_word_progress") suspend fun deleteAll()
@@ -376,7 +437,7 @@ interface ProgressDao {
     suspend fun moveWordProgress(fromWordId: Long, toWordId: Long)
 }
 
-/** Aggregate row: a day bucket (epoch days) and a count. */
+/** Aggregate row: a local epoch day and the number of words due on it. */
 data class DayCount(val dayBucket: Int, val cnt: Int)
 
 /** Aggregate row: a deck id and its review count. */

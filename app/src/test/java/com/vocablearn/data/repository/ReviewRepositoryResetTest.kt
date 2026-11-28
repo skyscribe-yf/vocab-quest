@@ -11,6 +11,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
 import io.mockk.mockk
+import java.time.Clock
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -49,6 +50,7 @@ class ReviewRepositoryResetTest {
             rewardRepo = mockk(relaxed = true),
             learnerEventDao = eventDao,
             identityStore = mockk(relaxed = true),
+            clock = Clock.systemDefaultZone(),
         )
 
         repository.resetAllLearning(USER_ID)

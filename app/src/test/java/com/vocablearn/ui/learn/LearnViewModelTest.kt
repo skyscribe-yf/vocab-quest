@@ -305,6 +305,27 @@ class LearnViewModelTest {
         assertNull(harness.viewModel.state.value.speechCoaching)
     }
 
+    @Test
+    fun `near-miss HARD grade still counts toward a perfect session`() = runTest(dispatcher) {
+        val harness = learnHarness(newWords = listOf(word(1L, "alpha")))
+        harness.viewModel.start(USER_ID)
+        advanceUntilIdle()
+        harness.viewModel.beginQuiz()
+        val question = harness.viewModel.state.value.question!!
+
+        // One edit from the expected answer -> AnswerCheck.CLOSE -> ReviewGrade.HARD. SM-2 counts
+        // HARD (quality 3) as correct, so it must not break the perfect-session bonus.
+        harness.viewModel.answerText(question.answer.dropLast(1))
+        advanceUntilIdle()
+        harness.viewModel.next()
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) {
+            harness.reviewRepo.submitReview(USER_ID, any(), ReviewGrade.HARD, xpBoostActive = false, mode = any())
+        }
+        coVerify(exactly = 1) { harness.reviewRepo.finishSession(USER_ID, true, completionKey = any()) }
+    }
+
     private fun learnHarness(
         newWords: List<WordWithProgress>,
         distractorCards: List<WordCard> =

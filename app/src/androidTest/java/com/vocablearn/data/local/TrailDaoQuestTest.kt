@@ -199,6 +199,7 @@ class TrailDaoQuestTest {
             ),
             learnerEventDao = database.learnerEventDao(),
             identityStore = DeviceIdentityStore(database.deviceMetaDao()),
+            clock = Clock.systemDefaultZone(),
         )
         reviewRepository.finishSession(learnerId, allCorrect = true, completionKey = "stable-trail-key")
         reviewRepository.finishSession(learnerId, allCorrect = true, completionKey = "stable-trail-key")

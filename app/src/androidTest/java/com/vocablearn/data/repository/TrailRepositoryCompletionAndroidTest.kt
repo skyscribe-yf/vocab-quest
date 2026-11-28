@@ -107,6 +107,7 @@ class TrailRepositoryCompletionAndroidTest {
             ),
             learnerEventDao = database.learnerEventDao(),
             identityStore = DeviceIdentityStore(database.deviceMetaDao()),
+            clock = Clock.systemDefaultZone(),
         )
         trailRepository = TrailRepository(
             trailDao = database.trailDao(),

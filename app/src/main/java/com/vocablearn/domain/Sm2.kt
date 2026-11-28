@@ -22,14 +22,51 @@ object Sm2 {
     private const val MIN_EASE = 1.3
 
     /**
+     * Retention bar for calling a word "mastered": at least [MASTERED_MIN_REPETITIONS] successful
+     * recalls and a [MASTERED_MIN_INTERVAL_DAYS] interval. Reaching `STATE_REVIEW` is not enough —
+     * the first correct answer already does that.
+     */
+    const val MASTERED_MIN_REPETITIONS = 3
+    const val MASTERED_MIN_INTERVAL_DAYS = 21
+
+    /** Ease for a word of unknown difficulty — the SM-2 textbook value. */
+    const val DEFAULT_EASE_FACTOR = 2.5
+    private const val EASE_STEP_PER_DIFFICULTY = 0.2
+
+    /**
+     * Ease a brand-new word starts with, derived from the item's intrinsic difficulty so a hard
+     * word is reviewed sooner and an easy one spaces out faster from the very first review.
+     * Returns [DEFAULT_EASE_FACTOR] when [difficulty] is null or outside the 1..5 band.
+     */
+    fun initialEaseFactor(difficulty: Int?): Double {
+        if (difficulty == null || difficulty !in 1..5) return DEFAULT_EASE_FACTOR
+        return DEFAULT_EASE_FACTOR + (3 - difficulty) * EASE_STEP_PER_DIFFICULTY
+    }
+
+    /**
      * Apply one SM-2 review to [current] (create a fresh row if null) with [grade],
      * scheduling the next due time from [now]. Returns the updated progress row.
+     *
+     * [difficulty] (1 = easy .. 5 = hard, matching `WordEntity.difficulty`) only seeds the ease
+     * factor of a brand-new row; it is the vocabulary item's intrinsic difficulty and never
+     * overrides an established ease. Callers that don't know it get [DEFAULT_EASE_FACTOR].
      *
      * SM-2 (SuperMemo 2) — the classic spaced-repetition algorithm that models the
      * forgetting curve by widening review intervals as a word is recalled correctly.
      */
-    fun schedule(current: UserWordProgressEntity?, userId: Long, wordId: Long, grade: ReviewGrade, now: Long): UserWordProgressEntity {
-        val p = (current ?: UserWordProgressEntity(userId = userId, wordId = wordId)).let {
+    fun schedule(
+        current: UserWordProgressEntity?,
+        userId: Long,
+        wordId: Long,
+        grade: ReviewGrade,
+        now: Long,
+        difficulty: Int? = null,
+    ): UserWordProgressEntity {
+        val p = (current ?: UserWordProgressEntity(
+            userId = userId,
+            wordId = wordId,
+            easeFactor = initialEaseFactor(difficulty),
+        )).let {
             // copy so callers keep a stable input
             it.copy()
         }

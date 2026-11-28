@@ -230,7 +230,7 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            ForecastBars(forecast = state.forecast)
+                            ForecastBars(forecast = state.forecast, todayEpochDay = state.todayEpochDay)
                         }
                     }
                 }
@@ -663,17 +663,19 @@ private fun QuickAction(
 
 /** A tiny bar chart of upcoming review counts per day — the forgetting curve made visible. */
 @Composable
-private fun ForecastBars(forecast: List<com.vocablearn.data.local.DayCount>) {
+private fun ForecastBars(
+    forecast: List<com.vocablearn.data.local.DayCount>,
+    todayEpochDay: Int,
+) {
     if (forecast.isEmpty()) {
         Text(stringResource(R.string.home_forecast_empty), style = MaterialTheme.typography.bodyMedium)
         return
     }
     val ink = LocalRewardInk.current
-    val today = remember { (System.currentTimeMillis() / 86_400_000L).toInt() }
     val maxCount = forecast.maxOf { it.cnt }.coerceAtLeast(1)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         forecast.take(7).forEach { dc ->
-            val daysAway = dc.dayBucket - today
+            val daysAway = dc.dayBucket - todayEpochDay
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(R.string.home_forecast_day, daysAway),
