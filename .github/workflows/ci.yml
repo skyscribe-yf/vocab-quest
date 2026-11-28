@@ -22,7 +22,7 @@ env:
 jobs:
   fast-checks:
     name: Fast Checks
-    runs-on: [self-hosted, linux, local]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       actions: read
@@ -98,7 +98,7 @@ jobs:
 
   lint:
     name: Android Lint
-    runs-on: [self-hosted, linux, local]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: fast-checks
     if: needs.fast-checks.outputs.android == 'true' || needs.fast-checks.outputs.infra == 'true'
@@ -126,7 +126,7 @@ jobs:
 
   unit-tests:
     name: Unit Tests
-    runs-on: [self-hosted, linux, local]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: fast-checks
     if: needs.fast-checks.outputs.android == 'true' || needs.fast-checks.outputs.infra == 'true'
@@ -154,7 +154,7 @@ jobs:
 
   build:
     name: Build Debug APK
-    runs-on: [self-hosted, linux, local]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: fast-checks
     if: needs.fast-checks.outputs.android == 'true' || needs.fast-checks.outputs.infra == 'true'
@@ -182,7 +182,7 @@ jobs:
 
   instrumented-tests:
     name: Instrumented Tests
-    runs-on: [self-hosted, linux, local]
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     needs: [fast-checks, unit-tests, build]
     if: needs.fast-checks.outputs.android == 'true' || needs.fast-checks.outputs.infra == 'true'
