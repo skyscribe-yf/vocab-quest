@@ -107,7 +107,7 @@ jobs:
         with:
           clean: true
 
-      - uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: 17
@@ -135,7 +135,7 @@ jobs:
         with:
           clean: true
 
-      - uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: 17
@@ -163,7 +163,7 @@ jobs:
         with:
           clean: true
 
-      - uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: 17
@@ -191,7 +191,7 @@ jobs:
         with:
           clean: true
 
-      - uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: 17
