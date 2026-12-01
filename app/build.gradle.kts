@@ -128,7 +128,7 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.2.1")
 
     // Serialization (backup JSON + CSV structures)
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
     // Optional MiMo cloud TTS: Retrofit request transport + foreground WAV playback.
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
