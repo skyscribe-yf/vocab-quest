@@ -140,7 +140,7 @@ dependencies {
     // WorkManager (review reminder scheduling)
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation("androidx.hilt:hilt-work:1.2.0")
-    kapt("androidx.hilt:hilt-compiler:1.2.0")
+    kapt("androidx.hilt:hilt-compiler:1.4.0")
 
     // CameraX (scan-to-identify vocab)
     val camerax = "1.6.1"
